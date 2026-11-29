@@ -313,7 +313,9 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## The coach knows your range: the longest field goal he calls is your
 ## game-day range minus this margin (plus the coach relationship and minus
 ## coach doubt, group "Relationships").
-@export var coach_range_margin_yd: float = 2.0
+## (2 -> 5 with the two-piece range curve, so the kicks called stay about as
+## hard as before and FG% holds.)
+@export var coach_range_margin_yd: float = 5.0
 ## Each field goal chance moves the coach's limit up or down this many yards
 ## (never past today's range).
 @export var coach_call_random_yd: int = 2
@@ -437,7 +439,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var recruiting_leg_from: float = 42.0
 ## Points per yard of field goal range past recruiting_range_from.
 @export var recruiting_range: float = 0.3
-@export var recruiting_range_from: float = 41.0
+## (41 -> 47 with the two-piece range curve, which adds ~4.5 yd at these levels.)
+@export var recruiting_range_from: float = 47.0
 ## A junior college season counts this much (then offers come again).
 @export var juco_recruiting_weight: float = 1.4
 
@@ -456,7 +459,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var draft_leg_from: float = 42.0
 ## Points per yard of field goal range past draft_range_from.
 @export var draft_range: float = 0.3
-@export var draft_range_from: float = 44.0
+## (44 -> 50 with the two-piece range curve.)
+@export var draft_range_from: float = 50.0
 
 @export_group("Pro Contracts")
 ## Retention (0-100) at the end of each pro season: 50 + fg_pct * (FG% - ref)
@@ -475,7 +479,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var retention_maintained: float = 3.0
 ## Points per yard of field goal range past retention_range_from.
 @export var retention_range: float = 0.15
-@export var retention_range_from: float = 49.0
+## (49 -> 55 with the two-piece range curve.)
+@export var retention_range_from: float = 55.0
 ## Below this you're released (even mid-contract).
 @export var release_below: float = 35.0
 ## At contract end the team re-signs you at this retention or more.
