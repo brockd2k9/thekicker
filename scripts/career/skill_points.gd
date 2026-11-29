@@ -118,6 +118,7 @@ static func upgrade(c: CareerData, stat: String, t: CareerTuning) -> bool:
 	c.skill_points -= cost(c, stat, t)
 	c.set_stat(stat, minf(c.stat(stat) + 1.0, Leveling.max_value(c, stat)))
 	c.sp_upgrades[stat] = float(c.sp_upgrades.get(stat, 0.0)) + 1.0
+	Progression.overall_recruiting(c, t)
 	return true
 
 

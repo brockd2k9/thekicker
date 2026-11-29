@@ -467,6 +467,9 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var rec_title_win: float = 10.0
 @export var rec_record: float = 3.0
 @export var rec_clutch_fg: float = 3.0
+## High school only: recruiting points the first time your shown Overall
+## reaches each value (Progression.overall_recruiting), once per career.
+@export var rec_overall_milestones: Dictionary = {40: 25.0, 45: 25.0, 50: 50.0, 55: 50.0}
 
 @export_group("Draft")
 ## Draft score (0-100) gained each college season, times the school's exposure:

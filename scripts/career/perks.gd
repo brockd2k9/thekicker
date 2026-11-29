@@ -108,6 +108,7 @@ static func buy(c: CareerData, id: String) -> bool:
 		return false
 	c.skill_points -= int(def(id).get("cost", 0))
 	c.perks.append(id)
+	Progression.overall_recruiting(c, CareerTuning.get_default())
 	return true
 
 

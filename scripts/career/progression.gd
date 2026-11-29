@@ -144,6 +144,34 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 	return out
 
 
+## High school: recruiting points the first time the shown Overall reaches each
+## rec_overall_milestones value (once per career; flags "overall_recruit").
+## Several at once if a jump passes more than one. Adds them and returns the
+## total; the Hub shows flags "overall_recruit_note" once.
+static func overall_recruiting(c: CareerData, t: CareerTuning) -> float:
+	if c.stage != CareerData.STAGE_HIGH_SCHOOL or t.rec_overall_milestones.is_empty():
+		return 0.0
+	var done: Array = c.flags.get("overall_recruit", [])
+	var shown := OverallRating.display(c, t)
+	var keys := t.rec_overall_milestones.keys()
+	keys.sort()
+	var total := 0.0
+	var notes := PackedStringArray()
+	for k in keys:
+		if shown >= int(k) and not (int(k) in done):
+			done.append(int(k))
+			var pts := float(t.rec_overall_milestones[k])
+			total += pts
+			notes.append("Overall %d: +%d recruiting points" % [int(k), roundi(pts)])
+	if notes.is_empty():
+		return 0.0
+	c.flags["overall_recruit"] = done
+	add_recruiting(c, total)
+	var old := str(c.flags.get("overall_recruit_note", ""))
+	c.flags["overall_recruit_note"] = (old + "  " if old != "" else "") + ".  ".join(notes) + "."
+	return total
+
+
 ## Adds recruiting points (never below 0; no upper limit). Returns the change.
 static func add_recruiting(c: CareerData, v: float) -> float:
 	var before := c.recruiting_score

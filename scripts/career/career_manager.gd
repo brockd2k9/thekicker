@@ -412,6 +412,7 @@ func choose(index: int) -> Dictionary:
 	if s.is_empty():
 		return {}
 	var out := ScenarioEngine.apply_choice(data, str(s["id"]), index, tuning)
+	Progression.overall_recruiting(data, tuning)
 	_sync_flags()
 	data.pending_scenarios.pop_front()
 	if out.get("challenge", false):
@@ -729,6 +730,12 @@ func finish_game(summary: Dictionary) -> void:
 	_recruiting_week()
 	if not sat:
 		_game_recruiting(summary.get("kicks", []), outcome)
+	var ov := Progression.overall_recruiting(data, tuning)
+	if ov > 0.0:
+		data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + ov, 0.01)
+		var parts: Array = data.last_week.get("recruiting_parts", [])
+		parts.append(["Overall milestone", ov])
+		data.last_week["recruiting_parts"] = parts
 	_tag_postseason()
 	data.game_checkpoint = {}
 	data.phase = PHASE_RESULTS
