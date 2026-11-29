@@ -8,7 +8,14 @@ extends RefCounted
 ## Stats are floats 0..100 (gains can be fractional); screens show them rounded.
 ## When the layout changes: bump VERSION and add a step to CareerSave._migrate().
 
-const VERSION := 12
+const VERSION := 13
+
+## Recruiting points run 0-1000 (150 = one star, 750 = five stars). Draft
+## points and pro standing stay 0-100. A value the engine shares between the
+## stages (benched weeks, a stretch of misses, followers) is written at the
+## 0-100 scale and multiplied by progress_unit() where it reaches recruiting.
+const RECRUITING_MAX := 1000.0
+const RECRUITING_SCALE := 10.0
 
 const STAGE_HIGH_SCHOOL := "high_school"
 const STAGE_JUCO := "juco"
@@ -123,7 +130,7 @@ var season_log: Dictionary = {"ids": {}, "cats": {}}
 var injury: Dictionary = {"weeks_left": 0, "severity": 0.0}
 
 # --- progression ------------------------------------------------------------------
-var recruiting_score: float = 0.0
+var recruiting_score: float = 0.0  ## 0..RECRUITING_MAX
 var draft_score: float = 0.0
 ## Offers waiting for a decision (recruiting / signing).
 var offers: Array = []
@@ -654,3 +661,9 @@ static func _totals(src: Dictionary) -> Dictionary:
 	for k in t:
 		t[k] = int(src.get(k, 0))
 	return t
+
+
+## How many of this stage's progress points one shared 0-100 point is worth:
+## RECRUITING_SCALE in high school / junior college (recruiting), 1 otherwise.
+static func progress_unit(stage: String) -> float:
+	return RECRUITING_SCALE if stage in [STAGE_HIGH_SCHOOL, STAGE_JUCO] else 1.0

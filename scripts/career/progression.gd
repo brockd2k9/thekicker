@@ -85,7 +85,7 @@ static func credit_recruiting(c: CareerData, t: CareerTuning) -> float:
 	var target := recruiting_so_far(c, t)
 	var d := target - float(c.flags.get("_recruit_credit", 0.0))
 	var before := c.recruiting_score
-	c.recruiting_score = clampf(c.recruiting_score + d, 0.0, 100.0)
+	c.recruiting_score = clampf(c.recruiting_score + d, 0.0, CareerData.RECRUITING_MAX)
 	c.flags["_recruit_credit"] = target
 	return c.recruiting_score - before
 
@@ -147,12 +147,12 @@ static func shuffle(arr: Array, rng: RandomNumberGenerator) -> void:
 static func offer_type(score: float, tier_id: String) -> String:
 	var tr := tier(tier_id)
 	var o: Dictionary = rules().get("offers", {})
-	var margin := score - float(tr.get("min_recruiting", 100))
-	if margin >= float(o.get("full_margin", 12)):
+	var margin := score - float(tr.get("min_recruiting", 1000))
+	if margin >= float(o.get("full_margin", 120)):
 		return OFFER_FULL
 	if margin >= 0.0:
 		return OFFER_PARTIAL
-	if margin >= float(o.get("walk_on_margin", -12)):
+	if margin >= float(o.get("walk_on_margin", -120)):
 		return OFFER_WALK_ON
 	return ""
 
@@ -170,7 +170,7 @@ static func update_offers(c: CareerData, rng: RandomNumberGenerator) -> Dictiona
 	var out := {"new": [], "rescinded": [], "blocked_by_gpa": []}
 	for off in c.offers.duplicate():
 		var margin := c.recruiting_score - float(tier(str(off["tier"])).get("min_recruiting", 0))
-		if margin < float(o.get("rescind_margin", -15)) or not gpa_ok(c, str(off["tier"])):
+		if margin < float(o.get("rescind_margin", -150)) or not gpa_ok(c, str(off["tier"])):
 			c.offers.erase(off)
 			out["rescinded"].append(off)
 	var limits: Array = o.get("max_new_by_season", [0, 1, 2, 4, 4])
@@ -212,19 +212,19 @@ static func update_offers(c: CareerData, rng: RandomNumberGenerator) -> Dictiona
 
 ## How interested a college is in you, 0-100 (Recruiting screen; also which
 ## school in a tier makes that tier's offer). 50 is where its tier starts
-## offering (offer_type: recruiting points == the tier's minimum), about +/- 2.5
-## per recruiting point near there (leveling off toward 6..94), plus a fixed
+## offering (offer_type: recruiting points == the tier's minimum), about +/- 0.25
+## per recruiting point (2.5 per 10) near there (leveling off toward 6..94), plus a fixed
 ## per-school lean (-6..+6, from the school and the career) so schools in a
 ## tier differ. An offer keeps a school at least at
 ## the matching interest; a GPA below the tier's minimum caps it (they can't
 ## offer). Computed, never saved.
 static func school_interest(c: CareerData, school: Dictionary) -> float:
 	var tier_id := str(school.get("tier", "small"))
-	var margin := c.recruiting_score - float(tier(tier_id).get("min_recruiting", 100))
-	# About 2.5 per point near the bar, leveling off toward 94 far above or 6
+	var margin := c.recruiting_score - float(tier(tier_id).get("min_recruiting", 1000))
+	# About 0.25 per point near the bar, leveling off toward 94 far above or 6
 	# far below it, so the per-school lean always separates schools in a tier
 	# (no ties at a cap).
-	var v := 50.0 + 44.0 * tanh(margin / 18.0) + school_lean(c, str(school.get("id", "")))
+	var v := 50.0 + 44.0 * tanh(margin / (18.0 * CareerData.RECRUITING_SCALE)) + school_lean(c, str(school.get("id", "")))
 	var off := {}
 	for o in c.offers:
 		if str(o.get("school", "")) == str(school.get("id", "")):

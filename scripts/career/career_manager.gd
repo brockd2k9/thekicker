@@ -942,18 +942,19 @@ func end_season() -> void:
 		"kickoff_range": snappedf(KickRange.kickoff_range(data, tuning), 0.1),
 		"followers": data.followers, "followers_gain": int(data.social.get("season_gain", 0)),
 		"follower_sources": (data.social.get("season_sources", {}) as Dictionary).duplicate(),
-		"follower_bonus": float(fans["progress"])}
+		"follower_bonus": float(fans["progress"]) * CareerData.progress_unit(data.stage)}
 	# Recorded first, so a retirement at the age cap includes this season.
 	data.history.append(h)
 	match data.stage:
 		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
 			# The season's games already moved the points (Progression.credit_recruiting);
 			# the rest comes now: the coach's recommendation, followers, the postseason.
-			var gain := Progression.recruiting_gain(data, tuning) + float(fans["progress"]) \
+			var gain := Progression.recruiting_gain(data, tuning) \
+				+ float(fans["progress"]) * CareerData.RECRUITING_SCALE \
 				+ Postseason.progress_bonus(data)
 			var rest := gain - float(data.flags.get("_recruit_credit", 0.0))
 			data.flags["_recruit_credit"] = 0.0
-			data.recruiting_score = clampf(data.recruiting_score + rest, 0.0, 100.0)
+			data.recruiting_score = clampf(data.recruiting_score + rest, 0.0, CareerData.RECRUITING_MAX)
 			data.gpa = clampf(data.gpa + Progression.gpa_drift(data, tuning), 0.0, 4.0)
 			var upd := Progression.update_offers(data, rng)
 			for off in upd["new"]:

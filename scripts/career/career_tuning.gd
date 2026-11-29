@@ -279,7 +279,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var result_money_min: int = 100000
 @export var result_rel_min: float = 6.0
 @export var result_followers_min: float = 4.0
-@export var result_recruiting_min: float = 3.0
+@export var result_recruiting_min: float = 30.0
 ## How many past choices the Hub's "Recent choices" keeps (CareerData.choice_log).
 @export var choice_log_size: int = 30
 
@@ -415,20 +415,20 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var college_min_gpa: float = 2.0
 
 @export_group("Recruiting")
-## Recruiting score (0-100) gained at the end of each high school season:
+## Recruiting points (0-1000, CareerData.RECRUITING_MAX) gained at the end of each high school season:
 ## season_weight * (base + fg_pct * (FG% - 65) + long * yards past 35 +
 ## record * (wins - losses) + leg * ((Power + Accuracy) / 2 - 50)),
 ## plus scenario choices ("recruiting" in the data) and trait bonuses.
 @export var recruiting_season_weights: PackedFloat32Array = PackedFloat32Array([0.4, 0.7, 1.0, 1.0])
-@export var recruiting_base: float = 1.5
-@export var recruiting_fg_pct: float = 0.3
-@export var recruiting_long: float = 0.5
-@export var recruiting_record: float = 0.5
-@export var recruiting_leg: float = 0.15
+@export var recruiting_base: float = 15.0
+@export var recruiting_fg_pct: float = 3.0
+@export var recruiting_long: float = 5.0
+@export var recruiting_record: float = 5.0
+@export var recruiting_leg: float = 1.5
 ## (Power + Accuracy) / 2 above this adds recruiting_leg per point, below it costs.
 @export var recruiting_leg_from: float = 42.0
 ## Points per yard of field goal range past recruiting_range_from.
-@export var recruiting_range: float = 0.3
+@export var recruiting_range: float = 3.0
 @export var recruiting_range_from: float = 41.0
 ## A junior college season counts this much (then offers come again).
 @export var juco_recruiting_weight: float = 1.4
@@ -511,9 +511,9 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## or above rec_high recommends you (+rel_rec_bonus recruiting points); at or
 ## below rec_low the coach's lukewarm word costs rel_rec_penalty.
 @export var rel_rec_high: float = 70.0
-@export var rel_rec_bonus: float = 6.0
+@export var rel_rec_bonus: float = 60.0
 @export var rel_rec_low: float = 25.0
-@export var rel_rec_penalty: float = 4.0
+@export var rel_rec_penalty: float = 40.0
 ## A teacher at or above this vouches for you: college GPA minimums are
 ## checked against your GPA plus rel_teacher_gpa_grace.
 @export var rel_teacher_vouch: float = 70.0

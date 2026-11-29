@@ -183,7 +183,7 @@ static func end_week(c: CareerData, t: CareerTuning) -> void:
 	c.bench["weeks_total"] = int(c.bench.get("weeks_total", 0)) + 1
 	c.bench["season_weeks"] = (int(c.bench.get("season_weeks", 0)) if int(c.bench.get("weeks_season", -1)) == c.season else 0) + 1
 	c.bench["weeks_season"] = c.season
-	var cost := t.bench_progress_per_week * t.season_scale(c.stage)
+	var cost := t.bench_progress_per_week * t.season_scale(c.stage) * CareerData.progress_unit(c.stage)
 	_progress(c, cost)
 	c.bench["progress_lost"] = float(c.bench.get("progress_lost", 0.0)) + cost
 	if int(c.bench["weeks_left"]) == 0:
@@ -205,7 +205,7 @@ static func new_season(c: CareerData) -> void:
 static func _progress(c: CareerData, v: float) -> void:
 	match c.stage:
 		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
-			c.recruiting_score = clampf(c.recruiting_score + v, 0.0, 100.0)
+			c.recruiting_score = clampf(c.recruiting_score + v, 0.0, CareerData.RECRUITING_MAX)
 		CareerData.STAGE_COLLEGE:
 			c.draft_score = clampf(c.draft_score + v, 0.0, 100.0)
 		CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT:

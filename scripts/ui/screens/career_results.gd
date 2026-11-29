@@ -153,7 +153,7 @@ func _build(col: VBoxContainer) -> void:
 	list.add_child(UiKit.label("Recovery is added when you continue.", 22, UiKit.MUTED))
 	if w.has("recruiting"):
 		var rp := float(w["recruiting"])
-		list.add_child(UiKit.stat_row("Recruiting points", "%s%.1f  (now %d)" % ["+" if rp >= 0.0 else "", rp,
+		list.add_child(UiKit.stat_row("Recruiting points", "%s%d  (now %d)" % ["+" if rp >= 0.0 else "", roundi(rp),
 			roundi(c.recruiting_score)], UiKit.GOOD if rp > 0.0 else (UiKit.BAD if rp < 0.0 else UiKit.MUTED), "school"))
 	list.add_child(UiKit.section("SEASON"))
 	var s := c.season_stats
