@@ -110,14 +110,14 @@ func test_interest_follows_recruiting_points() -> void:
 	c.offers.clear()
 	c.gpa = 4.0
 	var s: Dictionary = TeamDatabase.colleges()[0]
-	c.recruiting_score = 10.0
+	c.recruiting_score = 100.0
 	var low := CareerRecords.school_interest(c, s)
-	c.recruiting_score = 90.0
+	c.recruiting_score = 900.0
 	var high := CareerRecords.school_interest(c, s)
 	check(high > low, "more points, more interest (%.0f > %.0f)" % [high, low])
 	# At a tier's offer bar, interest sits around 50 (the per-school lean is +/- 6).
 	var tr := Progression.tier(str(s["tier"]))
-	c.recruiting_score = float(tr.get("min_recruiting", 50))
+	c.recruiting_score = float(tr.get("min_recruiting", 500))
 	var at_bar := CareerRecords.school_interest(c, s)
 	check(at_bar >= 44.0 and at_bar <= 56.0, "about 50 at the offer bar (%.0f)" % at_bar)
 
@@ -133,7 +133,7 @@ func test_offers_and_gpa_shape_interest() -> void:
 	check(listed.any(func(e: Dictionary) -> bool: return e["school"]["id"] == s["id"] and not e["offer"].is_empty()),
 		"offering school is listed with its offer")
 	c.offers.clear()
-	c.recruiting_score = 100.0
+	c.recruiting_score = 1000.0
 	c.gpa = 0.5
 	var capped := CareerRecords.school_interest(c, s)
 	check(capped <= 35.0, "GPA below the bar caps interest (%.0f)" % capped)
@@ -141,10 +141,10 @@ func test_offers_and_gpa_shape_interest() -> void:
 
 func test_interested_schools_sorted() -> void:
 	var c := _load("career_v2_hs_junior.json")
-	c.recruiting_score = 55.0
+	c.recruiting_score = 550.0
 	c.gpa = 3.5
 	var listed := CareerRecords.interested_schools(c)
-	check(not listed.is_empty(), "some schools interested at 55 points")
+	check(not listed.is_empty(), "some schools interested at 550 points")
 	for i in range(1, listed.size()):
 		check(float(listed[i - 1]["interest"]) >= float(listed[i]["interest"]), "sorted by interest")
 	for e in listed:

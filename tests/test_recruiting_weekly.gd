@@ -39,7 +39,7 @@ func test_points_move_after_a_game() -> void:
 func test_season_total_is_unchanged() -> void:
 	var m := _hs()
 	var c := m.data
-	c.recruiting_score = 30.0
+	c.recruiting_score = 300.0
 	# A whole season on paper: stats, record, a credit after each game.
 	c.season_stats = {"fg_att": 14, "fg_made": 11, "pat_att": 30, "pat_made": 29, "long": 47, "games": 10,
 		"points": 62, "game_winners": 1}
@@ -48,14 +48,14 @@ func test_season_total_is_unchanged() -> void:
 		Progression.credit_recruiting(c, t)
 	var credited := float(c.flags["_recruit_credit"])
 	eq(credited, Progression.recruiting_gain(c, t) - Progression.coach_rec(c, t), "a full season credited")
-	eq(c.recruiting_score, 30.0 + credited, "points rose during the season")
+	eq(c.recruiting_score, 300.0 + credited, "points rose during the season")
 	# Season end: the total gain is what it always was; only the rest is added now.
 	c.phase = CareerManager.PHASE_SEASON_END
 	c.week = m.weeks_in_season() + 1
 	c.postseason = {"kind": "none", "status": "missed", "w": 0, "l": 0, "games": []}
 	m.end_season()
 	var upd: Dictionary = c.flags.get("recruiting_update", {})
-	eq(c.recruiting_score, clampf(30.0 + float(upd["gain"]), 0.0, 100.0), "season total unchanged")
+	eq(c.recruiting_score, clampf(300.0 + float(upd["gain"]), 0.0, CareerData.RECRUITING_MAX), "season total unchanged")
 	eq(float(c.flags["_recruit_credit"]), 0.0, "credit reset for next season")
 
 
@@ -83,3 +83,51 @@ func test_every_college_is_listed() -> void:
 			check(float(e["interest"]) >= 0.0 and float(e["interest"]) <= 100.0, "interest 0-100")
 	eq(total, TeamDatabase.colleges().size(), "all four-year colleges")
 	eq(CareerRecords.all_schools(c).size(), TeamDatabase.colleges().size(), "no level: every school")
+
+
+# --- recruiting units (0-1000) ---------------------------------------------------------------
+
+func test_unmarked_scenario_file_is_scaled_once() -> void:
+	var doc := {"scenarios": [{"id": "x", "requires": {"min": {"recruiting": 25}},
+		"choices": [{"text": "a", "recruiting": 3, "kick_challenge": {"on_pass": {"recruiting": 4}}},
+			{"text": "b", "draft": 2}]}]}
+	eq(CareerContent.to_recruiting_units(doc), 3, "three recruiting values scaled")
+	var s: Dictionary = doc["scenarios"][0]
+	eq(float(s["requires"]["min"]["recruiting"]), 250.0, "gate x10")
+	eq(float(s["choices"][0]["recruiting"]), 30.0, "choice x10")
+	eq(float(s["choices"][0]["kick_challenge"]["on_pass"]["recruiting"]), 40.0, "kick challenge x10")
+	eq(float(s["choices"][1]["draft"]), 2.0, "draft untouched")
+	eq(CareerContent.to_recruiting_units(doc), 0, "marked: never scaled twice")
+	eq(float(s["choices"][0]["recruiting"]), 30.0, "still x10")
+
+
+func test_marked_scenario_file_is_read_as_written() -> void:
+	var doc := {"recruiting_units": 1000, "scenarios": [{"id": "y", "choices": [{"text": "a", "recruiting": 30}]}]}
+	eq(CareerContent.to_recruiting_units(doc), 0, "nothing scaled")
+	eq(float(doc["scenarios"][0]["choices"][0]["recruiting"]), 30.0, "as written")
+
+
+func test_every_loaded_scenario_file_is_in_new_units() -> void:
+	CareerContent.scenarios()
+	for f in CareerContent.SCENARIO_FILES:
+		eq(int(CareerContent.file(f).get("recruiting_units", 0)), CareerContent.RECRUITING_UNITS, f + " in 0-1000 units")
+
+
+func test_old_save_recruiting_points_x10() -> void:
+	var d := {"career_version": 12, "stage": CareerData.STAGE_HIGH_SCHOOL, "recruiting_score": 48.5,
+		"flags": {"_recruit_credit": 2.0, "recruiting_update": {"gain": 7.5, "coach_rec": 6.0}},
+		"last_week": {"recruiting": 0.4}, "bench": {"progress_lost": -1.5},
+		"history": [{"stage": "high_school", "recruiting": 20.0, "follower_bonus": 0.5},
+			{"stage": "college", "draft": 14.0}]}
+	CareerSave._migrate_recruiting_units(d)
+	eq(float(d["recruiting_score"]), 485.0, "score")
+	eq(float(d["flags"]["_recruit_credit"]), 20.0, "credit")
+	eq(float(d["flags"]["recruiting_update"]["gain"]), 75.0, "season gain")
+	eq(float(d["flags"]["recruiting_update"]["coach_rec"]), 60.0, "coach's word")
+	eq(float(d["last_week"]["recruiting"]), 4.0, "last week")
+	eq(float(d["bench"]["progress_lost"]), -15.0, "bench")
+	eq(float(d["history"][0]["recruiting"]), 200.0, "HS history")
+	eq(float(d["history"][1]["draft"]), 14.0, "college history untouched")
+	var old := {"recruiting_score": 100.0}
+	CareerSave._migrate_recruiting_units(old)
+	eq(float(old["recruiting_score"]), CareerData.RECRUITING_MAX, "a full score stays full")
