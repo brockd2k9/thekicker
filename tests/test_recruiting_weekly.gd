@@ -131,3 +131,52 @@ func test_old_save_recruiting_points_x10() -> void:
 	var old := {"recruiting_score": 100.0}
 	CareerSave._migrate_recruiting_units(old)
 	eq(float(old["recruiting_score"]), CareerData.RECRUITING_MAX, "a full score stays full")
+
+
+# --- recruiting per game ------------------------------------------------------------------
+
+func _k(kind: String, yards: int, made: bool, backup := false) -> Dictionary:
+	return {"kind": kind, "yards": yards, "made": made, "backup": backup, "label": ""}
+
+
+func test_game_points_by_kick() -> void:
+	var c := _hs().data
+	# 2 extra points (1 each), field goals of 25 / 35 / 45 / 55 / 61 (2, 3, 4, 5, 6), a perfect game, a win.
+	var g := Progression.game_recruiting(c, t, [_k("pat", 20, true), _k("pat", 20, true), _k("fg", 25, true),
+		_k("fg", 35, true), _k("fg", 45, true), _k("fg", 55, true), _k("fg", 61, true), _k("kickoff", 0, true),
+		_k("fg", 50, false, true)], "W", false, false)
+	eq(float(g["total"]), 2.0 + 20.0 + t.rec_perfect_game + t.rec_win, "made kicks + perfect + win (%s)" % [g["parts"]])
+	# A missed field goal and a missed extra point: -5 each, no perfect game, a loss.
+	g = Progression.game_recruiting(c, t, [_k("fg", 42, true), _k("fg", 38, false), _k("pat", 20, false)], "L",
+		false, false)
+	eq(float(g["total"]), 4.0 - 10.0, "misses cost 5 each, no win points")
+	eq(float(t.rec_miss), -5.0, "a miss is -5")
+	eq(float(t.rec_perfect_game), 5.0, "a perfect game is +5")
+
+
+func test_playoff_and_title_points() -> void:
+	var c := _hs().data
+	var none: Array = []
+	eq(float(Progression.game_recruiting(c, t, none, "W", false, false)["total"]), 3.0, "regular-season win 3")
+	eq(float(Progression.game_recruiting(c, t, none, "W", true, false)["total"]), 5.0, "playoff win 5")
+	eq(float(Progression.game_recruiting(c, t, none, "W", true, true)["total"]), 10.0, "championship 10")
+	eq(float(Progression.game_recruiting(c, t, none, "L", true, true)["total"]), 0.0, "a loss: nothing")
+	c.stage = CareerData.STAGE_COLLEGE
+	eq(float(Progression.game_recruiting(c, t, [_k("fg", 45, true)], "W", false, false)["total"]), 0.0,
+		"college: no recruiting")
+
+
+func test_game_points_added_after_a_game() -> void:
+	var m := _hs()
+	var c := m.data
+	while m.is_bye():
+		c.week += 1
+	c.phase = CareerManager.PHASE_GAME
+	var before := c.recruiting_score
+	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [_k("fg", 44, true), _k("pat", 20, true)]})
+	var parts: Array = c.last_week.get("recruiting_parts", [])
+	var game := 0.0
+	for p in parts:
+		game += float(p[1])
+	check(game >= 4.0 + 1.0 + 5.0 + 3.0, "kick, extra point, perfect game and win counted (%s)" % [parts])
+	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["recruiting"]), "Results shows the whole change")
