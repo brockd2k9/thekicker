@@ -120,16 +120,18 @@ func save() -> bool:
 ## In-memory careers (slot 0, the balance simulator) report nothing.
 ## Checks the record books after a game (records and ties) or at the end of
 ## the season (final: also "entered top 25"), and tells the UI.
-func _records(final: bool) -> void:
+## Returns the new events.
+func _records(final: bool) -> Array:
 	var events := RecordBook.check(data, final)
 	if events.is_empty():
-		return
+		return events
 	var pending: Array = (data.records.get("pending", []) as Array) + events
 	data.records["pending"] = pending.slice(maxi(pending.size() - 60, 0))  # the newest, until a screen shows them
 	records_set.emit(events)
 	for e in events:
 		if str(e["kind"]) == "record":
 			_event({"event": "record", "level": e["level"], "scope": e["scope_kind"], "cat": e["cat"]})
+	return events
 
 
 func _event(e: Dictionary) -> void:
@@ -648,9 +650,6 @@ func finish_game(summary: Dictionary) -> void:
 	var range := profile().fg_range
 	var trust := KickTrust.apply_game(data, summary.get("kicks", []), range, tuning, summary.get("asks", []))
 	var sat := Bench.this_week(data)
-	# Benched weeks earn no game skill points (practice and choices still do).
-	for pair in ([] if sat else SkillPoints.from_game(summary.get("kicks", []), range, tuning)):
-		SkillPoints.earn_weekly(data, int(pair[1]), str(pair[0]), tuning)
 	# Sideline warmups: at most sp_warmup_max_per_game skill points a game day.
 	var warm_res: Dictionary = CareerContent.game_day().get("warmup", {}).get("results", {})
 	var warm_sp := 0
@@ -706,7 +705,16 @@ func finish_game(summary: Dictionary) -> void:
 	_tag_postseason()
 	data.game_checkpoint = {}
 	data.phase = PHASE_RESULTS
-	_records(false)
+	var new_records := _records(false)
+	# Game skill points (SkillPoints.game_lines), first on the Results list.
+	# Benched weeks earn none (practice and choices still do); suspended and
+	# grades weeks never get here (_bench_game).
+	if not sat:
+		var n0 := data.sp_week.size()
+		SkillPoints.apply_lines(data, SkillPoints.game_lines(summary.get("kicks", []), {"outcome": outcome,
+			"postseason": str(e.get("postseason", "")) if is_postseason() else "",
+			"final": bool(e.get("final", false)), "records": new_records}, tuning))
+		data.sp_week = data.sp_week.slice(n0) + data.sp_week.slice(0, n0)
 	save()
 	for k in summary.get("kicks", []):
 		if k.get("made", false) and not k.get("backup", false) and "GAME WINNER" in str(k.get("label", "")):
@@ -903,8 +911,9 @@ func end_week() -> void:
 	data.phase = PHASE_SEASON_END if data.week > weeks_in_season() else PHASE_WEEK_START
 	if data.phase == PHASE_SEASON_END:
 		# All-time records for the finished season and the career so far
-		# (shown on the season summary).
-		_records(true)
+		# (shown on the season summary). A record only this check can set
+		# (season FG%) pays like one set in a game.
+		SkillPoints.apply_lines(data, SkillPoints.record_lines(_records(true), tuning))
 	save()
 
 
@@ -929,6 +938,9 @@ func end_season() -> void:
 	var bonus := SkillPoints.season_bonus(data, tuning)
 	SkillPoints.earn(data, bonus, "Season bonus")
 	data.sp_week.clear()
+	# Scenario choices' skill point awards start over (the offseason counts
+	# toward the season after it).
+	data.flags[SkillPoints.CHOICE_AWARDS] = 0
 	# Followers: a good season's gain, then the small progress bonus below.
 	var fans := Followers.season_end(data, tuning)
 	data.social["week"] = []

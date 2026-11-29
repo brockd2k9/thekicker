@@ -175,12 +175,14 @@ var notice: String = ""
 ## Unspent skill points (SkillPoints: earned on the field and in practice,
 ## spent on attribute upgrades in the Skills screen).
 var skill_points: int = 0
-## Earned this season / whole career (spent ones included).
 ## Range physics for this career (CareerTuning.sp_range_physics when created;
 ## off for saves from before the switch).
 var range_physics: bool = false
+## Earned this season / whole career, net (missed kicks taken off; spent
+## ones included).
 var sp_season: int = 0
-## SP earned this week by source, for the Results screen: [{text, sp}].
+## This week's skill point lines for the Results screen: [{text, sp}] (sp can
+## be negative: missed kicks; a "floor" entry when the balance stopped at 0).
 var sp_week: Array = []
 var sp_career: int = 0
 ## Attribute points bought with skill points: {stat: points} (career totals).
@@ -581,7 +583,7 @@ static func from_dict(d: Dictionary) -> CareerData:
 	c.notice = str(d.get("notice", ""))
 	c.skill_points = maxi(_num(d, "skill_points"), 0)
 	c.range_physics = d.get("range_physics") is bool and d["range_physics"]
-	c.sp_season = maxi(_num(d, "sp_season"), 0)
+	c.sp_season = _num(d, "sp_season")  # net: a season of misses can be below 0
 	c.sp_career = maxi(_num(d, "sp_career"), 0)
 	c.sp_week = _array(d, "sp_week")
 	var up := _dict(d, "sp_upgrades")

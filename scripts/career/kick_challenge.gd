@@ -109,7 +109,8 @@ static func finish(c: CareerData, tr: Dictionary, t: CareerTuning) -> Dictionary
 	var block: Dictionary = (kc.get("on_pass" if passed else "on_fail", {}) as Dictionary).duplicate(true)
 	if passed and not block.has("followers") and not block.has("followers_exact"):
 		block["followers"] = default_buzz(str(tr.get("kind", "")), t)
-	var out := ScenarioEngine.apply_effects(c, block, t, str(CareerContent.scenario(str(tr.get("scenario", ""))).get("title", "")))
+	var out := ScenarioEngine.apply_effects(c, block, t, str(CareerContent.scenario(str(tr.get("scenario", ""))).get("title", "")),
+		"normal", false)
 	var perfect := kicks > 0 and n == kicks and kicks >= TryoutMode.total_kicks(tr)
 	if perfect:
 		SkillPoints.earn(c, t.sp_perfect_challenge, SP_SOURCE)

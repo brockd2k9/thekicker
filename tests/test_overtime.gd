@@ -134,8 +134,11 @@ func test_game_winner_label_and_rewards() -> void:
 				found = true
 				eq(float(c["pressure"]), t.game_winner_pressure, "full pressure")
 				eq(str(sim.summary()["outcome"]), "W", "a made overtime game winner wins")
-				var sp := SkillPoints.from_game(sim.kicks, 50.0, t)
-				check(sp.any(func(p: Array) -> bool: return str(p[0]) == "Game winner"), "it pays game-winner skill points")
+				var lines := SkillPoints.game_lines(sim.kicks, {"outcome": "W"}, t)
+				var srcs := lines.map(func(l: Dictionary) -> String: return str(l["src"]))
+				check(SkillPoints.SRC_GW in srcs, "it pays game-winner skill points")
+				check(SkillPoints.SRC_OT in srcs, "and overtime skill points (both)")
+				check(sim.kicks.any(func(k: Dictionary) -> bool: return bool(k.get("ot", false))), "kicks marked as overtime")
 		if found:
 			break
 	check(found, "an overtime game winner happens")

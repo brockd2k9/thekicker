@@ -1,24 +1,16 @@
 class_name LevelingConfig
 extends Resource
-## Every number for how football attributes level up in Career Mode: the skill
-## point cost curve and the per-stage caps. Edit res://tuning/leveling.tres in
-## the Inspector (or the defaults here). Read through Leveling.config().
+## The per-stage attribute caps in Career Mode. Edit res://tuning/leveling.tres
+## in the Inspector (or the defaults here). Read through Leveling.config().
+## (The skill point cost curve is in CareerTuning "Skill Points",
+## res://tuning/career_tuning.tres.)
 ##
 ## Attribute average = the average of the four football attributes (Power,
 ## Accuracy, Resilience, Toughness), see Leveling.overall().
 ## The caps are hard limits, enforced everywhere attributes rise (skill point
 ## upgrades and every CareerStats change) and again when a stage ends.
-## Skill point costs are computed ONLY by SkillPoints.cost_at() from this file.
 
-@export_group("Upgrade Cost")
-## Cost (skill points) to raise an attribute from level L to L + 1:
-##   ceil(cost_base + cost_scale * (L / 100) ^ cost_exponent)
-## Defaults: 4 SP at 30, 8 at 50, 17 at 70, 23 at 80, 30 at 90
-## (2-3x the old prices, most of all at the top).
-## (The old curve was 1 + 14 * (L/100)^3: 2 at 30, 3 at 50, 6 at 70, 12 at 90.)
-@export var cost_base: float = 2.0
-@export var cost_scale: float = 36.0
-@export_range(1.0, 5.0) var cost_exponent: float = 2.6
+@export_group("Attribute Max")
 ## No attribute goes past this in any stage.
 @export var attribute_max: float = 100.0
 

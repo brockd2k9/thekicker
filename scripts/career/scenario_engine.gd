@@ -328,10 +328,12 @@ static func apply_choice(c: CareerData, id: String, index: int, tuning: CareerTu
 ## followers, flags and a follow-up. Returns what happened (apply_choice's keys).
 ## reason: what a suspension notice names (the scenario's title).
 ## imp: the scene's impact (scales the stat changes, impact_scale_*).
+## sp_capped: the choice counts toward sp_scenario_awards_per_season (a kick
+## challenge's result passes false: its reward was shown up front).
 static func apply_effects(c: CareerData, ch: Dictionary, tuning: CareerTuning, reason := "",
-		imp := "normal") -> Dictionary:
+		imp := "normal", sp_capped := true) -> Dictionary:
 	var applied := CareerStats.apply(c, scaled_stats(ch.get("stats", {}), tuning, imp), tuning)
-	var sp := SkillPoints.from_choice(c, float(ch.get("skill_points", 0)), tuning) \
+	var sp := SkillPoints.from_choice(c, float(ch.get("skill_points", 0)), tuning, sp_capped) \
 		if ch.has("skill_points") else 0
 	var progress := progress_changes(ch, tuning)
 	# In-season choices come every week: a longer season has more of them, so

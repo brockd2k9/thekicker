@@ -125,13 +125,18 @@ func _build(col: VBoxContainer) -> void:
 			UiKit.BAD, false, "whistle", 24)
 		list.add_child(n)
 	# Skill points earned this week and what's left to spend.
+	# One row per line (a made kick, a miss, the win, practice...), then the net.
 	var sp := CareerUi.sp_lines(c)
-	if not sp.is_empty():
+	if not sp["rows"].is_empty() or c.skill_points > 0:
 		list.add_child(UiKit.section("SKILL POINTS"))
-		list.add_child(UiKit.stat_row(str(sp[0]).split("  (")[0], "%d to spend" % c.skill_points,
-			UiKit.GOOD if c.skill_points > 0 else UiKit.MUTED, "skill"))
-		if sp.size() > 1:
-			list.add_child(UiKit.label(str(sp[1]), 22, UiKit.MUTED))
+		for r in sp["rows"]:
+			if r["floor"]:
+				list.add_child(UiKit.label("%s: %s" % [r["text"], r["value"]], 22, UiKit.MUTED))
+			else:
+				list.add_child(UiKit.stat_row(str(r["text"]), str(r["value"]), UiKit.GOOD if r["good"] else UiKit.BAD))
+		list.add_child(UiKit.stat_row(str(sp["head"]) if str(sp["head"]) != "" else "Skill points",
+			"%d to spend" % c.skill_points, UiKit.GOOD if int(sp["total"]) > 0 else
+			(UiKit.BAD if int(sp["total"]) < 0 else UiKit.MUTED), "skill"))
 		if c.skill_points > 0:
 			list.add_child(UiKit.button("Spend in Skills", Screens.go.bind(Screens.CAREER_SKILLS),
 				UiKit.SECONDARY, "skill"))
