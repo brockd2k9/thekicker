@@ -1,7 +1,7 @@
 {
  "_doc": "Fictional all-time record book, generated once by tools/records/generate_records.py (seed 20261121; high school, version 2: seed 20261123). Don't edit by hand. The game (RecordBook) builds every ranked list from these seasons. Encoding: see the comment above encode_school_level in the generator.",
  "format": 1,
- "version": 2,
+ "version": 3,
  "seed": 20261121,
  "last_year": 2025,
  "names": {

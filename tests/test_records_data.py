@@ -101,9 +101,9 @@ class RecordBookDataTests(unittest.TestCase):
             got = sorted(lv["teams"]) if isinstance(lv["teams"], list) else sorted(lv["teams"].keys())
             self.assertEqual(got, ids, level)
 
-    def test_version_2_changed_only_high_school(self):
+    def test_versions_changed_only_high_school_data(self):
         self.assertEqual(self.book["version"], gen.BOOK_VERSION)
-        self.assertEqual(gen.BOOK_VERSION, 2)
+        self.assertEqual(gen.BOOK_VERSION, 3)
         # Hashes of the version 1 college and pro books: they must not change.
         want = {"college": "f7c124f650f319ddea70ba8f99e6d2aa", "pro": "4b0da10f27d67c422ebd9a52d6dd5915"}
         for level, h in want.items():

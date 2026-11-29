@@ -278,7 +278,19 @@ static func kind_name(level: String, kind: String) -> String:
 	return str(KIND_NAMES.get(level, {}).get(kind, kind.capitalize()))
 
 
-static func list_size(span: String, cat: String) -> int:
+## Long-distance lists (50-59, 60+ yd): few kickers have many, so a short list.
+const LONG_CATS := ["made_50", "made_60"]
+## The short lists' size: long-distance lists everywhere, and a team's career
+## lists (a team has had only a few dozen kickers, and pro careers there count
+## only the years with that team).
+const SHORT_LIST := 10
+
+
+## How many entries a list keeps: 50 for career FGs made, 25 for the rest;
+## SHORT_LIST for long-distance lists and a team's career lists. key: the scope.
+static func list_size(span: String, cat: String, key := "") -> int:
+	if cat in LONG_CATS or (span == CAREER and key.begins_with("team:")):
+		return SHORT_LIST
 	return 50 if span == CAREER and cat == "fg_made" else 25
 
 
@@ -410,7 +422,7 @@ static func baseline(level: String, key: String) -> Dictionary:
 					continue
 				here.append(st)
 				var b: Array = st["b"]
-				_consider(level, SEASON, tops, cuts, p["name"], [st], int(st["att"]), int(st["made"]), int(st["xp"]),
+				_consider(level, key, SEASON, tops, cuts, p["name"], [st], int(st["att"]), int(st["made"]), int(st["xp"]),
 					b, int(st["long"]))
 				c[0] += int(st["att"])
 				c[1] += int(st["made"])
@@ -419,7 +431,7 @@ static func baseline(level: String, key: String) -> Dictionary:
 					c[3 + i] += int(b[i])
 				c[8] = maxi(c[8], int(st["long"]))
 			if not here.is_empty():
-				_consider(level, CAREER, tops, cuts, p["name"], here, c[0], c[1], c[2],
+				_consider(level, key, CAREER, tops, cuts, p["name"], here, c[0], c[1], c[2],
 					[c[3], c[4], c[5], c[6], c[7]], c[8])
 	var lists := {}
 	for span in SPANS:
@@ -429,7 +441,7 @@ static func baseline(level: String, key: String) -> Dictionary:
 	return lists
 
 
-static func _consider(level: String, span: String, tops: Dictionary, cuts: Dictionary, name: String,
+static func _consider(level: String, key: String, span: String, tops: Dictionary, cuts: Dictionary, name: String,
 		seasons: Array, att: int, made: int, xp: int, b: Array, long_yd: int) -> void:
 	var v := [float(made) / float(att) if att > 0 else 0.0, float(att), float(made), float(xp),
 		float(3 * made + xp), float(b[0]), float(b[1]), float(b[2]), float(b[3]), float(b[4]), float(long_yd)]
@@ -447,7 +459,7 @@ static func _consider(level: String, span: String, tops: Dictionary, cuts: Dicti
 		if e.is_empty():
 			e = _entry(name, seasons)
 		var top: Array = arr[i]
-		var n := list_size(span, CATS[i])
+		var n := list_size(span, CATS[i], key)
 		_offer(top, e, n, CATS[i])
 		if top.size() >= n:
 			cut[i] = value(top[top.size() - 1], CATS[i])
@@ -552,7 +564,7 @@ static func my_entries(c: CareerData, level: String, key: String, span: String, 
 static func ranked(level: String, key: String, span: String, cat: String, c: CareerData = null,
 		mine: Variant = null) -> Array:
 	var top: Array = (baseline(level, key)["%s|%s" % [span, cat]] as Array).duplicate()
-	var n := list_size(span, cat)
+	var n := list_size(span, cat, key)
 	for e in (mine if mine is Array else my_entries(c, level, key, span)):
 		if eligible(e, level, span, cat):
 			_offer(top, e, n, cat)
@@ -711,7 +723,7 @@ static func _event_for(c: CareerData, list: Array, i: int, level: String, key: S
 	if int(STATE_RANK[kind]) <= int(STATE_RANK.get(before, 0)):
 		return {}
 	c.records["best"][bkey] = kind
-	var size := list_size(span, cat)
+	var size := list_size(span, cat, key)
 	var scope := scope_name(level, key)
 	var what := "%s, %s" % [CAT_NAMES[cat], SPAN_NAMES[span].to_lower()]
 	var head: String = {"record": "NEW RECORD", "tie": "RECORD TIED", "entered": "Entered top %d" % size}[kind]
@@ -729,13 +741,14 @@ static func held(c: CareerData) -> Array:
 # --- record book versions -------------------------------------------------------------------
 
 ## data/records/record_book.json "version" (a book without one is version 1).
-## Version 2 regenerated the high school book (higher lists).
+## Version 2 regenerated the high school book (higher lists); version 3 cut
+## the long-distance lists and every team's career lists to top 10 (list_size).
 static func version() -> int:
 	return int(book().get("version", 1))
 
 
 ## The book version in which each level's lists last changed.
-const LEVEL_CHANGED := {LEVEL_HS: 2, LEVEL_COLLEGE: 1, LEVEL_PRO: 1}
+const LEVEL_CHANGED := {LEVEL_HS: 3, LEVEL_COLLEGE: 3, LEVEL_PRO: 3}
 
 
 ## When the record book changed since this career's records were checked

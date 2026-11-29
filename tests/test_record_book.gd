@@ -36,16 +36,32 @@ func test_list_sizes() -> void:
 		for span in R.SPANS:
 			for cat in R.CATS:
 				var list := R.ranked(ls[0], ls[1], span, cat)
-				check(list.size() <= R.list_size(span, cat), "%s %s %s %s too long" % [ls[0], ls[1], span, cat])
+				check(list.size() <= R.list_size(span, cat, ls[1]), "%s %s %s %s too long" % [ls[0], ls[1], span, cat])
 	eq(R.list_size(R.CAREER, "fg_made"), 50, "career FGs made: top 50")
 	eq(R.list_size(R.SEASON, "fg_made"), 25, "season FGs made: top 25")
 	eq(R.list_size(R.CAREER, "points"), 25, "everything else: top 25")
+	for span in R.SPANS:
+		eq(R.list_size(span, "made_50", "level"), 10, "50-59 yd: top 10 (%s)" % span)
+		eq(R.list_size(span, "made_60", "division:FBS"), 10, "60+ yd: top 10 (%s)" % span)
+		eq(R.list_size(span, "long", "level"), 25, "longest stays top 25 (%s)" % span)
+	eq(R.list_size(R.CAREER, "fg_made", "team:buffalo_bisons"), 10, "a team's career FGs made: top 10")
+	eq(R.list_size(R.CAREER, "points", "team:buffalo_bisons"), 10, "a team's career lists: top 10")
+	eq(R.list_size(R.SEASON, "fg_made", "team:buffalo_bisons"), 25, "a team's season lists stay top 25")
+	# Short lists hold at most 10, at every team and scope.
+	for lv in R.LEVELS:
+		for t in R.scopes(lv, "team").slice(0, 12):
+			for cat in R.CATS:
+				var n := R.ranked(lv, str(t["key"]), R.CAREER, cat).size()
+				check(n <= 10, "%s %s career %s: %d entries" % [lv, t["key"], cat, n])
+		for cat in R.LONG_CATS:
+			for span in R.SPANS:
+				check(R.ranked(lv, R.scopes(lv, R.KINDS[lv][0])[0]["key"], span, cat).size() <= 10, "%s %s %s" % [lv, span, cat])
 	# The big books are full.
 	for lv_key in [[R.LEVEL_PRO, "level"], [R.LEVEL_COLLEGE, "division:FBS"], [R.LEVEL_HS, "level"]]:
 		for span in R.SPANS:
 			for cat in ["fg_pct", "fg_att", "fg_made", "xp_made", "points", "made_20", "made_30", "made_40",
 					"made_50", "long"]:
-				eq(R.ranked(lv_key[0], lv_key[1], span, cat).size(), R.list_size(span, cat),
+				eq(R.ranked(lv_key[0], lv_key[1], span, cat).size(), R.list_size(span, cat, lv_key[1]),
 					"%s %s %s %s full" % [lv_key[0], lv_key[1], span, cat])
 
 
@@ -141,7 +157,7 @@ func test_real_life_scale() -> void:
 ## Record book version 2: high school lists worth chasing, from #1 down to the
 ## last entry (a good kicker's season, not a trivial number).
 func test_high_school_scale() -> void:
-	eq(R.version(), 2, "record book version 2")
+	eq(R.version(), 3, "record book version 3")
 	var at := func(span: String, cat: String, rank: int) -> float:
 		return float(R.ranked(R.LEVEL_HS, "level", span, cat)[rank - 1]["value"])
 	var v: float = at.call(R.SEASON, "fg_made", 1)
@@ -158,13 +174,15 @@ func test_high_school_scale() -> void:
 	var floor := {"fg_att": 18, "fg_made": 14, "xp_made": 45, "points": 85, "made_20": 5, "made_30": 6,
 		"made_40": 4, "made_50": 2, "long": 50}
 	for cat in floor:
-		v = at.call(R.SEASON, cat, 25)
-		check(v >= float(floor[cat]), "season %s #25 is %d (at least %d)" % [cat, v, floor[cat]])
+		var last := R.list_size(R.SEASON, cat, "level")
+		v = at.call(R.SEASON, cat, last)
+		check(v >= float(floor[cat]), "season %s #%d is %d (at least %d)" % [cat, last, v, floor[cat]])
 	var cfloor := {"fg_att": 45, "fg_made": 35, "xp_made": 130, "points": 230, "made_20": 10, "made_30": 14,
-		"made_40": 7, "made_50": 2, "long": 50}
+		"made_40": 7, "made_50": 3, "long": 50}
 	for cat in cfloor:
-		v = at.call(R.CAREER, cat, 25)
-		check(v >= float(cfloor[cat]), "career %s #25 is %d (at least %d)" % [cat, v, cfloor[cat]])
+		var last := mini(R.list_size(R.CAREER, cat, "level"), 25)
+		v = at.call(R.CAREER, cat, last)
+		check(v >= float(cfloor[cat]), "career %s #%d is %d (at least %d)" % [cat, last, v, cfloor[cat]])
 	v = at.call(R.SEASON, "fg_pct", 25)
 	check(v >= 0.85 and v < 1.0, "season FG%% #25 below a perfect season (%.3f)" % v)
 	eq(R.min_att(R.LEVEL_HS, R.SEASON), 12, "a season needs 12 attempts (10 games and the playoffs)")
@@ -395,21 +413,21 @@ func test_new_book_version_rechecks_old_records() -> void:
 	check(R.recheck(c), "re-checked")
 	eq(str(c.records["best"].get(hs_key + "|1", "")), "entered" if rank > 0 else "", "now: on the list, not #1")
 	check(not (hs_key in c.records["held"]), "no longer held")
-	check(pro_key in c.records["held"], "other levels untouched (held)")
-	eq(str(c.records["best"].get(pro_key + "|9", "")), "record", "other levels untouched (best)")
+	check(not (pro_key in c.records["held"]), "no pro seasons: nothing held there")
+	eq(str(c.records["best"].get(pro_key + "|9", "")), "", "nor a pro best")
 	eq((c.records["log"] as Array).size(), 1, "the log keeps what you saw")
-	eq(int(c.records["book"]), 2, "stamped with the new version")
+	eq(int(c.records["book"]), R.version(), "stamped with the new version")
 	check(not R.recheck(c), "only once")
 	# Old saves load: no records at all, or records without a version.
 	var old := c.to_dict()
 	old["records"].erase("book")
 	var m := CareerData.from_dict(CareerSave._migrate(old))
 	check(R.recheck(m), "a loaded old save is re-checked")
-	eq(int(m.records["book"]), 2, "and stamped")
+	eq(int(m.records["book"]), R.version(), "and stamped")
 	var none := _career(CareerData.STAGE_PRO, "buffalo_bisons", 10, 8, 5)
 	R.recheck(none)
-	eq(int(none.records["book"]), 2, "a career with no records just gets the stamp")
-	eq(int(CareerData.create("New", CareerTuning.get_default()).records["book"]), 2, "new careers start current")
+	eq(int(none.records["book"]), R.version(), "a career with no records just gets the stamp")
+	eq(int(CareerData.create("New", CareerTuning.get_default()).records["book"]), R.version(), "new careers start current")
 
 
 func test_recheck_keeps_a_season_in_progress() -> void:
@@ -424,3 +442,21 @@ func test_recheck_keeps_a_season_in_progress() -> void:
 	var again := R.check(c, false).filter(func(e: Dictionary) -> bool:
 		return e["scope"] == "team:hoboken_hs" and e["cat"] == "fg_made" and e["span"] == R.SEASON)
 	eq(again.size(), 0, "not announced twice")
+
+
+## Version 3: a team's career lists are top 10, so a team career "entered"
+## at #11-25 under version 2 is dropped by the re-check.
+func test_short_team_career_lists_recheck() -> void:
+	var key := "team:buffalo_bisons"
+	var base := R.ranked(R.LEVEL_PRO, key, R.CAREER, "points")
+	eq(base.size(), 10, "a team's career points: a full top 10")
+	# Just off the new list: one point under #10.
+	var pts := int(base[base.size() - 1]["value"]) - 1
+	var c := _career(CareerData.STAGE_PRO, "buffalo_bisons", 0, 0, pts)
+	c.stage = CareerData.STAGE_RETIRED
+	var lkey := "pro|%s|career|points" % key
+	var on := R.ranked(R.LEVEL_PRO, key, R.CAREER, "points", c).filter(func(e: Dictionary) -> bool: return e["mine"])
+	check(on.is_empty(), "%d points is off the top 10" % pts)
+	c.records = {"best": {lkey: "entered"}, "held": [], "log": [], "book": 2}
+	check(R.recheck(c), "re-checked for version 3")
+	eq(str(c.records["best"].get(lkey, "")), "", "the old 'entered' is gone")

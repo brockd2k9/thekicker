@@ -228,7 +228,10 @@ LEVELS = {"pro": Pro(), "college": College(), "high_school": HighSchool()}
 HS_V1 = HighSchoolV1()
 # The version 2 high school book has its own random stream (see generate()).
 HS_SEED = SEED + 2
-BOOK_VERSION = 2
+# 2: the high school book. 3: no data change; the game keeps top 10 on the
+# long-distance lists and a team's career lists (RecordBook.list_size), so
+# saved records are re-checked.
+BOOK_VERSION = 3
 
 
 # --- team strength ------------------------------------------------------------------------
