@@ -94,6 +94,7 @@ func test_choice_effects_first_then_the_kicks() -> void:
 		var m := _career()
 		var c := m.data
 		var energy := c.stat("energy")
+		c.flags["overall_recruit"] = [40, 45, 50, 55]  # Overall milestones already paid: only the challenge moves points
 		var rec := c.recruiting_score
 		c.pending_scenarios = ["hs_showcase", "hs_kicker_battle"]
 		c.phase = CareerManager.PHASE_SCENARIO

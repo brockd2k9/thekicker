@@ -2231,7 +2231,7 @@
 					"modifiers": [
 						"heavy_legs"
 					],
-					"recruiting": 10,
+					"recruiting": 40,
 					"skill_points": 2
 				},
 				{
@@ -2752,7 +2752,7 @@
 					"modifiers": [
 						"heavy_legs"
 					],
-					"recruiting": 20,
+					"recruiting": 50,
 					"skill_points": 2
 				},
 				{

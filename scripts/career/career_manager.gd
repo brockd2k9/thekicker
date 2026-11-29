@@ -128,9 +128,19 @@ func _records(final: bool) -> Array:
 	var pending: Array = (data.records.get("pending", []) as Array) + events
 	data.records["pending"] = pending.slice(maxi(pending.size() - 60, 0))  # the newest, until a screen shows them
 	records_set.emit(events)
+	var broken := 0
 	for e in events:
 		if str(e["kind"]) == "record":
+			broken += 1
 			_event({"event": "record", "level": e["level"], "scope": e["scope_kind"], "cat": e["cat"]})
+	# Each record you break is worth recruiting points (high school / junior college).
+	if broken > 0 and data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]:
+		var d := Progression.add_recruiting(data, broken * tuning.rec_record)
+		if not final and data.phase == PHASE_RESULTS:
+			data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + d, 0.01)
+			var parts: Array = data.last_week.get("recruiting_parts", [])
+			parts.append(["Records broken (%d)" % broken, broken * tuning.rec_record])
+			data.last_week["recruiting_parts"] = parts
 	return events
 
 
@@ -404,6 +414,7 @@ func choose(index: int) -> Dictionary:
 	if s.is_empty():
 		return {}
 	var out := ScenarioEngine.apply_choice(data, str(s["id"]), index, tuning)
+	Progression.overall_recruiting(data, tuning)
 	_sync_flags()
 	data.pending_scenarios.pop_front()
 	if out.get("challenge", false):
@@ -632,6 +643,20 @@ func _recruiting_week() -> void:
 	data.last_week["recruiting"] = snappedf(Progression.credit_recruiting(data, tuning), 0.01)
 
 
+## Recruiting points straight from the game you kicked in (Progression.game_recruiting):
+## added now and shown on the Results screen with the week's change.
+func _game_recruiting(kicks: Array, outcome: String) -> void:
+	if not (data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]):
+		return
+	var g := Progression.game_recruiting(data, tuning, kicks, outcome, is_postseason(),
+		bool(entry().get("final", false)))
+	if (g["parts"] as Array).is_empty():
+		return
+	var d := Progression.add_recruiting(data, float(g["total"]))
+	data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + d, 0.01)
+	data.last_week["recruiting_parts"] = g["parts"]
+
+
 func _tag_postseason() -> void:
 	if is_postseason():
 		data.last_week["postseason"] = str(entry().get("round_name", "Postseason"))
@@ -702,6 +727,14 @@ func finish_game(summary: Dictionary) -> void:
 		"outcome": outcome, "kicks": summary.get("kicks", []), "warmups": summary.get("warmups", []),
 		"line": line, "changes": applied, "trust": trust, "bench": bench_info, "ot": summary.get("ot", {})}
 	_recruiting_week()
+	if not sat:
+		_game_recruiting(summary.get("kicks", []), outcome)
+	var ov := Progression.overall_recruiting(data, tuning)
+	if ov > 0.0:
+		data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + ov, 0.01)
+		var parts: Array = data.last_week.get("recruiting_parts", [])
+		parts.append(["Overall milestone", ov])
+		data.last_week["recruiting_parts"] = parts
 	_tag_postseason()
 	data.game_checkpoint = {}
 	data.phase = PHASE_RESULTS
@@ -968,7 +1001,7 @@ func end_season() -> void:
 				+ Postseason.progress_bonus(data)
 			var rest := gain - float(data.flags.get("_recruit_credit", 0.0))
 			data.flags["_recruit_credit"] = 0.0
-			data.recruiting_score = clampf(data.recruiting_score + rest, 0.0, CareerData.RECRUITING_MAX)
+			data.recruiting_score = maxf(data.recruiting_score + rest, 0.0)
 			data.gpa = clampf(data.gpa + Progression.gpa_drift(data, tuning), 0.0, 4.0)
 			var upd := Progression.update_offers(data, rng)
 			for off in upd["new"]:

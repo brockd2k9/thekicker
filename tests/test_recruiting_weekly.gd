@@ -20,6 +20,7 @@ func test_points_move_after_a_game() -> void:
 	var c := m.data
 	c.set_stat("power", 80.0)
 	c.set_stat("accuracy", 80.0)
+	c.flags["overall_recruit"] = [40, 45, 50, 55]  # Overall milestones already paid: only the game moves points
 	while m.is_bye():
 		c.week += 1
 	c.phase = CareerManager.PHASE_GAME
@@ -55,7 +56,7 @@ func test_season_total_is_unchanged() -> void:
 	c.postseason = {"kind": "none", "status": "missed", "w": 0, "l": 0, "games": []}
 	m.end_season()
 	var upd: Dictionary = c.flags.get("recruiting_update", {})
-	eq(c.recruiting_score, clampf(300.0 + float(upd["gain"]), 0.0, CareerData.RECRUITING_MAX), "season total unchanged")
+	eq(c.recruiting_score, maxf(300.0 + float(upd["gain"]), 0.0), "season total unchanged")
 	eq(float(c.flags["_recruit_credit"]), 0.0, "credit reset for next season")
 
 
@@ -130,4 +131,126 @@ func test_old_save_recruiting_points_x10() -> void:
 	eq(float(d["history"][1]["draft"]), 14.0, "college history untouched")
 	var old := {"recruiting_score": 100.0}
 	CareerSave._migrate_recruiting_units(old)
-	eq(float(old["recruiting_score"]), CareerData.RECRUITING_MAX, "a full score stays full")
+	eq(float(old["recruiting_score"]), 1000.0, "x10, no cap")
+
+
+# --- recruiting per game ------------------------------------------------------------------
+
+func _k(kind: String, yards: int, made: bool, backup := false) -> Dictionary:
+	return {"kind": kind, "yards": yards, "made": made, "backup": backup, "label": ""}
+
+
+func test_game_points_by_kick() -> void:
+	var c := _hs().data
+	# 2 extra points (1 each), field goals of 25 / 35 / 45 / 55 / 61 (2, 3, 4, 5, 6), a perfect game, a win.
+	var g := Progression.game_recruiting(c, t, [_k("pat", 20, true), _k("pat", 20, true), _k("fg", 25, true),
+		_k("fg", 35, true), _k("fg", 45, true), _k("fg", 55, true), _k("fg", 61, true), _k("kickoff", 0, true),
+		_k("fg", 50, false, true)], "W", false, false)
+	eq(float(g["total"]), 2.0 + 20.0 + t.rec_perfect_game + t.rec_win, "made kicks + perfect + win (%s)" % [g["parts"]])
+	# A missed field goal and a missed extra point: -5 each, no perfect game, a loss.
+	g = Progression.game_recruiting(c, t, [_k("fg", 42, true), _k("fg", 38, false), _k("pat", 20, false)], "L",
+		false, false)
+	eq(float(g["total"]), 4.0 - 10.0, "misses cost 5 each, no win points")
+	eq(float(t.rec_miss), -5.0, "a miss is -5")
+	eq(float(t.rec_perfect_game), 5.0, "a perfect game is +5")
+
+
+func test_playoff_and_title_points() -> void:
+	var c := _hs().data
+	var none: Array = []
+	eq(float(Progression.game_recruiting(c, t, none, "W", false, false)["total"]), 3.0, "regular-season win 3")
+	eq(float(Progression.game_recruiting(c, t, none, "W", true, false)["total"]), 5.0, "playoff win 5")
+	eq(float(Progression.game_recruiting(c, t, none, "W", true, true)["total"]), 10.0, "championship 10")
+	eq(float(Progression.game_recruiting(c, t, none, "L", true, true)["total"]), 0.0, "a loss: nothing")
+	c.stage = CareerData.STAGE_COLLEGE
+	eq(float(Progression.game_recruiting(c, t, [_k("fg", 45, true)], "W", false, false)["total"]), 0.0,
+		"college: no recruiting")
+
+
+func test_game_points_added_after_a_game() -> void:
+	var m := _hs()
+	var c := m.data
+	while m.is_bye():
+		c.week += 1
+	c.phase = CareerManager.PHASE_GAME
+	var before := c.recruiting_score
+	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [_k("fg", 44, true), _k("pat", 20, true)]})
+	var parts: Array = c.last_week.get("recruiting_parts", [])
+	var game := 0.0
+	for p in parts:
+		game += float(p[1])
+	check(game >= 4.0 + 1.0 + 5.0 + 3.0, "kick, extra point, perfect game and win counted (%s)" % [parts])
+	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["recruiting"]), "Results shows the whole change")
+
+
+func test_game_winner_and_overtime_field_goals() -> void:
+	var c := _hs().data
+	var gw := _k("fg", 35, true)
+	gw["label"] = "GAME WINNER"
+	var ot := _k("fg", 35, true)
+	ot["ot"] = true
+	var both := _k("fg", 35, true)
+	both["ot"] = true
+	both["label"] = "GAME WINNER"
+	for k in [gw, ot, both]:
+		eq(float(Progression.game_recruiting(c, t, [k], "L", false, false)["total"]),
+			3.0 + t.rec_clutch_fg + t.rec_perfect_game, "35 yd + clutch +3 once + perfect (%s)" % [k])
+	eq(float(t.rec_clutch_fg), 3.0, "clutch field goal +3")
+	var missed := _k("fg", 35, false)
+	missed["label"] = "GAME WINNER"
+	eq(float(Progression.game_recruiting(c, t, [missed], "L", false, false)["total"]), -5.0, "a missed one: just the miss")
+
+
+func _set_overall(c: CareerData, target: int) -> void:
+	# Raise every attribute together until the shown Overall reaches target.
+	var guard := 0
+	while OverallRating.display(c, t) < target and guard < 200:
+		guard += 1
+		for k in OverallRating.weights(t):
+			c.set_stat(str(k), minf(c.stat(str(k)) + 1.0, 100.0))
+
+
+func test_overall_milestones_pay_once() -> void:
+	var c := _hs().data
+	c.stage = CareerData.STAGE_HIGH_SCHOOL
+	eq(t.rec_overall_milestones, {40: 25.0, 45: 25.0, 50: 50.0, 55: 50.0}, "milestones as asked")
+	var start := OverallRating.display(c, t)
+	check(start < 40, "a new player starts under 40 (%d)" % start)
+	eq(Progression.overall_recruiting(c, t), 0.0, "nothing below 40")
+	_set_overall(c, 40)
+	var before := c.recruiting_score
+	var got := Progression.overall_recruiting(c, t)
+	var want := 25.0 + (25.0 if OverallRating.display(c, t) >= 45 else 0.0)
+	eq(got, want, "reaching 40 pays 25 (Overall %d)" % OverallRating.display(c, t))
+	eq(c.recruiting_score - before, got, "added to recruiting")
+	check(str(c.flags.get("overall_recruit_note", "")).contains("Overall 40"), "Hub note")
+	eq(Progression.overall_recruiting(c, t), 0.0, "paid once")
+	_set_overall(c, 55)
+	# The high school Overall stays under its ceiling (overall_ceiling_high_school 55), so the top
+	# shown value is 54: 45 and 50 pay now, 55 can't be reached in high school.
+	check(OverallRating.display(c, t) < int(t.overall_ceiling_high_school), "high school tops out under the ceiling")
+	got = Progression.overall_recruiting(c, t)
+	eq(got, 75.0 - (want - 25.0), "a jump pays every milestone passed (45 and 50)")
+	eq(Progression.overall_recruiting(c, t), 0.0, "all reachable ones paid")
+
+
+func test_overall_milestones_high_school_only() -> void:
+	var c := _hs().data
+	c.stage = CareerData.STAGE_JUCO
+	_set_overall(c, 55)
+	eq(Progression.overall_recruiting(c, t), 0.0, "junior college: none")
+
+
+func test_overall_milestone_in_a_game_shows_on_results() -> void:
+	var m := _hs()
+	var c := m.data
+	c.stage = CareerData.STAGE_HIGH_SCHOOL
+	_set_overall(c, 40)
+	while m.is_bye():
+		c.week += 1
+	c.phase = CareerManager.PHASE_GAME
+	var before := c.recruiting_score
+	m.finish_game({"outcome": "L", "us": 7, "them": 10, "kicks": [_k("pat", 20, true)]})
+	var parts: Array = c.last_week.get("recruiting_parts", [])
+	check(parts.any(func(p: Array) -> bool: return str(p[0]) == "Overall milestone"), "milestone in the breakdown (%s)" % [parts])
+	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["recruiting"]), "Results shows the whole change")

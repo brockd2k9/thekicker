@@ -131,7 +131,7 @@ static func game_day() -> Dictionary:
 	return file("game_day.json")
 
 
-## Recruiting points run 0-1000 (CareerData.RECRUITING_MAX). A scenario file
+## Recruiting points are on the x10 scale (0 and up, no cap). A scenario file
 ## marked "recruiting_units": 1000 is written at that scale; a file without the
 ## marker is at the old 0-100 scale, so every numeric "recruiting" value in it
 ## (choice changes, kick-challenge blocks, requires min / max, passives) is
@@ -440,6 +440,7 @@ static func validate() -> PackedStringArray:
 
 ## Flags the game itself sets (CareerManager), not scenario choices.
 const ENGINE_FLAGS := ["walk_on", "juco", "failed_tryouts", "fa_attempts", "recruiting_update",
+	"overall_recruit", "overall_recruit_note",
 	"traits_reported", "kicking_slump", "kick_slumps", "coach_lost_faith", "coach_stopped_asking", "benched", "benched_for_tyler",
 	"won_job_back", "lost_audition", "contract_year", "re_signed", "released", "signed_new_club", "pro_clubs",
 	"was_dismissed", "reputation_week", "reputation_text",

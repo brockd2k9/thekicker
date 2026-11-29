@@ -345,8 +345,7 @@ static func apply_effects(c: CareerData, ch: Dictionary, tuning: CareerTuning, r
 	if progress_tally is Dictionary:
 		for k in progress:
 			progress_tally[k] = float(progress_tally.get(k, 0.0)) + float(progress[k])
-	c.recruiting_score = clampf(c.recruiting_score + float(progress.get("recruiting", 0.0)), 0.0,
-		CareerData.RECRUITING_MAX)
+	c.recruiting_score = maxf(c.recruiting_score + float(progress.get("recruiting", 0.0)), 0.0)
 	c.draft_score = clampf(c.draft_score + float(progress.get("draft", 0.0)), 0.0, 100.0)
 	c.retention_bonus += float(progress.get("retention", 0.0))
 	c.gpa = clampf(c.gpa + float(progress.get("grades", 0.0)), 0.0, 4.0)

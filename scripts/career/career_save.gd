@@ -178,7 +178,7 @@ static func _migrate(d: Dictionary) -> Dictionary:
 				if h is Dictionary and str(h.get("team_id", "")) == "":
 					h["team_id"] = RecordBook.team_id_by_name(str(h.get("team", "")))
 		v = 12
-	# Version 12 -> 13: recruiting points 0-100 -> 0-1000 (CareerData.RECRUITING_MAX).
+	# Version 12 -> 13: recruiting points 0-100 -> x10 (CareerData.RECRUITING_SCALE).
 	if v < 13:
 		_migrate_recruiting_units(d)
 		v = 13
@@ -193,7 +193,7 @@ static func _migrate(d: Dictionary) -> Dictionary:
 ## college bench's lost points and those seasons' history entries.
 static func _migrate_recruiting_units(d: Dictionary) -> void:
 	var k := CareerData.RECRUITING_SCALE
-	d["recruiting_score"] = minf(float(d.get("recruiting_score", 0.0)) * k, CareerData.RECRUITING_MAX)
+	d["recruiting_score"] = float(d.get("recruiting_score", 0.0)) * k
 	var hs := [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]
 	var flags: Variant = d.get("flags", {})
 	if flags is Dictionary:

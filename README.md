@@ -652,8 +652,8 @@ every four-year college (FBS / FCS / D2 tabs, `CareerRecords.all_schools`), most
 (`recruiting_gain` without the coach's recommendation) times the share of the regular season played,
 so a bad game can lower them; the season end adds the rest (coach, followers, postseason), and the
 season total is what it was before. The Results screen shows each game's change.
-**Recruiting points run 0-1000** (`CareerData.RECRUITING_MAX`; 150 = one star, 750 = five stars;
-college tiers start offering at Small 420, Mid 580, Top 780 in `progression.json`). Draft points and
+**Recruiting points: 0 and up, no cap** (the x10 scale; 150 = one star, 750 = five stars;
+college tiers start offering at Small 755, Mid 980, Top 1260 in `progression.json`). Draft points and
 pro standing stay 0-100. A scenario file marked `"recruiting_units": 1000` is read as written; an
 unmarked file is at the old 0-100 scale and its recruiting values are multiplied by 10 on load
 (`CareerContent.to_recruiting_units`). Engine amounts shared by every stage (a benched week, a stretch

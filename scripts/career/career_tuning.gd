@@ -432,7 +432,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var college_min_gpa: float = 2.0
 
 @export_group("Recruiting")
-## Recruiting points (0-1000, CareerData.RECRUITING_MAX) gained at the end of each high school season:
+## Recruiting points (0 and up, no cap) gained at the end of each high school season:
 ## season_weight * (base + fg_pct * (FG% - 65) + long * yards past 35 +
 ## record * (wins - losses) + leg * ((Power + Accuracy) / 2 - 50)),
 ## plus scenario choices ("recruiting" in the data) and trait bonuses.
@@ -449,6 +449,29 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var recruiting_range_from: float = 41.0
 ## A junior college season counts this much (then offers come again).
 @export var juco_recruiting_weight: float = 1.4
+
+@export_group("Recruiting per game")
+## Recruiting points straight from each high school / junior college game you
+## kick in (Progression.game_recruiting), on top of the season formula: every
+## made extra point, every made field goal by distance (rec_fg_by_band:
+## 20-29, 30-39, 40-49, 50-59, 60+), every miss (field goal or extra point), a
+## perfect game (every field goal and extra point made, at least one), a
+## regular-season win, a playoff win, the championship game won (instead of
+## the playoff win) and each school record you break. A made game-winning or
+## overtime field goal adds rec_clutch_fg once (not twice for an overtime
+## game winner).
+@export var rec_xp: float = 1.0
+@export var rec_fg_by_band: PackedFloat32Array = PackedFloat32Array([2.0, 3.0, 4.0, 5.0, 6.0])
+@export var rec_miss: float = -5.0
+@export var rec_perfect_game: float = 5.0
+@export var rec_win: float = 3.0
+@export var rec_playoff_win: float = 5.0
+@export var rec_title_win: float = 10.0
+@export var rec_record: float = 3.0
+@export var rec_clutch_fg: float = 3.0
+## High school only: recruiting points the first time your shown Overall
+## reaches each value (Progression.overall_recruiting), once per career.
+@export var rec_overall_milestones: Dictionary = {40: 25.0, 45: 25.0, 50: 50.0, 55: 50.0}
 
 @export_group("Draft")
 ## Draft score (0-100) gained each college season, times the school's exposure:

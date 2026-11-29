@@ -178,6 +178,8 @@ func resolve_call(result: Dictionary) -> void:
 		"left": float(call.get("left", 0.0)), "ot": in_overtime()}
 	if backup or (kind == "fg" and backup_fg):
 		entry["backup"] = true
+	if in_overtime():
+		entry["ot"] = true  # an overtime kick (Progression.game_recruiting)
 	if call.has("ask"):
 		# You said you were good: the answer rides on the kick (KickTrust).
 		var a: Dictionary = (call["ask"] as Dictionary).duplicate()

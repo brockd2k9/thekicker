@@ -85,8 +85,97 @@ static func credit_recruiting(c: CareerData, t: CareerTuning) -> float:
 	var target := recruiting_so_far(c, t)
 	var d := target - float(c.flags.get("_recruit_credit", 0.0))
 	var before := c.recruiting_score
-	c.recruiting_score = clampf(c.recruiting_score + d, 0.0, CareerData.RECRUITING_MAX)
+	c.recruiting_score = maxf(c.recruiting_score + d, 0.0)
 	c.flags["_recruit_credit"] = target
+	return c.recruiting_score - before
+
+
+## Recruiting points from one high school / junior college game you kicked in:
+## {"total": points, "parts": [[label, points], ...]} (CareerTuning
+## "Recruiting per game"). Your kicks only (not the backup's); kickoffs don't
+## count. postseason / final: a playoff game / the championship game.
+static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcome: String,
+		postseason: bool, final: bool) -> Dictionary:
+	var out := {"total": 0.0, "parts": []}
+	if not (c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]):
+		return out
+	var xp := 0
+	var fg := 0.0
+	var fg_n := 0
+	var miss := 0
+	var clutch := 0
+	for k in kicks:
+		var kind := str(k.get("kind", ""))
+		if k.get("backup", false) or not (kind in ["fg", "pat"]):
+			continue
+		if not k.get("made", false):
+			miss += 1
+		elif kind == "pat":
+			xp += 1
+		else:
+			fg_n += 1
+			var band := clampi(int(k.get("yards", 0)) / 10 - 2, 0, t.rec_fg_by_band.size() - 1)
+			fg += float(t.rec_fg_by_band[band])
+			if "GAME WINNER" in str(k.get("label", "")) or k.get("ot", false):
+				clutch += 1
+	var parts: Array = []
+	if xp > 0:
+		parts.append(["Extra points (%d)" % xp, xp * t.rec_xp])
+	if fg_n > 0:
+		parts.append(["Field goals (%d)" % fg_n, fg])
+	if clutch > 0:
+		parts.append(["Game-winning / overtime field goals (%d)" % clutch, clutch * t.rec_clutch_fg])
+	if miss > 0:
+		parts.append(["Misses (%d)" % miss, miss * t.rec_miss])
+	if miss == 0 and xp + fg_n > 0:
+		parts.append(["Perfect game", t.rec_perfect_game])
+	if outcome == "W":
+		if final:
+			parts.append(["Championship", t.rec_title_win])
+		elif postseason:
+			parts.append(["Playoff win", t.rec_playoff_win])
+		else:
+			parts.append(["Win", t.rec_win])
+	var total := 0.0
+	for p in parts:
+		total += float(p[1])
+	out["total"] = total
+	out["parts"] = parts
+	return out
+
+
+## High school: recruiting points the first time the shown Overall reaches each
+## rec_overall_milestones value (once per career; flags "overall_recruit").
+## Several at once if a jump passes more than one. Adds them and returns the
+## total; the Hub shows flags "overall_recruit_note" once.
+static func overall_recruiting(c: CareerData, t: CareerTuning) -> float:
+	if c.stage != CareerData.STAGE_HIGH_SCHOOL or t.rec_overall_milestones.is_empty():
+		return 0.0
+	var done: Array = c.flags.get("overall_recruit", [])
+	var shown := OverallRating.display(c, t)
+	var keys := t.rec_overall_milestones.keys()
+	keys.sort()
+	var total := 0.0
+	var notes := PackedStringArray()
+	for k in keys:
+		if shown >= int(k) and not (int(k) in done):
+			done.append(int(k))
+			var pts := float(t.rec_overall_milestones[k])
+			total += pts
+			notes.append("Overall %d: +%d recruiting points" % [int(k), roundi(pts)])
+	if notes.is_empty():
+		return 0.0
+	c.flags["overall_recruit"] = done
+	add_recruiting(c, total)
+	var old := str(c.flags.get("overall_recruit_note", ""))
+	c.flags["overall_recruit_note"] = (old + "  " if old != "" else "") + ".  ".join(notes) + "."
+	return total
+
+
+## Adds recruiting points (never below 0; no upper limit). Returns the change.
+static func add_recruiting(c: CareerData, v: float) -> float:
+	var before := c.recruiting_score
+	c.recruiting_score = maxf(c.recruiting_score + v, 0.0)
 	return c.recruiting_score - before
 
 

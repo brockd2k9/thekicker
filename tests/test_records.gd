@@ -67,6 +67,7 @@ func test_played_career_levels_add_up_to_career_totals() -> void:
 	sim._kt = load("res://tuning/kick_tuning.tres")
 	sim._rng.seed = 3
 	var c := CareerData.create("Records Test", CareerTuning.get_default())
+	c.created = 1700000000  # the creation time seeds the league: fixed, so this career plays the same every run
 	c.team = Progression.team_from(TeamDatabase.high_schools()[0], CareerData.STAGE_HIGH_SCHOOL)
 	var m := CareerManager.new(c)
 	m.rng.seed = 9
@@ -95,7 +96,7 @@ func test_played_career_levels_add_up_to_career_totals() -> void:
 					m.take_tryout()
 			"contract": m.contract_continue()
 			_: break
-	check(c.history.size() >= 5, "played past high school (%d seasons)" % c.history.size())
+	check(c.history.size() >= 5, "played past high school (%d seasons; ended at %s / %s, offers %s, score %.0f)" % [c.history.size(), c.stage, c.phase, c.offers, c.recruiting_score])
 	var all_rows: Array = []
 	for lv in CareerRecords.LEVELS:
 		all_rows.append_array(CareerRecords.seasons(c, lv))
