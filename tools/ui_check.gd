@@ -701,7 +701,7 @@ func _coach_ask_shot() -> void:
 		"elapsed": 2796.0, "label": "Q4 1:24 - DOWN 2 - GAME WINNER", "pressure": 1.0, "ask": a})
 	await _wait(0.5)
 	await _capture("coach_ask")
-	var modal := scr._root.get_node_or_null("Modal")
+	var modal: Node = scr._root.get_node_or_null("Modal")
 	if modal != null:
 		modal.queue_free()
 	await _wait(0.1)
