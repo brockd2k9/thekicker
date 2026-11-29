@@ -821,8 +821,9 @@ pressure, and an overtime game winner counts like any game winner. Details: `PLA
 **Low Energy:** tired (Energy under 40) also raises injury chance; ending a week exhausted (under
 20) brings a further temporary penalty and a "Running on empty" warning, and a second exhausted
 week in a row costs a point of Power and Toughness (at most 3 a season, bought back with skill
-points). Each week you pick Light, Normal or Hard practice on the Hub; three well-rested weeks in a
-row pay a "Good habits" skill point. Details: `PLAYTEST.md`, "Low Energy".
+points). Practice intensity (Light / Normal / Hard) is still in the rules but has no picker on
+the Hub, so a career stays on its saved intensity (Normal for new ones); three well-rested weeks
+in a row pay a "Good habits" skill point. Details: `PLAYTEST.md`, "Low Energy".
 
 **Retirement epilogue and Hall of Fame:** after the last snap, the closing scenes (scenarios with
 `when: ["epilogue"]`), then a Hall of Fame vote for pro careers (longevity, accuracy, volume,

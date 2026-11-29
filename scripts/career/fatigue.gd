@@ -67,7 +67,7 @@ static func end_week(c: CareerData, t: CareerTuning) -> Dictionary:
 	if energy < t.exhausted_energy:
 		f["exhausted_weeks"] = int(f.get("exhausted_weeks", 0)) + 1
 		if int(f["exhausted_weeks"]) == 1:
-			_notice(c, "RUNNING ON EMPTY: you ended the week exhausted. Rest this week (light practice, rest " +
+			_notice(c, "RUNNING ON EMPTY: you ended the week exhausted. Rest this week (pick the rest " +
 				"choices): one more exhausted week costs attribute points.")
 		elif int(f.get("loss_season_n", 0)) < t.fatigue_loss_season_cap:
 			f["loss_season_n"] = int(f.get("loss_season_n", 0)) + 1

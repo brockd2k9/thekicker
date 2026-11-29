@@ -570,7 +570,7 @@ func _overtime_shots() -> void:
 	c.phase = keep["phase"]
 
 
-## Fatigue: the Hub with Running on empty and the practice selector (Hard),
+## Fatigue: the Hub with Running on empty (Hard practice),
 ## the Outlook banner, Skills with points lost to exhaustion.
 func _fatigue_shots() -> void:
 	if not (_want("hub_fatigue") or _want("outlook_fatigue") or _want("skills_fatigue")):
