@@ -9,8 +9,11 @@ extends RefCounted
 ##   {"type": "call", "kind": "fg"/"pat"/"kickoff"/"onside", "yards",
 ##    "pressure", "label", "wind", "gust", "elapsed"}  coach sends you in
 ##   {"type": "end"}
+## A field goal "call" may carry "ask" (CoachAsk: the coach asks if you're
+## good from there; career games pass "ask_max_range" in params).
 ## After a "call" the screen MUST report the kick with resolve_call() before
-## asking for more; the score, pressure and the rest of the game react to it.
+## asking for more (or, for an ask the player turned down, decline_call());
+## the score, pressure and the rest of the game react to it.
 ## After a "warmup" it reports set_warmup("pure"/"loose"/"skipped").
 ## Same seed = same game script up to the first different kick result, so a
 ## quit-and-restart replays the same opponent flow.
@@ -46,6 +49,10 @@ var backup_name: String = "The backup"
 var backup_make: float = 0.7
 ## "pure" / "loose" / "skipped", one per warmup offer.
 var warmups: Array = []
+## Coach asks you turned down (CoachAsk.make records, said "no", plus "at":
+## how many kicks came before it, so KickTrust keeps the order). Asks you
+## said yes to are on the kick itself (kicks entry "ask").
+var asks: Array = []
 ## Overtime (a tie after four quarters; rules by stage, params "ot"):
 ## {rule: hs/college/pro, round, order: [first, second], idx (possessions
 ## this round), start_us, start_them (scores at the round's start), clock
@@ -69,6 +76,12 @@ var _opp_td_bonus: float = 0.0
 var _their_next_start: int = 0
 var _names: Array = []
 var _p: Dictionary = {}
+## Coach asks (CoachAsk): today's field goal range (<= 0: off), the coach's
+## trust before the game, and our drive count (never twice in one drive).
+var _ask_max_range: float = -1.0
+var _ask_trust: float = 50.0
+var _our_drives: int = 0
+var _asked_on_drive: int = -1
 
 const HALFTIME := "_half"
 
@@ -88,6 +101,9 @@ func setup(c: CareerData, week_entry: Dictionary, tuning: CareerTuning, seed: in
 	them = week_entry.get("opponent", {})
 	home = bool(week_entry.get("home", true))
 	_max_fg_yards = max_fg_yards
+	if tuning.ask_enabled and _p.has("ask_max_range"):
+		_ask_max_range = float(_p["ask_max_range"])
+		_ask_trust = float(_p.get("ask_trust", Relationships.NEUTRAL))
 	_fg_chance_mult = tuning.doubt_fg_chance_mult if not c.coach_doubt.is_empty() else 1.0
 	var weather: Dictionary = week_entry.get("weather", {})
 	_wind_base = float(weather.get("wind", 0.0))
@@ -162,6 +178,12 @@ func resolve_call(result: Dictionary) -> void:
 		"left": float(call.get("left", 0.0))}
 	if backup or (kind == "fg" and backup_fg):
 		entry["backup"] = true
+	if call.has("ask"):
+		# You said you were good: the answer rides on the kick (KickTrust).
+		var a: Dictionary = (call["ask"] as Dictionary).duplicate()
+		a["said"] = "yes"
+		a["slump"] = bool(result.get("slump", false))
+		entry["ask"] = a
 	match kind:
 		"fg", "pat":
 			var made := bool(result.get("made", false))
@@ -199,6 +221,48 @@ func resolve_call(result: Dictionary) -> void:
 	kicks.append(entry)
 
 
+## The player turned down the coach's ask ("Not feeling it, coach"): no kick.
+## The offense keeps the ball: a punt, or (4th quarter, final
+## ask_clock_window_sec, behind) going for it. STUB: the sim had no 4th-down
+## logic; the go-for-it odds are CareerTuning ask_go_convert_chance /
+## ask_go_td_chance. Returns the ask record (said "no", "play": punt / go).
+func decline_call() -> Dictionary:
+	var call := _waiting
+	if call.is_empty() or not call.has("ask"):
+		return {}
+	_waiting = {}
+	var a: Dictionary = (call["ask"] as Dictionary).duplicate()
+	var q := int(call.get("q", quarter()))
+	var left_q := _quarter_sec() * q - float(call.get("elapsed", elapsed))
+	a["said"] = "no"
+	a["at"] = kicks.size()
+	a["q"] = q
+	a["us"] = score_us
+	a["them"] = score_them
+	var play := "punt" if in_overtime() else CoachAsk.decline_play(q, left_q, score_us, score_them, _t)
+	a["play"] = play
+	var yards := int(a.get("yards", 0))
+	if play == "punt":
+		_line("ask_decline_punt", {"yards": yards})
+	else:
+		_line("ask_go_for_it", {"yards": yards})
+		if _rng.randf() < _t.ask_go_convert_chance:
+			_line("ask_go_converted")
+			if _rng.randf() < _t.ask_go_td_chance:
+				score_us += 6
+				_line("td_us", {"yards": _rng.randi_range(1, maxi(yards - 17, 1))})
+				_push_call("pat")
+				a["play"] = "go_td"
+			else:
+				_line("ask_go_stall")
+				a["play"] = "go_stall"
+		else:
+			_line("ask_go_failed")
+			a["play"] = "go_failed"
+	asks.append(a)
+	return a
+
+
 ## The player's answer to a "warmup" event.
 func set_warmup(result: String) -> void:
 	warmups.append(result)
@@ -218,7 +282,7 @@ func outcome() -> String:
 
 func summary() -> Dictionary:
 	var out := {"us": score_us, "them": score_them, "outcome": outcome(),
-		"kicks": kicks.duplicate(true), "warmups": warmups.duplicate()}
+		"kicks": kicks.duplicate(true), "warmups": warmups.duplicate(), "asks": asks.duplicate(true)}
 	if in_overtime():
 		out["ot"] = {"rule": str(ot["rule"]), "rounds": int(ot.get("round", 1)),
 			"two_point": bool(ot.get("two_point", false))}
@@ -281,6 +345,7 @@ func _our_drive(start: float, dur: float) -> void:
 	var fg := clampf(_t.base_fg_chance + adv * 0.3, 0.05, 0.5) * _fg_chance_mult
 	var roll := _rng.randf()
 	var spot := _rng.randi_range(15, 40)
+	_our_drives += 1
 	elapsed = start
 	_line("drive_start_us", {"spot": spot})
 	elapsed = start + dur * 0.3
@@ -307,7 +372,9 @@ func _our_drive(start: float, dur: float) -> void:
 			var r := int(_p.get("call_random_yd", 0))
 			if r > 0:
 				limit = mini(limit + _rng.randi_range(-r, r), int(_p.get("call_cap_yd", limit + r)))
-			if yards > limit:
+			if _maybe_ask(yards):
+				pass  # the coach asks you first (CoachAsk)
+			elif yards > limit:
 				_line("coach_no_trust", {"yards": yards})
 			else:
 				_push_call("fg", yards)
@@ -352,6 +419,37 @@ func _their_drive(start: float, dur: float) -> void:
 		_line("turnover_them", {"player": _name()})
 	else:
 		_line("punt_them")
+
+
+## Coach asks (CoachAsk): is this kick in a band he might ask about? "" = no
+## (off, the backup kicks, or the kick is short of / too far past your range).
+func _ask_band(yards: int) -> String:
+	if _ask_max_range <= 0.0 or backup_fg or backup:
+		return ""
+	return CoachAsk.band(yards, _ask_max_range, _clock_rule(), _t)
+
+
+## The clock rule: final ask_clock_window_sec of the 2nd / 4th quarter (not overtime).
+func _clock_rule() -> bool:
+	var q := quarter()
+	return not in_overtime() and CoachAsk.clock_rule(q, _quarter_sec() * q - elapsed, _t)
+
+
+## Maybe ask instead of calling the kick: rolls the chance (only for kicks in
+## a band, so other games keep their script), at most once per drive. True =
+## the ask is queued (a "call" with "ask"); false = the normal rules apply.
+func _maybe_ask(yards: int, over: Dictionary = {}) -> bool:
+	var b := _ask_band(yards)
+	if b == "" or _asked_on_drive == _our_drives:
+		return false
+	var p := CoachAsk.chance(yards, _ask_max_range, b, _ask_trust, _t)
+	if _rng.randf() >= p:
+		return false
+	_asked_on_drive = _our_drives
+	_push_call("fg", yards, over)
+	var e: Dictionary = _queue.back()
+	e["ask"] = CoachAsk.make(yards, _ask_max_range, b, _clock_rule(), p, _ask_trust)
+	return true
 
 
 func _fg_distance() -> int:
@@ -624,19 +722,23 @@ func _ot_pro_step() -> void:
 	if roll < td + fg:
 		var behind := (score_them - score_us) if team == "us" else (score_us - score_them)
 		if team == "us":
+			_our_drives += 1
 			var yards := _fg_distance()
 			var limit := _max_fg_yards
 			var r := int(_p.get("call_random_yd", 0))
 			if r > 0:
 				limit = mini(limit + _rng.randi_range(-r, r), int(_p.get("call_cap_yd", limit + r)))
-			if yards > limit:
-				_line("coach_no_trust", {"yards": yards})
-				return
 			# Wins if it puts us ahead and the other team has had (or can't get) the ball.
 			var wins := behind == 0 and n >= 1
 			var ties := behind == 3
 			var label := "%s - %s" % [clock_text(), "GAME WINNER" if wins else ("TO TIE" if ties else "FIELD GOAL")]
-			_push_call("fg", yards, {"pressure": _t.game_winner_pressure if wins else _t.ot_pressure, "label": label})
+			var over := {"pressure": _t.game_winner_pressure if wins else _t.ot_pressure, "label": label}
+			if _maybe_ask(yards, over):
+				return  # the coach asks you first (CoachAsk)
+			if yards > limit:
+				_line("coach_no_trust", {"yards": yards})
+				return
+			_push_call("fg", yards, over)
 		else:
 			if _rng.randf() < _t.opponent_fg_chance:
 				score_them += 3

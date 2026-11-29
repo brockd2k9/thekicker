@@ -405,7 +405,7 @@ static func validate() -> PackedStringArray:
 
 ## Flags the game itself sets (CareerManager), not scenario choices.
 const ENGINE_FLAGS := ["walk_on", "juco", "failed_tryouts", "fa_attempts", "recruiting_update",
-	"traits_reported", "kicking_slump", "kick_slumps", "coach_lost_faith", "benched", "benched_for_tyler",
+	"traits_reported", "kicking_slump", "kick_slumps", "coach_lost_faith", "coach_stopped_asking", "benched", "benched_for_tyler",
 	"won_job_back", "lost_audition", "contract_year", "re_signed", "released", "signed_new_club", "pro_clubs",
 	"was_dismissed", "reputation_week", "reputation_text",
 	# Postseason (Postseason): reset each season.

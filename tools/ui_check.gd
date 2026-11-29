@@ -26,7 +26,7 @@ const SKILLS := preload("res://scripts/ui/screens/career_skills.gd")
 const MIN_TAP := UiTokens.TAP_MIN
 ## Every screen this tool knows, in the order it captures them.
 const ALL := ["main", "career_menu", "tutorial", "new", "new_web", "name_chooser", "hub", "scenario_beats", "scenario",
-	"scenario_result", "scenario_major", "scenario_toast", "hub_choices", "outlook", "game", "warmup", "warmup_result", "kickoff", "kickoff_result", "onside",
+	"scenario_result", "scenario_major", "scenario_toast", "hub_choices", "outlook", "game", "coach_ask", "warmup", "warmup_result", "kickoff", "kickoff_result", "onside",
 	"kick_fg", "kick_fg_result", "game_field", "game_field_kick",
 	"hud", "hud_result", "results", "stats", "achievements", "settings", "career_stats", "people", "debug",
 	"challenge", "season", "recruiting", "recruiting_board", "recruiting_board_senior", "college_choice", "hub_college", "draft",
@@ -160,6 +160,7 @@ func _capture_all() -> void:
 	await _trust_feed_shot()
 	await _warmup_shots()
 	await _kickoff_shots()
+	await _coach_ask_shot()
 	await _fg_kick_shots()
 	await _field_shots()
 	await _hud_shots()
@@ -683,6 +684,27 @@ func _warmup_shots() -> void:
 		await _wait(0.2)
 		t += 0.2
 	scr._busy = true
+
+
+## The coach's "are you good to kick?" dialogue (CoachAsk), late and past range.
+func _coach_ask_shot() -> void:
+	if not _want("coach_ask"):
+		return
+	await _open(Screens.CAREER_GAME, 1.0)
+	var scr := get_tree().current_scene
+	if scr == null or not scr.has_method("_coach_ask"):
+		_problems.append("[%s] coach_ask: career game screen not open" % _tag)
+		return
+	scr._busy = true
+	var a := CoachAsk.make(54, 51.0, CoachAsk.OUTSIDE, true, 0.85, 55.0)
+	scr._coach_ask({"type": "call", "kind": "fg", "yards": 54, "us": 17, "them": 19, "q": 4, "left": 84.0,
+		"elapsed": 2796.0, "label": "Q4 1:24 - DOWN 2 - GAME WINNER", "pressure": 1.0, "ask": a})
+	await _wait(0.5)
+	await _capture("coach_ask")
+	var modal := scr._root.get_node_or_null("Modal")
+	if modal != null:
+		modal.queue_free()
+	await _wait(0.1)
 
 
 ## The 3D kickoff and onside kick, launched from the career game screen.

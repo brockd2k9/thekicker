@@ -16,6 +16,11 @@ extends RefCounted
 ## happens; finish_game() runs apply_game() on the same kicks, so the save gets
 ## exactly what was shown (and a quit-and-replay can't count kicks twice).
 ## Backup kicks (you sat out) don't count.
+##
+## Coach asks (CoachAsk): a kick you said yes to carries "ask"; it adds
+## CoachAsk.yes_delta to the coach (a miss much more than a make, not scaled
+## by season length or softened: it was your call). Asks you turned down
+## (GameSim.asks) go through step_decline() in the order they happened.
 
 
 ## A working copy of what the kicks change, from the career as it is now.
@@ -36,6 +41,7 @@ static func step(v: Dictionary, k: Dictionary, range: float, t: CareerTuning) ->
 	var out := {"coach": 0.0, "team": 0.0, "reason": "", "slump": false}
 	if not (kind in ["fg", "pat"]) or k.get("backup", false):
 		return out
+	var was_doubt := bool(v.get("doubt", false))
 	var made: bool = k.get("made", false)
 	var sit := situation(k, t)
 	var yd := int(k.get("yards", 0))
@@ -71,6 +77,14 @@ static func step(v: Dictionary, k: Dictionary, range: float, t: CareerTuning) ->
 	coach *= sc
 	team *= sc
 	out["reason"] = reason(k, made, sit, easy, edge)
+	# You told the coach you were good (CoachAsk): on top, one event, unscaled.
+	# "Already in a slump": coach doubt before this kick, or a nerves slump.
+	var ask: Dictionary = k["ask"] if kind == "fg" and k.get("ask") is Dictionary else {}
+	var ask_d := 0.0
+	if str(ask.get("said", "")) == "yes":
+		ask_d = CoachAsk.yes_delta(ask, made, was_doubt or bool(ask.get("slump", false)), t)
+		coach += ask_d
+		out["reason"] = CoachAsk.reason(ask, made)
 	if kind == "fg":
 		var recent: Array = v["recent"]
 		recent.append(made)
@@ -88,8 +102,11 @@ static func step(v: Dictionary, k: Dictionary, range: float, t: CareerTuning) ->
 			out["doubt_cleared"] = true
 	if not v["has_coach"]:
 		coach = 0.0
+		ask_d = 0.0
 	if not v["has_team"]:
 		team = 0.0
+	if not ask.is_empty():
+		out["ask_delta"] = ask_d
 	# Changes are what actually moves (values stay 0..100).
 	var c0 := float(v["coach"])
 	var t0 := float(v["team"])
@@ -98,6 +115,37 @@ static func step(v: Dictionary, k: Dictionary, range: float, t: CareerTuning) ->
 	out["coach"] = float(v["coach"]) - c0
 	out["team"] = float(v["team"]) - t0
 	return out
+
+
+## A coach ask you turned down (GameSim.asks record, said "no"). Same
+## result shape as step(); "ask_delta" is the planned change.
+static func step_decline(v: Dictionary, a: Dictionary, t: CareerTuning) -> Dictionary:
+	var d := CoachAsk.no_delta(a, t) if v["has_coach"] else 0.0
+	var c0 := float(v["coach"])
+	v["coach"] = clampf(c0 + d, 0.0, 100.0)
+	return {"coach": float(v["coach"]) - c0, "team": 0.0, "reason": CoachAsk.reason(a, false),
+		"slump": false, "ask_delta": d}
+
+
+## Kicks and turned-down asks in the order they happened (an ask's "at" is
+## how many kicks came before it).
+static func in_order(kicks: Array, asks: Array) -> Array:
+	if asks.is_empty():
+		return kicks
+	var out: Array = []
+	for i in kicks.size():
+		for a in asks:
+			if int(a.get("at", 0)) == i:
+				out.append(a)
+		out.append(kicks[i])
+	for a in asks:
+		if int(a.get("at", 0)) >= kicks.size():
+			out.append(a)
+	return out
+
+
+static func is_decline(k: Dictionary) -> bool:
+	return str(k.get("said", "")) == "no" and not k.has("kind")
 
 
 ## The situation multiplier and its name: the largest that applies.
@@ -177,13 +225,15 @@ static func change_text(coach: float, team: float) -> String:
 
 ## After a game: the same steps on the real career. Returns {coach, team,
 ## lines: [text], slump}. The week's totals go to c.trust_week (Results).
-static func apply_game(c: CareerData, kicks: Array, range: float, t: CareerTuning) -> Dictionary:
+## asks: the coach asks you turned down (GameSim summary "asks").
+static func apply_game(c: CareerData, kicks: Array, range: float, t: CareerTuning,
+		asks: Array = []) -> Dictionary:
 	var v := view(c)
 	var total := {"coach": 0.0, "team": 0.0, "lines": [], "slump": false}
 	var biggest := 0.0
 	var big_line := ""
-	for k in kicks:
-		var r := step(v, k, range, t)
+	for k in in_order(kicks, asks):
+		var r := step_decline(v, k, t) if is_decline(k) else step(v, k, range, t)
 		if str(r["reason"]) == "":
 			continue
 		total["coach"] = float(total["coach"]) + float(r["coach"])
@@ -206,6 +256,7 @@ static func apply_game(c: CareerData, kicks: Array, range: float, t: CareerTunin
 	if big_line != "":
 		(total["lines"] as Array).append(big_line)
 	c.trust_week = {"coach": total["coach"], "team": total["team"], "lines": total["lines"]}
+	CoachAsk.after_game(c, t)  # very low trust: story flags
 	return total
 
 

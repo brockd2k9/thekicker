@@ -667,6 +667,7 @@ dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career
 | Leagues: division / conference games, playoff spots, wild cards, college title games / field / bowls, simulated games, strength drift, playoff picture week | `tuning/league.tres` (defaults + docs in `scripts/config/league_config.gd`; rules: `scripts/career/league.gd`). The teams, conferences and divisions are the team database's (`data/teams/`, see `DATA_FORMAT.md`) |
 | Field goal / kickoff range, game-day range, range -> launch speed | `scripts/career/kick_range.gd`, `kick_profile.gd` (numbers: "Power -> Range", "Game Day Range") |
 | Kick results -> Coach / Team, coach doubt ("too many misses") | `scripts/career/kick_trust.gd` (numbers: "Relationships", kick results + too many misses) |
+| Coach asks "are you good to kick?" (bands, chance, trust for yes / no, the decline stub) | `scripts/career/coach_ask.gd` (numbers: `career_tuning.tres` "Coach Asks"; text: `data/career/game_day.json` "coach_ask") |
 | Perks (15): cost, prerequisites, effects | `data/career/perks.json` (rules: `scripts/career/perks.gd`) |
 | Aging and maintenance (from 30) | `scripts/career/aging.gd` (numbers: `career_tuning.tres` "Aging") |
 | Cold and snow games (late season) | `career_manager.gd` `_roll_cold()`, `kick_profile.gd` (numbers: "Weather") |
@@ -760,6 +761,18 @@ difficulty; Resilience and Leadership soften misses). Too many misses (the last 
 season FG%) start **coach doubt**: shorter and fewer field goal calls for a few weeks, explained on
 the Outlook, and the `kicking_slump` flag (HS_142 can follow). Recruiting, the draft and pro
 retention count range; the coach's recommendation uses Coach and Team.
+
+**Coach asks (career games only):** when a field goal chance is near your range (within 5 yards
+under it) or past it (up to 5 yards, or 10 in the final 2:00 of either half), the coach may ask
+"are you good to kick?" instead of just calling it. The chance rises toward your range, is highest
+past it, and drops when his trust is low; never twice in one drive. **I'm good, let me kick it**:
+a make adds a little trust (more past your range, more late); a miss costs much more (more past
+your range, late, or in a slump). **Not feeling it, coach**: free past your range, a small cost
+inside it (more late); the offense punts, or late and behind goes for it (a simple stub: the sim
+has no 4th-down logic). Your status (slump, shaky, low energy) is shown, never used to decide the
+ask. Very low trust after a game sets `coach_stopped_asking`, `coach_lost_faith` and
+`coach_trust_damaged`. Debug readout on: a `[coach ask]` line in the feed (range, distance, band,
+clock rule, trust change).
 
 **Benching (save version 5):** when the coach doubts you and trust is low, the Hub and the Game Day
 Outlook warn you (ON THIN ICE). A bad game that week (two missed field goals) and the backup takes your
