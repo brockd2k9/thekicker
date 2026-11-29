@@ -1115,3 +1115,40 @@ The pro story graph is `data/career/scenarios_pro.json` (PRO_*): 828 scenes in s
 - Junior college counts as one season; there is no redshirt, no playoffs, no injuries that skip
   games (injuries only make you play hurt), and pro free agency is tryout-only (no bidding).
 - Placeholder art throughout; no sound files (the Sfx hooks print in debug builds).
+
+## Overall rating
+
+Code: `scripts/career/overall_rating.gd` (the formula and the ceiling proof in its header), numbers:
+`career_tuning.tres` "Overall", tests: `tests/test_overall.gd`. One number for the kicker, shown on the
+Hub (in place of the Kickoff tile), Skills (top of Attributes, upgrade previews with one decimal,
+Maintenance), Stats and the career summary. Computed, never stored: old saves need nothing.
+
+```
+x = sum(w_i * a_i) over overall_attributes (weights normalized) + perk_points * n / (n + perk_half)
+L = (x - 30) / (X_stage - 30)      X_stage: best weighted score the stage's leveling.tres caps allow + perk_points
+Overall = 35 + (C - 35) * L / (1 + L^N)^(1/N)      C = 55 / 80 / 99, N = 10
+```
+
+(1 + L^N)^(1/N) > L for every L, so the Overall is below the ceiling for **every** input: any attribute
+values, attribute list, weights or perk count, with no clamp. Game-day effects (energy, injuries,
+weather, brand deals, modifiers) aren't inputs. A new stage re-rates up, never down (the slope
+(C - 35) / (X - 30) rises 0.606 -> 0.804 -> 0.865; `problems()` checks it), shown once on the Hub
+("College scale: Overall 47 -> 51 (ceiling 80)."), only when the shown number rises;
+`overall_rerate_weeks` (default 0) can blend it instead. Weights 0.35 / 0.35 / 0.15 / 0.15 are
+provisional until the kick retune; add Consistency / Composure by adding them to the two lists.
+
+**Simulator (careers=40, seed=1, 360 careers, current main balance).** Mean (p10-p90).
+
+| | End of HS (ceiling 55) | End of college (ceiling 80) | Pro peak (ceiling 99) |
+|---|---|---|---|
+| All careers | 42.5 (41.0-44.1) | 52.2 (49.3-55.6) | 61.2 (55.0-69.1) |
+| Typical (strategy: mixed) | 42.6 (41.5-43.8) | 52.6 (50.6-54.3) | 60.9 (55.3-67.9) |
+| Typical (spend: balanced) | 42.0 (40.6-43.4) | 51.3 (48.6-54.3) | 60.8 (54.7-68.4) |
+| Dedicated (strategy: always-train) | 43.9 (42.9-44.9) | 56.2 (54.4-57.7) | 67.5 (60.2-76.3) |
+| Dedicated (spend: power-first) | 42.9 (41.5-44.7) | 53.1 (50.2-55.9) | 61.1 (55.1-67.3) |
+| Highest seen in any career | 45.3 | 58.5 | 77.2 |
+
+**Open:** in the same run FG range is 45.1 yd at the end of HS and 48.4 at the end of college, under
+the 48-50 / 52-55 targets (since "harder leveling with per-stage caps"; `tools/career_sim_baseline.md`
+predates it). The Overall follows the attributes, so it reads low for the same reason; fixing the
+range targets will lift it with no change to the Overall's numbers.
