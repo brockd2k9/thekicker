@@ -1,9 +1,9 @@
 {
-	"_doc": "Progression rules (tables). Scalar weights for the score formulas are in tuning/career_tuning.tres ('Recruiting', 'Draft', 'Pro Contracts'). College tiers: min_recruiting (recruiting points, 0-1000) / min_gpa to get an offer from that tier; offer type by margin over min_recruiting (full scholarship >= full_margin, partial >= 0, preferred walk-on >= walk_on_margin). Tier also sets team strength, exposure (multiplies draft score gains), longest field goal attempts and extra pressure. Draft rounds by draft score; undrafted with score >= udfa_min gets a camp invite (tryout), below it an open free-agent tryout. Tryouts are field goal series in the kick scene: make at least 'need' of 'distances'.",
+	"_doc": "Progression rules (tables). Scalar weights for the score formulas are in tuning/career_tuning.tres ('Recruiting', 'Draft', 'Pro Contracts'). College tiers: min_recruiting (recruiting points: 0 and up, no cap) / min_gpa to get an offer from that tier; offer type by margin over min_recruiting (full scholarship >= full_margin, partial >= 0, preferred walk-on >= walk_on_margin). Tier also sets team strength, exposure (multiplies draft score gains), longest field goal attempts and extra pressure. Draft rounds by draft score; undrafted with score >= udfa_min gets a camp invite (tryout), below it an open free-agent tryout. Tryouts are field goal series in the kick scene: make at least 'need' of 'distances'.",
 	"college_tiers": {
 		"top": {
 			"name": "Top program",
-			"min_recruiting": 780,
+			"min_recruiting": 1260,
 			"min_gpa": 2.8,
 			"exposure": 1.3,
 			"fg_max_yards": 55,
@@ -16,7 +16,7 @@
 		},
 		"mid": {
 			"name": "Mid-major",
-			"min_recruiting": 580,
+			"min_recruiting": 980,
 			"min_gpa": 2.5,
 			"exposure": 1.0,
 			"fg_max_yards": 52,
@@ -29,7 +29,7 @@
 		},
 		"small": {
 			"name": "Small school",
-			"min_recruiting": 420,
+			"min_recruiting": 755,
 			"min_gpa": 2.2,
 			"exposure": 0.7,
 			"fg_max_yards": 50,
@@ -48,8 +48,8 @@
 		"pressure_bonus": 0.0
 	},
 	"offers": {
-		"full_margin": 120,
-		"walk_on_margin": -80,
+		"full_margin": 170,
+		"walk_on_margin": -110,
 		"_offers_doc": "New offers after each high school season (index = season in stage, 1-based: freshman 0, sophomore 1, junior 2, senior 3). Each tier you qualify for adds up to per_tier schools. Offers whose tier you later fall below by more than rescind_margin (or whose GPA minimum you drop below) are withdrawn.",
 		"max_new_by_season": [
 			0,
@@ -59,7 +59,7 @@
 			3
 		],
 		"per_tier": 1,
-		"rescind_margin": -150,
+		"rescind_margin": -210,
 		"juco_max_new": 4
 	},
 	"draft": {
