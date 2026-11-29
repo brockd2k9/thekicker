@@ -1148,7 +1148,52 @@ provisional until the kick retune; add Consistency / Composure by adding them to
 | Dedicated (spend: power-first) | 42.9 (41.5-44.7) | 53.1 (50.2-55.9) | 61.1 (55.1-67.3) |
 | Highest seen in any career | 45.3 | 58.5 | 77.2 |
 
-**Open:** in the same run FG range is 45.1 yd at the end of HS and 48.4 at the end of college, under
-the 48-50 / 52-55 targets (since "harder leveling with per-stage caps"; `tools/career_sim_baseline.md`
-predates it). The Overall follows the attributes, so it reads low for the same reason; fixing the
-range targets will lift it with no change to the Overall's numbers.
+**Range targets:** fixed in "Range targets: two-piece curve" below. The Overall doesn't read range,
+so its numbers are unchanged by that fix (after it: all careers 42.5 / 52.3 / 61.6).
+
+## Range targets: two-piece curve
+
+FG range was 45.1 / 48.4 yd at the end of HS / college (targets 48-50 / 52-55) after "harder leveling
+with per-stage caps": players end HS near Power 44 and college near Power 53, and the straight
+40 -> 66 yd line gave too few yards there. New Power -> Range (`KickRange.fg_from_power`,
+`career_tuning.tres` "Power -> Range"):
+
+| Power | 30 | 40 | 44 | 50 | 53 | 60 | 70 | 80 | 90 | 95 | 98 | 100 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Before (linear) | 40 | 43.7 | 45.2 | 47.4 | 48.5 | 51.1 | 54.9 | 58.6 | 62.3 | 64.1 | 65.3 | 66 |
+| After | 40 | 47.7 | 49.6 | 52.1 | 53.2 | 55.7 | 59.0 | 61.9 | 64.7 | 66 | 68.4 | 70 |
+
+40 -> 66 yd from Power 30 to 95 along x^0.65 (early points buy more yards), then straight to 70 at
+Power 100 (the elite leg: 0.8 yd a point). Perks still add: Big Leg 72, Big Leg + Cannon 74 (the new
+`range_cap`). Range physics is on for new careers (`sp_range_physics`), so a full flick carries exactly
+the Hub range: Power 95 really kicks 66 and Power 100 kicks 70 (needs 88% of the top launch speed; 74
+yd needs 90%). **This changes the real kick a lot:** with physics off, a Power 30 freshman's full flick
+carried 60+ yd; now it carries 40. Saves keep their own setting (Career Debug can flip it).
+
+More range alone would push everything up (recruiting, draft and retention scores, easier tryouts,
+the coach calling longer kicks), so:
+
+| Value | Before | After |
+|---|---|---|
+| `range_curve` / `range_knee_power` / `range_at_knee` / `range_at_100` (new knee) | 1.0 / - / - / 66 | 0.65 / 95 / 66 / 70 |
+| `range_cap` | 70 | 74 |
+| `sp_range_physics` | off | on |
+| `recruiting_range_from` / `draft_range_from` / `retention_range_from` | 41 / 44 / 49 | 47 / 50 / 55 |
+| `coach_range_margin_yd` | 2 | 5 |
+| Tryout distances (`progression.json`) | walk-on 25-41, camp 32-48, free agent 34-50 | 29-45, 36-52, 38-54 |
+
+**Simulator (careers=40, seed=1, 360 careers; new baseline `tools/career_sim_baseline.md`):**
+
+| | Before | After | Target |
+|---|---|---|---|
+| FG range, end of HS / college | 45.1 / 48.4 | 49.4 / 53.1 | 48-50 / 52-55 |
+| balanced / power-first spenders | 44.3 / 47.5, 47.5 / 50.7 | 48.5 / 52.3, 52.2 / 55.2 | |
+| Careers reaching the pros | 44% | 42% | 43-47% |
+| Drafted | 21% | 24% | 20-25% |
+| Careers by FG%: under 65 / 65-70 / 70-80 | 79 / 163 / 117 | 49 / 174 / 135 | |
+| Benched at least once: under 65 / 65-70 / 70-80 | 57% / 28% / 13% | 65% / 41% / 13% | over 60% / - / 15-35% |
+| Careers reaching 70 yd | 0% | 0% | under 2% |
+
+Variants tried (careers=20): thresholds +4.5 with margin 2 / 4 / 5, thresholds +6 with margin 4 / 5;
++6 / 5 was closest. Watch: 65-70% kickers get benched more (28% -> 41%). The simulator's make chance
+is a stand-in that uses range; the real-kick change from range physics needs a playtest.
