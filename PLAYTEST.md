@@ -1152,3 +1152,15 @@ provisional until the kick retune; add Consistency / Composure by adding them to
 the 48-50 / 52-55 targets (since "harder leveling with per-stage caps"; `tools/career_sim_baseline.md`
 predates it). The Overall follows the attributes, so it reads low for the same reason; fixing the
 range targets will lift it with no change to the Overall's numbers.
+
+### Recruiting points 0-1000 (save version 13)
+
+Recruiting points moved from 0-100 to 0-1000 (150 = one star, 750 = five stars) so the story can
+write finer gains. Every value was multiplied by 10, so balance is unchanged: the season formula
+(`recruiting_base` 15, `recruiting_fg_pct` 3, `recruiting_long` 5, `recruiting_record` 5,
+`recruiting_leg` 1.5, `recruiting_range` 3), the coach's word (`rel_rec_bonus` 60, `rel_rec_penalty` 40),
+postseason (`recruiting_per_win` 10, `recruiting_title` 30), college tiers (Small 420, Mid 580, Top 780),
+offer margins (full 120, walk-on -80, rescind -150) and `result_recruiting_min` 30 (a choice moving
+recruiting by 30+ shows the full result card). Benched weeks, a stretch of misses and followers keep
+their 0-100 tuning values and count x10 in high school / junior college. School interest keeps its
+shape (2.5 interest per 10 points near a tier's bar). `scenario_recruiting_scale` stays 0.75.
