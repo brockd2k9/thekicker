@@ -430,7 +430,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var college_min_gpa: float = 2.0
 
 @export_group("Recruiting")
-## Recruiting points (0-1000, CareerData.RECRUITING_MAX) gained at the end of each high school season:
+## Recruiting points (0 and up, no cap) gained at the end of each high school season:
 ## season_weight * (base + fg_pct * (FG% - 65) + long * yards past 35 +
 ## record * (wins - losses) + leg * ((Power + Accuracy) / 2 - 50)),
 ## plus scenario choices ("recruiting" in the data) and trait bonuses.

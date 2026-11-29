@@ -55,7 +55,7 @@ func test_season_total_is_unchanged() -> void:
 	c.postseason = {"kind": "none", "status": "missed", "w": 0, "l": 0, "games": []}
 	m.end_season()
 	var upd: Dictionary = c.flags.get("recruiting_update", {})
-	eq(c.recruiting_score, clampf(300.0 + float(upd["gain"]), 0.0, CareerData.RECRUITING_MAX), "season total unchanged")
+	eq(c.recruiting_score, maxf(300.0 + float(upd["gain"]), 0.0), "season total unchanged")
 	eq(float(c.flags["_recruit_credit"]), 0.0, "credit reset for next season")
 
 
@@ -130,7 +130,7 @@ func test_old_save_recruiting_points_x10() -> void:
 	eq(float(d["history"][1]["draft"]), 14.0, "college history untouched")
 	var old := {"recruiting_score": 100.0}
 	CareerSave._migrate_recruiting_units(old)
-	eq(float(old["recruiting_score"]), CareerData.RECRUITING_MAX, "a full score stays full")
+	eq(float(old["recruiting_score"]), 1000.0, "x10, no cap")
 
 
 # --- recruiting per game ------------------------------------------------------------------

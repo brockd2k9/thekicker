@@ -55,7 +55,10 @@ func _points_card(active: bool) -> PanelContainer:
 	h.add_child(UiKit.line("%d" % roundi(c.recruiting_score), 64, UiKit.ACCENT, UiTokens.FONT_BANNER))
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
-	bar.max_value = CareerData.RECRUITING_MAX
+	# No cap on points: the bar runs to a full Top offer (or further, if you passed it).
+	var top := Progression.tier("top")
+	bar.max_value = maxf(float(top.get("min_recruiting", 1000)) + float(Progression.rules().get("offers", {}).get("full_margin", 0)),
+		c.recruiting_score)
 	bar.value = c.recruiting_score
 	bar.custom_minimum_size.y = 12
 	v.add_child(bar)

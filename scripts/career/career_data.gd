@@ -10,11 +10,10 @@ extends RefCounted
 
 const VERSION := 13
 
-## Recruiting points run 0-1000 (150 = one star, 750 = five stars). Draft
-## points and pro standing stay 0-100. A value the engine shares between the
+## Recruiting points: 0 and up, no cap (the x10 scale: 150 = one star, 750 =
+## five stars). Draft points and pro standing stay 0-100. A value the engine shares between the
 ## stages (benched weeks, a stretch of misses, followers) is written at the
 ## 0-100 scale and multiplied by progress_unit() where it reaches recruiting.
-const RECRUITING_MAX := 1000.0
 const RECRUITING_SCALE := 10.0
 
 const STAGE_HIGH_SCHOOL := "high_school"
@@ -130,7 +129,7 @@ var season_log: Dictionary = {"ids": {}, "cats": {}}
 var injury: Dictionary = {"weeks_left": 0, "severity": 0.0}
 
 # --- progression ------------------------------------------------------------------
-var recruiting_score: float = 0.0  ## 0..RECRUITING_MAX
+var recruiting_score: float = 0.0  ## 0 and up, no cap
 var draft_score: float = 0.0
 ## Offers waiting for a decision (recruiting / signing).
 var offers: Array = []

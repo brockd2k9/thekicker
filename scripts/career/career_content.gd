@@ -131,7 +131,7 @@ static func game_day() -> Dictionary:
 	return file("game_day.json")
 
 
-## Recruiting points run 0-1000 (CareerData.RECRUITING_MAX). A scenario file
+## Recruiting points are on the x10 scale (0 and up, no cap). A scenario file
 ## marked "recruiting_units": 1000 is written at that scale; a file without the
 ## marker is at the old 0-100 scale, so every numeric "recruiting" value in it
 ## (choice changes, kick-challenge blocks, requires min / max, passives) is

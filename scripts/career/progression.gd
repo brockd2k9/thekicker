@@ -85,7 +85,7 @@ static func credit_recruiting(c: CareerData, t: CareerTuning) -> float:
 	var target := recruiting_so_far(c, t)
 	var d := target - float(c.flags.get("_recruit_credit", 0.0))
 	var before := c.recruiting_score
-	c.recruiting_score = clampf(c.recruiting_score + d, 0.0, CareerData.RECRUITING_MAX)
+	c.recruiting_score = maxf(c.recruiting_score + d, 0.0)
 	c.flags["_recruit_credit"] = target
 	return c.recruiting_score - before
 
@@ -144,10 +144,10 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 	return out
 
 
-## Adds recruiting points (clamped to 0..RECRUITING_MAX). Returns the change.
+## Adds recruiting points (never below 0; no upper limit). Returns the change.
 static func add_recruiting(c: CareerData, v: float) -> float:
 	var before := c.recruiting_score
-	c.recruiting_score = clampf(c.recruiting_score + v, 0.0, CareerData.RECRUITING_MAX)
+	c.recruiting_score = maxf(c.recruiting_score + v, 0.0)
 	return c.recruiting_score - before
 
 

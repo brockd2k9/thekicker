@@ -982,7 +982,7 @@ func end_season() -> void:
 				+ Postseason.progress_bonus(data)
 			var rest := gain - float(data.flags.get("_recruit_credit", 0.0))
 			data.flags["_recruit_credit"] = 0.0
-			data.recruiting_score = clampf(data.recruiting_score + rest, 0.0, CareerData.RECRUITING_MAX)
+			data.recruiting_score = maxf(data.recruiting_score + rest, 0.0)
 			data.gpa = clampf(data.gpa + Progression.gpa_drift(data, tuning), 0.0, 4.0)
 			var upd := Progression.update_offers(data, rng)
 			for off in upd["new"]:
