@@ -18,19 +18,27 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 
 @export_group("Power -> Range")
 ## Field goal range (yards): the longest kick a full-strength flick clears
-## with no wind. range_at_start at Power range_power_start (a new freshman),
-## rising to range_at_100 at Power 100 along x^range_curve, where
-## x = (Power - range_power_start) / (100 - range_power_start). A curve below 1
-## means early points buy more yards than late ones (diminishing returns).
+## with no wind. Two pieces (KickRange.fg_from_power):
+##   Power range_power_start (a new freshman) .. range_knee_power:
+##     range_at_start -> range_at_knee along x^range_curve, where
+##     x = (Power - range_power_start) / (range_knee_power - range_power_start).
+##     A curve below 1 means early points buy more yards (the levels players
+##     really reach: Power ~44 at the end of high school, ~53 of college).
+##   Power range_knee_power .. 100: straight on to range_at_100 (the elite leg).
 ## Perks add to it; game-day life stats add or take a few yards (below).
-## Power 30/40/50/60/70/80/90/100 -> 40/44/47/51/55/59/62/66 yd (linear,
-## range_curve 1.0; the rising upgrade cost is the diminishing return).
+## Power 30/40/44/50/53/60/70/80/90/95/98/100 ->
+##   40/47.7/49.6/52.1/53.2/55.7/59.0/61.9/64.7/66/68.4/70 yd.
+## (Before: linear 40 -> 66, range_curve 1.0: 45 / 48.5 yd at the end of HS /
+## college, under the 48-50 / 52-55 targets.)
 @export var range_power_start: float = 30.0
 @export var range_at_start: float = 40.0
-@export var range_at_100: float = 66.0
-@export_range(0.3, 2.0) var range_curve: float = 1.0
+@export var range_knee_power: float = 95.0
+@export var range_at_knee: float = 66.0
+@export var range_at_100: float = 70.0
+@export_range(0.3, 2.0) var range_curve: float = 0.65
 ## Hard cap on range after perks and game-day changes; and the shortest it can get.
-@export var range_cap: float = 70.0
+## Power 100 kicks 70; Big Leg and Cannon (+2 each) take it to 74.
+@export var range_cap: float = 74.0
 @export var range_min: float = 30.0
 ## The kick's launch speed is set so 100% power clears the crossbar at
 ## range + this (so a kick right at your range doesn't clip the bar).
@@ -43,7 +51,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ##        on the old curve below (+ game-day yards / legacy_power_mult_yards).
 ## Either way the Hub, the Outlook and the coach use the range above, and a
 ## full kickoff carries exactly the kickoff range (CareerGameMode).
-@export var sp_range_physics: bool = false
+@export var sp_range_physics: bool = true
 ## Physics OFF only: launch-speed multiplier at Power 0 / 100 (the pre-skill-
 ## points values). Swipe power needed (no wind) for 30 / 40 / 50 / 60 yd:
 ##   0.82 -> 47 / 66 / 83 / 99%    1.00 -> 33 / 46 / 58 / 69%    1.08 -> 29 / 41 / 51 / 61%
