@@ -627,7 +627,7 @@ static func fatigue_banner(c: CareerData, t: CareerTuning) -> Control:
 
 static func fatigue_text(t: CareerTuning) -> String:
 	return "You ended last week exhausted (Energy under %d). Rest this week: " % roundi(t.exhausted_energy) \
-		+ "light practice and rest choices. One more exhausted week costs " \
+		+ "pick the rest choices. One more exhausted week costs " \
 		+ "%d Power and %d Toughness." % [roundi(t.fatigue_loss_points), roundi(t.fatigue_loss_points)]
 
 
