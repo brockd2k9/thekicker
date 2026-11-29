@@ -147,8 +147,7 @@ func _range_tiles() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Brand.SPACE_3)
 	row.add_child(_tile("FG range", floorf(KickRange.fg_range(c, t) + 0.001), "yd", "", true))
-	row.add_child(_tile("Overall", float(OverallRating.display(c, t)), "",
-		"Ceiling %d" % roundi(OverallRating.ceiling(OverallRating.scale_of(c), t))))
+	row.add_child(_tile("Overall", float(OverallRating.display(c, t)), "", ""))
 	row.add_child(_tile("Skill pts", float(c.skill_points), "", ""))
 	return row
 
