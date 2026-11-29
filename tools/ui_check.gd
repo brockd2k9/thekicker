@@ -31,7 +31,8 @@ const ALL := ["main", "career_menu", "tutorial", "new", "new_web", "name_chooser
 	"hud", "hud_result", "results", "stats", "achievements", "settings", "career_stats", "people", "debug",
 	"challenge", "season", "recruiting", "recruiting_board", "recruiting_board_senior", "college_choice", "hub_college", "draft",
 	"hub_pro", "records", "records_league_career", "records_college", "records_hs", "records_scope_picker",
-	"records_team_picker", "records_cat_picker", "results_records", "kicking_season", "kicking_hs", "kicking_total",
+	"records_scope_league", "records_scope_conference", "records_scope_division", "records_scope_team",
+	"records_scope_hs_team", "records_team_picker", "records_cat_picker", "results_records", "kicking_season", "kicking_hs", "kicking_total",
 	"kicking_total_sections", "kicking_season_sections", "kicking_season_misc", "contract", "hall_of_fame", "retired", "pause", "toast", "gallery",
 	"standings", "schedule", "schedule_other", "divisions", "pick_team", "standings_picture", "standings_final",
 	"standings_bracket", "standings_pro", "schedule_pro", "divisions_pro", "standings_college",
@@ -332,6 +333,21 @@ func _records_shots() -> void:
 		get_tree().current_scene._pick_scope()
 		await _wait(0.6)
 		await _capture("records_scope_picker")
+	# The scope picker on each tab (pro: League / Conference / Division / Team;
+	# high school: Team, "Your team" first).
+	for k in ["level", "division", "conference", "team"]:
+		var shot: String = "records_scope_" + {"level": "league", "division": "conference", "conference": "division",
+			"team": "team"}[k]
+		if _want(shot):
+			await _open(Screens.CAREER_RECORDS, 1.5)
+			await _scope_tab(RecordBook.KINDS[RecordBook.LEVEL_PRO].find(k))
+			await _capture(shot)
+	if _want("records_scope_hs_team"):
+		rec.level = RecordBook.LEVEL_HS
+		await _open(Screens.CAREER_RECORDS, 1.5)
+		await _scope_tab(RecordBook.KINDS[RecordBook.LEVEL_HS].find("team"))
+		await _capture("records_scope_hs_team")
+		rec.level = RecordBook.LEVEL_PRO
 	if _want("records_team_picker"):
 		rec.level = RecordBook.LEVEL_COLLEGE
 		rec.scope[RecordBook.LEVEL_COLLEGE] = "team:" + str(RecordBook.record_teams(RecordBook.LEVEL_COLLEGE)[0]["id"])
@@ -364,6 +380,18 @@ func _records_shots() -> void:
 		await _shot("results_records", Screens.CAREER_RESULTS)
 		c.phase = keep["phase"]
 		c.records["pending"] = keep["pending"]
+
+
+## Opens the Records Book's scope picker on kind tab `i` (as a tap does).
+func _scope_tab(i: int) -> void:
+	get_tree().current_scene._pick_scope()
+	await _wait(0.3)
+	var kinds := get_tree().current_scene.find_child("Kinds", true, false) as BrandSegmented
+	if kinds == null:
+		_problems.append("records: no scope kind tabs")
+		return
+	kinds.select(i, true)
+	await _wait(0.4)
 
 
 ## Followers: the Hub chip and a viral notice, Results lines, the Stats

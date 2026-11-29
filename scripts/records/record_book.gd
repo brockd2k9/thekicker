@@ -51,10 +51,10 @@ const CAT_INDEX := {"fg_pct": 0, "fg_att": 1, "fg_made": 2, "xp_made": 3, "point
 	"made_20": 5, "made_30": 6, "made_40": 7, "made_50": 8, "made_60": 9, "long": 10}
 
 ## Field goal % lists: a career needs CAREER_MIN_ATT attempts; a season, one
-## attempt per regular-season game at each level (10 / 12 / 17 games: high
-## school 8, a little under, since high school kickers try fewer).
+## attempt per game at each level (high school 12: 10 games and the playoffs;
+## college 12, pro 17).
 const CAREER_MIN_ATT := 50
-const SEASON_MIN_ATT := {LEVEL_HS: 8, LEVEL_COLLEGE: 12, LEVEL_PRO: 17}
+const SEASON_MIN_ATT := {LEVEL_HS: 12, LEVEL_COLLEGE: 12, LEVEL_PRO: 17}
 
 ## Scope kinds per level, and what each level calls them on screen.
 const KINDS := {LEVEL_HS: ["level", "conference", "team"], LEVEL_COLLEGE: ["division", "conference", "team"],
@@ -724,3 +724,78 @@ static func _event_for(c: CareerData, list: Array, i: int, level: String, key: S
 ## List keys ("level|scope|span|cat") where you're #1, as of the last check.
 static func held(c: CareerData) -> Array:
 	return (c.records.get("held", []) as Array).duplicate()
+
+
+# --- record book versions -------------------------------------------------------------------
+
+## data/records/record_book.json "version" (a book without one is version 1).
+## Version 2 regenerated the high school book (higher lists).
+static func version() -> int:
+	return int(book().get("version", 1))
+
+
+## The book version in which each level's lists last changed.
+const LEVEL_CHANGED := {LEVEL_HS: 2, LEVEL_COLLEGE: 1, LEVEL_PRO: 1}
+
+
+## When the record book changed since this career's records were checked
+## (c.records "book", missing = 1), re-checks your finished seasons on every
+## changed level against the new lists: "best" and "held" there are rebuilt
+## quietly (no new events: what you already saw stays in the log). A season
+## or career still in progress is left to the next normal check.
+## Returns true if anything was re-checked. Called when a career is loaded.
+static func recheck(c: CareerData) -> bool:
+	var now := version()
+	var was := int(c.records.get("book", 1))
+	if was >= now:
+		return false
+	var best: Dictionary = c.records.get("best", {}) if c.records.get("best") is Dictionary else {}
+	var held_now: Array = c.records.get("held", []) if c.records.get("held") is Array else []
+	var any := false
+	for level in LEVELS:
+		if int(LEVEL_CHANGED[level]) <= was:
+			continue
+		any = true
+		var prefix: String = level + "|"
+		var old := best.duplicate()
+		for k in best.keys():
+			if str(k).begins_with(prefix):
+				best.erase(k)
+		held_now = held_now.filter(func(k: Variant) -> bool: return not str(k).begins_with(prefix))
+		var seasons := my_seasons(c, level)
+		var teams := {}
+		for s in seasons:
+			teams[str(s["team"])] = true
+		var keys := {}
+		for tid in teams:
+			for key in scopes_of_team(level, tid):
+				keys[key] = true
+		for key in keys:
+			for span in SPANS:
+				var mine := my_entries(c, level, key, span, seasons)
+				for cat in CATS:
+					var list := ranked(level, key, span, cat, c, mine)
+					var lkey := "%s|%s|%s|%s" % [level, key, span, cat]
+					for i in list.size():
+						var e: Dictionary = list[i]
+						if not e["mine"]:
+							continue
+						if int(e["rank"]) == 1:
+							held_now.append(lkey)
+						var bkey := lkey + ("|%d" % int(e.get("season", 0)) if span == SEASON else "")
+						if bool(e.get("current", false)):
+							# In progress: keep what you were already told (no repeats).
+							if old.has(bkey):
+								best[bkey] = old[bkey]
+							continue
+						var kind := "entered"
+						if int(e["rank"]) == 1:
+							kind = "record"
+							for j in list.size():
+								if j != i and int(list[j]["rank"]) == 1:
+									kind = "tie"
+						best[bkey] = kind
+	c.records["best"] = best
+	c.records["held"] = held_now
+	c.records["book"] = now
+	return any

@@ -150,7 +150,8 @@ var people: Dictionary = {}
 ## People from earlier stages: [{id, name, value, stage, role}].
 var former_people: Array = []
 ## All-time records (RecordBook.check, save version 10): {best: {list key:
-## "entered" / "tie" / "record"}, held: [list keys you're #1 on], log: [events]}.
+## "entered" / "tie" / "record"}, held: [list keys you're #1 on], log: [events],
+## book: the record book version these were checked against (RecordBook.recheck)}.
 ## The fictional record book itself is data (data/records), never saved.
 var records: Dictionary = {}
 ## Set when the career ends: {reason, text, age, season}.
@@ -250,6 +251,7 @@ var nerves: Dictionary = {}
 ## A fresh career with starting stats from the tuning file.
 static func create(player_name: String, tuning: CareerTuning) -> CareerData:
 	var d := CareerData.new()
+	d.records = {"book": RecordBook.version()}  # checked against this record book from the start
 	var now := int(Time.get_unix_time_from_system())
 	d.created = now
 	d.updated = now

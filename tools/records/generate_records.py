@@ -82,6 +82,16 @@ class Level:
     second_kicker = 0.2       # chance a season has a second kicker (part of the season)
     long_cap = 66             # nobody attempts beyond this
     long_try = 0.4            # chance a 56+ yard attempt is really taken
+    # High school: a sure, strong-legged kicker gets sent out more (see play_season).
+    boost_acc = 0.0
+    boost_leg = 0.0
+    boost_cap = 1.0
+    span_weights = [22, 30, 26, 22]   # seasons a kicker stays: 1, 2, 3, 4
+    reach_short = 6           # an average leg's reach: this far short of long_cap
+
+    def playoff_games(self, rng, quality):
+        """Postseason games on top of games() (no random draw unless the level has playoffs)."""
+        return 0
 
     def games(self, year):
         return 10
@@ -155,7 +165,11 @@ class College(Level):
         return int(round(lerp(hi, lo, size))) + rng.randint(-2, 2)
 
 
-class HighSchool(Level):
+class HighSchoolV1(Level):
+    """The first high school book (record book version 1), kept only for its
+    random draws: high school is generated first from the shared stream, so
+    college and pro stay exactly as they were only if this runs first,
+    unchanged. Its kickers are thrown away (HighSchool makes the book)."""
     name = "high_school"
     seasons_max = 4
     att_per_game = 0.95
@@ -168,6 +182,10 @@ class HighSchool(Level):
     dist_sd = 8.0
     long_cap = 62
     long_try = 0.3
+    boost_acc = 0.2
+    boost_leg = 0.03
+    boost_cap = 1.6
+    span_weights = [30, 36, 24, 10]
 
     def games(self, year):
         return 10
@@ -176,7 +194,41 @@ class HighSchool(Level):
         return 1975  # the bible gives no history: every school starts together
 
 
+class HighSchool(HighSchoolV1):
+    """Record book version 2: a high school record is something to chase.
+    Good programs play into the playoffs (up to 4 more games), a sure,
+    strong-legged kicker gets many more tries (and longer ones), and more
+    kickers stay 3-4 years: season FGs #1 about 28 and #25 about 15-17, career
+    #1 about 75 and #50 about 30, longest 60."""
+    att_per_game = 0.6       # a shaky kicker barely gets tries; the boost below makes the stars
+    xp_per_game = 3.9
+    make_old = [0.74, 0.52, 0.32, 0.15, 0.04]
+    make_new = [0.92, 0.79, 0.60, 0.48, 0.15]
+    dist_mean = 34.5
+    dist_sd = 9.5
+    long_cap = 60
+    long_try = 0.5
+    reach_short = 4
+    boost_acc = 0.8
+    boost_leg = 0.08
+    boost_cap = 3.2
+    span_weights = [16, 26, 30, 28]
+
+    def playoff_games(self, rng, quality):
+        # Rounds won: better teams go further (a state final is the 4th game).
+        n = 0
+        if rng.random() < lerp(0.25, 0.85, quality):
+            n = 1
+            while n < 4 and rng.random() < lerp(0.35, 0.7, quality):
+                n += 1
+        return n
+
+
 LEVELS = {"pro": Pro(), "college": College(), "high_school": HighSchool()}
+HS_V1 = HighSchoolV1()
+# The version 2 high school book has its own random stream (see generate()).
+HS_SEED = SEED + 2
+BOOK_VERSION = 2
 
 
 # --- team strength ------------------------------------------------------------------------
@@ -228,14 +280,14 @@ def make_chance(lv, b, year, acc):
 
 def play_season(lv, rng, k, year, quality, div_scale=(1.0, 1.0, 0.0), share=1.0):
     """One season: [fg_att, xp_made, b0..b4 made, long]."""
-    games = max(1, int(round(lv.games(year) * share)))
+    games = max(1, int(round((lv.games(year) + lv.playoff_games(rng, quality)) * share)))
     att_scale, xp_scale, acc_shift = div_scale
     e = lv.era(year)
     apg = lv.att_per_game * att_scale * lerp(0.85, 1.0, e) * rng.uniform(0.8, 1.2)
     if lv.name == "high_school":
         # High school coaches send a sure, strong-legged kicker out much more
         # (and go for it on fourth down with a shaky one).
-        apg *= min(1.6, math.exp(0.2 * k["acc"] + 0.03 * k["leg"]))
+        apg *= min(lv.boost_cap, math.exp(lv.boost_acc * k["acc"] + lv.boost_leg * k["leg"]))
     att = 0
     for _ in range(games):
         # Poisson-ish attempts per game.
@@ -253,7 +305,7 @@ def play_season(lv, rng, k, year, quality, div_scale=(1.0, 1.0, 0.0), share=1.0)
     long_ = 0
     # Reach: 6 yards short of the level's cap for an average leg; a big leg
     # (or a college tee before 1989) gets closer. Nobody kicks past the cap.
-    reach = min(float(lv.long_cap), lv.long_cap - 6 + k["leg"] * 0.8 + lv.tee_bonus(year) * 0.5)
+    reach = min(float(lv.long_cap), lv.long_cap - lv.reach_short + k["leg"] * 0.8 + lv.tee_bonus(year) * 0.5)
     mean = lv.dist_mean + lerp(-2.5, 0.0, e) + lv.tee_bonus(year) * 0.5 + k["leg"] * 0.4
     for _ in range(att):
         yd = int(round(rng.gauss(mean, lv.dist_sd + lv.tee_bonus(year) * 0.3)))
@@ -286,8 +338,7 @@ def gen_one_school_level(lv, teams, rng, namer):
         year = lv.start_year(t, rng)
         while year <= LAST_YEAR:
             k = new_kicker(rng, q, lv)
-            span = rng.choices([1, 2, 3, 4], weights=[22, 30, 26, 22])[0] if lv.name == "college" \
-                else rng.choices([1, 2, 3, 4], weights=[30, 36, 24, 10])[0]
+            span = rng.choices([1, 2, 3, 4], weights=lv.span_weights)[0]
             span = min(span, LAST_YEAR - year + 1)
             seasons = []
             for i in range(span):
@@ -498,20 +549,33 @@ def encode_pro(players):
 
 
 def generate():
-    """{level: (teams, players)} in the plain form (summary, tests)."""
+    """{level: (teams, players)} in the plain form (summary, tests).
+
+    One random stream (SEED) for the version 1 order: high school, college,
+    pro. Version 2 rebuilt only high school: the version 1 high school draws
+    still run first (HS_V1, thrown away) so college and pro are unchanged, and
+    the new high school book comes last from its own stream (HS_SEED), with
+    names no other kicker in the book has."""
     rng = random.Random(SEED)
     namer = Namer(rng)
-    out = {}
+    teams_of = {}
     for level in ("high_school", "college", "pro"):
         teams = [t for t in load_teams(level) if t.get("division") != "JUCO"]
         teams.sort(key=lambda t: t["id"])
-        lv = LEVELS[level]
+        teams_of[level] = teams
+    out = {"high_school": None}
+    gen_one_school_level(HS_V1, teams_of["high_school"], rng, namer)
+    for level in ("college", "pro"):
+        teams = teams_of[level]
         if level == "pro":
-            data = gen_pro(lv, teams, rng, namer)
+            data = gen_pro(LEVELS[level], teams, rng, namer)
             fix_pro_pct_nesting(data, teams)
         else:
-            data = gen_one_school_level(lv, teams, rng, namer)
+            data = gen_one_school_level(LEVELS[level], teams, rng, namer)
         out[level] = ([t["id"] for t in teams], data)
+    namer.rng = random.Random(HS_SEED)
+    hs = teams_of["high_school"]
+    out["high_school"] = ([t["id"] for t in hs], gen_one_school_level(LEVELS["high_school"], hs, namer.rng, namer))
     return out
 
 
@@ -524,9 +588,9 @@ def book_json(gen):
             levels[level] = {"teams": encode_school_level(data, teams)}
     book = {
         "_doc": ("Fictional all-time record book, generated once by tools/records/generate_records.py "
-                 "(seed %d). Don't edit by hand. The game (RecordBook) builds every ranked list from these "
-                 "seasons. Encoding: see the comment above encode_school_level in the generator." % SEED),
-        "format": FORMAT, "seed": SEED, "last_year": LAST_YEAR,
+                 "(seed %d; high school, version 2: seed %d). Don't edit by hand. The game (RecordBook) builds every ranked list from these "
+                 "seasons. Encoding: see the comment above encode_school_level in the generator." % (SEED, HS_SEED)),
+        "format": FORMAT, "version": BOOK_VERSION, "seed": SEED, "last_year": LAST_YEAR,
         "names": {"first": names.FIRST, "last": names.LAST},
         "levels": levels,
     }
