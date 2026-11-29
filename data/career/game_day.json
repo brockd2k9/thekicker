@@ -24,6 +24,17 @@
 		"tip": "Warm up on the sideline net when the offense first drives into range (once per half): it helps your kicks until halftime. Skipping it leaves your leg cold."
 	},
 
+	"coach_ask": {
+		"_doc": "Coach asks: are you good to kick? (CoachAsk). {coach} the coach's name, {role} the coach's role, {yards} the distance, {range} your range today. 'near' at or inside your range, 'outside' past it, 'clock' replaces either in the final 2:00 of a half.",
+		"title": "Coach asks",
+		"near": "{coach} grabs your facemask. \"{yards} yards. That's right at the edge for you. You good?\"",
+		"outside": "{coach} looks down the field, then at you. \"{yards} yards. That's past anything you've hit. Are you good to kick?\"",
+		"clock": "{coach} has one hand on the headset and both eyes on the clock. \"{yards} yards, no time to waste. Are you good to kick?\"",
+		"yes": "I'm good, let me kick it",
+		"no": "Not feeling it, coach",
+		"hint": "Say yes and miss, and the coach won't forget it. Turn down a kick you can make, and that sticks too."
+	},
+
 	"calls": {
 		"fg": "Coach: \"Field goal unit! {yards} yards. Let's go!\"",
 		"pat": "Coach: \"Extra point. Make it automatic.\"",
@@ -48,6 +59,11 @@
 		"turnover_us": ["Fumble! {them} recover.", "Intercepted. {us} turn it over."],
 		"turnover_them": ["INTERCEPTION! {player} picks it off!", "{them} fumble and {us} recover!"],
 		"coach_no_trust": ["Coach waves off the kick from {yards}. {us} punt instead."],
+		"ask_decline_punt": ["You wave it off from {yards}. Coach nods and sends out the punt team.", "No kick from {yards}. {us} punt it away."],
+		"ask_go_for_it": ["No kick from {yards}. Coach keeps the offense out there: {us} go for it on fourth down."],
+		"ask_go_converted": ["{player} moves the chains! First down {us}."],
+		"ask_go_stall": ["The drive stalls a few plays later. {us} punt."],
+		"ask_go_failed": ["Stopped short! Turnover on downs."],
 		"fg_us_good": ["Field goal is GOOD from {yards}!"],
 		"fg_us_miss": ["Field goal no good from {yards}."],
 		"pat_us_good": ["Extra point is good."],

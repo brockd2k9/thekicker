@@ -509,6 +509,9 @@ func new_game_sim(kt: KickTuning) -> GameSim:
 	params["call_random_yd"] = tuning.coach_call_random_yd
 	params["call_cap_yd"] = floori(p.fg_range + 0.001)
 	params["fan_pressure"] = Followers.fan_pressure(data, tuning)
+	# Coach asks (CoachAsk): today's range and the coach's trust going in.
+	params["ask_max_range"] = p.fg_range
+	params["ask_trust"] = Relationships.value(data, "coach")
 	sim.setup(data, entry(), tuning, start_game(), max_fg, params)
 	if Bench.this_week(data):  # benched: the backup kicks the field goals
 		sim.backup_fg = true
@@ -641,7 +644,7 @@ func finish_game(summary: Dictionary) -> void:
 	# Coach / Team from your kicks (the same steps the game screen showed),
 	# then skill points. Both read today's range and the pre-game window.
 	var range := profile().fg_range
-	var trust := KickTrust.apply_game(data, summary.get("kicks", []), range, tuning)
+	var trust := KickTrust.apply_game(data, summary.get("kicks", []), range, tuning, summary.get("asks", []))
 	var sat := Bench.this_week(data)
 	# Benched weeks earn no game skill points (practice and choices still do).
 	for pair in ([] if sat else SkillPoints.from_game(summary.get("kicks", []), range, tuning)):

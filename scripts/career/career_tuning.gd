@@ -597,6 +597,57 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export_range(0.0, 1.0) var doubt_fg_chance_mult: float = 0.75
 @export var doubt_clear_misses: int = 2
 
+@export_group("Coach Asks")
+## "Coach asks: are you good to kick?" (CoachAsk, Career games only). Every
+## number for it is in this block. max_range = today's field goal range
+## (KickProfile.fg_range: Power, aging, perks, life stats).
+## --- When the coach asks ---
+## Near band: dist in [max_range - ask_near_band_yd, max_range].
+## Outside band: dist in (max_range, max_range + ask_outside_band_yd], or up to
+## max_range + ask_clock_band_yd in the final ask_clock_window_sec of the 2nd
+## and 4th quarters. Shorter than the near band: never asks (normal call).
+@export var ask_enabled: bool = true
+@export var ask_near_band_yd: float = 5.0
+@export var ask_outside_band_yd: float = 5.0
+@export var ask_clock_band_yd: float = 10.0
+@export var ask_clock_window_sec: float = 120.0
+## Chance he asks: ask_chance_near_low at the short edge of the near band,
+## rising to ask_chance_at_max at max_range; ask_chance_outside beyond it.
+## Never twice in one drive. If he doesn't ask, the old rule applies (kick if
+## inside his limit, else he waves it off).
+@export_range(0.0, 1.0) var ask_chance_near_low: float = 0.2
+@export_range(0.0, 1.0) var ask_chance_at_max: float = 0.6
+@export_range(0.0, 1.0) var ask_chance_outside: float = 0.85
+## Low trust: below ask_trust_low (Coach 0-100) the chance shrinks, down to
+## ask_trust_min_mult of itself at trust 0 (he stops asking). At or below
+## ask_trust_story after a game: flags coach_stopped_asking and
+## coach_lost_faith (story scenes, college / pro).
+@export var ask_trust_low: float = 40.0
+@export_range(0.0, 1.0) var ask_trust_min_mult: float = 0.15
+@export var ask_trust_story: float = 20.0
+## --- You said yes (on top of the normal make / miss trust change) ---
+@export var ask_make_near: float = 1.0
+@export var ask_make_outside: float = 3.0
+@export var ask_make_outside_clock: float = 5.0
+## A miss after saying yes: ask_miss_base, times each multiplier that applies
+## (outside max range, late game = clock rule, already in a slump = coach
+## doubt or nerves slump). Keep it clearly larger than the make bonuses.
+@export var ask_miss_base: float = -8.0
+@export var ask_miss_outside_mult: float = 1.5
+@export var ask_miss_clock_mult: float = 1.5
+@export var ask_miss_slump_mult: float = 1.4
+## --- You said no ---
+## Outside max range: ask_decline_outside (0: he asked for a stretch).
+## Inside max range: ask_decline_inside, ask_decline_inside_clock late.
+@export var ask_decline_outside: float = 0.0
+@export var ask_decline_inside: float = -1.5
+@export var ask_decline_inside_clock: float = -4.0
+## After a no (STUB: GameSim had no 4th-down logic): punt, unless it's the
+## 4th quarter's final ask_clock_window_sec and you're behind; then go for it:
+## ask_go_convert_chance to convert, then ask_go_td_chance of a touchdown.
+@export_range(0.0, 1.0) var ask_go_convert_chance: float = 0.45
+@export_range(0.0, 1.0) var ask_go_td_chance: float = 0.5
+
 @export_group("Skill Points")
 ## Earned on the field (per kick of yours, field goals only) ...
 @export var sp_make: int = 1

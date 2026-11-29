@@ -105,15 +105,15 @@ func _play(e: Dictionary) -> void:
 			s.move_ball(FieldState.goal_of(side))
 			s.down = 0
 			type = "TD"
-		"punt_us", "punt_them", "coach_no_trust":
+		"punt_us", "punt_them", "coach_no_trust", "ask_decline_punt", "ask_go_stall":
 			var side := _who("them" if key == "punt_them" else "us")
 			_set_possession(side, false)
 			s.down = 4
 			s.kick = {}
 			type = "PUNT"
-		"turnover_us", "turnover_them":
+		"turnover_us", "turnover_them", "ask_go_failed":
 			# The other team takes over where the ball is.
-			var lost := _who("us" if key == "turnover_us" else "them")
+			var lost := _who("them" if key == "turnover_them" else "us")
 			_set_possession(FieldState.other(lost), true)
 			s.drive_start = s.ball
 			_first_down(s.possession)

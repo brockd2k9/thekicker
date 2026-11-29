@@ -19,6 +19,11 @@ extends Node
 ##       the same checkpoint. The loss is saved as pending first, so closing
 ##       the app on the offer brings the offer back, not a free replay.
 ##   Redo counters are saved with the game (CareerManager.game_redos()).
+## Coach asks (CoachAsk): a field goal near or past your range may come as a
+## question instead of a call: "I'm good, let me kick it" kicks it as usual
+## (the answer rides on the kick); "Not feeling it, coach" hands the drive
+## back (GameSim.decline_call). Both show their Coach change in the feed, and
+## a debug line when KickTuning.show_debug_readout is on.
 ##   Leaving the result screen counts the game for the forced post-game ad
 ##   (AdManager.after_career_game).
 ## Score bug: one ScoreBugState, set from every sim event, drives the
@@ -70,6 +75,9 @@ var _leaving := false
 ## happens (finish_game applies the same steps to the save).
 var _trust_view: Dictionary = {}
 var _fg_range := 40.0
+## In a nerves slump when the last kick launched (CoachAsk: a miss after
+## saying yes costs more).
+var _kick_in_slump := false
 
 
 func _ready() -> void:
@@ -290,6 +298,9 @@ func _finish_warmup(result: String) -> void:
 
 func _coach_call(e: Dictionary) -> void:
 	_busy = true
+	if e.get("ask") is Dictionary:
+		_coach_ask(e)
+		return
 	var kind := str(e["kind"])
 	var calls: Dictionary = CareerContent.game_day().get("calls", {})
 	var v := BrandUi.modal(_root, {"fg": "Field goal", "pat": "Extra point", "kickoff": "Kickoff",
@@ -311,11 +322,86 @@ func _coach_call(e: Dictionary) -> void:
 		go.grab_focus.call_deferred()
 
 
+## The coach asks if you're good from here (CoachAsk). Shows who's asking,
+## the distance against your range, the game situation and your status (slump,
+## shaky, low energy: shown so you can decide; they never change the ask).
+func _coach_ask(e: Dictionary) -> void:
+	var a: Dictionary = e["ask"]
+	var c := career.data
+	var txt: Dictionary = CareerContent.game_day().get("coach_ask", {})
+	var outside := str(a.get("band", "")) == CoachAsk.OUTSIDE
+	var coach_name := Relationships.name_of(c, "coach")
+	var v := BrandUi.modal(_root, str(txt.get("title", "Coach asks")))
+	v.add_child(BrandUi.text("%s  ·  %s" % [coach_name, Relationships.role(c, "coach")], "Eyebrow"))
+	var key := "clock" if bool(a.get("clock", false)) else str(a.get("band", CoachAsk.NEAR))
+	var line := BrandUi.text(CareerContent.fill(str(txt.get(key, txt.get("near", ""))), {"coach": coach_name,
+		"role": Relationships.role(c, "coach"), "yards": int(a.get("yards", 0)),
+		"range": floori(float(a.get("max_range", 0.0)))}))
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(line)
+	# Distance vs range, then the situation: quarter and clock (the call's
+	# label: "Q4 1:42 - DOWN 2 - GAME WINNER") and the score.
+	var f := BrandUi.chip_flow()
+	f.add_child(BrandUi.chip("%d YD" % int(a.get("yards", 0)), "red" if outside else "outline"))
+	f.add_child(BrandUi.chip("YOUR RANGE %d" % floori(float(a.get("max_range", 0.0))), "neutral"))
+	if str(e.get("label", "")) != "":
+		f.add_child(BrandUi.chip(str(e["label"]), "red" if "WINNER" in str(e["label"]) else "outline"))
+	v.add_child(f)
+	var opp: Dictionary = career.entry().get("opponent", {})
+	v.add_child(BrandUi.text("%s %d, %s %d" % [CareerScreen.team_name(c.team), int(e.get("us", 0)),
+		CareerScreen.team_name(opp), int(e.get("them", 0))], "Caption"))
+	var prof := career.profile({"miss_streak": sim.miss_streak, "extra_modifiers": _warm()})
+	var status := CoachAsk.status_lines(c, prof, career.tuning)
+	for m in _warm():
+		status.append(str(CareerContent.modifier(str(m)).get("label", m)))
+	if not status.is_empty():
+		var sf := BrandUi.chip_flow()
+		for st in status:
+			sf.add_child(BrandUi.chip(str(st), "neutral", "energy"))
+		v.add_child(sf)
+	var hint := BrandUi.text(str(txt.get("hint", "")), "Caption", Brand.GREY)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(hint)
+	var modal := UiKit.modal_root(v)
+	var yes := BrandUi.button(str(txt.get("yes", "I'm good, let me kick it")), func() -> void:
+		modal.queue_free()
+		a["said"] = "yes"
+		_add_line("You tell %s you're good from %d." % [coach_name, int(a.get("yards", 0))])
+		_launch_kick(e), "primary", "play")
+	v.add_child(yes)
+	v.add_child(BrandUi.button(str(txt.get("no", "Not feeling it, coach")), func() -> void:
+		modal.queue_free()
+		_decline_ask(), "secondary", "close"))
+	if not OS.has_feature("mobile"):
+		yes.grab_focus.call_deferred()
+
+
+## "Not feeling it, coach": no kick; the sim plays the punt / go for it, and
+## the Coach change shows like a kick's.
+func _decline_ask() -> void:
+	var a := sim.decline_call()
+	if not a.is_empty():
+		var r := KickTrust.step_decline(_trust_view, a, career.tuning)
+		var ch := KickTrust.change_text(float(r["coach"]), 0.0)
+		_add_line("%s  ·  %s" % [ch, r["reason"]] if ch != "" else str(r["reason"]),
+			Brand.WHITE if float(r["coach"]) >= 0.0 else Brand.RED_HOT)
+		_ask_debug(a, r)
+	_resume_play()
+
+
+## The debug line for an ask (KickTuning.show_debug_readout).
+func _ask_debug(a: Dictionary, r: Dictionary) -> void:
+	if _kt.show_debug_readout:
+		_add_line(CoachAsk.debug_text(a, float(r.get("ask_delta", 0.0)), float(r["coach"]), career.tuning),
+			Brand.GREY)
+
+
 ## Any coach call: the 3D kick scene, one attempt.
 func _launch_kick(e: Dictionary) -> void:
 	var prof := career.profile({"miss_streak": sim.miss_streak, "extra_modifiers": _warm()})
 	_kick_kind = str(e.get("kind", "fg"))
 	_kick_yards = int(e.get("yards", 0))
+	_kick_in_slump = bool(prof.nerves.get("in_slump", false))
 	_last_call = e
 	if AudioManager.is_clutch_call(e):
 		AudioManager.play_music(&"clutch_kick")
@@ -412,7 +498,7 @@ func _on_attempt_finished(_outcome: KickResult.Outcome) -> void:
 ## A field goal / extra point result goes to the game sim (the same as before ads).
 func _resolve_kick() -> void:
 	sim.resolve_call({"made": _kick_made,
-		"straight": _last_penalty <= career.tuning.nerves_straight_penalty})
+		"straight": _last_penalty <= career.tuning.nerves_straight_penalty, "slump": _kick_in_slump})
 	_show_trust(sim.kicks[sim.kicks.size() - 1] if not sim.kicks.is_empty() else {})
 	_resume_play()
 
@@ -493,6 +579,8 @@ func _show_trust(k: Dictionary) -> void:
 		Brand.WHITE if good else Brand.RED_HOT)
 	if r["slump"]:
 		_add_line("%s has lost faith in your kicking." % Relationships.name_of(career.data, "coach"), Brand.RED_HOT)
+	if k.get("ask") is Dictionary:
+		_ask_debug(k["ask"], r)
 
 
 ## This half's warmup modifier, as a list for KickProfile ctx.
