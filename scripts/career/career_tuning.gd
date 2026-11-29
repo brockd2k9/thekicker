@@ -1030,6 +1030,13 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## Open free-agent tryouts you get in one spell of free agency before your
 ## playing days are over.
 @export var free_agent_attempts: int = 2
+## Each year in free agency without a team (a failed open tryout, or no call)
+## pays this many skill points ("Training on your own"), spent before the
+## next tryout. 0 = off.
+@export var sp_free_agent_year: int = 0
+## Pro tryouts (training camp, free agent): no field goal longer than your
+## range - 1 (as kick challenges do). Off = the distances in progression.json.
+@export var tryout_clamp_to_range: bool = false
 ## No age cap: careers end through decline, release or retiring. Older free
 ## agents get fewer tryouts: the chance a club calls is 1 at fa_age_from and
 ## drops fa_age_drop a year after (a year with no call uses up one of the

@@ -46,6 +46,9 @@ const PHASE_HALL := "hall_of_fame"
 ## ("log"), so screens that open later can show them.
 signal records_set(events: Array)
 
+## Skill point source: a year in free agency (training on your own).
+const SP_FREE_AGENT_YEAR := "Training on your own"
+
 var data: CareerData
 var tuning: CareerTuning
 var rng := RandomNumberGenerator.new()
@@ -1145,6 +1148,10 @@ func start_tryout(purpose: String, team_id: String) -> void:
 	var def: Dictionary = Progression.rules().get("tryouts", {}).get(purpose, {})
 	var team := TeamDatabase.team(team_id)
 	data.tryout = def.duplicate(true)
+	# Pro tryouts (camp, free agent): optionally no kick past your range - 1,
+	# like kick challenges (tryout_clamp_to_range).
+	if tuning.tryout_clamp_to_range and purpose in ["camp", "free_agent"]:
+		data.tryout["distances"] = KickChallenge.distances(data.tryout, profile().fg_range, tuning)
 	data.tryout.merge({"purpose": purpose, "team": team_id, "team_name": str(team.get("name", "")), "results": [],
 		"made": 0, "taken": 0, "seed": rng.randi()}, true)
 	data.phase = PHASE_TRYOUT
@@ -1277,9 +1284,10 @@ func finish_tryout(made: int) -> void:
 			if int(data.flags["fa_attempts"]) >= tuning.free_agent_attempts:
 				retire("out_of_football")
 			else:
-				# A year passes before the next chance.
+				# A year passes before the next chance (training on your own).
 				data.age += 1
 				data.season += 1
+				_free_agent_year()
 				_free_agency("A year passes without a team.")
 		else:
 			_free_agency("Cut at training camp.")
@@ -1310,6 +1318,14 @@ func take_tryout() -> void:
 	start_tryout("camp" if kind == "camp" else "free_agent", str(d.get("team", "")))
 
 
+## A year without a team: you train on your own (sp_free_agent_year skill
+## points, to spend before the next tryout).
+func _free_agent_year() -> void:
+	if tuning.sp_free_agent_year > 0:
+		SkillPoints.earn(data, tuning.sp_free_agent_year, SP_FREE_AGENT_YEAR)
+		data.sp_week.clear()
+
+
 ## No team: a year in free agency, then another open tryout (or the end).
 func _free_agency(why: String) -> void:
 	var old_stage := data.stage
@@ -1326,6 +1342,7 @@ func _free_agency(why: String) -> void:
 			return
 		data.age += 1
 		data.season += 1
+		_free_agent_year()
 		data.notice = "No team called this year: clubs look hard at a %d-year-old kicker." % (data.age - 1)
 		_free_agency(why)
 		return
