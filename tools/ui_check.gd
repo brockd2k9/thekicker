@@ -6,6 +6,9 @@ extends Node
 ##   * no cut-off text: one-line labels and button text that don't fit
 ##     (including "..." truncation), and text pushed outside the screen
 ##   * nothing outside the visible screen unless it's inside a scroll list
+##   * Career Hub shots (hub*): the player card holds the Recruiting / GPA /
+##     Followers chips, This Week holds only the game, and there's no Daily
+##     Challenge anywhere in a career (it lives on the main menu only)
 ##
 ## Run once per window shape (the base viewport is 720x1280; other shapes
 ## get extra room, see project stretch settings):
@@ -25,7 +28,8 @@ const SIM := preload("res://tools/career_sim.gd")
 const SKILLS := preload("res://scripts/ui/screens/career_skills.gd")
 const MIN_TAP := UiTokens.TAP_MIN
 ## Every screen this tool knows, in the order it captures them.
-const ALL := ["main", "career_menu", "tutorial", "new", "new_web", "name_chooser", "hub", "scenario_beats", "scenario",
+const ALL := ["main", "career_menu", "tutorial", "new", "new_web", "name_chooser", "hub", "hub_long", "hub_no_popup",
+	"scenario_beats", "scenario",
 	"scenario_result", "scenario_major", "scenario_toast", "hub_choices", "outlook", "game", "coach_ask", "warmup", "warmup_result", "kickoff", "kickoff_result", "onside",
 	"kick_fg", "kick_fg_result", "game_field", "game_field_kick",
 	"hud", "hud_result", "results", "stats", "achievements", "settings", "career_stats", "people", "debug",
@@ -124,6 +128,7 @@ func _capture_all() -> void:
 	_force_locked_scenario("hs_teammate_conflict")
 	await _shot("hub", Screens.CAREER_HUB, func() -> void: c.phase = CareerManager.PHASE_WEEK_START,
 		func() -> void: c.phase = CareerManager.PHASE_SCENARIO)
+	await _hub_card_shots()
 	# The setup's first beat (TAP TO CONTINUE), then tapped through to the choices.
 	if _want("scenario_beats"):
 		await _open(Screens.CAREER_SCENARIO, 2.5)
@@ -286,6 +291,41 @@ func _capture_all() -> void:
 	if c.phase == CareerManager.PHASE_HALL:
 		_m.finish_hall_of_fame()
 	await _shot("retired", Screens.CAREER_RETIRED)
+
+
+## The Hub's player card with long values (a big follower count, a long
+## recruiting line, a low GPA, offers) so the chips have to wrap; and the Hub
+## and career menu with today's Daily Challenge popup due, which must not
+## show inside a career. State restored after.
+func _hub_card_shots() -> void:
+	var c := _m.data
+	if _want("hub_long"):
+		var keep := {"phase": c.phase, "followers": c.followers, "recruiting_score": c.recruiting_score,
+			"gpa": c.gpa, "offers": c.offers.duplicate(true)}
+		c.phase = CareerManager.PHASE_WEEK_START
+		c.followers = 1234567
+		c.recruiting_score = 100.0
+		c.gpa = 1.85
+		if c.offers.is_empty():
+			c.offers.append({"school": "ui_check", "name": "Ridgeline State", "tier": "small",
+				"type": Progression.OFFER_WALK_ON, "season": c.season})
+		await _shot("hub_long", Screens.CAREER_HUB)
+		for k in keep:
+			c.set(k, keep[k])
+	if _want("hub_no_popup"):
+		var d := GameState.daily
+		var keep_phase := c.phase
+		c.phase = CareerManager.PHASE_WEEK_START
+		d.popup_day = DailyChallenge.NO_DAY
+		var due := d.wants_popup()
+		await _open(Screens.CAREER, 1.2)
+		_check_no_daily("hub_no_popup", get_tree().current_scene)
+		await _open(Screens.CAREER_HUB, 1.2)
+		await _capture("hub_no_popup")
+		if due and not d.wants_popup():
+			_add("hub_no_popup", "the Daily Challenge popup fired inside a career")
+		d.mark_popup()
+		c.phase = keep_phase
 
 
 ## League screens a few weeks in: standings, your schedule and another team's,
@@ -1008,6 +1048,8 @@ func _capture(id: String) -> void:
 		return
 	_check(id, scene)
 	_check_score_bug(id, scene)
+	if id.begins_with("hub") and scene.scene_file_path == Screens.CAREER_HUB:
+		_check_hub(id, scene)
 	var toast_root := Toast.get_child(0) if Toast.get_child_count() > 0 else null
 	if id == "toast" and toast_root != null:
 		_check(id, toast_root)
@@ -1045,6 +1087,54 @@ func _check(id: String, root: Node) -> void:
 
 ## The score bug (Scoreboard or BrandScoreBug) must not cover the HUD's text and bars or any
 ## button (pause, controls) on the same screen.
+## The Career Hub's cards: the player chips live in the first card (the
+## player card), the This Week card has no player chips, and nothing in a
+## career mentions the Daily Challenge.
+func _check_hub(id: String, root: Node) -> void:
+	_check_no_daily(id, root)
+	var cards := _all(root).filter(func(n: Node) -> bool: return n is BrandCard)
+	if cards.is_empty():
+		_add(id, "no cards on the Hub")
+		return
+	var chips := (cards[0] as Node).find_child("PlayerChips", true, false)
+	if chips == null:
+		_add(id, "player card has no status chips")
+	elif not (chips as Control).is_visible_in_tree():
+		_add(id, "player card chips hidden")
+	else:
+		var texts := _all(chips).filter(func(n: Node) -> bool: return n is BrandChip).map(
+			func(n: BrandChip) -> String: return n.text.to_lower())
+		if not texts.any(func(x: String) -> bool: return x.contains("followers")):
+			_add(id, "player card has no Followers chip")
+		var c := _m.data
+		var school := c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]
+		if school != texts.any(func(x: String) -> bool: return x.begins_with("recruiting")):
+			_add(id, "Recruiting chip %s" % ("missing" if school else "shown outside recruiting"))
+		if school and chips.find_child("TapChip", true, false) == null:
+			_add(id, "Recruiting chip isn't tappable")
+	for card in cards.slice(1):
+		for n in _all(card):
+			if n is BrandChip:
+				var x := (n as BrandChip).text.to_lower()
+				if x.begins_with("recruiting") or x.begins_with("gpa") or x.contains("followers"):
+					_add(id, "player chip outside the player card: \"%s\"" % (n as BrandChip).text)
+
+
+func _check_no_daily(id: String, root: Node) -> void:
+	if root == null:
+		return
+	for n in _all(root):
+		var txt := ""
+		if n is Label:
+			txt = (n as Label).text
+		elif n is BrandListRow:
+			txt = (n as BrandListRow).title
+		elif n is Button:
+			txt = (n as Button).text
+		if txt.to_lower().contains("daily challenge") and (n as Control).is_visible_in_tree():
+			_add(id, "Daily Challenge shown inside a career: %s" % _short_path(n))
+
+
 func _check_score_bug(id: String, root: Node) -> void:
 	for bug in _all(root):
 		if not (bug is Scoreboard or bug is BrandScoreBug) or not (bug as Control).is_visible_in_tree():
