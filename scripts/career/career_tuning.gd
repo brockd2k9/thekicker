@@ -455,7 +455,9 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## 20-29, 30-39, 40-49, 50-59, 60+), every miss (field goal or extra point), a
 ## perfect game (every field goal and extra point made, at least one), a
 ## regular-season win, a playoff win, the championship game won (instead of
-## the playoff win) and each school record you break.
+## the playoff win) and each school record you break. A made game-winning or
+## overtime field goal adds rec_clutch_fg once (not twice for an overtime
+## game winner).
 @export var rec_xp: float = 1.0
 @export var rec_fg_by_band: PackedFloat32Array = PackedFloat32Array([2.0, 3.0, 4.0, 5.0, 6.0])
 @export var rec_miss: float = -5.0
@@ -464,6 +466,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var rec_playoff_win: float = 5.0
 @export var rec_title_win: float = 10.0
 @export var rec_record: float = 3.0
+@export var rec_clutch_fg: float = 3.0
 
 @export_group("Draft")
 ## Draft score (0-100) gained each college season, times the school's exposure:

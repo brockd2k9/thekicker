@@ -180,3 +180,21 @@ func test_game_points_added_after_a_game() -> void:
 		game += float(p[1])
 	check(game >= 4.0 + 1.0 + 5.0 + 3.0, "kick, extra point, perfect game and win counted (%s)" % [parts])
 	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["recruiting"]), "Results shows the whole change")
+
+
+func test_game_winner_and_overtime_field_goals() -> void:
+	var c := _hs().data
+	var gw := _k("fg", 35, true)
+	gw["label"] = "GAME WINNER"
+	var ot := _k("fg", 35, true)
+	ot["ot"] = true
+	var both := _k("fg", 35, true)
+	both["ot"] = true
+	both["label"] = "GAME WINNER"
+	for k in [gw, ot, both]:
+		eq(float(Progression.game_recruiting(c, t, [k], "L", false, false)["total"]),
+			3.0 + t.rec_clutch_fg + t.rec_perfect_game, "35 yd + clutch +3 once + perfect (%s)" % [k])
+	eq(float(t.rec_clutch_fg), 3.0, "clutch field goal +3")
+	var missed := _k("fg", 35, false)
+	missed["label"] = "GAME WINNER"
+	eq(float(Progression.game_recruiting(c, t, [missed], "L", false, false)["total"]), -5.0, "a missed one: just the miss")

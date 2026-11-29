@@ -103,6 +103,7 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 	var fg := 0.0
 	var fg_n := 0
 	var miss := 0
+	var clutch := 0
 	for k in kicks:
 		var kind := str(k.get("kind", ""))
 		if k.get("backup", false) or not (kind in ["fg", "pat"]):
@@ -115,11 +116,15 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 			fg_n += 1
 			var band := clampi(int(k.get("yards", 0)) / 10 - 2, 0, t.rec_fg_by_band.size() - 1)
 			fg += float(t.rec_fg_by_band[band])
+			if "GAME WINNER" in str(k.get("label", "")) or k.get("ot", false):
+				clutch += 1
 	var parts: Array = []
 	if xp > 0:
 		parts.append(["Extra points (%d)" % xp, xp * t.rec_xp])
 	if fg_n > 0:
 		parts.append(["Field goals (%d)" % fg_n, fg])
+	if clutch > 0:
+		parts.append(["Game-winning / overtime field goals (%d)" % clutch, clutch * t.rec_clutch_fg])
 	if miss > 0:
 		parts.append(["Misses (%d)" % miss, miss * t.rec_miss])
 	if miss == 0 and xp + fg_n > 0:
