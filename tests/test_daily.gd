@@ -672,6 +672,24 @@ func test_daily_kicks_never_touch_stats_or_records() -> void:
 			eq(after[k], before[k], "%s untouched" % k)
 
 
+## The Daily Challenge lives on the main menu only: no career screen links to
+## it, shows its popup or its badge. (Rewards still reach the career:
+## test_rewards_reach_the_career_once.)
+func test_daily_not_in_career_screens() -> void:
+	var files: Array = []
+	for dir in ["res://scripts/ui/screens/", "res://scripts/ui/career/"]:
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".gd") and (dir.ends_with("career/") or f.begins_with("career_")):
+				files.append(dir + f)
+	check(files.size() > 10, "career screens found")
+	for p in files:
+		var src := FileAccess.get_file_as_string(p)
+		for bad in ["Screens.DAILY", "DailyUi.", "DailyScreen.", "\"Daily Challenge\""]:
+			check(not src.contains(bad), "%s: no %s" % [p.get_file(), bad])
+	var menu := FileAccess.get_file_as_string("res://scripts/ui/screens/main_menu.gd")
+	check(menu.contains("DailyUi.popup") and menu.contains("wants_popup"), "main menu keeps the daily popup")
+
+
 func test_screens_compile() -> void:
 	for p in ["res://scripts/ui/screens/daily_screen.gd", "res://scripts/ui/screens/daily_kick_screen.gd",
 			"res://scripts/ui/daily_ui.gd", "res://scripts/ui/screens/main_menu.gd",

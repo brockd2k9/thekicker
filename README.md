@@ -38,7 +38,7 @@ aspect ratio works.
 | Menu item | What it does |
 |---|---|
 | Career Mode | Freshman year to retirement: 3 save slots, a skippable first-time tutorial, week-by-week seasons (off-field scenarios, Game Day Outlook, games from the bench), recruiting and signing day, college, the draft and tryouts, pro contracts, and a career summary. See "Career Mode" below |
-| Daily Challenge | One kick a day, the same for every player (seeded by the date), with a streak and a 7-day track: 7 successful days in a row pay skill points for Career Mode. A popup the first time the menu opens each day, a NEW badge on the menu and the Career hub. See "Daily Challenge" below |
+| Daily Challenge | One kick a day, the same for every player (seeded by the date), with a streak and a 7-day track: 7 successful days in a row pay skill points for Career Mode. Main menu only (not inside Career Mode): a popup the first time the menu opens each day and a NEW badge on the menu. See "Daily Challenge" below |
 | Challenge Mode | A run of kicks that get longer (25 yd → 60), windier (calm → 20 mph + gusts) and more pressured (none → clutch). **3 misses and the run ends** (blocks count). Results screen: Play Again / Main Menu |
 | Practice | The original Phase 1 loop: random kicks forever (not in the original menu spec, added so the existing mode is still reachable) |
 | My Stats | Session accuracy, all-time accuracy, longest make/miss streaks, longest field goal, misses by type, best Challenge run, and a CAREER section (careers started / completed, best career, longest career, career kicks) |
@@ -104,8 +104,8 @@ next kick. It never touches the kicking mechanic. `mode = null` is free practice
 
 ## Daily Challenge
 
-One kick a day. Main menu -> **Daily Challenge** (or Career hub -> Daily Challenge, or the popup
-the first time the menu opens each day). Code: `scripts/daily/`; screens:
+One kick a day. Main menu -> **Daily Challenge** (or the popup the first time the menu opens each
+day; neither shows inside Career Mode, though the rewards still go to the career). Code: `scripts/daily/`; screens:
 `scripts/ui/screens/daily_screen.gd` (streak, reward track, stats, today's kick),
 `daily_kick_screen.gd` (intro card -> kick -> result card), shared pieces `scripts/ui/daily_ui.gd`
 (the week track: 7 slots, the prize on day 7, made days filled red).

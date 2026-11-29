@@ -1,6 +1,7 @@
 extends CareerScreen
 ## Career Hub: where every week starts and every quit comes back to.
-## Week, record, next opponent, FG range, Overall and skill points (tap: Skills),
+## The player card (who, team and record, season kicking, then recruiting /
+## GPA / followers chips), this week's game, FG range, Overall and skill points (tap: Skills),
 ## the four stat groups, traits, recent results,
 ## and one big button that does the next thing (Play Week / Continue Week /
 ## Game Day / Restart Game / Results / Season Summary ...).
@@ -64,7 +65,6 @@ func _build(col: VBoxContainer) -> void:
 	nav.add_theme_constant_override("separation", 0)
 	list.add_child(nav)
 	var st := CareerRecords.this_season(c)
-	nav.add_child(_daily_row())
 	for r in [["Skills", "%d skill points to spend" % c.skill_points, "", "trend", Screens.CAREER_SKILLS],
 			["Kicking stats", "This season, career and records", "FG %d/%d" % [int(st["fg_made"]), int(st["fg_att"])],
 				"football", Screens.CAREER_KICKING],
@@ -104,7 +104,8 @@ func _build(col: VBoxContainer) -> void:
 
 
 ## The player card: a team-color stripe, who and when, the team and its
-## record, and this season's kicking line as a stat strip.
+## record, this season's kicking line as a stat strip, then the player's
+## status chips (_player_chips).
 func _header() -> Control:
 	var c := career.data
 	var team_col := Color.from_string(str((c.team.get("colors", []) as Array).front() if not
@@ -134,6 +135,7 @@ func _header() -> Control:
 	strip.set_cells([["FG", "%d/%d" % [int(st["fg_made"]), int(st["fg_att"])]], ["FG%", CareerRecords.pct_text(st)],
 		["XP", "%d/%d" % [int(st["pat_made"]), int(st["pat_att"])]],
 		["Long", str(int(st["long"])) if int(st["long"]) > 0 else "-"], ["Pts", str(int(st["points"]))]])
+	card.content.add_child(_player_chips())
 	return card
 
 
@@ -218,22 +220,6 @@ func _league_rows(list: VBoxContainer) -> void:
 	nav.add_child(_nav_row("Schedule", "Every week, every team", "", "calendar", Screens.CAREER_SCHEDULE))
 	nav.add_child(_nav_row("Divisions", "%s and who gets in" % League.conference_name(lg, League.conf_of(lg, p)),
 		"", "flag", Screens.CAREER_DIVISIONS))
-
-
-## Daily Challenge: 7 days in a row pay this career the week's skill points
-## ("NEW" until today's kick is tried, otherwise the day of the week).
-func _daily_row() -> BrandListRow:
-	var d := GameState.daily
-	var w := d.tuning.week_days
-	var sub := "Day %d of %d  ·  %d skill points on day %d" % [d.week_day_today(), w, d.next_payout(), w]
-	if d.week_paid_today():
-		sub = "Week complete: +%d skill points" % int(d.today.get("reward", 0))
-	elif d.status() == "done":
-		sub = "Done today  ·  day %d of %d" % [d.week_day_today(), w]
-	var r := _nav_row("Daily Challenge", sub, "NEW" if d.is_new() else "Day %d/%d" % [d.week_day_today(), w],
-		"calendar", Screens.DAILY)
-	r.pressed.connect(func() -> void: DailyScreen.return_to = Screens.CAREER_HUB, CONNECT_ONE_SHOT)
-	return r
 
 
 func _nav_row(title: String, sub: String, value: String, icon: String, path: String) -> BrandListRow:
@@ -344,9 +330,9 @@ func go_back() -> void:
 	Screens.go(Screens.CAREER)
 
 
-## This week: home / away, the opponent (with a small stripe of their color)
-## and how strong they are; or what's next outside the season. Then the
-## career status chips.
+## This week, only the game: home / away, how strong the opponent is, their
+## name (with a small stripe of their color) and record, and their conference
+## when the league knows it; or what's next outside the season.
 func _next_card() -> BrandCard:
 	var card := BrandUi.card("accent")
 	var c := career.data
@@ -402,28 +388,58 @@ func _next_card() -> BrandCard:
 		vs.add_child(at)
 		big.text = CareerScreen.team_name(opp)
 		big.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		big.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		vs.add_child(big)
+		var info := _opponent_info(opp)
+		if info["record"] != "":
+			var orec := BrandTheme.label(info["record"], "Heading")
+			orec.name = "OpponentRecord"
+			orec.add_theme_font_override("font", BrandTheme.font(Brand.FONT_NUMBER))
+			orec.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			vs.add_child(orec)
 		card.content.add_child(vs)
+		if info["conference"] != "":
+			card.content.add_child(BrandUi.text(info["conference"], "Caption", Brand.GREY))
 		var pl := League.picture_line(c)
 		if pl != "" and not career.is_postseason():
 			card.content.add_child(BrandUi.text(pl, "Caption", Brand.GREY))
-		card.content.add_child(_status_line())
 		return card
 	card.content.add_child(big)
-	card.content.add_child(_status_line())
 	return card
 
 
-## Recruiting / draft stock / contract, depending on the stage, as chips.
-func _status_line() -> HFlowContainer:
+## The opponent's record and conference from this season's league:
+## {"record": "4-1", "conference": "Great Lakes Conference"}; "" when the
+## league doesn't know them (no league, or a team from outside it).
+func _opponent_info(opp: Dictionary) -> Dictionary:
+	var out := {"record": "", "conference": ""}
+	var c := career.data
+	var lg := c.league
+	if not League.valid(lg, c.stage) or int(lg.get("season", 0)) != c.season:
+		return out
+	var i := League.index_of(lg, str(opp.get("id", "")))
+	if i < 0 or i == League.player_index(c):
+		return out
+	out["record"] = League.record_text(League.standings(lg)[i])
+	out["conference"] = League.conference_name(lg, League.conf_of(lg, i))
+	return out
+
+
+## The player's status chips (they wrap on narrow screens; a long one wraps
+## its own text): Recruiting (high school and JUCO, the transfer window; taps
+## through to the Recruiting board), GPA and Followers first, then draft
+## stock / contract, savings and reputation, depending on the stage.
+func _player_chips() -> HFlowContainer:
 	var c := career.data
 	var f := BrandUi.chip_flow()
+	f.name = "PlayerChips"
 	var t := career.tuning
 	match c.stage:
 		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
-			f.add_child(BrandUi.chip("Recruiting %d  ·  %s" % [roundi(c.recruiting_score), CareerScreen.recruit_word(c)],
-				"neutral", "school"))
+			f.add_child(_tap_chip(BrandUi.chip("Recruiting %d  ·  %s" % [roundi(c.recruiting_score),
+				CareerScreen.recruit_word(c)], "neutral", "school"), Screens.CAREER_RECRUITING_BOARD))
 			f.add_child(BrandUi.chip("GPA %.2f" % c.gpa, "neutral"))
+			f.add_child(_followers_chip())
 			if c.offers.size() > 0:
 				f.add_child(BrandUi.chip("%d offer%s" % [c.offers.size(), "" if c.offers.size() == 1 else "s"], "red"))
 		CareerData.STAGE_COLLEGE:
@@ -431,15 +447,15 @@ func _status_line() -> HFlowContainer:
 				"neutral", "trend"))
 			var bad_gpa := c.gpa < t.college_min_gpa
 			f.add_child(BrandUi.chip("GPA %.2f%s" % [c.gpa, "  ineligible" if bad_gpa else ""], "red" if bad_gpa else "neutral"))
+			f.add_child(_followers_chip())
 		CareerData.STAGE_PRO:
 			f.add_child(BrandUi.chip("%s  ·  %d yr left" % [Progression.money(int(c.contract.get("salary", 0))),
 				int(c.contract.get("years_left", 0))], "neutral", "money"))
 			f.add_child(BrandUi.chip("Standing: %s" % CareerScreen.standing_word(
 				c.retention_score if c.season_in_stage > 1 else 50.0, t), "outline"))
+			f.add_child(_followers_chip())
 		_:
-			f.add_child(BrandUi.chip(career.stage_name(), "outline"))
-	f.add_child(BrandUi.chip("%s followers  ·  %s" % [Followers.short(c.followers),
-		Followers.tier_name(Followers.tier(c, t))], "neutral", "team"))
+			f.add_child(_followers_chip())
 	if c.savings > 0 or c.stage == CareerData.STAGE_PRO:
 		f.add_child(BrandUi.chip("%s saved" % Savings.text(c.savings), "neutral", "money"))
 	if Reputation.is_dismissed(c):
@@ -451,6 +467,42 @@ func _status_line() -> HFlowContainer:
 			"rebuilt":
 				f.add_child(BrandUi.chip("Rebuilt reputation", "outline", "check"))
 	return f
+
+
+func _followers_chip() -> BrandChip:
+	var c := career.data
+	return BrandUi.chip("%s followers  ·  %s" % [Followers.short(c.followers),
+		Followers.tier_name(Followers.tier(c, career.tuning))], "neutral", "team")
+
+
+## A chip that opens `path`: the chip (with a chevron) under a flat button
+## as tall as a tap target, so the row stays compact but easy to hit.
+func _tap_chip(chip: BrandChip, path: String) -> Control:
+	chip.trailing_icon = "next"
+	var wrap := MarginContainer.new()
+	wrap.name = "TapChip"
+	wrap.custom_minimum_size.y = UiTokens.TAP_MIN
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Long text: the chip becomes a full-width block that wraps (BrandChip.LONG).
+	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL if chip.text.length() > BrandChip.LONG \
+		else Control.SIZE_SHRINK_BEGIN
+	wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	wrap.add_child(chip)
+	var b := Button.new()
+	b.name = "Open"
+	b.flat = true
+	b.focus_mode = Control.FOCUS_ALL
+	b.tooltip_text = chip.text
+	for st in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	b.custom_minimum_size = Vector2(UiTokens.TAP_MIN, UiTokens.TAP_MIN)
+	b.button_down.connect(func() -> void: chip.modulate = Color(1, 1, 1, 0.7))
+	b.button_up.connect(func() -> void: chip.modulate = Color.WHITE)
+	b.pressed.connect(func() -> void:
+		UiKit.feedback(&"ui_tap")
+		Screens.go(path))
+	wrap.add_child(b)
+	return wrap
 
 
 func _traits_panel() -> BrandCard:
