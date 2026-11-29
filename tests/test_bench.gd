@@ -167,7 +167,8 @@ func test_countdown_and_audition() -> void:
 	Bench.begin_week(c, t, false)
 	check(Bench.this_week(c), "next game is a benched one")
 	Bench.end_week(c, t)
-	eq(c.recruiting_score, maxf(rec + t.bench_progress_per_week, 0.0), "progress costs a little")
+	eq(c.recruiting_score, maxf(rec + t.bench_progress_per_week * t.season_scale(c.stage)
+		* CareerData.progress_unit(c.stage), 0.0), "progress costs a little")
 	check(Bench.audition_due(c), "audition due")
 	# The audition through the manager: a tryout, then back to the week.
 	c.phase = CareerManager.PHASE_WEEK_START

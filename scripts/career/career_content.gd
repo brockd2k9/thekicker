@@ -131,10 +131,45 @@ static func game_day() -> Dictionary:
 	return file("game_day.json")
 
 
+## Recruiting points run 0-1000 (CareerData.RECRUITING_MAX). A scenario file
+## marked "recruiting_units": 1000 is written at that scale; a file without the
+## marker is at the old 0-100 scale, so every numeric "recruiting" value in it
+## (choice changes, kick-challenge blocks, requires min / max, passives) is
+## multiplied by 10 here. The file is marked afterwards, so it's never scaled twice.
+const RECRUITING_UNITS := 1000
+const OLD_RECRUITING_FACTOR := 10.0
+
+
+static func to_recruiting_units(doc: Dictionary) -> int:
+	if int(doc.get("recruiting_units", 0)) == RECRUITING_UNITS:
+		return 0
+	var n := _scale_recruiting(doc, OLD_RECRUITING_FACTOR)
+	doc["recruiting_units"] = RECRUITING_UNITS
+	return n
+
+
+static func _scale_recruiting(x: Variant, f: float) -> int:
+	var n := 0
+	if x is Dictionary:
+		for k in x:
+			var v: Variant = x[k]
+			if str(k) == "recruiting" and (v is float or v is int):
+				x[k] = float(v) * f
+				n += 1
+			else:
+				n += _scale_recruiting(v, f)
+	elif x is Array:
+		for i in x:
+			n += _scale_recruiting(i, f)
+	return n
+
+
 static func scenarios() -> Array:
 	if _scenario_list.is_empty():
 		for f in SCENARIO_FILES:
-			_scenario_list.append_array(file(f).get("scenarios", []))
+			var doc := file(f)
+			to_recruiting_units(doc)
+			_scenario_list.append_array(doc.get("scenarios", []))
 		for s in _scenario_list:
 			if not _scenario_index.has(str(s.get("id", ""))):
 				_scenario_index[str(s.get("id", ""))] = s

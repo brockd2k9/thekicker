@@ -133,7 +133,7 @@ func _followers(list: VBoxContainer) -> void:
 		list.add_child(UiKit.stat_row("Deal: %s" % d.get("name", ""), what % (float(d.get("value", 1.0))
 			if str(d.get("kind")) == "range" else int(d.get("value", 1))), UiKit.GOOD, "money"))
 	var fx := PackedStringArray(["Followers open new opportunities (deals, interviews, appearances)."])
-	var bonus := Followers.progress_bonus(c, t)
+	var bonus := Followers.progress_bonus(c, t) * CareerData.progress_unit(c.stage)
 	if bonus > 0.0:
 		fx.append("End of season: +%d %s." % [roundi(bonus), {CareerData.STAGE_COLLEGE: "draft stock",
 			CareerData.STAGE_PRO: "standing"}.get(c.stage, "recruiting")])

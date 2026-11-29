@@ -280,7 +280,8 @@ static func _bad_stretch(c: CareerData, kicks: Array, t: CareerTuning) -> bool:
 	Relationships.apply(c, {"coach": t.stretch_coach, Relationships.TEAM: t.stretch_team})
 	match c.stage:
 		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
-			c.recruiting_score = clampf(c.recruiting_score + t.stretch_progress, 0.0, 100.0)
+			c.recruiting_score = clampf(c.recruiting_score + t.stretch_progress * CareerData.RECRUITING_SCALE,
+				0.0, CareerData.RECRUITING_MAX)
 		CareerData.STAGE_COLLEGE:
 			c.draft_score = clampf(c.draft_score + t.stretch_progress, 0.0, 100.0)
 		_:

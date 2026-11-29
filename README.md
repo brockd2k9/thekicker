@@ -640,7 +640,7 @@ that range. Any scope with kicks from before the log (older saves, or the season
 the save was upgraded) shows "-" for those numbers instead of guessing; a season counts as logged
 when its logged kicks match its saved attempts.
 **School interest** (Recruiting screen; `Progression.school_interest`) is computed, not saved:
-50 = the recruiting points at which that school's tier starts offering, about 2.5 per point near
+50 = the recruiting points at which that school's tier starts offering, about 2.5 per 10 points near
 there and leveling off toward 6..94, plus a fixed -6..+6 lean per school; at least the matching
 level once a school has offered, and capped when your GPA is below the tier's minimum. Each tier's
 offer goes to its most interested school without one, so a school without an offer never outranks
@@ -651,6 +651,13 @@ every four-year college (FBS / FCS / D2 tabs, `CareerRecords.all_schools`), most
 (`recruiting_gain` without the coach's recommendation) times the share of the regular season played,
 so a bad game can lower them; the season end adds the rest (coach, followers, postseason), and the
 season total is what it was before. The Results screen shows each game's change.
+**Recruiting points run 0-1000** (`CareerData.RECRUITING_MAX`; 150 = one star, 750 = five stars;
+college tiers start offering at Small 420, Mid 580, Top 780 in `progression.json`). Draft points and
+pro standing stay 0-100. A scenario file marked `"recruiting_units": 1000` is read as written; an
+unmarked file is at the old 0-100 scale and its recruiting values are multiplied by 10 on load
+(`CareerContent.to_recruiting_units`). Engine amounts shared by every stage (a benched week, a stretch
+of misses, followers) are written at 0-100 and count x10 toward recruiting (`CareerData.progress_unit`).
+Saves before version 13 have their recruiting points multiplied by 10 on load.
 Old career saves load and are upgraded (format versions and steps in
 `scripts/career/career_save.gd`); content that was renamed or removed since a save was made is
 dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career Mode".

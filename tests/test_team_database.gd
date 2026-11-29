@@ -346,6 +346,7 @@ func test_old_saves_move_to_database_teams() -> void:
 		var tt := Relationships.tyler_team(c)
 		if not tt.is_empty():
 			check(TeamDatabase.has_team(str(tt["id"])), "%s: Tyler's team %s" % [name, tt["id"]])
+		CareerSave._migrate_recruiting_units(raw)  # recruiting points x10 (v13)
 		eq(history_json(c.to_dict()["history"]), history_json(raw.get("history", [])), name + ": history kept")
 
 

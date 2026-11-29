@@ -181,7 +181,7 @@ func test_most_interested_school_in_a_tier_offers() -> void:
 		c.stage = CareerData.STAGE_HIGH_SCHOOL
 		c.season_in_stage = 4
 		c.gpa = 4.0
-		c.recruiting_score = 80.0
+		c.recruiting_score = 800.0
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_n
 		Progression.update_offers(c, rng)
@@ -209,7 +209,7 @@ func test_high_interest_without_offer_is_flagged() -> void:
 	var c := CareerData.create("Recruit", CareerTuning.get_default())
 	c.stage = CareerData.STAGE_HIGH_SCHOOL
 	c.gpa = 4.0
-	c.recruiting_score = 90.0
+	c.recruiting_score = 900.0
 	c.offers.clear()
 	var listed := CareerRecords.interested_schools(c)
 	var flagged := listed.filter(func(e: Dictionary) -> bool: return e["no_offer_yet"])

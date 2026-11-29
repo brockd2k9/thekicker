@@ -178,10 +178,45 @@ static func _migrate(d: Dictionary) -> Dictionary:
 				if h is Dictionary and str(h.get("team_id", "")) == "":
 					h["team_id"] = RecordBook.team_id_by_name(str(h.get("team", "")))
 		v = 12
+	# Version 12 -> 13: recruiting points 0-100 -> 0-1000 (CareerData.RECRUITING_MAX).
+	if v < 13:
+		_migrate_recruiting_units(d)
+		v = 13
 	if v > CareerData.VERSION:
 		push_warning("CareerSave: career is from a newer version (%d)" % v)
 	d["career_version"] = CareerData.VERSION
 	return d
+
+
+## Recruiting points x10: the score, what this season has credited so far,
+## the last week's change, the season-end report, a high school / junior
+## college bench's lost points and those seasons' history entries.
+static func _migrate_recruiting_units(d: Dictionary) -> void:
+	var k := CareerData.RECRUITING_SCALE
+	d["recruiting_score"] = minf(float(d.get("recruiting_score", 0.0)) * k, CareerData.RECRUITING_MAX)
+	var hs := [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]
+	var flags: Variant = d.get("flags", {})
+	if flags is Dictionary:
+		if flags.has("_recruit_credit"):
+			flags["_recruit_credit"] = float(flags["_recruit_credit"]) * k
+		var upd: Variant = flags.get("recruiting_update", null)
+		if upd is Dictionary:
+			for key in ["gain", "coach_rec"]:
+				if upd.has(key):
+					upd[key] = float(upd[key]) * k
+	var lw: Variant = d.get("last_week", {})
+	if lw is Dictionary and lw.has("recruiting"):
+		lw["recruiting"] = float(lw["recruiting"]) * k
+	var bench: Variant = d.get("bench", {})
+	if bench is Dictionary and str(d.get("stage", "")) in hs and bench.has("progress_lost"):
+		bench["progress_lost"] = float(bench["progress_lost"]) * k
+	var hist: Variant = d.get("history", [])
+	if hist is Array:
+		for h in hist:
+			if h is Dictionary and str(h.get("stage", "")) in hs:
+				for key in ["recruiting", "follower_bonus"]:
+					if h.has(key):
+						h[key] = float(h[key]) * k
 
 
 static func _legacy(section: String) -> Dictionary:

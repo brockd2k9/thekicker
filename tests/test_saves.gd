@@ -40,7 +40,7 @@ func test_v0_gets_defaults_and_keeps_story_state() -> void:
 func test_v1_stage_end_continues_at_recruiting() -> void:
 	var c := _load("career_v1_stage_end.json")
 	eq(c.phase, "recruiting", "v1 placeholder phase upgraded")
-	eq(c.recruiting_score, 48.5, "recruiting score kept")
+	eq(c.recruiting_score, 485.0, "recruiting score kept (x10: 0-1000 scale)")
 	check(c.has_trait("driven"), "traits kept")
 
 
@@ -50,6 +50,8 @@ func test_v2_round_trip_is_lossless() -> void:
 		var again := CareerData.from_dict(CareerSave._migrate(c.to_dict()))
 		eq(JSON.stringify(again.to_dict()), JSON.stringify(c.to_dict()), name + " round trip")
 		var raw := fixture(name)
+		# Kept as saved, except recruiting points move to the 0-1000 scale (v13).
+		CareerSave._migrate_recruiting_units(raw)
 		for key in ["flags", "scenario_log", "route"]:
 			eq(JSON.stringify(c.to_dict()[key]), JSON.stringify(raw[key]), "%s keeps %s" % [name, key])
 		eq(history_json(c.to_dict()["history"]), history_json(raw["history"]), name + " keeps history")
