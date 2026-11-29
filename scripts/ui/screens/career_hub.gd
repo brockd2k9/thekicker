@@ -38,15 +38,6 @@ func _build(col: VBoxContainer) -> void:
 		career.save()
 
 	list.add_child(_range_tiles())
-	# Weekly practice intensity (Fatigue), before you play the week.
-	if c.phase == CareerManager.PHASE_WEEK_START and career.in_season_loop():
-		list.add_child(BrandUi.section("Practice this week"))
-		var seg: BrandSegmented = load("res://scenes/ui/brand/segmented_toggle.tscn").instantiate()
-		seg.options = PackedStringArray(Fatigue.INTENSITIES.map(func(x: String) -> String: return x.capitalize()))
-		seg.selected = Fatigue.INTENSITIES.find(Fatigue.practice(c))
-		seg.option_selected.connect(func(i: int) -> void: _set_practice(str(Fatigue.INTENSITIES[i])))
-		list.add_child(seg)
-		list.add_child(BrandUi.text(CareerUi.practice_text(c, t), "Caption"))
 	if c.is_injured():
 		list.add_child(BrandUi.banner("warning", "Injured", "%d week(s) left." % int(c.injury["weeks_left"])))
 	var grid := GridContainer.new()
@@ -593,13 +584,6 @@ func _main_text() -> String:
 		CareerManager.PHASE_RETIRED:
 			return "Career Summary"
 	return "Continue"
-
-
-func _set_practice(intensity: String) -> void:
-	Fatigue.set_practice(career.data, intensity)
-	career.save()
-	UiKit.feedback(&"ui_tap")
-	Screens.go(Screens.CAREER_HUB)
 
 
 func _main_action() -> void:
