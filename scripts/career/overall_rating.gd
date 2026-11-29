@@ -180,8 +180,8 @@ static func peak(c: CareerData, t: CareerTuning) -> float:
 	return best
 
 
-## Stage change (CareerManager): if the scale changed, remember the rise for
-## one Hub notice ("College scale: Overall 47 -> 51").
+## Stage change (CareerManager): if the scale changed and the shown Overall
+## rises, remember it for one Hub notice ("College scale: Overall 47 -> 51").
 static func on_stage_change(c: CareerData, t: CareerTuning, old_stage: String) -> void:
 	var before := scale_for(old_stage)
 	var after := scale_of(c)
@@ -192,6 +192,9 @@ static func on_stage_change(c: CareerData, t: CareerTuning, old_stage: String) -
 	var b := shown(rate(x, after, t))
 	c.flags["overall_prev_scale"] = before
 	c.flags["overall_rerate_stage"] = c.stage
+	c.flags.erase("overall_rerate")
+	if b <= a:
+		return  # the shown number doesn't move: nothing to tell
 	c.flags["overall_rerate"] = "%s scale: Overall %d -> %d (ceiling %d)." % [
 		{"college": "College", "pro": "Pro"}.get(after, after.capitalize()), a, b, roundi(ceiling(after, t))]
 

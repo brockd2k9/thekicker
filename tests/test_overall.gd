@@ -218,8 +218,19 @@ func test_stage_change_rerates_once_with_a_notice() -> void:
 	check(str(c.flags.get("overall_rerate", "")).begins_with("Pro scale"), "undrafted: pro scale")
 
 
+func test_no_notice_when_the_shown_number_stays() -> void:
+	var c := _career(CareerData.STAGE_COLLEGE)
+	for s in Leveling.STATS:
+		c.set_stat(s, 30.0)  # a freshman's attributes: 35 on every scale
+	c.stage = CareerData.STAGE_PRO
+	OverallRating.on_stage_change(c, t, CareerData.STAGE_COLLEGE)
+	check(not c.flags.has("overall_rerate"), "no 'Overall 35 -> 35' notice")
+
+
 func test_manager_stage_entry_sets_the_notice() -> void:
 	var c := _career()
+	for s in Leveling.STATS:
+		c.set_stat(s, 50.0)
 	var m := CareerManager.new(c)
 	m._enter_stage(CareerData.STAGE_COLLEGE, Progression.team_from(CareerContent.high_schools()[0], CareerData.STAGE_COLLEGE), "Test")
 	check(str(c.flags.get("overall_rerate", "")).begins_with("College scale"), "set on entering college")
