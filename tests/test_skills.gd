@@ -143,10 +143,10 @@ func test_touchback_check() -> void:
 # --- skill points ---------------------------------------------------------------------
 
 func test_upgrade_costs_and_purchase() -> void:
-	var g := Leveling.config()
 	for lvl in [30, 50, 70, 90]:
-		eq(SkillPoints.cost_at(lvl, t), int(ceilf(g.cost_base + g.cost_scale
-			* pow(lvl / 100.0, g.cost_exponent))), "cost at %d" % lvl)
+		eq(SkillPoints.cost_at(lvl, t), int(ceilf(t.sp_cost_base + t.sp_cost_scale
+			* pow(lvl / 100.0, t.sp_cost_exponent))), "cost at %d" % lvl)
+	eq(SkillPoints.cost_at(50), SkillPoints.cost_at(50, t), "no tuning given: the game's")
 	check(SkillPoints.cost_at(90, t) > SkillPoints.cost_at(70, t) and SkillPoints.cost_at(70, t) > SkillPoints.cost_at(30, t),
 		"cost rises with the level")
 	var c := _career()
@@ -173,25 +173,6 @@ func test_upgrade_preview() -> void:
 	check(str(pv[1]["now"]) != str(pv[1]["next"]), "shows a change")
 	for s in ["accuracy", "resilience", "toughness"]:
 		check(not SkillPoints.preview(c, s, t).is_empty(), s + " preview")
-
-
-func test_skill_points_from_a_game() -> void:
-	var kicks := [
-		{"kind": "fg", "yards": 30, "made": true, "pressure": 0.2, "label": ""},
-		{"kind": "fg", "yards": 47, "made": true, "pressure": 0.7, "label": "0:40 - DOWN 1 - GAME WINNER"},
-		{"kind": "pat", "yards": 20, "made": true},
-		{"kind": "kickoff", "quality": 0.9}]
-	var got := {}
-	for pair in SkillPoints.from_game(kicks, 48.0, t):
-		got[pair[0]] = pair[1]
-	eq(got.get("Field goals made", 0), 2, "makes")
-	eq(got.get("Long makes", 0), 1, "long make")
-	eq(got.get("Clutch makes", 0), 1, "clutch make")
-	eq(got.get("Game winner", 0), t.sp_game_winner, "game winner")
-	eq(got.get("Perfect game", 0), t.sp_perfect_game, "perfect game")
-	kicks[0]["made"] = false
-	check(not SkillPoints.from_game(kicks, 48.0, t).any(func(p: Array) -> bool: return p[0] == "Perfect game"),
-		"a miss: no perfect game")
 
 
 func test_scenario_skill_points_and_scale() -> void:

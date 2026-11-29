@@ -146,7 +146,8 @@ normal loop, appended only after a win; a loss ends the season. Postseason games
 continues), add `pressure_bonus` 0.12 + 0.04 per round + 0.1 in the final, and face the bracket's
 real opponent (+2 strength per round). They don't count in the regular-season record (which
 recruiting / draft read); wins and a title add to the season's recruiting / draft gain or pro
-retention, and a title pays 6 skill points. (Without a league or league results, as in a test that
+retention. Skill points for postseason wins (+5) and the title (+10) come with the game
+(`SkillPoints.game_lines`, see "Skill points: game lines"). (Without a league or league results, as in a test that
 sets the record by hand, the old record rule still applies: win share >= 0.6 / 0.7 / 0.5 bowl.)
 
 Flags for scenarios (reset each season): `made_playoffs`, `bowl_game`, `in_postseason`,
@@ -198,15 +199,17 @@ To playtest:
 
 ## Leveling: costs and stage caps
 
-Numbers: `tuning/leveling.tres` (`LevelingConfig`). Attribute average = the average of Power, Accuracy,
-Resilience and Toughness (called "overall" in the code, `Leveling.overall()`; the player's Overall
-rating is a different number, see "Overall rating"). An upgrade costs `ceil(cost_base + cost_scale * (L/100)^cost_exponent)`:
-the defaults 2 / 36 / 2.6 give 4 SP at 30, 8 at 50, 17 at 70, 30 at 90 (the old curve: 2 / 3 / 6 / 12).
+Caps: `tuning/leveling.tres` (`LevelingConfig`). Cost curve: `career_tuning.tres` "Skill Points".
+Attribute average = the average of Power, Accuracy, Resilience and Toughness (called "overall" in the
+code, `Leveling.overall()`; the player's Overall rating is a different number, see "Overall rating").
+An upgrade costs `ceil(sp_cost_base + sp_cost_scale * (L/100)^sp_cost_exponent)`: the defaults 2 / 28 /
+1.6 give 7 SP at 30, 12 at 50, 18 at 70, 22 at 80, 26 at 90 (before the game-lines retune: 2 / 36 / 2.6,
+4 / 8 / 17 / 23 / 30).
 Caps (attribute average / one attribute): high school 55 / 65, college and JUCO 78 / 88, pro 100 / 100. They
 stop upgrades and every stat gain, and are clamped again at each season end. Saves over the caps are
 clamped when they load, the removed points are refunded at today's prices (`clamp_refund_mult`), and
-the Hub shows a notice. Grants all go through `SkillPoints.earn()` (`purchase()` for bought points);
-prices only through `SkillPoints.cost_at()`.
+the Hub shows a notice. Grants all go through `SkillPoints.earn()` (`purchase()` for bought points,
+`apply_lines()` for a game's lines); prices only through `SkillPoints.cost_at()` (perks: `Perks.cost()`).
 
 Thresholds recentred for the lower stats (`career_tuning.tres`): `recruiting_leg_from` 50 -> 42 (new),
 `recruiting_range_from` 45 -> 41, `draft_leg_from` 50 -> 42, `draft_range_from` 50 -> 44,

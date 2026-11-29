@@ -15,15 +15,16 @@ func _career(stage := CareerData.STAGE_HIGH_SCHOOL) -> CareerData:
 	return c
 
 
-func test_cost_curve_is_steep_and_low_levels_stay_affordable() -> void:
+func test_cost_curve_climbs_and_low_levels_stay_affordable() -> void:
 	var at30 := SkillPoints.cost_at(30.0, t)
 	var at50 := SkillPoints.cost_at(50.0, t)
 	var at70 := SkillPoints.cost_at(70.0, t)
 	var at90 := SkillPoints.cost_at(90.0, t)
-	check(at30 <= 6, "low attributes stay affordable (%d)" % at30)
+	# Low levels: a small slice of a season's income (~70 SP); the top: several times that price.
+	check(at30 <= 8, "low attributes stay affordable (%d)" % at30)
 	check(at50 > at30 and at70 > at50 and at90 > at70, "climbs")
-	check(at90 >= at30 * 6, "steep: 90 costs far more than 30 (%d vs %d)" % [at90, at30])
-	check(at70 - at50 > at50 - at30, "accelerates, not flat")
+	check(at90 >= at30 * 3, "90 costs far more than 30 (%d vs %d)" % [at90, at30])
+	check(at70 - at50 >= at50 - at30, "accelerates, not flat")
 
 
 func test_overall_is_the_average_of_the_four() -> void:

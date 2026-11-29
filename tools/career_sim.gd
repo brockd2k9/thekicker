@@ -246,6 +246,9 @@ func _play_career(strat: String, n: int) -> Dictionary:
 					out["events"].append(("offer_" + str(o["offer"]["tier"])) if o["kind"] == "offer" else str(o["kind"]))
 					m.choose_college(o)
 			CareerManager.PHASE_TRYOUT:
+				# Skills is open at every step: banked points (the season bonus,
+				# a free-agent year) are spent before the kicks.
+				_spend(c, m.tuning, out)
 				var made := _tryout(c)
 				var ok := made >= int(c.tryout.get("need", 3))
 				out["events"].append("tryout_%s_%s" % [c.tryout.get("purpose", ""), "pass" if ok else "fail"])
@@ -336,6 +339,17 @@ func _snapshot(m: CareerManager, out: Dictionary) -> void:
 	var st := "college" if c.stage == CareerData.STAGE_JUCO else c.stage
 	(sps.get_or_add(st, []) as Array).append(c.sp_season + SkillPoints.season_bonus(c, m.tuning))
 	out["sp_seasons"] = sps
+	# Every season: [stage, FG%, net SP (bonus included), FG attempts, SP from
+	# games (game lines incl. misses and the floor), floor].
+	var game_sp := 0
+	for k in [SkillPoints.SRC_FG, SkillPoints.SRC_PAT, SkillPoints.SRC_MISS, SkillPoints.SRC_OT, SkillPoints.SRC_GW,
+			SkillPoints.SRC_PERFECT, SkillPoints.SRC_WIN, SkillPoints.SRC_POST_WIN, SkillPoints.SRC_TITLE,
+			SkillPoints.SRC_RECORD, SkillPoints.SRC_FLOOR]:
+		game_sp += int(c.sp_sources.get(k, 0))
+	var fa := int(c.season_stats.get("fg_att", 0))
+	(out.get_or_add("season_rows", []) as Array).append([st if st != "free_agent" else "pro",
+		float(c.season_stats.get("fg_made", 0)) / maxf(fa, 1.0), c.sp_season + SkillPoints.season_bonus(c, m.tuning),
+		fa, game_sp, int(c.sp_sources.get(SkillPoints.SRC_FLOOR, 0))])
 	# Overall (OverallRating): best pro season (before that season's aging).
 	if c.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
 		out["pro_peak_ovr"] = maxf(float(out.get("pro_peak_ovr", 0.0)), OverallRating.value(c, m.tuning))
@@ -439,13 +453,13 @@ func _spend(c: CareerData, t: CareerTuning, out: Dictionary) -> void:
 	var saving := false
 	var wanted: Array = style["perks"]
 	var ids: Array = Perks.defs().map(func(d: Dictionary) -> String: return str(d["id"]))
-	ids.sort_custom(func(a: String, b: String) -> bool: return int(Perks.def(a).get("cost", 0)) < int(Perks.def(b).get("cost", 0)))
+	ids.sort_custom(func(a: String, b: String) -> bool: return Perks.cost(Perks.def(a)) < Perks.cost(Perks.def(b)))
 	for id in ids:
 		var mine: bool = "any" in wanted or id in wanted
 		var d := Perks.def(id)
 		if Perks.owned(c, id) or not Perks.requirements_met(c, d):
 			continue
-		var cost := int(d.get("cost", 0))
+		var cost := Perks.cost(d)
 		if mine or c.skill_points >= cost * float(style["spare"]):
 			if Perks.buy(c, id):
 				out["spent"]["perks"] += cost
@@ -681,6 +695,7 @@ func _report(results: Dictionary, n: int, problems: PackedStringArray, ms: int) 
 			f.call(rh, "hs_bought"), f.call(rc, "col_bought"), f.call(rh, "hs_direct"), f.call(rc, "col_direct"),
 			f.call(rh, "hs_range"), f.call(rc, "col_range")])
 	L.append("")
+	L.append_array(_income_sections(results, all))
 	L.append_array(_skill_sections(all, t))
 	L.append_array(_overall_section(all, t))
 	L.append_array(_followers_sections(results, all, t))
@@ -1616,8 +1631,102 @@ func _skill_sections(all: Array, t: CareerTuning) -> PackedStringArray:
 		for s in styles:
 			var rs: Array = by[s]
 			cells.append(_pct(rs.filter(func(r): return id in r["perks"]).size(), rs.size()))
-		L.append("| %s | %d | %s | %s |" % [str(d.get("name", id)), int(d.get("cost", 0)),
+		L.append("| %s | %d | %s | %s |" % [str(d.get("name", id)), Perks.cost(d),
 			_pct(all.filter(func(r): return id in r["perks"]).size(), all.size()), " | ".join(cells)])
+	L.append("")
+	return L
+
+
+# --- skill point income ------------------------------------------------------------------
+
+const STAGE_ROWS := ["high_school", "college", "pro"]
+const QUALITY := [[0.0, 0.65, "under 65%"], [0.65, 0.75, "65-75%"], [0.75, 0.85, "75-85%"], [0.85, 1.01, "85%+"]]
+
+
+## Mean net SP per season (bonus included) of the season rows matching f.
+static func _sp_mean(rows: Array, f: Callable, col := 2) -> String:
+	var xs := rows.filter(f)
+	if xs.is_empty():
+		return "-"
+	return "%.0f (n=%d)" % [_avgf(xs.map(func(r): return float(r[col]))), xs.size()]
+
+
+func _income_sections(results: Dictionary, all: Array) -> PackedStringArray:
+	var L := PackedStringArray()
+	var rows: Array = []
+	for r in all:
+		rows.append_array(r.get("season_rows", []))
+	L.append("## Skill point income per season (net: misses taken off, the floor at 0 applied)")
+	L.append("")
+	L.append("Run with make=0.6 / 0.7 / 0.8 / 0.9 for fixed-quality kickers (every field goal and extra point at that rate).")
+	L.append("")
+	L.append("| By season FG% | High school | College | Pro |")
+	L.append("|---|---|---|---|")
+	for q in QUALITY:
+		var cells := PackedStringArray()
+		for st in STAGE_ROWS:
+			cells.append(_sp_mean(rows, func(r): return r[0] == st and int(r[3]) >= 4 and float(r[1]) >= q[0] and float(r[1]) < q[1]))
+		L.append("| %s | %s |" % [q[2], " | ".join(cells)])
+	var cells_all := PackedStringArray()
+	for st in STAGE_ROWS:
+		cells_all.append(_sp_mean(rows, func(r): return r[0] == st))
+	L.append("| **all seasons** | %s |" % " | ".join(cells_all))
+	L.append("")
+	L.append("| Spending style | High school | College | Pro |")
+	L.append("|---|---|---|---|")
+	for sp in SPEND:
+		var cells := PackedStringArray()
+		for st in STAGE_ROWS:
+			var xs: Array = []
+			for r in all:
+				if r["spend"] == sp:
+					xs.append_array((r.get("season_rows", []) as Array).filter(func(x): return x[0] == st))
+			cells.append(_sp_mean(xs, func(_x): return true))
+		L.append("| %s | %s |" % [sp, " | ".join(cells)])
+	L.append("")
+	L.append("Of which from games (game lines, misses, the floor): high school %s, college %s, pro %s. Floor gave back per season: %s / %s / %s." % [
+		_sp_mean(rows, func(r): return r[0] == "high_school", 4), _sp_mean(rows, func(r): return r[0] == "college", 4),
+		_sp_mean(rows, func(r): return r[0] == "pro", 4), _sp_mean(rows, func(r): return r[0] == "high_school", 5),
+		_sp_mean(rows, func(r): return r[0] == "college", 5), _sp_mean(rows, func(r): return r[0] == "pro", 5)])
+	L.append("")
+	# Slumps aren't a death spiral: the season after a poor one.
+	L.append("## After a poor season (FG% under 60%, 4+ attempts): the next season")
+	L.append("")
+	L.append("| Stage of the poor season | Poor seasons | SP that season | Next season: SP | Next season FG% change (mean) | Next season better |")
+	L.append("|---|---|---|---|---|---|")
+	for st in STAGE_ROWS:
+		var n := 0
+		var sp0 := 0.0
+		var sp1 := 0.0
+		var d := 0.0
+		var up := 0
+		for r in all:
+			var sr: Array = r.get("season_rows", [])
+			for i in sr.size() - 1:
+				if sr[i][0] != st or int(sr[i][3]) < 4 or float(sr[i][1]) >= 0.6 or int(sr[i + 1][3]) < 4:
+					continue
+				n += 1
+				sp0 += float(sr[i][2])
+				sp1 += float(sr[i + 1][2])
+				d += float(sr[i + 1][1]) - float(sr[i][1])
+				if float(sr[i + 1][1]) > float(sr[i][1]):
+					up += 1
+		if n == 0:
+			continue
+		L.append("| %s | %d | %.0f | %.0f | %+.1f pts | %s |" % [st, n, sp0 / n, sp1 / n, 100.0 * d / n, _pct(up, n)])
+	L.append("")
+	# Recruiting stars at the end of high school (150 points a star).
+	L.append("## Recruiting stars at the end of high school")
+	L.append("")
+	L.append("| Stars | 0 | 1 | 2 | 3 | 4 | 5 |")
+	L.append("|---|---|---|---|---|---|---|")
+	var stars := [0, 0, 0, 0, 0, 0]
+	var nh := 0
+	for r in all:
+		if r.has("hs_recruiting"):
+			nh += 1
+			stars[clampi(int(float(r["hs_recruiting"]) / 150.0), 0, 5)] += 1
+	L.append("| Careers | %s |" % " | ".join(stars.map(func(x): return _pct(x, nh))))
 	L.append("")
 	return L
 

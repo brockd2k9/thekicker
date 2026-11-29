@@ -98,7 +98,7 @@ func test_winning_every_round_wins_the_title() -> void:
 	eq(int(car["wins"]), names.size(), "postseason wins")
 	eq(m.data.metric("championships"), 1.0, "metric championships")
 	eq(m.data.metric("playoff_appearances"), 1.0, "metric playoff_appearances")
-	eq(m.data.skill_points - sp, Postseason.config().title_skill_points, "title skill points")
+	eq(m.data.skill_points - sp, 0, "the title's skill points come with the game (SkillPoints.game_lines), not here")
 	eq(int(m.data.record["w"]), 9, "regular record untouched")
 
 

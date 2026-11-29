@@ -97,16 +97,23 @@ static func requirements_met(c: CareerData, d: Dictionary) -> bool:
 	return requirements(c, d).all(func(r: Dictionary) -> bool: return r["met"])
 
 
+## Price in skill points: the data file's "cost" times CareerTuning
+## perk_cost_mult, rounded up. The one place a perk's price is read.
+static func cost(d: Dictionary, t: CareerTuning = null) -> int:
+	var g := t if t != null else CareerTuning.get_default()
+	return int(ceilf(float(d.get("cost", 0)) * g.perk_cost_mult - 0.0001))
+
+
 static func can_buy(c: CareerData, id: String) -> bool:
 	var d := def(id)
 	return not d.is_empty() and not owned(c, id) and requirements_met(c, d) \
-		and c.skill_points >= int(d.get("cost", 0))
+		and c.skill_points >= cost(d)
 
 
 static func buy(c: CareerData, id: String) -> bool:
 	if not can_buy(c, id):
 		return false
-	c.skill_points -= int(def(id).get("cost", 0))
+	c.skill_points -= cost(def(id))
 	c.perks.append(id)
 	Progression.overall_recruiting(c, CareerTuning.get_default())
 	return true
