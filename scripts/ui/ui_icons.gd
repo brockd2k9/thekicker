@@ -10,7 +10,7 @@ const MAP := {
 	"ball": "football", "book": "book", "calendar": "calendar", "career": "work", "challenge": "timer",
 	"charisma": "star", "check": "check", "clipboard": "clipboard", "community": "heart_hand", "cross": "close",
 	"down": "down", "driven": "flame", "energy": "energy", "fast": "fast", "film": "film",
-	"film_student": "film", "flame": "flame", "fun": "mood", "handshake": "handshake", "health": "heart",
+	"film_student": "film", "flame": "flame", "fun": "mood", "mood": "mood", "handshake": "handshake", "health": "heart",
 	"heart_hand": "heart_hand", "home": "home", "info": "info", "intelligence": "brain", "leadership": "medal",
 	"lock": "lock", "mic": "mic", "money": "money", "next": "next", "pause": "pause", "pencil": "pencil",
 	"perfectionist": "target", "play": "play", "plus": "plus", "power": "rocket", "practice": "repeat",

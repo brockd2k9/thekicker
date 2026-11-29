@@ -183,8 +183,8 @@ static func weight(c: CareerData, s: Dictionary, tuning: CareerTuning) -> float:
 	w *= pow(tuning.category_repeat_decay, int(c.season_log.get("cats", {}).get(cat, 0)))
 	if s.get("story", false):
 		w *= tuning.story_weight_mult
-	if cat in tuning.social_categories and c.stat("social") < tuning.low_social_threshold:
-		w *= tuning.low_social_weight_mult
+	if cat in tuning.social_categories and c.stat("mood") < tuning.low_mood_threshold:
+		w *= tuning.low_mood_weight_mult
 	return w
 
 
@@ -533,6 +533,8 @@ static func stakes(c: CareerData, ch: Dictionary, imp: String, t: CareerTuning) 
 		var vals: Array = []
 		var sum := 0.0
 		for k in pv.get(g, {}):
+			if not c.stat_visible(str(k)):
+				continue  # Intelligence after college
 			vals.append(float(pv[g][k]))
 			sum += float(pv[g][k])
 		var single := vals.size() == 1

@@ -393,7 +393,7 @@ func _pick(index: int) -> void:
 	var n := 0
 	for g in CareerData.GROUP_KEYS:
 		for k in CareerData.GROUP_KEYS[g]:
-			if not applied.get(g, {}).has(k):
+			if not applied.get(g, {}).has(k) or not c.stat_visible(k):
 				continue
 			var name := str(CareerData.STAT_NAMES[k]).replace("Kicking ", "")
 			var b := StatBar.new(k, name, c.stat(k), UiKit.group_color(g), 24)
@@ -438,7 +438,7 @@ static func change_flow(c: CareerData, out: Dictionary, size := 22) -> HFlowCont
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var applied: Dictionary = (out.get("applied", {}) as Dictionary).duplicate()
 	applied.erase("new_traits")
-	var tmp := CareerUi.change_chips(applied, size)
+	var tmp := CareerUi.change_chips(applied, size, c)
 	for ch in tmp.get_children():
 		ch.reparent(f)
 	tmp.free()
@@ -495,7 +495,7 @@ func _challenge_intro(choice: Dictionary, out: Dictionary) -> void:
 			roundi(float(ko["min_yards"]))]
 	v.add_child(CareerUi.centered(text + ".", 28))
 	if not (out.get("applied", {}) as Dictionary).is_empty():
-		v.add_child(CareerUi.change_chips(out["applied"]))
+		v.add_child(CareerUi.change_chips(out["applied"], 24, c))
 	if not (out.get("modifiers", []) as Array).is_empty():
 		v.add_child(CareerUi.modifier_chips(out["modifiers"]))
 	var b := UiKit.primary("Kick", go_to_current, "next")

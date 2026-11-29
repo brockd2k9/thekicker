@@ -22,17 +22,18 @@ extends Node
 const STRATEGIES := {
 	"random": {},
 	"mixed": {},
-	"always-social": {"social": 1.0, "fun": 1.0, "charisma": 2.0},
-	"always-train": {"power": 1.5, "accuracy": 1.5, "resilience": 1.5, "toughness": 1.5, "ambition": 1.0},
-	"ambitious": {"ambition": 2.0, "leadership": 1.0, "intelligence": 1.0},
+	# Mood x2: it stands for the old Fun + Social (a merged change is the larger one).
+	"always-social": {"mood": 2.0, "charisma": 2.0},
+	"always-train": {"power": 1.5, "accuracy": 1.5, "resilience": 1.5, "toughness": 1.5},
+	# (Ambition was removed in save version 13; "lean-ambition" with it.)
+	"ambitious": {"leadership": 1.0, "intelligence": 1.0},
 	# A reasonable player leaning one way: strongly prefers one personality
 	# stat, mildly likes any other personality gain.
-	"lean-charisma": {"charisma": 3.0, "ambition": 0.5, "leadership": 0.5, "intelligence": 0.5},
-	"lean-ambition": {"ambition": 3.0, "charisma": 0.5, "leadership": 0.5, "intelligence": 0.5},
-	"lean-leadership": {"leadership": 3.0, "charisma": 0.5, "ambition": 0.5, "intelligence": 0.5},
-	"lean-intelligence": {"intelligence": 3.0, "charisma": 0.5, "ambition": 0.5, "leadership": 0.5},
+	"lean-charisma": {"charisma": 3.0, "leadership": 0.5, "intelligence": 0.5},
+	"lean-leadership": {"leadership": 3.0, "charisma": 0.5, "intelligence": 0.5},
+	"lean-intelligence": {"intelligence": 3.0, "charisma": 0.5, "leadership": 0.5},
 }
-const FOCUSED := ["always-social", "always-train", "ambitious", "lean-charisma", "lean-ambition",
+const FOCUSED := ["always-social", "always-train", "ambitious", "lean-charisma",
 	"lean-leadership", "lean-intelligence"]
 ## Progression values scenario choices carry count a little for every strategy.
 ## Skill point spending styles (each career gets one, in turn; maintenance
@@ -261,6 +262,8 @@ func _play_career(strat: String, n: int) -> Dictionary:
 					out["events"].append(st)
 				m.contract_continue()
 	out["end_traits"] = c.traits.duplicate()
+	out["hard_weeks"] = c.metric("hard_weeks")
+	out["pure_warmups"] = c.metric("pure_warmups")
 	out["perks"] = c.perks.duplicate()
 	out["slumps"] = int(c.flags.get("kick_slumps", 0))
 	# Benching: how often, how long, auditions, and whether the career ended soon after.
@@ -380,7 +383,7 @@ func _count_scen(id: String, out: Dictionary) -> void:
 func _track_life(c: CareerData, t: CareerTuning, out: Dictionary) -> void:
 	out["weeks"] += 1
 	var low := c.stat("energy") < t.low_energy_threshold or c.stat("health") < t.low_health_threshold \
-		or c.stat("fun") < t.low_fun_threshold or c.stat("social") < t.low_social_threshold
+		or c.stat("mood") < t.low_mood_threshold
 	if low:
 		out["low_weeks"] += 1
 	for k in CareerData.GROUP_KEYS[CareerData.LIFE]:
@@ -637,10 +640,26 @@ func _report(results: Dictionary, n: int, problems: PackedStringArray, ms: int) 
 	L.append("")
 	L.append("(End-of-college numbers only count careers that finished 4 college seasons.)")
 	L.append("")
+	L.append("Share of careers with each trait at the end of the career:")
+	L.append("")
+	var tids := PackedStringArray(CareerContent.traits().map(func(tr): return str(tr.get("id", ""))))
+	L.append("| Strategy | %s |" % " | ".join(tids))
+	L.append("|---|%s" % "---|".repeat(tids.size()))
+	for s in results.keys() + ["ALL"]:
+		var rs: Array = all if s == "ALL" else results[s]
+		var cells := PackedStringArray()
+		for id in tids:
+			cells.append(_pct(rs.filter(func(r): return id in r.get("end_traits", [])).size(), rs.size()))
+		L.append("| %s | %s |" % [s, " | ".join(cells)])
+	L.append("")
+	L.append("Habits at the end of the career (trait unlocks; mean, p10-p90): hard practice weeks %s, pure warmups %s."
+		% [_dist_key(all, "hard_weeks"), _dist_key(all, "pure_warmups")])
+	L.append("")
 	L.append("## Personality, end of high school (mean, p10-p90)")
 	L.append("")
-	L.append("| Strategy | Charisma | Ambition | Leadership | Intelligence |")
-	L.append("|---|---|---|---|---|")
+	L.append("| Strategy | %s |" % " | ".join(PackedStringArray(CareerData.GROUP_KEYS[CareerData.PERSONALITY].map(
+		func(k): return CareerData.STAT_NAMES[k]))))
+	L.append("|---|%s" % "---|".repeat(CareerData.GROUP_KEYS[CareerData.PERSONALITY].size()))
 	for s in results:
 		var cells := PackedStringArray()
 		for k in CareerData.GROUP_KEYS[CareerData.PERSONALITY]:
@@ -697,8 +716,9 @@ func _report(results: Dictionary, n: int, problems: PackedStringArray, ms: int) 
 	# --- life
 	L.append("## Life stats (average over every week played; share of weeks with any life stat low)")
 	L.append("")
-	L.append("| Strategy | Health | Energy | Fun | Social | Weeks with a low stat |")
-	L.append("|---|---|---|---|---|---|")
+	L.append("| Strategy | %s | Weeks with a low stat |" % " | ".join(PackedStringArray(CareerData.GROUP_KEYS[CareerData.LIFE].map(
+		func(k): return CareerData.STAT_NAMES[k]))))
+	L.append("|---|%s---|" % "---|".repeat(CareerData.GROUP_KEYS[CareerData.LIFE].size()))
 	for s in results:
 		var weeks := 0.0
 		var low := 0.0

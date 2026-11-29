@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## Sources (added, then clamped to [nerves_min_mult, nerves_max_mult]):
 ##   energy     Energy below nerves_energy_threshold
-##   life       Health, Fun, Social each below nerves_life_threshold
+##   life       Health and Mood each below nerves_life_threshold (Mood x nerves_mood_weight)
 ##   decisions  wrong choices (conduct bad / scandal, character_concerns or
 ##              dismissed set); stored, fades week by week and with good choices
 ##   slump      after nerves_slump_misses misses in a row or a bad stretch; out
@@ -18,7 +18,7 @@ extends RefCounted
 ## Every number: CareerTuning "Kick Nerves". State: CareerData.nerves =
 ## {decisions, bad_week, slump, clean_run, miss_run, recent}.
 
-const LIFE_KEYS := ["health", "fun", "social"]
+const LIFE_KEYS := ["health", "mood"]
 
 
 ## {mult, energy, life, decisions, slump, in_slump, clean_run, status}.
@@ -30,7 +30,8 @@ static func breakdown(c: CareerData, t: CareerTuning) -> Dictionary:
 	var energy := t.nerves_energy_max * CareerTuning.lowness(c.stat("energy"), t.nerves_energy_threshold) * amp
 	var life := 0.0
 	for k in LIFE_KEYS:
-		life += t.nerves_life_max * CareerTuning.lowness(c.stat(k), t.nerves_life_threshold)
+		var w := t.nerves_mood_weight if k == "mood" else 1.0
+		life += w * t.nerves_life_max * CareerTuning.lowness(c.stat(k), t.nerves_life_threshold)
 	life *= amp
 	var decisions := clampf(float(n.get("decisions", 0.0)), 0.0, t.nerves_decision_cap)
 	var slump := 0.0

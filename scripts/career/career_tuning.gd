@@ -158,12 +158,13 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var low_health_spread: float = 1.0
 ## Weekly injury chance added at Health 0.
 @export var low_health_injury: float = 0.12
-@export var low_fun_threshold: float = 40.0
-## Resilience gains are multiplied by this while Fun is low.
-@export_range(0.0, 1.0) var low_fun_resilience_gain_mult: float = 0.5
-@export var low_social_threshold: float = 40.0
-## Pressure sensitivity added at Social 0 (low morale).
-@export var low_social_pressure: float = 0.15
+## Mood (Fun and Social merged): below this it slows Resilience gains, adds
+## pressure sensitivity and makes invitations rarer.
+@export var low_mood_threshold: float = 40.0
+## Resilience gains are multiplied by this while Mood is low.
+@export_range(0.0, 1.0) var low_mood_resilience_gain_mult: float = 0.5
+## Pressure sensitivity added at Mood 0 (low morale).
+@export var low_mood_pressure: float = 0.15
 
 @export_group("Injuries")
 ## Base weekly chance of picking up an injury.
@@ -189,11 +190,21 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## Football stat gains shrink as the stat climbs: gain *= 1 - this * value/100.
 ## 0 = no diminishing returns, 0.6 = a gain at 100 is 40% of a gain at 0.
 @export_range(0.0, 1.0) var football_diminishing: float = 0.85
-## Increases to Fun and Social (scenarios, wins, recovery) are multiplied by
-## this, so they don't sit near 100; Fun and Social have to be looked after.
-@export_range(0.0, 2.0) var fun_social_gain_mult: float = 0.7
+## Increases to Mood (scenarios, wins, recovery) are multiplied by this, so it
+## doesn't sit near 100; Mood has to be looked after.
+@export_range(0.0, 2.0) var mood_gain_mult: float = 0.7
 ## Personality changes are multiplied by this ("they change slowly").
 @export_range(0.0, 2.0) var personality_change_scale: float = 0.3
+## Traits that unlocked from Ambition (removed in save version 13): their
+## Ambition conditions are dropped and these take their place, as
+## {trait id: {metric: minimum}} (CareerData.metric: "hard_weeks" = career
+## weeks of hard practice, "pure_warmups" = pure-contact sideline warmups,
+## "followers"). Until the story data names them, CareerStats applies these.
+@export var trait_unlock_replacements: Dictionary = {
+	"driven": {"hard_weeks": 15},
+	"media_savvy": {"followers": 10000},
+	"perfectionist": {"pure_warmups": 6},
+}
 
 @export_group("New Career")
 ## Age at the start of the first high school season (freshman year).
@@ -257,9 +268,9 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export_range(0.0, 1.0) var category_repeat_decay: float = 0.5
 ## Never two scenarios of the same category in one week.
 @export var no_repeat_category_in_week: bool = true
-## While Social is below low_social_threshold, scenarios in these categories
-## are this much less likely (fewer invitations when you're isolated).
-@export_range(0.0, 1.0) var low_social_weight_mult: float = 0.3
+## While Mood is below low_mood_threshold, scenarios in these categories are
+## this much less likely (fewer invitations when you're isolated).
+@export_range(0.0, 1.0) var low_mood_weight_mult: float = 0.3
 @export var social_categories: PackedStringArray = PackedStringArray(["social", "romance", "media", "community"])
 ## Story scenarios ("story": true in the data) are this much more likely while
 ## their week window is open; in the window's last week they're forced.
@@ -336,10 +347,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 
 @export_group("Game Results")
 ## Life-stat changes from the team result.
-@export var win_fun: float = 3.0
-@export var win_social: float = 2.0
-@export var loss_fun: float = -4.0
-@export var loss_social: float = -1.0
+@export var win_mood: float = 3.0
+@export var loss_mood: float = -4.0
 ## Every game costs this (before the weekly recovery).
 @export var game_energy_cost: float = -12.0
 @export var game_health_cost: float = -3.0
@@ -350,9 +359,9 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## A make under this much pressure is a clutch make (skill points, Charisma).
 @export_range(0.0, 1.0) var clutch_pressure: float = 0.6
 @export var clutch_charisma_gain: float = 2.0
-@export var miss_fun: float = -2.0
-## A perfect day (2+ kicks, no misses) adds this Fun.
-@export var perfect_day_fun: float = 2.0
+@export var miss_mood: float = -2.0
+## A perfect day (2+ kicks, no misses) adds this Mood.
+@export var perfect_day_mood: float = 2.0
 
 @export_group("Sideline Kicks")
 ## Kickoffs, onside kicks and the sideline warmup net (all in the 3D kick scene).
@@ -504,9 +513,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var rel_holder_spread: float = -0.25
 ## Dad and your little brother: extra Energy recovered every week (each).
 @export var rel_family_energy: float = 1.5
-## Best friend and someone special: weekly Fun and Social drift (each).
-@export var rel_friend_fun: float = 1.0
-@export var rel_friend_social: float = 1.0
+## Best friend and someone special: weekly Mood drift (each).
+@export var rel_friend_mood: float = 1.0
 ## Teacher / academic advisor: GPA points added each season.
 @export var rel_teacher_gpa: float = 0.08
 ## Tyler Brooks (once you've met him). Friend side (above 50): pressure
@@ -532,8 +540,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var rel_teacher_gpa_grace: float = 0.1
 ## Team standing (your teammates' trust): pressure sensitivity change at 100.
 @export var rel_team_pressure: float = -0.08
-## The Team: weekly Social drift at 100 (like the best friend), reversed at 0.
-@export var rel_team_social: float = 1.0
+## The Team: weekly Mood drift at 100 (like the best friend), reversed at 0.
+@export var rel_team_mood: float = 1.0
 ## Trust (coach recommendation): rel_trust_coach_weight * Coach + the rest * Team.
 ## Recruiting uses it in the final high school / junior college season (the
 ## rec_high / rec_low thresholds above); the draft gets up to +/- rel_draft_rec
@@ -728,11 +736,11 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export_range(0.0, 1.0) var backup_make_college: float = 0.72
 @export_range(0.0, 1.0) var backup_make_pro: float = 0.8
 ## When benched: Team standing (less when the backup is Tyler and you're
-## friends), Fun (more when he's your rival).
+## friends), Mood (more when he's your rival).
 @export var bench_team: float = -2.0
 @export var bench_team_friend: float = -1.0
-@export var bench_fun: float = -4.0
-@export var bench_rival_fun: float = -2.0
+@export var bench_mood: float = -4.0
+@export var bench_rival_mood: float = -2.0
 ## Each benched week: this stage's progress score (recruiting / draft /
 ## retention); passing the audition refunds this share of it.
 @export var bench_progress_per_week: float = -1.5
@@ -794,13 +802,12 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## Follower tiers: Local Name, Hometown Hero, Rising Star, Campus Celebrity,
 ## Verified, Fan Favorite, Household Name (follower counts).
 @export var follower_tiers: PackedInt32Array = PackedInt32Array([0, 500, 5000, 25000, 100000, 500000, 2000000])
-## A week with at least this much buzz gained: +Fun / +Social ("your phone's
-## buzzing"); this much lost: -Fun.
+## A week with at least this much buzz gained: +Mood ("your phone's
+## buzzing"); this much lost: -Mood.
 @export var buzz_week_good: float = 12.0
 @export var buzz_week_bad: float = -8.0
-@export var followers_week_fun: float = 1.0
-@export var followers_week_social: float = 1.0
-@export var followers_week_bad_fun: float = -2.0
+@export var followers_week_mood: float = 1.0
+@export var followers_week_bad_mood: float = -2.0
 ## First time at a tier: skill points (gear sponsors) and Team standing.
 @export var tier_up_sp: int = 2
 @export var tier_up_team: float = 1.0
@@ -977,8 +984,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var suspend_max_weeks: int = 3
 ## In the pros (and free agency) a suspension can be longer: up to a season.
 @export var suspend_max_weeks_pro: int = 11
-@export var suspend_fun: float = -4.0
-@export var suspend_social: float = -2.0
+@export var suspend_mood: float = -4.0
 @export var suspend_team: float = -2.0
 
 @export_group("Career End")
@@ -1063,9 +1069,11 @@ static var _cached: CareerTuning
 ## Energy below this adds up to nerves_energy_max (scales with how far below).
 @export var nerves_energy_threshold: float = 40.0
 @export var nerves_energy_max: float = 0.25
-## Health, Fun and Social below this each add up to nerves_life_max.
+## Health and Mood below this each add up to nerves_life_max (Mood times
+## nerves_mood_weight: it stands for the old Fun and Social, which each added).
 @export var nerves_life_threshold: float = 35.0
 @export var nerves_life_max: float = 0.12
+@export var nerves_mood_weight: float = 2.0
 ## Wrong decisions (a choice with conduct "bad" / "scandal", or one that sets a
 ## negative character flag: character_concerns or dismissed) add this much,
 ## stored and capped at nerves_decision_cap.

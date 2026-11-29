@@ -139,6 +139,8 @@ static func group_panel(c: CareerData, group: String, short_names := false, bars
 	var title := UiKit.label(str(CareerData.GROUP_NAMES[group]).to_upper(), 24, gc, UiTokens.FONT_DISPLAY)
 	v.add_child(title)
 	for k in CareerData.GROUP_KEYS[group]:
+		if not c.stat_visible(k):
+			continue
 		var name: String = CareerData.STAT_NAMES[k]
 		if short_names:
 			name = name.replace("Kicking ", "")
@@ -150,7 +152,8 @@ static func group_panel(c: CareerData, group: String, short_names := false, bars
 
 ## Chips for a set of applied/projected changes ({"life": {"energy": -8}, ...}):
 ## the stat's icon, +/- and name, green for gains and red for losses.
-static func change_chips(changes: Dictionary, size: int = 24) -> HFlowContainer:
+## c: leaves out stats hidden at this point of the career (Intelligence after college).
+static func change_chips(changes: Dictionary, size: int = 24, c: CareerData = null) -> HFlowContainer:
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 8)
 	f.add_theme_constant_override("v_separation", 8)
@@ -158,7 +161,7 @@ static func change_chips(changes: Dictionary, size: int = 24) -> HFlowContainer:
 	for g in CareerData.GROUP_KEYS:
 		var grp: Dictionary = changes.get(g, {})
 		for k in CareerData.GROUP_KEYS[g]:
-			if not grp.has(k):
+			if not grp.has(k) or (c != null and not c.stat_visible(k)):
 				continue
 			var d := float(grp[k])
 			var name := str(CareerData.STAT_NAMES[k]).replace("Kicking ", "")

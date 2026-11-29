@@ -681,6 +681,7 @@ dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career
 | Content word check (teen audience) | `data/career/content_rules.json` |
 | Weekly loop / saves | `scripts/career/career_manager.gd`, `career_save.gd` (3 slots: `user://career_slot_N.json`) |
 | Stats + traits -> kick | `scripts/career/kick_profile.gd` (`KickProfile.build()` -> `KickModifiers`) |
+| Stats: Life (Health, Energy, Mood), Football (4), Personality (Charisma, Leadership, Intelligence; Intelligence hidden after college). Save version 13 merged Fun + Social into Mood and removed Ambition; the content data still uses `fun` / `social` / `ambition` (`CareerData.LEGACY_KEYS`): a choice's Fun and Social become one Mood change (the larger if they move the same way, the net if opposite), Ambition changes are dropped, and the Ambition traits unlock from `trait_unlock_replacements` (Driven: 15 hard practice weeks; Media Savvy: Charisma 60 + 10,000 followers; Perfectionist: Intelligence 55 + 6 pure warmups) | `scripts/career/career_data.gd`, `career_stats.gd` (numbers: `career_tuning.tres` "Low Life Stats", "Stat Gains") |
 | Scenario engine | `scripts/career/scenario_engine.gd` |
 | Hub → **Stats** (kicking record: Season view; Career view with HS / College / Pro / Career Total tabs, season rows and totals; distance, extra point, streak and misc sections; per-kick log `CareerData.kick_log`) and Hub → **Recruiting** (recruiting points, every college by level with its interest and offers) | `scripts/career/career_records.gd` (`CareerRecords`, read-only), screens `career_kicking.gd`, `career_recruiting_board.gd` |
 | Hub → **Records** (Records Book: High School / College / Pro, then League / Conference / Division / Team with a team picker, Single Season / Career (all tabs are the shared `BrandSegmented` toggle), ◀ category ▶; your entries highlighted and "Your best" with the gap to the next rank and to #1). New records, ties and lists entered show on the Results and Season screens | `scripts/ui/screens/career_records.gd`, row scene `scenes/ui/record_row.tscn`, `CareerUi.record_events` |
@@ -694,7 +695,7 @@ with school-colored padding/bands, pro polished and narrower; widths in `career_
 crooked swipe costs more. One number, `straightness_penalty_mult` (1.0 = normal, clamped 1.0-2.0),
 scales only the sideways miss of a crooked swipe (KickDifficulty's extra aim error and hook); a
 straight swipe, power, distance and wind are never affected. It is 1 + low Energy + low Health /
-Fun / Social + wrong decisions (choices with conduct bad / scandal or that set
+Mood + wrong decisions (choices with conduct bad / scandal or that set
 `character_concerns` / `dismissed`; fades each week without one, faster with good choices) + a
 slump (after 3 misses in a row or a bad stretch; out only after 5 straight makes in a row, each one
 easing it a little; in a slump low Energy / life stats count 1.5x). The Game Day Outlook and the
@@ -734,7 +735,7 @@ Brooks, Dad, your little brother, someone special), each with a value 0-100 save
 you've met. Scenario choices move values (`"rel": {"coach": 5}`), scenarios and choices can require
 them (`"min": {"rel_coach": 60}`), and scenario text can name people (`{coach}`, `{tyler}`...).
 Values feed game day (coach: pressure and how long a kick you're sent out for; holder: aim; Tyler),
-the week (family: energy; friends: fun and social; Tyler as a rival: skill points), grades
+the week (family: energy; friends and the Team: mood; Tyler as a rival: skill points), grades
 (teacher) and recruiting (final-season coach recommendation; a teacher who vouches eases college
 GPA minimums). Team standing (your teammates) is a ninth entry: kicks move it, it calms or rattles you
 on game day, and it backs the coach's word. Every effect is zero at 50, the starting value. Coach, holder and teacher are new
@@ -788,7 +789,7 @@ game winner and being benched cost some. The same moment is worth a few dozen fo
 school and thousands in the pros. Tiers (Local Name, Hometown Hero 500, Rising Star 5K, Campus
 Celebrity 25K, Verified 100K, Fan Favorite 500K, Household Name 2M) unlock scenarios
 (`requires.followers_tier`) and give small, capped extras (skill points and Team at each new tier,
-Fun / Social in a big week, a small season-end standing bonus in the pros, up to +10% pro salary,
+Mood in a big week, a small season-end standing bonus in the pros, up to +10% pro salary,
 brand deals, and a little pressure in close 4th quarters once you're famous: "Fans are watching" on
 the Outlook). Shown on the Hub, Results, Stats, the season summary and scenario cards. Rules:
 `scripts/career/followers.gd`; numbers: `career_tuning.tres` "Followers"; details: `PLAYTEST.md`,

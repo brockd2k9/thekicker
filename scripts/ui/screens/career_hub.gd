@@ -54,7 +54,8 @@ func _build(col: VBoxContainer) -> void:
 	grid.add_theme_constant_override("v_separation", Brand.SPACE_3)
 	list.add_child(grid)
 	var bars := {}
-	for g in [CareerData.LIFE, CareerData.FOOTBALL, CareerData.PERSONALITY]:
+	# Life (Health, Energy, Mood) and Football; Personality is on Stats & Traits.
+	for g in [CareerData.LIFE, CareerData.FOOTBALL]:
 		grid.add_child(_group_card(g, bars))
 	grid.add_child(_traits_panel())
 	_animate_bars(bars)
@@ -466,7 +467,7 @@ func _traits_panel() -> BrandCard:
 	if not next.is_empty():
 		card.content.add_child(_trait_line("lock", str(next["text"]), false))
 	elif career.data.traits.is_empty():
-		card.content.add_child(BrandUi.text("None yet. Personality stats unlock them.", "Caption"))
+		card.content.add_child(BrandUi.text("None yet. Personality stats and habits unlock them.", "Caption"))
 	return card
 
 
@@ -493,14 +494,14 @@ func _next_trait() -> Dictionary:
 			continue
 		var worst := 1.0
 		var label := ""
-		for cond in t.get("unlock", []):
-			var k := str(cond.get("stat", ""))
-			var need := float(cond.get("min", 0))
-			var frac := c.stat(k) / maxf(need, 1.0)
+		for cond in CareerStats.unlock_conditions(t, career.tuning):
+			var k := str(cond["stat"])
+			var need := float(cond["min"])
+			var frac := c.metric(k) / maxf(need, 1.0)
 			if frac < worst:
 				worst = frac
-				label = "%s %d/%d" % [str(CareerData.STAT_NAMES.get(k, k)).replace("Kicking ", ""),
-					roundi(c.stat(k)), roundi(need)]
+				label = "%s %d/%d" % [CareerStats.condition_name(k).replace("Kicking ", ""),
+					roundi(c.metric(k)), roundi(need)]
 		if worst > best_p:
 			best_p = worst
 			best = {"id": t["id"], "text": "%s: %s" % [t.get("name", ""), label]}

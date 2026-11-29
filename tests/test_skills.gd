@@ -463,12 +463,12 @@ func test_bad_stretch() -> void:
 	eq(col.draft_score, 20.0 + t.stretch_progress, "college: draft stock -2")
 
 
-func test_team_social_drift() -> void:
+func test_team_mood_drift() -> void:
 	var c := _career()
 	Relationships.apply(c, {Relationships.TEAM: 50})
-	eq(float(Relationships.weekly_growth(c, t).get("social", 0.0)), t.rel_team_social, "Team at 100: +1 Social a week")
+	eq(float(Relationships.weekly_growth(c, t).get("mood", 0.0)), t.rel_team_mood, "Team at 100: +1 Mood a week")
 	Relationships.apply(c, {Relationships.TEAM: -100})
-	eq(float(Relationships.weekly_growth(c, t).get("social", 0.0)), -t.rel_team_social, "Team at 0: -1")
+	eq(float(Relationships.weekly_growth(c, t).get("mood", 0.0)), -t.rel_team_mood, "Team at 0: -1")
 
 
 func test_warmup_sp_cap_and_sources() -> void:

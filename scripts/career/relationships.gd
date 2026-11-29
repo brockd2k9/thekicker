@@ -11,8 +11,8 @@ extends RefCounted
 ##   game day   coach (pressure, how far the coach lets you try), team
 ##              (pressure), holder (aim),
 ##              Tyler (friend: calmer; playing his team: pressure either way)
-##   weekly     Dad / brother (energy), best friend / someone special (fun,
-##              social), Tyler as a rival (football growth)
+##   weekly     Dad / brother (energy), best friend / someone special and the
+##              Team (mood), Tyler as a rival (football growth)
 ##   season     teacher (GPA)
 ##   recruiting final season coach recommendation (trust: coach + team),
 ##              teacher vouching (GPA minimums); draft: trust every college season
@@ -244,9 +244,8 @@ static func weekly_growth(c: CareerData, t: CareerTuning) -> Dictionary:
 		_add(g, "energy", t.rel_family_energy * lean(c, id))
 	for id in ["best_friend", "love_interest"]:
 		if known(c, id):
-			_add(g, "fun", t.rel_friend_fun * lean(c, id))
-			_add(g, "social", t.rel_friend_social * lean(c, id))
-	_add(g, "social", t.rel_team_social * lean(c, TEAM))
+			_add(g, "mood", t.rel_friend_mood * lean(c, id))
+	_add(g, "mood", t.rel_team_mood * lean(c, TEAM))
 	if known(c, TYLER) and lean(c, TYLER) < 0.0:
 		for s in CareerData.GROUP_KEYS[CareerData.FOOTBALL]:
 			_add(g, s, t.rel_tyler_rival_growth * -lean(c, TYLER))

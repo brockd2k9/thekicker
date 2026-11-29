@@ -73,7 +73,7 @@ func _visual(kind: String) -> Control:
 			var parts := CareerUi.card(func() -> void: pass)
 			var cv: VBoxContainer = parts[1]
 			cv.add_child(UiKit.label("Stay home and sleep", 30))
-			cv.add_child(CareerUi.change_chips({"life": {"energy": 8, "social": -4}, "personality": {"ambition": 0.9}}))
+			cv.add_child(CareerUi.change_chips({"life": {"energy": 8, "mood": -4}, "personality": {"charisma": 0.9}}))
 			cv.add_child(CareerUi.modifier_chips(["rested"]))
 			v.add_child(parts[0])
 		"stats":

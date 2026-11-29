@@ -165,7 +165,7 @@ static func start(c: CareerData, t: CareerTuning) -> void:
 	var friend := id == Relationships.TYLER and Relationships.lean(c, id) > 0.0
 	var rival := id == Relationships.TYLER and Relationships.lean(c, id) < 0.0
 	Relationships.apply(c, {Relationships.TEAM: t.bench_team_friend if friend else t.bench_team})
-	CareerStats.apply(c, {"fun": t.bench_fun + (t.bench_rival_fun if rival else 0.0)}, t)
+	CareerStats.apply(c, {"mood": t.bench_mood + (t.bench_rival_mood if rival else 0.0)}, t)
 	c.flags["benched"] = true
 	if id == Relationships.TYLER:
 		c.flags["benched_for_tyler"] = true

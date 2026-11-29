@@ -148,7 +148,7 @@ func _challenge_end() -> void:
 	var r := UiKit.label(CareerContent.fill(str(out.get("result", "")), vars), 28)
 	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(r)
-	v.add_child(CareerUi.change_chips(out.get("applied", {})))
+	v.add_child(CareerUi.change_chips(out.get("applied", {}), 24, career.data))
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 8)
 	f.add_theme_constant_override("v_separation", 6)

@@ -4,6 +4,10 @@ extends CareerScreen
 ## toward it, its passive bonus and the scenarios it opens.
 
 
+## Stat descriptions until stats_info.json has them (Mood merged Fun and Social).
+const FALLBACK_INFO := {"mood": "Low Mood slows your Resilience gains, hurts morale under pressure and means fewer invitations."}
+
+
 func _build(col: VBoxContainer) -> void:
 	var c := career.data
 	var info := CareerContent.stats_info()
@@ -32,8 +36,10 @@ func _build(col: VBoxContainer) -> void:
 		list.add_child(p)
 		var v: VBoxContainer = parts[1]
 		for k in CareerData.GROUP_KEYS[g]:
+			if not c.stat_visible(k):
+				continue  # Intelligence after college
 			v.add_child(CareerUi.stat_bar(CareerData.STAT_NAMES[k], c.stat(k), 26, 230.0))
-			v.add_child(UiKit.label(str(info.get("stats", {}).get(k, "")), 22, UiKit.MUTED))
+			v.add_child(UiKit.label(str(info.get("stats", {}).get(k, FALLBACK_INFO.get(k, ""))), 22, UiKit.MUTED))
 
 	list.add_child(UiKit.section("TRAITS  (%d of %d unlocked)" % [c.traits.size(), CareerContent.traits().size()]))
 	for t in CareerContent.traits():
@@ -60,21 +66,22 @@ func _trait_panel(c: CareerData, t: Dictionary) -> PanelContainer:
 	head.add_child(UiKit.chip("UNLOCKED" if unlocked else "LOCKED", UiKit.GOOD if unlocked else UiKit.MUTED,
 		unlocked, "", 22))
 	v.add_child(UiKit.label(str(t.get("description", "")), 24))
-	# Requirement with progress, e.g. "Ambition 48 / 60".
+	# Requirement with progress, e.g. "Charisma 48 / 60", "Hard practice weeks 6 / 15".
+	var conds := CareerStats.unlock_conditions(t, career.tuning)
 	var req := PackedStringArray()
-	for cond in t.get("unlock", []):
-		var k := str(cond.get("stat", ""))
-		req.append("%s %d / %d" % [CareerData.STAT_NAMES.get(k, k), roundi(c.stat(k)), int(cond.get("min", 0))])
+	for cond in conds:
+		var k := str(cond["stat"])
+		req.append("%s %d / %d" % [CareerStats.condition_name(k), roundi(c.metric(k)), int(cond["min"])])
 	v.add_child(UiKit.label("Needs: " + "  +  ".join(req), 24, UiKit.GOOD if unlocked else UiKit.WARN))
 	if not unlocked:
 		# Progress toward each requirement.
-		for cond in t.get("unlock", []):
-			var k := str(cond.get("stat", ""))
-			var need := maxf(float(cond.get("min", 1)), 1.0)
+		for cond in conds:
+			var k := str(cond["stat"])
+			var need := maxf(float(cond["min"]), 1.0)
 			var bar := ProgressBar.new()
 			bar.show_percentage = false
 			bar.max_value = need
-			bar.value = minf(c.stat(k), need)
+			bar.value = minf(c.metric(k), need)
 			bar.custom_minimum_size.y = 10
 			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var fill := UiKit._box(Brand.WHITE, 0)
@@ -129,7 +136,7 @@ func _followers(list: VBoxContainer) -> void:
 		list.add_child(UiKit.label("This season: " + ", ".join(parts), 22, UiKit.MUTED))
 	for d in Followers.deals(c):
 		var what: String = {"sp": "+%d skill point a week", "range": "+%.1f yd field goal range",
-			"fun": "+%d Fun a week"}.get(str(d.get("kind", "")), "%s")
+			"fun": "+%d Mood a week"}.get(str(d.get("kind", "")), "%s")
 		list.add_child(UiKit.stat_row("Deal: %s" % d.get("name", ""), what % (float(d.get("value", 1.0))
 			if str(d.get("kind")) == "range" else int(d.get("value", 1))), UiKit.GOOD, "money"))
 	var fx := PackedStringArray(["Followers open new opportunities (deals, interviews, appearances)."])

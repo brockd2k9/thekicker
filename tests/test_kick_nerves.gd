@@ -8,7 +8,7 @@ var t := CareerTuning.get_default()
 func _career() -> CareerData:
 	var c := CareerData.create("Nerves Test", t)
 	c.team = Progression.team_from(CareerContent.high_schools()[0], CareerData.STAGE_HIGH_SCHOOL)
-	for k in ["energy", "health", "fun", "social"]:
+	for k in ["energy", "health", "mood"]:
 		c.set_stat(k, 70.0)
 	return c
 
@@ -48,12 +48,11 @@ func test_low_energy_and_life_raise_it() -> void:
 	var b := KickNerves.breakdown(c, t)
 	check(float(b["energy"]) > 0.0 and float(b["mult"]) > 1.0, "low energy raises it")
 	eq(b["life"], 0.0, "life stats fine")
-	c.set_stat("social", 5.0)
-	c.set_stat("fun", 5.0)
+	c.set_stat("mood", 5.0)
 	var b2 := KickNerves.breakdown(c, t)
 	check(float(b2["life"]) > 0.0 and float(b2["mult"]) > float(b["mult"]), "low life stats add on")
 	eq(b2["status"], "Shaky", "readable status")
-	for k in ["energy", "health", "fun", "social"]:
+	for k in ["energy", "health", "mood"]:
 		c.set_stat(k, 0.0)
 	c.nerves = {"decisions": 1.0, "slump": true}
 	eq(KickNerves.breakdown(c, t)["mult"], t.nerves_max_mult, "clamped to the max")

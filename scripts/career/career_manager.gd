@@ -595,8 +595,8 @@ func _bench_game() -> void:
 						sim.resolve_call({"recovered": false, "text": "Onside kick."})
 	var outcome := sim.outcome()
 	_count_result(outcome)
-	var applied := CareerStats.apply(data, {"fun": tuning.suspend_fun, "social": tuning.suspend_social}
-		if suspended else {"fun": -4.0, "social": -2.0}, tuning)
+	var applied := CareerStats.apply(data, {"mood": tuning.suspend_mood}
+		if suspended else {"mood": -4.0}, tuning)
 	var team := {}
 	if suspended and data.people.has(Relationships.TEAM):
 		team = Relationships.apply(data, {Relationships.TEAM: tuning.suspend_team})
@@ -641,6 +641,10 @@ func finish_game(summary: Dictionary) -> void:
 	var opp: Dictionary = entry().get("opponent", {})
 	var outcome := str(summary.get("outcome", "T"))
 	_count_result(outcome)
+	# Pure-contact warmups, a career total (trait unlocks: Perfectionist).
+	for w in summary.get("warmups", []):
+		if str(w) == "pure":
+			data.flags["pure_warmups"] = int(data.flags.get("pure_warmups", 0)) + 1
 	var changes := game_changes(summary)
 	var applied := CareerStats.apply(data, changes, tuning)
 	# Coach / Team from your kicks (the same steps the game screen showed),
@@ -730,11 +734,9 @@ func game_changes(summary: Dictionary) -> Dictionary:
 	var ch := {}
 	match str(summary.get("outcome", "T")):
 		"W":
-			_add(ch, "fun", tuning.win_fun)
-			_add(ch, "social", tuning.win_social)
+			_add(ch, "mood", tuning.win_mood)
 		"L":
-			_add(ch, "fun", tuning.loss_fun)
-			_add(ch, "social", tuning.loss_social)
+			_add(ch, "mood", tuning.loss_mood)
 	_add(ch, "energy", tuning.game_energy_cost)
 	_add(ch, "health", tuning.game_health_cost)
 	var att := 0
@@ -750,9 +752,9 @@ func game_changes(summary: Dictionary) -> Dictionary:
 					if float(k.get("pressure", 0.0)) >= tuning.clutch_pressure:
 						_add(ch, "charisma", tuning.clutch_charisma_gain)
 				else:
-					_add(ch, "fun", tuning.miss_fun)
+					_add(ch, "mood", tuning.miss_mood)
 	if att >= 2 and made == att:
-		_add(ch, "fun", tuning.perfect_day_fun)
+		_add(ch, "mood", tuning.perfect_day_mood)
 	var results: Dictionary = CareerContent.game_day().get("warmup", {}).get("results", {})
 	for w in summary.get("warmups", []):
 		var stats: Dictionary = results.get(str(w), {}).get("stats", {})

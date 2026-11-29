@@ -178,6 +178,19 @@ static func _migrate(d: Dictionary) -> Dictionary:
 				if h is Dictionary and str(h.get("team_id", "")) == "":
 					h["team_id"] = RecordBook.team_id_by_name(str(h.get("team", "")))
 		v = 12
+	# Version 12 -> 13: Fun and Social merged into Mood (their average);
+	# Ambition removed. Traits already unlocked stay unlocked.
+	if v < 13:
+		var life: Variant = d.get("life", {})
+		if life is Dictionary:
+			if not life.has("mood"):
+				life["mood"] = (float(life.get("fun", 50.0)) + float(life.get("social", 50.0))) / 2.0
+			life.erase("fun")
+			life.erase("social")
+		var pers: Variant = d.get("personality", {})
+		if pers is Dictionary:
+			pers.erase("ambition")
+		v = 13
 	if v > CareerData.VERSION:
 		push_warning("CareerSave: career is from a newer version (%d)" % v)
 	d["career_version"] = CareerData.VERSION

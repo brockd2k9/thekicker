@@ -188,18 +188,18 @@ func test_deals_and_scandal() -> void:
 
 func test_week_effects() -> void:
 	var c := _career().data
-	var fun := c.stat("fun")
+	var mood := c.stat("mood")
 	Followers.gain(c, t.buzz_week_good, "Choices", t)
 	var ch := Followers.end_week(c, t)
-	eq(float(ch.get("fun", 0.0)), t.followers_week_fun, "a big week: Fun")
-	eq(float(ch.get("social", 0.0)), t.followers_week_social, "and Social")
+	eq(float(ch.get("mood", 0.0)), t.followers_week_mood, "a big week: Mood")
+	check(not ch.has("fun") and not ch.has("social"), "no retired stats")
 	check(Followers.week_lines(c).is_empty(), "a fresh week")
 	Followers.add(c, 5000, "Choices", t)
 	Followers.end_week(c, t)
 	Followers.gain(c, t.buzz_week_bad, "Benched", t)
 	ch = Followers.end_week(c, t)
-	eq(float(ch.get("fun", 0.0)), t.followers_week_bad_fun, "a bad week: less Fun")
-	eq(c.stat("fun"), fun, "end_week only returns the changes")
+	eq(float(ch.get("mood", 0.0)), t.followers_week_bad_mood, "a bad week: lower Mood")
+	eq(c.stat("mood"), mood, "end_week only returns the changes")
 
 
 func test_season_bonus_salary_and_pressure() -> void:

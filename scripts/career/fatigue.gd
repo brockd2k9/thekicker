@@ -19,6 +19,7 @@ extends RefCounted
 ## points), normal, hard (less Energy, +skill points, a little injury risk).
 ## Good habits: good_habits_weeks weeks in a row ending at good_habits_energy+
 ## pays good_habits_sp (at most good_habits_season_cap a season).
+## hard_weeks: career weeks of hard practice (trait unlocks: Driven).
 ## Numbers: CareerTuning "Fatigue". State: CareerData.fatigue.
 
 const INTENSITIES := ["light", "normal", "hard"]
@@ -96,6 +97,8 @@ static func end_week(c: CareerData, t: CareerTuning) -> Dictionary:
 				SkillPoints.earn(c, t.good_habits_sp, SP_HABITS)
 	else:
 		f["rested_weeks"] = 0
+	if practice(c) == "hard":
+		f["hard_weeks"] = int(f.get("hard_weeks", 0)) + 1
 	c.fatigue = f
 	match practice(c):
 		"light":

@@ -14,7 +14,7 @@ extends RefCounted
 ##
 ## Tiers (CareerTuning.follower_tiers) unlock scenarios (requires.followers_tier
 ## / max_followers_tier) and give small, capped effects: skill points and Team
-## the first time you reach a tier, Fun / Social in a big week, a season-end
+## the first time you reach a tier, Mood in a big week, a season-end
 ## progress bonus, pro salary, a little pressure in close 4th quarters (fans
 ## are watching), and brand deals (a choice's "deal").
 ## Numbers: CareerTuning "Followers". State: CareerData.followers / social.
@@ -31,7 +31,7 @@ const DEAL_KINDS := ["sp", "range", "fun"]
 
 ## Dev hooks for the balance simulator (never set in the game):
 ## effects_off: followers still count, but give nothing (tier rewards, weekly
-## Fun / Social, progress bonus, salary, fan pressure, deals).
+## Mood, progress bonus, salary, fan pressure, deals).
 static var effects_off := false
 ## Extra buzz on every scenario choice, standing in for the story session's
 ## followers / conduct tags until they exist (estimates only).
@@ -144,7 +144,7 @@ static func gain(c: CareerData, buzz: float, text: String, t: CareerTuning) -> i
 
 ## Adds a raw follower change (never below 0) and its line for this week's
 ## Results, the season's sources, the peak, and a new tier's rewards.
-## buzz: the buzz behind it (for the week's Fun / Social); 0 for exact counts
+## buzz: the buzz behind it (for the week's Mood); 0 for exact counts
 ## (worked out from the count).
 static func add(c: CareerData, n: int, text: String, t: CareerTuning, buzz := 0.0) -> int:
 	n = maxi(n, -c.followers)
@@ -367,16 +367,16 @@ static func deal_yards(c: CareerData) -> float:
 
 # --- the week and the season ------------------------------------------------------
 
-## End of week (CareerManager.end_week): brand deals (skill points, Fun, an
-## Energy cost), the week's Fun / Social from followers, then a fresh week.
+## End of week (CareerManager.end_week): brand deals (skill points, Mood, an
+## Energy cost), the week's Mood from followers, then a fresh week.
 ## Returns the stat changes to apply.
 static func end_week(c: CareerData, t: CareerTuning) -> Dictionary:
 	var ch := {}
 	for d in deals(c):
 		ch["energy"] = float(ch.get("energy", 0.0)) + t.deal_energy_week
 		match str(d.get("kind", "")):
-			"fun":
-				ch["fun"] = float(ch.get("fun", 0.0)) + float(d.get("value", 1.0))
+			"fun":  # the data's deal kind: a Mood boost
+				ch["mood"] = float(ch.get("mood", 0.0)) + float(d.get("value", 1.0))
 			"sp":
 				var sp := _sp_room(c, roundi(float(d.get("value", 1.0))), t)
 				SkillPoints.earn(c, sp, SP_DEAL)
@@ -388,10 +388,9 @@ static func end_week(c: CareerData, t: CareerTuning) -> Dictionary:
 		c.social["week"] = []
 		return ch
 	if buzz >= t.buzz_week_good:
-		ch["fun"] = float(ch.get("fun", 0.0)) + t.followers_week_fun
-		ch["social"] = float(ch.get("social", 0.0)) + t.followers_week_social
+		ch["mood"] = float(ch.get("mood", 0.0)) + t.followers_week_mood
 	elif buzz <= t.buzz_week_bad:
-		ch["fun"] = float(ch.get("fun", 0.0)) + t.followers_week_bad_fun
+		ch["mood"] = float(ch.get("mood", 0.0)) + t.followers_week_bad_mood
 	c.social["week"] = []
 	return ch
 

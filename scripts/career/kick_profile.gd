@@ -18,7 +18,7 @@ extends RefCounted
 ##   Resilience -> pressure_sensitivity (how hard situation pressure hits)
 ##                 pressure_add         (miss streak in this game)
 ##   Toughness  -> wind_mult            (wind push), injury penalties, injury_risk
-##   Energy / Health / Social low -> penalties (see CareerTuning "Low Life Stats")
+##   Energy / Health / Mood low -> penalties (see CareerTuning "Low Life Stats")
 ##   Energy / Health high -> a few extra yards ("Game Day Range")
 
 ## Profile fields that modifiers and traits may change (data/career/*.json).
@@ -105,11 +105,12 @@ static func build(data: CareerData, tuning: CareerTuning, ctx: Dictionary = {}) 
 	if f > 0.0:
 		p._add_state("low_health", {"range_yd": -t.low_health_range_yd * f,
 			"accuracy_spread_deg": t.low_health_spread * f, "injury_risk": t.low_health_injury * f})
-	f = CareerTuning.lowness(data.stat("social"), t.low_social_threshold)
+	# Low Mood: pressure sensitivity (and slower Resilience gains, CareerStats).
+	# The "low_mood" label until modifiers.json has one: the old "low_social".
+	f = CareerTuning.lowness(data.stat("mood"), t.low_mood_threshold)
 	if f > 0.0:
-		p._add_state("low_social", {"pressure_sensitivity": t.low_social_pressure * f})
-	if data.stat("fun") < t.low_fun_threshold:
-		p._add_state("low_fun", {})  # no kick effect: slows Resilience gains
+		p._add_state("low_mood" if not CareerContent.state("low_mood").is_empty() else "low_social",
+			{"pressure_sensitivity": t.low_mood_pressure * f})
 
 	# 3. Injury (Toughness softens it).
 	if data.is_injured():

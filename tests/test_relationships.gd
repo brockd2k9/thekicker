@@ -75,10 +75,11 @@ func test_game_day_effects() -> void:
 
 func test_weekly_effects_and_drift() -> void:
 	var c := _career()
+	var mood0 := float(Relationships.weekly_growth(c, t).get("mood", 0.0))
 	Relationships.apply(c, {"parent": 50, "best_friend": -50, "rival": -50})
 	var g := Relationships.weekly_growth(c, t)
 	eq(float(g.get("energy", 0.0)), t.rel_family_energy, "Dad at 100: energy")
-	check(float(g.get("fun", 0.0)) < 0.0, "falling out with your best friend: less fun")
+	check(float(g.get("mood", 0.0)) < mood0, "falling out with your best friend: lower mood")
 	eq(float(g.get("power", 0.0)), 0.0, "no direct football growth (skill points now)")
 	check(Relationships.rival_sp(c, t) > 0, "rival Tyler pushes you: weekly skill points")
 	Relationships.end_week(c, t)

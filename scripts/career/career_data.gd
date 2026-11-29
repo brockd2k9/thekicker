@@ -8,7 +8,7 @@ extends RefCounted
 ## Stats are floats 0..100 (gains can be fractional); screens show them rounded.
 ## When the layout changes: bump VERSION and add a step to CareerSave._migrate().
 
-const VERSION := 12
+const VERSION := 13
 
 const STAGE_HIGH_SCHOOL := "high_school"
 const STAGE_JUCO := "juco"
@@ -19,23 +19,33 @@ const STAGE_RETIRED := "retired"
 const STAGES := [STAGE_HIGH_SCHOOL, STAGE_JUCO, STAGE_COLLEGE, STAGE_PRO,
 	STAGE_FREE_AGENT, STAGE_RETIRED]
 
-## The four stat groups. Keys are unique across groups, so stat("energy") works.
+## The stat groups. Keys are unique across groups, so stat("energy") works.
 const LIFE := "life"
 const FOOTBALL := "football"
 const PERSONALITY := "personality"
 const GROUP_KEYS := {
-	LIFE: ["health", "energy", "fun", "social"],
+	LIFE: ["health", "energy", "mood"],
 	FOOTBALL: ["power", "accuracy", "resilience", "toughness"],
-	PERSONALITY: ["charisma", "ambition", "leadership", "intelligence"],
+	PERSONALITY: ["charisma", "leadership", "intelligence"],
 }
+## Retired stat keys the content data still uses (save version 13 merged Fun
+## and Social into Mood and removed Ambition). They still belong to their old
+## group, so content checks pass; reading one reads what it became, and
+## CareerStats turns changes to them into Mood changes (Ambition changes are
+## dropped). "" = removed: reads 0, changes ignored.
+const LEGACY_KEYS := {"fun": "mood", "social": "mood", "ambition": ""}
+const LEGACY_GROUPS := {"fun": LIFE, "social": LIFE, "ambition": PERSONALITY}
 const GROUP_NAMES := {LIFE: "Life", FOOTBALL: "Football", PERSONALITY: "Personality"}
 const STAT_NAMES := {
-	"health": "Health", "energy": "Energy", "fun": "Fun", "social": "Social",
+	"health": "Health", "energy": "Energy", "mood": "Mood",
 	"power": "Kicking Power", "accuracy": "Kicking Accuracy",
 	"resilience": "Resilience", "toughness": "Toughness",
-	"charisma": "Charisma", "ambition": "Ambition", "leadership": "Leadership",
-	"intelligence": "Intelligence",
+	"charisma": "Charisma", "leadership": "Leadership", "intelligence": "Intelligence",
+	# Retired keys (LEGACY_KEYS), for any text that still names them.
+	"fun": "Mood", "social": "Mood", "ambition": "Ambition",
 }
+## Stages after which Intelligence is no longer shown (school is over).
+const INTELLIGENCE_HIDDEN_STAGES := [STAGE_PRO, STAGE_FREE_AGENT, STAGE_RETIRED]
 
 # --- identity --------------------------------------------------------------------
 var slot: int = 0
@@ -291,20 +301,34 @@ func group(name: String) -> Dictionary:
 	return {}
 
 
-## Which group a stat key belongs to ("" if none).
+## Which group a stat key belongs to ("" if none). Retired keys (LEGACY_KEYS)
+## answer with their old group.
 static func group_of(key: String) -> String:
 	for g in GROUP_KEYS:
 		if key in GROUP_KEYS[g]:
 			return g
-	return ""
+	return str(LEGACY_GROUPS.get(key, ""))
 
 
-## Any stat by key, e.g. stat("energy"). 0 for unknown keys.
+## The current stat a key means: itself, or what a retired key became
+## ("fun" -> "mood"; "ambition" -> "", removed).
+static func canonical(key: String) -> String:
+	return str(LEGACY_KEYS.get(key, key))
+
+
+## Any stat by key, e.g. stat("energy"). 0 for unknown or removed keys.
 func stat(key: String) -> float:
-	var g := group_of(key)
-	if g == "":
+	var k := canonical(key)
+	var g := group_of(k)
+	if k == "" or g == "":
 		return 0.0
-	return float(group(g).get(key, 0.0))
+	return float(group(g).get(k, 0.0))
+
+
+## Whether a stat is shown at this point of the career (Intelligence is
+## hidden once school is over).
+func stat_visible(key: String) -> bool:
+	return not (canonical(key) == "intelligence" and stage in INTELLIGENCE_HIDDEN_STAGES)
 
 
 ## Stats plus the progression numbers scenario requirements can test:
@@ -312,7 +336,8 @@ func stat(key: String) -> float:
 ## (a relationship value, e.g. "rel_coach"; 50 for someone not in the cast now).
 const METRICS := ["recruiting", "draft", "retention", "gpa", "age", "followers",
 	"slump_now", "benched_now", "injured_now", "fg_streak", "season_fg_pct", "pro_seasons",
-	"contract_years_left", "clubs", "savings", "playoff_appearances", "championships", "postseason_wins"]
+	"contract_years_left", "clubs", "savings", "playoff_appearances", "championships", "postseason_wins",
+	"hard_weeks", "pure_warmups"]
 
 
 func metric(key: String) -> float:
@@ -357,6 +382,12 @@ func metric(key: String) -> float:
 			return float(int(postseason_career.get("titles", 0)))
 		"postseason_wins":
 			return float(int(postseason_career.get("wins", 0)))
+		# Habits (career totals; trait unlocks): weeks of hard practice
+		# (Fatigue.end_week) and pure-contact sideline warmups.
+		"hard_weeks":
+			return float(int(fatigue.get("hard_weeks", 0)))
+		"pure_warmups":
+			return float(int(flags.get("pure_warmups", 0)))
 	if key.begins_with("rel_"):
 		return Relationships.value(self, key.substr(4))
 	return stat(key)
@@ -368,11 +399,14 @@ func add_route(text: String) -> void:
 
 
 func set_stat(key: String, value: float) -> void:
-	var g := group_of(key)
+	var k := canonical(key)
+	if k == "":
+		return  # a removed stat (Ambition)
+	var g := group_of(k)
 	if g == "":
 		push_warning("CareerData: unknown stat '%s'" % key)
 		return
-	group(g)[key] = clampf(value, 0.0, 100.0)
+	group(g)[k] = clampf(value, 0.0, 100.0)
 
 
 func has_trait(id: String) -> bool:

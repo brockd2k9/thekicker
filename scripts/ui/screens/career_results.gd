@@ -88,7 +88,7 @@ func _build(col: VBoxContainer) -> void:
 		career.save()
 	list.add_child(UiKit.section("THIS WEEK'S CHANGES"))
 	var changes: Dictionary = w.get("changes", {})
-	list.add_child(CareerUi.change_chips(changes))
+	list.add_child(CareerUi.change_chips(changes, 24, career.data))
 	for t in changes.get("new_traits", []):
 		list.add_child(preload("res://scripts/ui/screens/career_scenario.gd").trait_unlock_card(str(t)))
 	var moved := {}
