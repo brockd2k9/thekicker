@@ -952,6 +952,42 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 
 static var _cached: CareerTuning
 
+@export_group("Overall")
+## The player's Overall rating (OverallRating, scripts/career/overall_rating.gd).
+## It's computed from the attributes and perks you own, never stored:
+##   x  = sum of weight * attribute (overall_attributes / overall_weights,
+##        weights normalized to sum 1) + overall_perk_points * n / (n + overall_perk_half)
+##   L  = (x - overall_start_score) / (stage scale - overall_start_score)
+##   Overall = overall_start + (ceiling - overall_start) * L / (1 + L^N)^(1/N)
+## with N = overall_sharpness. The fraction is below 1 for EVERY input, so the
+## Overall is always below the stage's ceiling (no clamp). The stage scale is
+## not a number here: it's the best weighted score the stage's attribute caps
+## (tuning/leveling.tres) allow, + overall_perk_points.
+## Game-day things (energy, injuries, weather, brand deals, modifiers) are not
+## inputs, so they never change it.
+@export var overall_start: float = 35.0
+## The weighted attribute score of a new freshman (every attribute starts at
+## start_football).
+@export var overall_start_score: float = 30.0
+## Ceilings: never reached. Junior college uses college's; free agents and
+## retired kickers use pro's (retired: the stage they retired from).
+@export var overall_ceiling_high_school: float = 55.0
+@export var overall_ceiling_college: float = 80.0
+@export var overall_ceiling_pro: float = 99.0
+## Attributes in the blend and their weights (same order). Add an attribute by
+## adding its key and a weight (provisional until the kick retune sets them).
+@export var overall_attributes: PackedStringArray = PackedStringArray(["power", "accuracy", "resilience", "toughness"])
+@export var overall_weights: PackedFloat32Array = PackedFloat32Array([0.35, 0.35, 0.15, 0.15])
+## Perks owned add up to overall_perk_points of weighted score (never all of it):
+## n perks add overall_perk_points * n / (n + overall_perk_half).
+@export var overall_perk_points: float = 4.0
+@export var overall_perk_half: float = 4.0
+## How late the curve bends toward the ceiling (higher = straighter for longer).
+@export_range(1.0, 30.0) var overall_sharpness: float = 10.0
+## At a new stage's scale (high school -> college -> pro) the Overall re-rates
+## up; 0 = at once (one Hub notice), N = blended over the stage's first N weeks.
+@export var overall_rerate_weeks: int = 0
+
 @export_group("Kick Nerves")
 ## When off-field life goes badly, a crooked swipe costs more: KickNerves
 ## builds straightness_penalty_mult (1 = normal), which scales ONLY the

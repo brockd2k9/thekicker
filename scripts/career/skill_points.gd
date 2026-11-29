@@ -129,6 +129,10 @@ static func preview(c: CareerData, stat: String, t: CareerTuning) -> Array:
 		return out
 	var now := c.stat(stat)
 	var nxt := minf(now + 1.0, Leveling.max_value(c, stat))
+	# Overall first (one decimal: one point moves it ~0.2). OverallRating.
+	if stat in OverallRating.weights(t):
+		out.append(_line("Overall", "%.1f", OverallRating.value_with(c, t, stat, now),
+			OverallRating.value_with(c, t, stat, nxt)))
 	match stat:
 		"power":
 			out.append(_line("FG range", "%.1f yd", KickRange.fg_range(c, t, now), KickRange.fg_range(c, t, nxt)))

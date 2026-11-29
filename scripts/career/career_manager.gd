@@ -932,7 +932,8 @@ func end_season() -> void:
 		"age": data.age,
 		"record": data.record.duplicate(), "stats": data.season_stats.duplicate(),
 		"sp": data.sp_season, "sp_bonus": bonus, "aged": aged, "sp_sources": data.sp_sources.duplicate(),
-		"overall": snappedf(Leveling.overall(data), 0.1),
+		"overall": snappedf(Leveling.overall(data), 0.1),  # attribute average
+		"rating": snappedf(OverallRating.value(data, tuning), 0.1),  # the Overall
 		"postseason": data.postseason.duplicate(true), "postseason_text": Postseason.summary_text(data.postseason),
 		"fg_range": snappedf(KickRange.fg_range(data, tuning), 0.1),
 		"kickoff_range": snappedf(KickRange.kickoff_range(data, tuning), 0.1),
@@ -1054,7 +1055,9 @@ func _enter_stage(stage: String, team: Dictionary, route_text: String) -> void:
 		if had:
 			data.flags["signed_new_club"] = true
 			data.flags["signed_new_club_season"] = data.season + 1
+	var old_stage := data.stage
 	data.stage = stage
+	OverallRating.on_stage_change(data, tuning, old_stage)
 	data.team = team
 	data.season_in_stage = 0
 	Relationships.enter_stage(data, tuning)
@@ -1291,7 +1294,9 @@ func take_tryout() -> void:
 
 ## No team: a year in free agency, then another open tryout (or the end).
 func _free_agency(why: String) -> void:
+	var old_stage := data.stage
 	data.stage = CareerData.STAGE_FREE_AGENT
+	OverallRating.on_stage_change(data, tuning, old_stage)
 	if data.poor_streak >= tuning.career_end_poor_streak:
 		retire("out_of_football")
 		return

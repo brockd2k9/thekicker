@@ -1,9 +1,10 @@
 class_name Leveling
 extends RefCounted
-## Overall rating and the per-stage attribute caps (numbers: LevelingConfig,
-## res://tuning/leveling.tres).
+## Attribute average and the per-stage attribute caps (numbers: LevelingConfig,
+## res://tuning/leveling.tres). (The player's Overall rating is OverallRating,
+## a different number on its own scale.)
 ##
-## Overall = the average of the four football attributes. Each stage has a
+## Attribute average = the average of the four football attributes. Each stage has a
 ## highest overall and a highest single attribute. The caps are enforced in
 ## every way an attribute can rise:
 ##   * SkillPoints.can_raise / upgrade: a point past a cap can't be bought;
@@ -85,7 +86,7 @@ static func cap_reason(c: CareerData, stat: String) -> String:
 	var where := stage_word(c.stage)
 	if now + 1.0 > attribute_cap(c.stage) + 0.001:
 		return "At the %s limit for one attribute (%d)." % [where, roundi(attribute_cap(c.stage))]
-	return "At the %s overall limit (%d): raise it in the next stage." % [where, roundi(overall_cap(c.stage))]
+	return "At the %s attribute average limit (%d): raise it in the next stage." % [where, roundi(overall_cap(c.stage))]
 
 
 static func stage_word(stage: String) -> String:

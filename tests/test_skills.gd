@@ -154,9 +154,10 @@ func test_upgrade_costs_and_purchase() -> void:
 func test_upgrade_preview() -> void:
 	var c := _career()
 	var pv := SkillPoints.preview(c, "power", t)
-	eq(pv.size(), 2, "power preview: FG and kickoff range")
-	eq(str(pv[0]["label"]), "FG range", "first line")
-	check(str(pv[0]["now"]) != str(pv[0]["next"]), "shows a change")
+	eq(pv.size(), 3, "power preview: Overall, FG and kickoff range")
+	eq(str(pv[0]["label"]), "Overall", "first line: the Overall (OverallRating)")
+	eq(str(pv[1]["label"]), "FG range", "then FG range")
+	check(str(pv[1]["now"]) != str(pv[1]["next"]), "shows a change")
 	for s in ["accuracy", "resilience", "toughness"]:
 		check(not SkillPoints.preview(c, s, t).is_empty(), s + " preview")
 

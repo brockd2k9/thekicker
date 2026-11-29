@@ -4,3 +4,14 @@
 
 [resource]
 script = ExtResource("1_tuning")
+overall_start = 35.0
+overall_start_score = 30.0
+overall_ceiling_high_school = 55.0
+overall_ceiling_college = 80.0
+overall_ceiling_pro = 99.0
+overall_attributes = PackedStringArray("power", "accuracy", "resilience", "toughness")
+overall_weights = PackedFloat32Array(0.35, 0.35, 0.15, 0.15)
+overall_perk_points = 4.0
+overall_perk_half = 4.0
+overall_sharpness = 10.0
+overall_rerate_weeks = 0

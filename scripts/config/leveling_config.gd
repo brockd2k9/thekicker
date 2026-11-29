@@ -4,7 +4,7 @@ extends Resource
 ## point cost curve and the per-stage caps. Edit res://tuning/leveling.tres in
 ## the Inspector (or the defaults here). Read through Leveling.config().
 ##
-## Overall rating = the average of the four football attributes (Power,
+## Attribute average = the average of the four football attributes (Power,
 ## Accuracy, Resilience, Toughness), see Leveling.overall().
 ## The caps are hard limits, enforced everywhere attributes rise (skill point
 ## upgrades and every CareerStats change) and again when a stage ends.
@@ -23,7 +23,7 @@ extends Resource
 @export var attribute_max: float = 100.0
 
 @export_group("Stage Caps")
-## Highest overall rating (average of the four football attributes) and highest
+## Highest attribute average (average of the four football attributes) and highest
 ## single attribute allowed in each stage. Leaving high school above
 ## hs_overall_cap is impossible (the guarantee the tests check).
 @export var hs_overall_cap: float = 55.0
