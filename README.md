@@ -268,15 +268,16 @@ Skills screen), with **Restore Purchases** (required on iOS).
 | Product | Kind | Price | Gives | On sale |
 |---|---|---|---|---|
 | `remove_ads` "Remove Forced Ads" | non-consumable | $9.99 | no forced ads; rewarded ads stay optional; 1 free redo per game | yes |
-| `skill_points_50` | consumable | $4.99 | 50 SP (about one season of play) | yes |
+| `skill_points_50` | consumable | $4.99 | 50 SP (most of a season of play) | yes |
 | `skill_points_100` | consumable | $8.99 | 100 SP (+11% per dollar) | `enabled: false` |
 | `skill_points_250` | consumable | $19.99 | 250 SP (+25%) | `enabled: false` |
 | `skill_points_500` | consumable | $34.99 | 500 SP (+43%) | `enabled: false` |
 
-**Why these prices:** players earn about 45 SP a season (`tools/career_sim_baseline.md`), an attribute
-point costs 2-3 SP at 40-50 and 9-15 SP from 80 up, perks 12-60 SP. So $4.99 buys about one season's
-grind: worth it early (about 15-20 attribute points in high school) and a smaller boost late (4-5 points
-at 90+), never a requirement. Bigger packs give more per dollar on standard store price points.
+**Why these prices:** players earn about 70 SP a season in high school and college and about 55 in the
+pros (game lines since the skill point retune; `tools/career_sim_baseline.md`), an attribute point costs
+9-12 SP at 40-50 and 22-30 SP from 80 up, perks 18-90 SP. So $4.99 buys most of a season's grind: about
+5 attribute points in high school and 2 at 90+, never a requirement. (Before the retune, 50 SP was about
+one season.) Bigger packs give more per dollar on standard store price points.
 
 **Bought skill points** go to the open career, else the last-played one (`GameState.store_grant_skill_points`;
 source "Store", not counted as earned in season / career totals); with no career they're banked and added
@@ -751,8 +752,11 @@ Save version 3 (older saves get the current stage's cast at 50).
 
 **Skill points, range and kick trust (save version 4):** football attributes grow through
 skill points, not passive growth (the old weekly / offseason / per-make growth knobs are kept at 0).
-Points come from makes (long, clutch and game-winning ones earn more), perfect games, weekly
-practice, offseason training, good seasons and scenario choices (`"skill_points": n`); the Skills
+Points come from games (one Results line per item: a made field goal +3 to +6 by distance, an
+extra point +1, a miss -5, an overtime or game-winning make +3 extra each, a perfect game +5, a win
++3 / playoff win +5 / championship +10, a new record +3; the balance never goes below 0; benched,
+suspended and grades weeks earn none), weekly practice, offseason training, good seasons, warmups
+and scenario choices (`"skill_points": n`, at most 3 paying choices a season); the Skills
 screen (Hub: tap the range strip) spends them one attribute point at a time, at a cost that rises
 with the level, with a preview of what the point changes. **Field goal range** comes from Power
 (`KickRange`: a new freshman kicks 40, Power 100 reaches 66, perks will add a little, hard cap 70);

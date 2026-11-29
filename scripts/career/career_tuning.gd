@@ -112,7 +112,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var aging_rate_resilience: float = 0.3
 ## Preserving an attribute for a season costs decline * (cost of its next
 ## point) * this, rounded up. Power 85 at age 30 / 33 / 36 / 38: 11 / 33 / 54 / 69 SP.
-@export var maintain_cost_mult: float = 0.3
+@export var maintain_cost_mult: float = 0.32
 
 @export_group("Accuracy -> Aim")
 ## Random aim error at release (std-dev, degrees) at Accuracy 0.
