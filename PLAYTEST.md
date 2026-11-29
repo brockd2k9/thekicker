@@ -198,10 +198,11 @@ To playtest:
 
 ## Leveling: costs and stage caps
 
-Numbers: `tuning/leveling.tres` (`LevelingConfig`). Overall rating = the average of Power, Accuracy,
-Resilience and Toughness. An upgrade costs `ceil(cost_base + cost_scale * (L/100)^cost_exponent)`:
+Numbers: `tuning/leveling.tres` (`LevelingConfig`). Attribute average = the average of Power, Accuracy,
+Resilience and Toughness (called "overall" in the code, `Leveling.overall()`; the player's Overall
+rating is a different number, see "Overall rating"). An upgrade costs `ceil(cost_base + cost_scale * (L/100)^cost_exponent)`:
 the defaults 2 / 36 / 2.6 give 4 SP at 30, 8 at 50, 17 at 70, 30 at 90 (the old curve: 2 / 3 / 6 / 12).
-Caps (overall / one attribute): high school 55 / 65, college and JUCO 78 / 88, pro 100 / 100. They
+Caps (attribute average / one attribute): high school 55 / 65, college and JUCO 78 / 88, pro 100 / 100. They
 stop upgrades and every stat gain, and are clamped again at each season end. Saves over the caps are
 clamped when they load, the removed points are refunded at today's prices (`clamp_refund_mult`), and
 the Hub shows a notice. Grants all go through `SkillPoints.earn()` (`purchase()` for bought points);

@@ -149,7 +149,7 @@ func _play_career(strat: String, n: int) -> Dictionary:
 	var out := {"hs_traits": [], "col_traits": [], "weeks": 0, "low_weeks": 0, "life_sum": {},
 		"life_hist": {}, "seen": {}, "reached": {"high_school": true}, "events": [],
 		"college_tier": "", "college_type": "", "draft": {},
-		"spend": SPEND.keys()[n % SPEND.size()], "maint": (n / SPEND.size()) % 2 == 0,
+		"strat": strat, "spend": SPEND.keys()[n % SPEND.size()], "maint": (n / SPEND.size()) % 2 == 0,
 		"spent": {"attributes": 0, "perks": 0, "maintenance": 0}, "max_range": 0.0}
 	var guard := 0
 	while c.phase != CareerManager.PHASE_RETIRED and guard < 30000:
@@ -336,6 +336,9 @@ func _snapshot(m: CareerManager, out: Dictionary) -> void:
 	var st := "college" if c.stage == CareerData.STAGE_JUCO else c.stage
 	(sps.get_or_add(st, []) as Array).append(c.sp_season + SkillPoints.season_bonus(c, m.tuning))
 	out["sp_seasons"] = sps
+	# Overall (OverallRating): best pro season (before that season's aging).
+	if c.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
+		out["pro_peak_ovr"] = maxf(float(out.get("pro_peak_ovr", 0.0)), OverallRating.value(c, m.tuning))
 	var tag := ""
 	if c.stage == CareerData.STAGE_HIGH_SCHOOL and c.season_in_stage >= m.tuning.high_school_seasons:
 		tag = "hs"
@@ -356,6 +359,7 @@ func _snapshot(m: CareerManager, out: Dictionary) -> void:
 	out[tag + "_bought"] = bought
 	out[tag + "_direct"] = total - bought
 	out[tag + "_range"] = KickRange.fg_range(c, m.tuning)
+	out[tag + "_ovr"] = OverallRating.value(c, m.tuning)
 
 
 func _count_impact(co: Dictionary) -> void:
@@ -678,6 +682,7 @@ func _report(results: Dictionary, n: int, problems: PackedStringArray, ms: int) 
 			f.call(rh, "hs_range"), f.call(rc, "col_range")])
 	L.append("")
 	L.append_array(_skill_sections(all, t))
+	L.append_array(_overall_section(all, t))
 	L.append_array(_followers_sections(results, all, t))
 	L.append_array(_challenge_sections())
 	L.append_array(_reputation_section(all))
@@ -1450,6 +1455,35 @@ func _reputation_section(all: Array) -> PackedStringArray:
 
 ## Step 4 sections: spending styles, the 70-yard leg, slumps by kicker quality,
 ## the skill point economy, aging after 30 and perk usage.
+## Overall (OverallRating) at the end of high school, the end of college and
+## the best pro season: by choice strategy and by spending style. Mean (p10-p90).
+func _overall_section(all: Array, t: CareerTuning) -> PackedStringArray:
+	var L := PackedStringArray()
+	L.append("## Overall rating")
+	L.append("")
+	L.append("Ceilings: high school %d, college %d, pro %d (never reached). Mean (p10-p90); pro peak: careers that played pro." % [
+		roundi(t.overall_ceiling_high_school), roundi(t.overall_ceiling_college), roundi(t.overall_ceiling_pro)])
+	L.append("")
+	L.append("| Group | Careers | End of HS | End of college | Pro peak | Highest seen (HS / col / pro) |")
+	L.append("|---|---|---|---|---|---|")
+	var groups := {}
+	for r in all:
+		(groups.get_or_add("strategy: " + str(r["strat"]), []) as Array).append(r)
+	for r in all:
+		(groups.get_or_add("spend: " + str(r["spend"]), []) as Array).append(r)
+	groups["ALL"] = all
+	var top := func(rs: Array, key: String) -> String:
+		var v := rs.filter(func(r): return r.has(key)).map(func(r): return float(r[key]))
+		return "%.2f" % v.max() if not v.is_empty() else "-"
+	for g in groups:
+		var rs: Array = groups[g]
+		L.append("| %s | %d | %s | %s | %s | %s / %s / %s |" % [g, rs.size(), _dist_key(rs, "hs_ovr", true),
+			_dist_key(rs, "col_ovr", true), _dist_key(rs, "pro_peak_ovr", true),
+			top.call(rs, "hs_ovr"), top.call(rs, "col_ovr"), top.call(rs, "pro_peak_ovr")])
+	L.append("")
+	return L
+
+
 func _skill_sections(all: Array, t: CareerTuning) -> PackedStringArray:
 	var L := PackedStringArray()
 	var by := {}
