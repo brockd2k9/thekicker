@@ -1,4 +1,5 @@
 {
+  "recruiting_units": 1000,
   "_about": "Batch 11, written in-session: the rest of sophomore year (season 2: HS_035, 036, 039, 040, 113, 114, 116) and the first of junior year (season 3: HS_043, 044, 045, 048, 123).",
   "_how": "Fill in category, text and choices; leave _info alone (it's read-only). See tools/authoring/WRITING_GUIDE.md. Import: python3 tools/import_scenarios.py <this file> --dry-run",
   "scenarios": [
@@ -29,7 +30,7 @@
             "spotlight"
           ],
           "set_flags": {},
-          "recruiting": 1
+          "recruiting": 10
         },
         {
           "label": "Make it about the whole unit",
@@ -247,7 +248,7 @@
             "heavy_legs"
           ],
           "set_flags": {},
-          "recruiting": 2
+          "recruiting": 20
         },
         {
           "label": "Just go to watch",
@@ -530,7 +531,7 @@
             "focused"
           ],
           "set_flags": {},
-          "recruiting": 2
+          "recruiting": 20
         },
         {
           "label": "Tune it all out",

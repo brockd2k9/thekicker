@@ -1,4 +1,5 @@
 {
+  "recruiting_units": 1000,
   "_about": "Batch 8, written in-session. Junior year (season 3): HS_125, 127, 129, 132, 133, 135, 136, 137, 155. Senior year (season 4): HS_143, 144, 150. Jonah Pike is the new quarterback (HS_111, HS_132, HS_137). HS_137 works whether Jonah is a friend or a rival. HS_143 can follow HS_125 (hid_injury) or HS_119 (the cheap trainer): both are a kicking-hip problem. HS_155 can follow HS_117 (exaggerated_progress), a questionable clip (HS_033/124/138) or a recruiting rumor (HS_128): the text stays general.",
   "_how": "Fill in category, text and choices; leave _info alone (it's read-only). See tools/authoring/WRITING_GUIDE.md. Import: python3 tools/import_scenarios.py <this file> --dry-run",
   "scenarios": [
@@ -131,7 +132,7 @@
           "set_flags": {
             "accepted_recruiting_feedback": true
           },
-          "recruiting": 2
+          "recruiting": 20
         },
         {
           "label": "Use it as fuel",
@@ -633,7 +634,7 @@
           "set_flags": {
             "corrected_recruiting_video": true
           },
-          "recruiting": 1
+          "recruiting": 10
         },
         {
           "label": "Explain the context",
@@ -655,7 +656,7 @@
           "set_flags": {
             "explained_recruiting_context": true
           },
-          "recruiting": 2
+          "recruiting": 20
         },
         {
           "label": "Stick to your story",
@@ -678,7 +679,7 @@
           "set_flags": {
             "doubled_down_recruiting_lie": true
           },
-          "recruiting": -3
+          "recruiting": -30
         }
       ]
     },
@@ -927,7 +928,7 @@
           "rel": {
             "parent": 5
           },
-          "recruiting": 2
+          "recruiting": 20
         },
         {
           "label": "Say what they want to hear",
@@ -952,7 +953,7 @@
           "rel": {
             "parent": -2
           },
-          "recruiting": 4
+          "recruiting": 40
         }
       ]
     }

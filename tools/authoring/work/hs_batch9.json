@@ -1,4 +1,5 @@
 {
+  "recruiting_units": 1000,
   "_about": "Batch 9, written in-session. Any season from sophomore year: HS_151. Sophomore: HS_115, 112. Junior: HS_049, 122. Senior: HS_058, 146, 142, 148, 152, 158, 154. HS_151 works for the punter from HS_120 and for Jonah Pike (HS_132): it never names who. HS_115's job is at the pizza place, the same job as hs_part_time_job (HS_129 just says 'your weekend job'). HS_142 can follow a challenged decision (HS_122), a hidden injury (HS_125), exaggerated numbers (HS_117), blaming someone for the bus (HS_112) or a kicking slump, so it never names the reason. HS_058: the second choice clears recruiter_trust.",
   "_how": "Fill in category, text and choices; leave _info alone (it's read-only). See tools/authoring/WRITING_GUIDE.md. Import: python3 tools/import_scenarios.py <this file> --dry-run",
   "scenarios": [
@@ -419,7 +420,7 @@
           "set_flags": {
             "recruiter_trust": true
           },
-          "recruiting": 3
+          "recruiting": 30
         },
         {
           "label": "Leave out the misses",
@@ -441,7 +442,7 @@
           "set_flags": {
             "recruiter_trust": false
           },
-          "recruiting": 1
+          "recruiting": 10
         }
       ]
     },
@@ -849,7 +850,7 @@
           "set_flags": {
             "explored_combined_aid": true
           },
-          "recruiting": 1
+          "recruiting": 10
         }
       ]
     },
@@ -900,7 +901,7 @@
           "set_flags": {
             "communicated_recruiting_loyalty": true
           },
-          "recruiting": 2
+          "recruiting": 20
         },
         {
           "label": "Take the visit quietly",
@@ -922,7 +923,7 @@
           "set_flags": {
             "kept_recruiting_options_open": true
           },
-          "recruiting": 3
+          "recruiting": 30
         }
       ]
     }

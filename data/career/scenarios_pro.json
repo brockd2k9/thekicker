@@ -1,4 +1,5 @@
 {
+	"recruiting_units": 1000,
 	"_doc": "Pro scenarios. Field reference: the _doc in scenarios_hs.json.",
 	"scenarios": [
 		{
