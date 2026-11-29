@@ -4,9 +4,8 @@ extends CareerScreen
 ## (portrait tile, name, role), and the setup in short beats (2 to 3 lines
 ## each, typed in; tap to continue, a tap mid-line finishes it) with its key
 ## phrase highlighted (ScenarioText). The choices come in after the last
-## beat: a short label and stakes chips (ScenarioEngine.stakes: football,
-## life, personality, grades, people, money, fans, conduct) that name what
-## the answer touches, without saying whether it goes up or down.
+## beat: the short label only (stakes chips naming what each answer touches
+## are off: CareerTuning.show_stakes).
 ## A major scene ("impact": "major") gets a darker screen with a red frame, a
 ## MAJOR MOMENT tag, a slower reveal and the major_scene sound and haptic.
 ## Picking: the full result only when ScenarioEngine.result_reasons says so
@@ -133,8 +132,9 @@ func _build(col: VBoxContainer) -> void:
 			v.add_child(UiKit.chip("FREE TODAY: NO AD AVAILABLE", UiKit.GOOD, false, "check", 22))
 		if ch.get("kick_challenge") is Dictionary:
 			v.add_child(_challenge_preview(c, ch))
-		v.add_child(stake_chips(ScenarioEngine.stakes(c, ch, _impact, career.tuning), 22,
-			career.tuning.stakes_show_direction))
+		if career.tuning.show_stakes:
+			v.add_child(stake_chips(ScenarioEngine.stakes(c, ch, _impact, career.tuning), 22,
+				career.tuning.stakes_show_direction))
 		list.add_child(parts[0])
 	var left := c.pending_scenarios.size()
 	_footer = CareerUi.centered("%d more this week" % (left - 1) if left > 1 else "Tap a choice", 24, UiKit.MUTED)

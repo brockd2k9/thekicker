@@ -242,7 +242,7 @@ func test_scenario_screen_reads_in_beats() -> void:
 		taps += 1
 	check(scr.reading_done(), "tapping through shows the choices")
 	check(taps >= 2, "a tap finishes the line, the next one moves on (%d taps)" % taps)
-	check(scr.find_child("Stakes", true, false) != null, "choice cards have stakes chips")
+	check(scr.find_child("Stakes", true, false) == null, "choice cards show the label only (no stakes chips)")
 	scr.free()
 	GameState.career = keep
 	CareerContent.reload()

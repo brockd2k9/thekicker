@@ -290,7 +290,10 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var result_recruiting_min: float = 3.0
 ## How many past choices the Hub's "Recent choices" keeps (CareerData.choice_log).
 @export var choice_log_size: int = 30
-## Choice cards: false (default) = stakes chips only name what an answer
+## Choice cards: stakes chips under each answer (Football, Life, Coach,
+## Money...). Off by default: the card shows the answer's label only.
+@export var show_stakes: bool = false
+## With show_stakes on: false = the chips only name what an answer
 ## touches (Money, Coach, Grades), no plus / minus or numbers; true = add the
 ## direction, and the number on choices without a real downside.
 @export var stakes_show_direction: bool = false

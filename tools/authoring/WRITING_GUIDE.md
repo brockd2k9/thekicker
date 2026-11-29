@@ -251,8 +251,8 @@ Full details and thresholds: `docs/story_note_scenario_impact.md`. In short:
 * Scene `"key"` (a phrase from the text to highlight) and `"speaker"` (a cast id, or `""`).
 * Choice `"callback"`: the rest of "Because you ...", shown when a later scene fires from this
   choice's flag or follow-up (`"callback": "skipped the party for extra reps"`).
-* Choice cards name what an answer touches (Money, Coach, Grades) but never up or down. Choice
-  `"risky"` only matters if `stakes_show_direction` is turned on.
+* Choice cards show the label only (no chips or numbers): the label carries the choice. Choice
+  `"risky"` only matters if `show_stakes` and `stakes_show_direction` are turned on.
 * Setup text is read in beats of about 120 characters: end sentences cleanly. Labels carry the
   whole choice now: keep them short and concrete.
 
