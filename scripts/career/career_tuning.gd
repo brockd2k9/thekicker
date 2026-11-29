@@ -282,6 +282,10 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var result_recruiting_min: float = 3.0
 ## How many past choices the Hub's "Recent choices" keeps (CareerData.choice_log).
 @export var choice_log_size: int = 30
+## Choice cards: false (default) = stakes chips only name what an answer
+## touches (Money, Coach, Grades), no plus / minus or numbers; true = add the
+## direction, and the number on choices without a real downside.
+@export var stakes_show_direction: bool = false
 
 @export_group("Game Sim")
 ## Drives per team per half. More drives = more kicks per game.

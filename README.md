@@ -803,7 +803,7 @@ ineligibility. Rules: `scripts/career/reputation.gd`; notes for writers:
 **Scenario popup and impact:** the setup reads in short beats (tap to continue) under a headline,
 with the key phrase highlighted, a speaker strip for the person it features and a "Because you..."
 line when an earlier choice brought the scene. Choice cards show a short label and stakes chips
-(exact numbers only on safe choices). A scene's `"impact"` (minor / normal / major) decides whether
+naming what each answer touches (no plus, minus or numbers). A scene's `"impact"` (minor / normal / major) decides whether
 the full result shows or only a toast, and scales its stat swings; every choice is kept in the Hub's
 "Recent choices". Rules: `ScenarioEngine` ("impact, results and callbacks"), `ScenarioText`; numbers:
 `career_tuning.tres` "Scenario Impact"; for writers: `docs/story_note_scenario_impact.md`.

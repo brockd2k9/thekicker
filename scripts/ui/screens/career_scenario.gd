@@ -5,9 +5,8 @@ extends CareerScreen
 ## each, typed in; tap to continue, a tap mid-line finishes it) with its key
 ## phrase highlighted (ScenarioText). The choices come in after the last
 ## beat: a short label and stakes chips (ScenarioEngine.stakes: football,
-## life, personality, grades, people, money, fans, conduct), exact numbers
-## only on choices without a real downside ("+" / "\u2212" / "\u00b1" alone
-## on risky ones).
+## life, personality, grades, people, money, fans, conduct) that name what
+## the answer touches, without saying whether it goes up or down.
 ## A major scene ("impact": "major") gets a darker screen with a red frame, a
 ## MAJOR MOMENT tag, a slower reveal and the major_scene sound and haptic.
 ## Picking: the full result only when ScenarioEngine.result_reasons says so
@@ -134,7 +133,8 @@ func _build(col: VBoxContainer) -> void:
 			v.add_child(UiKit.chip("FREE TODAY: NO AD AVAILABLE", UiKit.GOOD, false, "check", 22))
 		if ch.get("kick_challenge") is Dictionary:
 			v.add_child(_challenge_preview(c, ch))
-		v.add_child(stake_chips(ScenarioEngine.stakes(c, ch, _impact, career.tuning)))
+		v.add_child(stake_chips(ScenarioEngine.stakes(c, ch, _impact, career.tuning), 22,
+			career.tuning.stakes_show_direction))
 		list.add_child(parts[0])
 	var left := c.pending_scenarios.size()
 	_footer = CareerUi.centered("%d more this week" % (left - 1) if left > 1 else "Tap a choice", 24, UiKit.MUTED)
@@ -301,21 +301,27 @@ func _major_frame() -> void:
 
 
 ## Stakes chips for a choice card ({kind, label, icon, dir, value} from
-## ScenarioEngine.stakes): "Coach Vance +5" when exact, "Money \u2212" (direction
-## only) on a risky choice, "Life \u00b1" when it goes both ways.
-static func stake_chips(stakes: Array, size := 22) -> HFlowContainer:
+## ScenarioEngine.stakes). By default they only name what the answer touches
+## ("Money", "Coach Vance", "Grades"), all in one neutral color: no plus or
+## minus, no numbers, so the card never says which answer is better. With
+## show_direction (CareerTuning.stakes_show_direction) they add the direction
+## and, on safe choices, the number ("Coach Vance +5", "Money \u2212").
+static func stake_chips(stakes: Array, size := 22, show_direction := false) -> HFlowContainer:
 	var f := HFlowContainer.new()
 	f.name = "Stakes"
 	f.add_theme_constant_override("h_separation", 8)
 	f.add_theme_constant_override("v_separation", 8)
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for st in stakes:
-		var dir := int(st.get("dir", 0))
-		var v := str(st.get("value", ""))
-		var sign: String = {1: "+", -1: "\u2212", 0: "\u00b1"}[dir]
-		var text := "%s %s" % [st.get("label", ""), v if v != "" else sign]
-		f.add_child(UiKit.chip(text, UiKit.BAD if dir < 0 else (UiKit.GOOD if dir > 0 else UiKit.MUTED), false,
-			str(st.get("icon", "")), size))
+		var text := str(st.get("label", ""))
+		var col := UiKit.MUTED
+		if show_direction:
+			var dir := int(st.get("dir", 0))
+			var v := str(st.get("value", ""))
+			var sign: String = {1: "+", -1: "\u2212", 0: "\u00b1"}[dir]
+			text += " " + (v if v != "" else sign)
+			col = UiKit.BAD if dir < 0 else (UiKit.GOOD if dir > 0 else UiKit.MUTED)
+		f.add_child(UiKit.chip(text, col, false, str(st.get("icon", "")), size))
 	return f
 
 

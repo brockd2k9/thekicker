@@ -16,11 +16,12 @@ optional; untagged scenes behave as "normal".
 * The **speaker strip** (portrait tile, name, role tag) shows the first cast
   member the text names (`{coach}`, `{love_interest}`...). Pick another with
   `speaker`, or `"speaker": ""` for none.
-* Choice cards show the **label only** plus stakes chips: Football, Life,
-  Personality, Grades, one chip per person, Money, Fans, Conduct. Safe choices
-  show the number (`Coach Vance +5`, `Money +$50K`); risky ones show direction
-  only (`+`, `−`, `±` when it goes both ways). Keep labels short: they now carry
-  the whole choice.
+* Choice cards show the **label only** plus stakes chips that name what the
+  answer touches: Football, Life, Personality, Grades, one chip per person,
+  Money, Fans, Conduct. They never say up or down and show no numbers, so the
+  card never tells the player which answer is better: the text has to. Keep
+  labels short: they now carry the whole choice. (`stakes_show_direction` in
+  `career_tuning.tres` turns direction and numbers back on.)
 
 ## Scene fields
 
@@ -35,7 +36,7 @@ optional; untagged scenes behave as "normal".
 | Field | Values | What it does |
 |---|---|---|
 | `callback` | the rest of "Because you ..." (90 characters at most, no "Because") | When a later scene fires because of this choice, it shows "Because you skipped the party for extra reps." under the headline. |
-| `risky` | `true` / `false` | Force the card to hide or show exact numbers. |
+| `risky` | `true` / `false` | Only matters with `stakes_show_direction` on: hide or show the numbers. |
 
 **Callbacks.** A later scene "fires from" a choice when it requires a flag the
 choice set (`requires.flags`, `any_flags`, also inside `any_of`) or is the
@@ -51,7 +52,6 @@ implied: `"put homework ahead of extra reps"`.
 |---|---|---|---|
 | After a pick | toast with the changes only | full result **only when a rule below triggers**, else the toast | full result always |
 | Stat changes (life, football, personality) | × 0.75 | × 1.0 | × 1.35 |
-| Choice cards | numbers on safe choices | numbers on safe choices | direction only on every choice |
 | Look | normal | normal | darker screen, red frame, MAJOR MOMENT tag, slower reveal, sound and haptic |
 
 A suspension, a new trait and a kick challenge always get the full screen,
@@ -84,11 +84,11 @@ points are never scaled by impact; only stats are.
   scandal, a contract year blowup, a family crisis, the first time a scout
   calls. Aim for about 1 in 15 scenes.
 
-**Risky** (direction only, no numbers) is automatic for: every choice in a
-major scene, a kick challenge, bad or scandal conduct, a suspension, character
-concerns, losing $100,000 or more, a person dropping 6 or more, followers buzz
-of −4 or worse. Use `"risky": true` for a choice whose danger is in the story
-rather than the numbers.
+**Risky** only matters if `stakes_show_direction` is turned on (default off):
+then risky choices show direction without numbers. It is automatic for every
+choice in a major scene, a kick challenge, bad or scandal conduct, a
+suspension, character concerns, losing $100,000 or more, a person dropping 6 or
+more, followers buzz of 4 or worse down; `"risky": true` forces it.
 
 ## Tools
 

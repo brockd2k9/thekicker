@@ -246,3 +246,24 @@ func test_scenario_screen_reads_in_beats() -> void:
 	scr.free()
 	GameState.career = keep
 	CareerContent.reload()
+
+
+func test_stake_chips_name_only_by_default() -> void:
+	var c := _career()
+	var ch := {"stats": {"life": {"fun": 3}}, "modifiers": ["rested"], "rel": {"coach": -8}, "conduct": "bad"}
+	var scr: GDScript = load("res://scripts/ui/screens/career_scenario.gd")
+	var f: HFlowContainer = scr.stake_chips(ScenarioEngine.stakes(c, ch, "normal", tuning))
+	var texts: Array = []
+	for chip in f.get_children():
+		texts.append(str(chip.get("text")))
+	check(not texts.is_empty(), "chips are there")
+	for t in texts:
+		check(not (t.contains("+") or t.contains("−") or t.contains("±") or t.contains("-")
+			or t.contains("$")), "no direction or number by default: %s" % t)
+	f.free()
+	var g: HFlowContainer = scr.stake_chips(ScenarioEngine.stakes(c, ch, "normal", tuning), 22, true)
+	var any_sign := false
+	for chip in g.get_children():
+		any_sign = any_sign or str(chip.get("text")).contains("\u2212")
+	check(any_sign, "show_direction adds it back: %s" % [g.get_children().map(func(x: Node) -> String: return str(x.get("text")))])
+	g.free()
