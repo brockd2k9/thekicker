@@ -56,9 +56,11 @@ extends Resource
 
 @export_group("Rewards")
 ## Each postseason win / a title adds this much to the season's recruiting
-## gain (HS, JUCO), draft gain (college) or pro retention.
-@export var recruiting_per_win: float = 10.0
-@export var recruiting_title: float = 30.0
+## gain (HS, JUCO), draft gain (college) or pro retention. Recruiting is 0:
+## playoff wins and the title pay per game instead (CareerTuning
+## rec_playoff_win / rec_title_win, Progression.game_recruiting).
+@export var recruiting_per_win: float = 0.0
+@export var recruiting_title: float = 0.0
 @export var draft_per_win: float = 1.0
 @export var draft_title: float = 3.0
 @export var retention_per_win: float = 1.0

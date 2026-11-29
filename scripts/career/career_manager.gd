@@ -127,9 +127,19 @@ func _records(final: bool) -> void:
 	var pending: Array = (data.records.get("pending", []) as Array) + events
 	data.records["pending"] = pending.slice(maxi(pending.size() - 60, 0))  # the newest, until a screen shows them
 	records_set.emit(events)
+	var broken := 0
 	for e in events:
 		if str(e["kind"]) == "record":
+			broken += 1
 			_event({"event": "record", "level": e["level"], "scope": e["scope_kind"], "cat": e["cat"]})
+	# Each record you break is worth recruiting points (high school / junior college).
+	if broken > 0 and data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]:
+		var d := Progression.add_recruiting(data, broken * tuning.rec_record)
+		if not final and data.phase == PHASE_RESULTS:
+			data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + d, 0.01)
+			var parts: Array = data.last_week.get("recruiting_parts", [])
+			parts.append(["Records broken (%d)" % broken, broken * tuning.rec_record])
+			data.last_week["recruiting_parts"] = parts
 
 
 func _event(e: Dictionary) -> void:
@@ -630,6 +640,20 @@ func _recruiting_week() -> void:
 	data.last_week["recruiting"] = snappedf(Progression.credit_recruiting(data, tuning), 0.01)
 
 
+## Recruiting points straight from the game you kicked in (Progression.game_recruiting):
+## added now and shown on the Results screen with the week's change.
+func _game_recruiting(kicks: Array, outcome: String) -> void:
+	if not (data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]):
+		return
+	var g := Progression.game_recruiting(data, tuning, kicks, outcome, is_postseason(),
+		bool(entry().get("final", false)))
+	if (g["parts"] as Array).is_empty():
+		return
+	var d := Progression.add_recruiting(data, float(g["total"]))
+	data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + d, 0.01)
+	data.last_week["recruiting_parts"] = g["parts"]
+
+
 func _tag_postseason() -> void:
 	if is_postseason():
 		data.last_week["postseason"] = str(entry().get("round_name", "Postseason"))
@@ -703,6 +727,8 @@ func finish_game(summary: Dictionary) -> void:
 		"outcome": outcome, "kicks": summary.get("kicks", []), "warmups": summary.get("warmups", []),
 		"line": line, "changes": applied, "trust": trust, "bench": bench_info, "ot": summary.get("ot", {})}
 	_recruiting_week()
+	if not sat:
+		_game_recruiting(summary.get("kicks", []), outcome)
 	_tag_postseason()
 	data.game_checkpoint = {}
 	data.phase = PHASE_RESULTS

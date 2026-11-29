@@ -90,6 +90,62 @@ static func credit_recruiting(c: CareerData, t: CareerTuning) -> float:
 	return c.recruiting_score - before
 
 
+## Recruiting points from one high school / junior college game you kicked in:
+## {"total": points, "parts": [[label, points], ...]} (CareerTuning
+## "Recruiting per game"). Your kicks only (not the backup's); kickoffs don't
+## count. postseason / final: a playoff game / the championship game.
+static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcome: String,
+		postseason: bool, final: bool) -> Dictionary:
+	var out := {"total": 0.0, "parts": []}
+	if not (c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]):
+		return out
+	var xp := 0
+	var fg := 0.0
+	var fg_n := 0
+	var miss := 0
+	for k in kicks:
+		var kind := str(k.get("kind", ""))
+		if k.get("backup", false) or not (kind in ["fg", "pat"]):
+			continue
+		if not k.get("made", false):
+			miss += 1
+		elif kind == "pat":
+			xp += 1
+		else:
+			fg_n += 1
+			var band := clampi(int(k.get("yards", 0)) / 10 - 2, 0, t.rec_fg_by_band.size() - 1)
+			fg += float(t.rec_fg_by_band[band])
+	var parts: Array = []
+	if xp > 0:
+		parts.append(["Extra points (%d)" % xp, xp * t.rec_xp])
+	if fg_n > 0:
+		parts.append(["Field goals (%d)" % fg_n, fg])
+	if miss > 0:
+		parts.append(["Misses (%d)" % miss, miss * t.rec_miss])
+	if miss == 0 and xp + fg_n > 0:
+		parts.append(["Perfect game", t.rec_perfect_game])
+	if outcome == "W":
+		if final:
+			parts.append(["Championship", t.rec_title_win])
+		elif postseason:
+			parts.append(["Playoff win", t.rec_playoff_win])
+		else:
+			parts.append(["Win", t.rec_win])
+	var total := 0.0
+	for p in parts:
+		total += float(p[1])
+	out["total"] = total
+	out["parts"] = parts
+	return out
+
+
+## Adds recruiting points (clamped to 0..RECRUITING_MAX). Returns the change.
+static func add_recruiting(c: CareerData, v: float) -> float:
+	var before := c.recruiting_score
+	c.recruiting_score = clampf(c.recruiting_score + v, 0.0, CareerData.RECRUITING_MAX)
+	return c.recruiting_score - before
+
+
 ## The coach's recommendation (relationship), final HS / junior college season only.
 static func coach_rec(c: CareerData, t: CareerTuning) -> float:
 	var final := (c.stage == CareerData.STAGE_HIGH_SCHOOL and c.season_in_stage >= t.high_school_seasons) \

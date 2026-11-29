@@ -155,6 +155,12 @@ func _build(col: VBoxContainer) -> void:
 		var rp := float(w["recruiting"])
 		list.add_child(UiKit.stat_row("Recruiting points", "%s%d  (now %d)" % ["+" if rp >= 0.0 else "", roundi(rp),
 			roundi(c.recruiting_score)], UiKit.GOOD if rp > 0.0 else (UiKit.BAD if rp < 0.0 else UiKit.MUTED), "school"))
+		var parts := PackedStringArray()
+		for p in w.get("recruiting_parts", []):
+			parts.append("%s %+d" % [str(p[0]), roundi(float(p[1]))])
+		if not parts.is_empty():
+			list.add_child(UiKit.label("This game: " + ",  ".join(parts) + ". The rest is your season so far.", 22,
+				UiKit.MUTED))
 	list.add_child(UiKit.section("SEASON"))
 	var s := c.season_stats
 	list.add_child(UiKit.stat_row("Field goals", "%d / %d" % [int(s["fg_made"]), int(s["fg_att"])]))
