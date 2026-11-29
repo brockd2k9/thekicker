@@ -235,3 +235,22 @@ func test_maintenance_and_buyback_use_the_curve() -> void:
 	eq(Aging.maintain_cost(c, "power", t), int(ceilf(d * SkillPoints.cost_at(80.0, t) * t.maintain_cost_mult)),
 		"maintenance = decline x the curve's price x maintain_cost_mult")
 	eq(SkillPoints.cost(c, "power", t), SkillPoints.cost_at(80.0, t), "buying a lost point back: the curve's price")
+
+
+# --- pro tryouts --------------------------------------------------------------------------------
+
+func test_pro_tryouts_stay_inside_your_range() -> void:
+	var m := _manager()
+	var range := m.profile().fg_range
+	m.start_tryout("free_agent", "")
+	var cap := floori(range + 0.001) - 1
+	check((m.data.tryout["distances"] as Array).all(func(d: Variant) -> bool: return int(d) <= maxi(cap, t.challenge_min_yards)),
+		"free agent tryout: no kick past range - 1 (%.1f yd)" % range)
+	m.start_tryout("walk_on", "")
+	var raw: Array = Progression.rules()["tryouts"]["walk_on"]["distances"]
+	eq(m.data.tryout["distances"], raw, "walk-on tryouts use the data's distances")
+	var t2 := t.duplicate() as CareerTuning
+	t2.tryout_clamp_to_range = false
+	var m2 := CareerManager.new(m.data, t2)
+	m2.start_tryout("free_agent", "")
+	eq(m2.data.tryout["distances"], Progression.rules()["tryouts"]["free_agent"]["distances"], "off: the data's distances")

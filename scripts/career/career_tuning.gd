@@ -111,8 +111,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var aging_rate_accuracy: float = 0.6
 @export var aging_rate_resilience: float = 0.3
 ## Preserving an attribute for a season costs decline * (cost of its next
-## point) * this, rounded up. Level 85 at age 30 / 35 / 38: 6 / 26 / 38 SP.
-@export var maintain_cost_mult: float = 0.4
+## point) * this, rounded up. Power 85 at age 30 / 33 / 36 / 38: 11 / 33 / 54 / 69 SP.
+@export var maintain_cost_mult: float = 0.3
 
 @export_group("Accuracy -> Aim")
 ## Random aim error at release (std-dev, degrees) at Accuracy 0.
@@ -729,13 +729,16 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export_range(0.0, 2.0) var scenario_draft_scale: float = 1.0
 ## Upgrade cost (SkillPoints.cost_at), SP to raise an attribute from L to L + 1:
 ##   ceil(sp_cost_base + sp_cost_scale * (L / 100) ^ sp_cost_exponent)
+## Defaults 2 / 28 / 1.6: 7 SP at 30, 12 at 50, 18 at 70, 22 at 80, 26 at 90, 30 at
+## 99 (dearer low down, where game income rose most; cheaper at the top). The
+## old curve 2 / 36 / 2.6: 4 / 8 / 17 / 23 / 30 / 38.
 ## Aging maintenance and buying back points lost to exhaustion use this price
 ## too. (The attribute caps stay in LevelingConfig, res://tuning/leveling.tres.)
 @export var sp_cost_base: float = 2.0
-@export var sp_cost_scale: float = 36.0
-@export_range(1.0, 5.0) var sp_cost_exponent: float = 2.6
+@export var sp_cost_scale: float = 28.0
+@export_range(1.0, 5.0) var sp_cost_exponent: float = 1.6
 ## Perk prices: data/career/perks.json "cost" times this, rounded up (Perks.cost).
-@export var perk_cost_mult: float = 1.0
+@export var perk_cost_mult: float = 1.5
 ## Saves from before skill points (version < 4) start with this many per
 ## season played in high school / at college or junior college / in the pros.
 @export var sp_migrate_hs_per_season: int = 5
@@ -1026,17 +1029,15 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var poor_min_attempts: int = 3
 ## This many poor seasons / failed tryouts in a row, with no offer on the
 ## table, ends the career.
-@export var career_end_poor_streak: int = 3
+@export var career_end_poor_streak: int = 4
 ## Open free-agent tryouts you get in one spell of free agency before your
 ## playing days are over.
-@export var free_agent_attempts: int = 2
-## Each year in free agency without a team (a failed open tryout, or no call)
-## pays this many skill points ("Training on your own"), spent before the
-## next tryout. 0 = off.
-@export var sp_free_agent_year: int = 0
+@export var free_agent_attempts: int = 4
 ## Pro tryouts (training camp, free agent): no field goal longer than your
-## range - 1 (as kick challenges do). Off = the distances in progression.json.
-@export var tryout_clamp_to_range: bool = false
+## range - 1 (as kick challenges do), so an undrafted kicker isn't asked for
+## kicks a full swing can't reach. Off = the distances in progression.json.
+## (On: the simulator's pro rate 44-51% -> 61-66%, drafted unchanged.)
+@export var tryout_clamp_to_range: bool = true
 ## No age cap: careers end through decline, release or retiring. Older free
 ## agents get fewer tryouts: the chance a club calls is 1 at fa_age_from and
 ## drops fa_age_drop a year after (a year with no call uses up one of the

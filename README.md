@@ -520,7 +520,7 @@ its own layout but uses the same fonts.
 ```
 project.godot                 portrait 720x1280 base, canvas_items stretch, GL Compatibility
 tuning/kick_tuning.tres       ← all tunables
-tuning/leveling.tres          ← Career leveling: skill point costs, stage caps
+tuning/leveling.tres          ← Career leveling: stage caps (skill point costs: career_tuning.tres)
 tuning/postseason.tres        ← Career postseason: playoffs, bowls, titles
 tuning/league.tres            ← Career leagues: sizes, schedule mix, playoff spots, game sim, drift
 scenes/field_goal.tscn        kick scene (wires the pieces together), reused by every mode
@@ -667,7 +667,7 @@ dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career
 | Balance numbers (stat -> kick curves, caps, gains, seasons, game sim, scenario picks) | `tuning/career_tuning.tres` (defaults + docs in `scripts/career/career_tuning.gd`) |
 | Scenarios (61 written: HS, college, pro, bye/offseason, trait-gated; plus the 150-scenario high school and 154-scenario college story graphs, all written, and the pro story graph: 828 PRO_* scenes in six eras by age, 100 written so far, the rest drafts the game skips) | `data/career/scenarios_*.json` (field reference: `_doc` in `scenarios_hs.json`; graphs: `scenarios_hs_graph.json`, COL_* in `scenarios_college.json`, PRO_* in `scenarios_pro.json`; pro design: `tools/pro_graph/PRO_DESIGN.md`) |
 | Relationships: the cast (8 people + Team standing), roles, tiers, name lists | `data/career/people.json` (rules: `scripts/career/relationships.gd`; numbers: `career_tuning.tres` "Relationships") |
-| Skill points, attribute upgrades (Skills screen) | `scripts/career/skill_points.gd` (earn amounts: `career_tuning.tres` "Skill Points"; cost curve: `tuning/leveling.tres`) |
+| Skill points, attribute upgrades (Skills screen) | `scripts/career/skill_points.gd` (game lines, earn amounts and the cost curve: `career_tuning.tres` "Skill Points") |
 | Overall rating (Hub, Skills, Stats, career summary): attribute list and weights, perk bonus, stage ceilings 55 / 80 / 99, re-rate | `career_tuning.tres` "Overall" (rules and the ceiling proof: `scripts/career/overall_rating.gd`; tests: `tests/test_overall.gd`) |
 | Leveling: attribute average, upgrade cost curve, per-stage caps (HS attribute average 55) | `tuning/leveling.tres` (defaults + docs in `scripts/config/leveling_config.gd`; rules: `scripts/career/leveling.gd`) |
 | Postseason: rounds, bowl names, opponent strength, pressure, rewards (and the record-only fallback) | `tuning/postseason.tres` (defaults + docs in `scripts/config/postseason_config.gd`; rules: `scripts/career/postseason.gd`) |
