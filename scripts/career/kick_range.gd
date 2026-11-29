@@ -31,9 +31,19 @@ static func _x(power: float, t: CareerTuning) -> float:
 	return clampf((power - t.range_power_start) / span, 0.0, 1.0)
 
 
-## Base field goal range (yards) from Power alone.
+## Base field goal range (yards) from Power alone, in two pieces:
+##   Power range_power_start .. range_knee_power: range_at_start -> range_at_knee
+##     along x^range_curve (x = share of the way to the knee; below 1 = early
+##     points buy more yards);
+##   Power range_knee_power .. 100: straight on to range_at_100 (the elite leg).
 static func fg_from_power(power: float, t: CareerTuning) -> float:
-	return t.range_at_start + (t.range_at_100 - t.range_at_start) * pow(_x(power, t), t.range_curve)
+	var knee := clampf(t.range_knee_power, t.range_power_start + 1.0, 100.0)
+	if power <= knee or knee >= 100.0:
+		var x := clampf((power - t.range_power_start) / maxf(knee - t.range_power_start, 1.0), 0.0, 1.0)
+		var top := t.range_at_knee if knee < 100.0 else t.range_at_100
+		return t.range_at_start + (top - t.range_at_start) * pow(x, t.range_curve)
+	var k := clampf((power - knee) / (100.0 - knee), 0.0, 1.0)
+	return lerpf(t.range_at_knee, t.range_at_100, k)
 
 
 ## Base kickoff range (yards of carry) from Power alone.
@@ -50,8 +60,8 @@ static func fg_range(c: CareerData, t: CareerTuning, power: float = -1.0) -> flo
 
 
 ## Highest field goal range this kicker can have, even on a great day:
-## range_at_100 (66) without perks; perk range yards raise it (Big Leg 68, Big
-## Leg + Cannon 70), never past the range_cap hard cap (70).
+## range_at_100 (70) without perks; perk range yards raise it (Big Leg 72, Big
+## Leg + Cannon 74), never past the range_cap hard cap (74).
 static func fg_cap(c: CareerData, t: CareerTuning) -> float:
 	return minf(t.range_at_100 + maxf(perk_yards(c, "range_yd"), 0.0), t.range_cap)
 

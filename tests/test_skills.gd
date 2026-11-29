@@ -18,18 +18,30 @@ func _career() -> CareerData:
 
 func test_range_curve() -> void:
 	eq(KickRange.fg_from_power(30.0, t), 40.0, "a new freshman kicks 40")
-	eq(KickRange.fg_from_power(100.0, t), 66.0, "Power 100: 66 before perks")
-	var x50 := pow((50.0 - t.range_power_start) / (100.0 - t.range_power_start), t.range_curve)
-	eq(KickRange.fg_from_power(50.0, t), t.range_at_start + (t.range_at_100 - t.range_at_start) * x50, "Power 50 on the curve")
+	eq(KickRange.fg_from_power(95.0, t), 66.0, "Power 95: 66 before perks")
+	eq(KickRange.fg_from_power(100.0, t), 70.0, "Power 100: 70 before perks")
+	var x50 := pow((50.0 - t.range_power_start) / (t.range_knee_power - t.range_power_start), t.range_curve)
+	eq(KickRange.fg_from_power(50.0, t), t.range_at_start + (t.range_at_knee - t.range_at_start) * x50, "Power 50 on the curve")
+	# The levels players reach: end of high school ~44, end of college ~53.
+	var hs := KickRange.fg_from_power(44.0, t)
+	var col := KickRange.fg_from_power(53.0, t)
+	check(hs >= 48.0 and hs <= 50.0, "Power 44 in the 48-50 target (%.1f)" % hs)
+	check(col >= 52.0 and col <= 55.0, "Power 53 in the 52-55 target (%.1f)" % col)
+	# Rises everywhere; below the knee each point buys no more than the last;
+	# past it, the elite leg (more yards per point).
 	var prev := 0.0
 	var prev_step := 99.0
-	for p in range(30, 101, 10):
+	for p in range(30, 96, 5):
 		var r := KickRange.fg_from_power(p, t)
 		check(r > prev, "range grows with Power (%d)" % p)
 		if p > 30:
-			check(r - prev <= prev_step + 0.001, "no more yards per Power as it climbs (%d)" % p)
+			check(r - prev <= prev_step + 0.001, "no more yards per Power below the knee (%d)" % p)
 			prev_step = r - prev
 		prev = r
+	check(absf(KickRange.fg_from_power(95.001, t) - 66.0) < 0.01, "continuous at the knee")
+	check(KickRange.fg_from_power(98.0, t) > KickRange.fg_from_power(97.0, t), "rises past the knee")
+	check(KickRange.fg_from_power(100.0, t) - KickRange.fg_from_power(99.0, t) > prev_step / 5.0,
+		"the last points are worth more yards (elite leg)")
 	eq(KickRange.kickoff_from_power(30.0, t), 52.0, "kickoff range at the start")
 	eq(KickRange.kickoff_from_power(100.0, t), 75.0, "kickoff range at Power 100")
 	check(KickRange.fg_from_power(0.0, t) >= t.range_min, "never below the minimum")
@@ -50,8 +62,8 @@ func test_full_flick_reaches_range_and_no_further() -> void:
 
 func test_range_physics_switch() -> void:
 	var kt := KickRange.kick_tuning()
-	check(not t.sp_range_physics, "off by default for new careers")
-	check(not CareerData.create("Default", t).range_physics, "a new career copies the default")
+	check(t.sp_range_physics, "on by default for new careers")
+	check(CareerData.create("Default", t).range_physics, "a new career copies the default")
 	for p in [30.0, 55.0, 100.0]:
 		var c := _career()
 		c.set_stat("power", p)
@@ -67,6 +79,7 @@ func test_range_physics_switch() -> void:
 		eq(KickTrust.coach_limit(c, off, t), KickTrust.coach_limit(c, on, t), "so is the coach's limit")
 	var c30 := _career()
 	c30.set_stat("power", 30)
+	c30.range_physics = false
 	check(KickProfile.build(c30, t).reach_yards(kt) > 60, "OFF: today's long ball (Power 30 carries 60+ yd)")
 
 
@@ -474,21 +487,26 @@ func test_warmup_sp_cap_and_sources() -> void:
 
 
 
-func test_70_yard_cap_needs_big_leg_and_cannon() -> void:
+func test_power_100_kicks_70_and_perks_reach_the_74_cap() -> void:
 	var c := _career()
 	c.set_stat("power", 100)
 	c.set_stat("energy", 100)
 	c.set_stat("health", 100)
 	check(KickProfile.build(c, t).range_yd > 0.0, "rested and healthy: game-day yards on top")
-	eq(KickProfile.build(c, t).fg_range, t.range_at_100, "no perks: 66 at most, even on a great day")
+	eq(KickProfile.build(c, t).fg_range, t.range_at_100, "no perks: 70 at most, even on a great day")
+	eq(t.range_at_100, 70.0, "Power 100 kicks 70")
 	var ko0 := KickProfile.build(c, t).kickoff_range
 	c.perks = ["big_leg"]
-	eq(KickProfile.build(c, t).fg_range, t.range_at_100 + 2.0, "Big Leg: 68")
+	eq(KickProfile.build(c, t).fg_range, t.range_at_100 + 2.0, "Big Leg: 72")
 	eq(KickProfile.build(c, t).kickoff_range, ko0 + 2.0, "Big Leg: +2 kickoff yards")
 	c.perks = ["big_leg", "cannon"]
-	eq(KickProfile.build(c, t).fg_range, t.range_cap, "Big Leg + Cannon: the 70 yd hard cap")
-	eq(KickRange.fg_cap(c, t), 70.0, "never past 70")
-
+	eq(KickProfile.build(c, t).fg_range, t.range_cap, "Big Leg + Cannon: the 74 yd hard cap")
+	eq(KickRange.fg_cap(c, t), 74.0, "never past 74")
+	# The kick can really fly it (range physics).
+	c.range_physics = true
+	var kt := KickRange.kick_tuning()
+	var prof := KickProfile.build(c, t)
+	check(prof.power_needed(prof.fg_range, kt) <= 1.0, "74 yd is reachable with a full flick")
 
 
 func test_warmup_sp_season_cap() -> void:

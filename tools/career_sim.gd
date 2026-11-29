@@ -1490,7 +1490,7 @@ func _skill_sections(all: Array, t: CareerTuning) -> PackedStringArray:
 	for r in all:
 		(by.get_or_add(str(r["spend"]), []) as Array).append(r)
 	var reached70 := func(rs: Array) -> int:
-		return rs.filter(func(r): return float(r["max_range"]) >= t.range_cap - 0.01).size()
+		return rs.filter(func(r): return float(r["max_range"]) >= 70.0 - 0.01).size()
 	L.append("## Spending styles (each career spends its skill points one way)")
 	L.append("")
 	L.append("| Style | Careers | Pro | Drafted | FG range HS / col | Best range (mean) | Perks owned | Reached 70 yd |")
@@ -1508,7 +1508,7 @@ func _skill_sections(all: Array, t: CareerTuning) -> PackedStringArray:
 			_avgf(rs.map(func(r): return r["max_range"])), _avgf(rs.map(func(r): return (r["perks"] as Array).size())),
 			"%.1f%%" % (100.0 * reached70.call(rs) / maxi(rs.size(), 1))])
 	L.append("")
-	L.append("Reaching %d yd needs Power 100 plus Big Leg and Cannon. Share of all careers: **%.1f%%** (target under ~2%%)." % [
+	L.append("Reaching 70 yd needs Power 100 (or Power 95+ with Big Leg and Cannon; cap %d). Share of all careers: **%.1f%%** (target under ~2%%)." % [
 		int(t.range_cap), 100.0 * reached70.call(all) / maxi(all.size(), 1)])
 	L.append("")
 	L.append("## Slumps by kicker quality (career FG%)")
