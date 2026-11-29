@@ -33,6 +33,8 @@ func _build(col: VBoxContainer) -> void:
 	list.add_child(UiKit.stat_row("Game winners", str(int(tot["game_winners"]))))
 	list.add_child(UiKit.stat_row("Points", str(int(tot["points"]))))
 	list.add_child(UiKit.stat_row("Games", str(int(tot["games"]))))
+	list.add_child(UiKit.stat_row("Overall at retirement", str(OverallRating.display(c, career.tuning)), UiKit.ACCENT, "skill"))
+	list.add_child(UiKit.stat_row("Peak Overall", str(OverallRating.shown(OverallRating.peak(c, career.tuning)))))
 	var earned := 0
 	for h in c.history:
 		if h.get("stage", "") == CareerData.STAGE_PRO:

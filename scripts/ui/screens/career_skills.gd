@@ -45,14 +45,15 @@ func _show(which: String) -> void:
 func _attributes(list: VBoxContainer) -> void:
 	var c := career.data
 	var t := career.tuning
+	list.add_child(_overall_card())
 	if Aging.active(c, t):
 		_maintenance(list)
 	elif c.age + 1 >= t.aging_start_age and c.stage != CareerData.STAGE_RETIRED:
 		list.add_child(UiKit.label("From age %d your attributes decline a little every season. "
 			% t.aging_start_age + "You'll be able to preserve them here (Maintenance).", 22, UiKit.WARN))
 	list.add_child(UiKit.section("ATTRIBUTES"))
-	# Overall rating and this stage's limit (Leveling / tuning/leveling.tres).
-	list.add_child(UiKit.stat_row("Overall", "%d  /  %d %s limit" % [roundi(Leveling.overall(c)),
+	# Attribute average and this stage's limit (Leveling / tuning/leveling.tres).
+	list.add_child(UiKit.stat_row("Attribute average", "%d  /  %d %s limit" % [roundi(Leveling.overall(c)),
 		roundi(Leveling.overall_cap(c.stage)), Leveling.stage_word(c.stage)], UiKit.ACCENT))
 	for s in STATS:
 		list.add_child(_card(s))
@@ -68,6 +69,39 @@ func _attributes(list: VBoxContainer) -> void:
 			UiKit.SECONDARY, "skill"))
 
 
+## The Overall (OverallRating) and this stage's ceiling, at the top of the tab.
+func _overall_card() -> PanelContainer:
+	var c := career.data
+	var t := career.tuning
+	var parts := UiKit.card(UiKit.ACCENT, 2)
+	var v: VBoxContainer = parts[1]
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cap := UiKit.label("OVERALL", 28, UiKit.MUTED, UiTokens.FONT_DISPLAY)
+	cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(cap)
+	var num := UiKit.label(str(OverallRating.display(c, t)), 64, UiKit.ACCENT, UiTokens.FONT_DISPLAY)
+	num.autowrap_mode = TextServer.AUTOWRAP_OFF
+	h.add_child(num)
+	v.add_child(h)
+	v.add_child(UiKit.label("%s. Upgrades below show how each point moves it." % _cap(OverallRating.ceiling_text(c, t)),
+		22, UiKit.MUTED))
+	return parts[0]
+
+
+## Overall at the end of this season if nothing more is preserved.
+func _overall_after_aging() -> float:
+	var c := career.data
+	var t := career.tuning
+	var vals := {}
+	for k in OverallRating.weights(t):
+		var d := 0.0 if Aging.maintained(c, str(k)) or not (k in Aging.STATS) else Aging.decline(c, str(k), t)
+		vals[k] = c.stat(str(k)) - d
+	return OverallRating.value(c, t, vals)
+
+
 ## Aging: what each attribute loses at the end of this season, and preserving it.
 func _maintenance(list: VBoxContainer) -> void:
 	var c := career.data
@@ -75,6 +109,10 @@ func _maintenance(list: VBoxContainer) -> void:
 	list.add_child(UiKit.section("MAINTENANCE (AGE %d)" % c.age, UiKit.WARN))
 	list.add_child(UiKit.label("At the end of every season your attributes slip a little, more each year. "
 		+ "Preserve one to keep it where it is this season.", 22, UiKit.MUTED))
+	var now := OverallRating.display(c, t)
+	var after := OverallRating.shown(_overall_after_aging())
+	list.add_child(UiKit.stat_row("Overall at season end", ("%d  →  %d" % [now, after]) if after < now
+		else "%d (held)" % now, UiKit.BAD if after < now else UiKit.GOOD))
 	for s in STATS:
 		var name := str(CareerData.STAT_NAMES[s]).replace("Kicking ", "")
 		var d := Aging.decline(c, s, t)

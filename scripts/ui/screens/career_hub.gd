@@ -1,6 +1,6 @@
 extends CareerScreen
 ## Career Hub: where every week starts and every quit comes back to.
-## Week, record, next opponent, FG / kickoff range and skill points (tap: Skills),
+## Week, record, next opponent, FG range, Overall and skill points (tap: Skills),
 ## the four stat groups, traits, recent results,
 ## and one big button that does the next thing (Play Week / Continue Week /
 ## Game Day / Restart Game / Results / Season Summary ...).
@@ -30,6 +30,10 @@ func _build(col: VBoxContainer) -> void:
 	if c.notice != "":
 		list.add_child(BrandUi.banner("info", "Update", c.notice))
 		c.notice = ""
+	# New stage scale: the Overall re-rates once (OverallRating.on_stage_change).
+	if str(c.flags.get("overall_rerate", "")) != "":
+		list.add_child(BrandUi.banner("info", "Overall", str(c.flags["overall_rerate"])))
+		c.flags.erase("overall_rerate")
 		career.save()
 
 	list.add_child(_range_tiles())
@@ -133,17 +137,16 @@ func _header() -> Control:
 	return card
 
 
-## FG range (the key number), kickoff range and skill points.
+## FG range (the key number), the Overall and skill points. (Kickoff range:
+## the Stats screen's range strip.)
 func _range_tiles() -> HBoxContainer:
 	var c := career.data
 	var t := career.tuning
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Brand.SPACE_3)
-	var params := Progression.game_params(c, t)
-	var ko := KickRange.kickoff_range(c, t)
 	row.add_child(_tile("FG range", floorf(KickRange.fg_range(c, t) + 0.001), "yd", "", true))
-	row.add_child(_tile("Kickoff", floorf(ko + 0.001), "yd",
-		"Touchback range" if KickRange.touchback_possible(ko, params, t) else ""))
+	row.add_child(_tile("Overall", float(OverallRating.display(c, t)), "",
+		"Ceiling %d" % roundi(OverallRating.ceiling(OverallRating.scale_of(c), t))))
 	row.add_child(_tile("Skill pts", float(c.skill_points), "", ""))
 	return row
 
