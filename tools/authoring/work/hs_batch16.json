@@ -1,4 +1,5 @@
 {
+  "recruiting_units": 1000,
   "_about": "HS_160 The Next Chapter, the senior finale (season 4, week 10, always plays). Three locked choices, one per earned ending, plus one open choice. ready_for_college_future is set by both the family plan and the academic scholarship; college_decision_pending moved to the open choice, where it fits.",
   "_how": "Fill in category, text and choices; leave _info alone (it's read-only). See tools/authoring/WRITING_GUIDE.md. Import: python3 tools/import_scenarios.py <this file> --dry-run",
   "scenarios": [
@@ -57,7 +58,7 @@
           "set_flags": {
             "ready_for_college_football": true
           },
-          "recruiting": 3,
+          "recruiting": 30,
           "requires": {
             "flags": [
               "recruiting_values_clear"

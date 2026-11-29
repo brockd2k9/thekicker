@@ -1,4 +1,5 @@
 {
+	"recruiting_units": 1000,
 	"_doc": "College and junior college scenarios. Field reference: the _doc in scenarios_hs.json.",
 	"scenarios": [
 		{

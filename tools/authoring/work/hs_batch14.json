@@ -1,4 +1,5 @@
 {
+  "recruiting_units": 1000,
   "_about": "Batch 14, written in-session. Senior year (season 4): HS_068-075, 149. Any season (year-neutral): HS_077, 079, 080, 081. HS_070 (senior night) happens before kickoff. HS_071 is about how you approach the college decision, not the decision itself (the game decides offers).",
   "_how": "Fill in category, text and choices; leave _info alone (it's read-only). See tools/authoring/WRITING_GUIDE.md. Import: python3 tools/import_scenarios.py <this file> --dry-run",
   "scenarios": [
@@ -112,7 +113,7 @@
             "tired"
           ],
           "set_flags": {},
-          "recruiting": 3
+          "recruiting": 30
         },
         {
           "label": "Ask to come after the season",
@@ -132,7 +133,7 @@
             "focused"
           ],
           "set_flags": {},
-          "recruiting": 1
+          "recruiting": 10
         },
         {
           "label": "Do a video call instead",
@@ -153,7 +154,7 @@
             "rested"
           ],
           "set_flags": {},
-          "recruiting": 2
+          "recruiting": 20
         }
       ]
     },
