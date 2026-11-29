@@ -75,7 +75,7 @@ file plus the template entries you want written to whoever is writing.
 }
 ```
 
-Optional choice fields: `"skill_points": 2` (see below), `"recruiting": 3` (recruiting points),
+Optional choice fields: `"skill_points": 2` (see below), `"recruiting": 30` (recruiting points),
 `"grades": 0.1` (GPA points),
 `"requires"` + `"lock_text"` (a locked choice), `"follow_up": {"id": "...", "weeks": 2}`.
 Empty slots and zeros left from the template are fine; the importer drops them.
@@ -103,8 +103,15 @@ points** the player earns and spends (see below); personality stats shape who th
 | `life` | `health`, `energy`, `fun`, `social` | ±3 to ±8 (big night out: energy -15) | -20 to +15 |
 | `football` | `power`, `accuracy`, `resilience`, `toughness` | +1 to +2 (rarely +3; -1 for a bad habit) | -2 to +5 |
 | `personality` | `charisma`, `ambition`, `leadership`, `intelligence` | ±1 to ±3 | -4 to +6 |
-| `recruiting` | recruiting points (0-100 score) | +2 to +5 | -3 to +8 |
+| `recruiting` | recruiting points (0-1000 score: 150 = one star, 750 = five) | +10 to +50 | -30 to +150 |
 | `grades` | GPA points (0-4 scale) | ±0.05 to ±0.2 | -0.2 to +0.4 |
+
+**Recruiting (0-1000).** +10 to +20 is a nice moment, +30 to +50 a strong one, +80 a big break,
+150 a whole star; a loss is usually -10 to -30. Gates use the same scale (`"min": {"recruiting": 250}`).
+The engine still scales choice gains by `scenario_recruiting_scale` (0.75). Every scenario file says
+`"recruiting_units": 1000` at the top; a file without it is read at the old 0-100 scale, so new files
+need the line too (`tools/convert_recruiting_units.py` adds it and converts old values once). The
+importer warns about values that look like the old scale (under 10, or a gate of 100 or less).
 
 2-5 stat changes per choice reads best. Positive football changes are valuable: use them for
 real practice, film study, or learning from a mistake. Keep them small: skill points are the main
@@ -221,7 +228,7 @@ A choice can require something; the player sees it greyed out with a lock and th
                                                    // "Requires a clear recruiting plan"
 ```
 
-`min` / `max` take any stat, `recruiting`, `gpa`, or `rel_<person>`. A flag requirement must have a
+`min` / `max` take any stat, `recruiting` (0-1000), `gpa`, or `rel_<person>`. A flag requirement must have a
 `lock_text` (players never see flag names). Keep at least two choices unlocked. HS_160 (The Next
 Chapter) is built from locked choices: one per story ending the player earned, plus one open choice.
 
@@ -238,7 +245,7 @@ in the template), set the flag it requires instead.
 Full details and thresholds: `docs/story_note_scenario_impact.md`. In short:
 
 * Scene `"impact"`: `"minor"` (toast only, stats x0.75), `"normal"` (default; full result only
-  when a choice sets a flag, has conduct, suspends, moves draft points, recruiting 3+, money
+  when a choice sets a flag, has conduct, suspends, moves draft points, recruiting 30+ (the engine's threshold, on the new scale), money
   $100K+, a relationship 6+, followers buzz 4+), `"major"` (full result always, stats x1.35,
   darker look). Not `weight`: that is the pick weight.
 * Scene `"key"` (a phrase from the text to highlight) and `"speaker"` (a cast id, or `""`).

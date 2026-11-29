@@ -418,6 +418,50 @@ class ProWritingStandardTests(unittest.TestCase):
         self.assertNotIn("coach", " ".join(m for _, _, m in scenario_lint.rel_balance_findings(scenes, 0.5)))
 
 
+class RecruitingUnitsTests(unittest.TestCase):
+    """Recruiting points on the 0-1000 scale (150 = one star)."""
+
+    def test_every_scenario_file_is_converted(self):
+        import subprocess
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "convert_recruiting_units.py"), "--check"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        for f in sorted(os.listdir(os.path.join(ROOT, "data", "career"))):
+            if f.startswith("scenarios_") and f.endswith(".json"):
+                doc = json.load(open(os.path.join(ROOT, "data", "career", f)))
+                self.assertEqual(doc.get("recruiting_units"), 1000, f)
+
+    def test_text_conversion_keeps_layout_and_scales_gates(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import convert_recruiting_units as cru
+        raw = '{\n\t"scenarios": [{"choices": [{"recruiting": 3}, {"recruiting": -1.5}],\n' \
+              '\t"requires": {"any_of": [{"min": {"recruiting": 25}}]}}]\n}\n'
+        new, n = cru.convert_text(raw)
+        doc = json.loads(new)
+        self.assertEqual(n, 3)
+        self.assertEqual(doc["recruiting_units"], 1000)
+        ch = doc["scenarios"][0]["choices"]
+        self.assertEqual([ch[0]["recruiting"], ch[1]["recruiting"]], [30, -15.0])
+        self.assertEqual(doc["scenarios"][0]["requires"]["any_of"][0]["min"]["recruiting"], 250)
+        self.assertTrue(new.startswith('{\n\t"recruiting_units": 1000,\n'))
+
+    def test_importer_flags_old_scale_values(self):
+        hs = json.load(open(os.path.join(ROOT, "data", "career", "scenarios_hs.json")))["scenarios"]
+        sid = next(s["id"] for s in hs if not s.get("draft"))
+        doc = {"scenarios": [{"id": sid, "title": "x", "category": "school", "text": "A test.",
+                              "choices": [_choice(recruiting=3, stats={"life": {"fun": 2}}),
+                                          _choice(recruiting=200),
+                                          _choice(requires={"min": {"recruiting": 25}}, lock_text="ready")]}]}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "x.json")
+            with open(path, "w") as f:
+                json.dump(doc, f)
+            code, out = run(path, "--dry-run")
+        self.assertIn("looks like the old 0-100 scale", out)
+        self.assertIn("recruiting 200 is outside -30 to 150", out)
+        self.assertIn("recruiting min 25 looks like the old 0-100 scale", out)
+
+
 class EpilogueTests(unittest.TestCase):
     """Gameplay request R10: closing scenes after retirement."""
 

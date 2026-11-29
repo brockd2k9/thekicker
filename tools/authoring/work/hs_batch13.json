@@ -1,4 +1,5 @@
 {
+  "recruiting_units": 1000,
   "_about": "Batch 13, written in-session: senior year (season 4) HS_053-057, 059-065, 067. Game-week scenes (HS_059, HS_062, HS_063) happen before the game and never describe a kick or its result.",
   "_how": "Fill in category, text and choices; leave _info alone (it's read-only). See tools/authoring/WRITING_GUIDE.md. Import: python3 tools/import_scenarios.py <this file> --dry-run",
   "scenarios": [
@@ -250,7 +251,7 @@
             "heavy_legs"
           ],
           "set_flags": {},
-          "recruiting": 3
+          "recruiting": 30
         },
         {
           "label": "Go to the party",
@@ -289,7 +290,7 @@
             "focused"
           ],
           "set_flags": {},
-          "recruiting": 1
+          "recruiting": 10
         }
       ]
     },

@@ -5,6 +5,17 @@ extends RefCounted
 
 var failures: PackedStringArray = []
 var _current := ""
+## True while a test that awaits frames runs (begin() / end()).
+var waiting := false
+
+
+## A test that awaits (input, layout) calls begin() first and end() last.
+func begin() -> void:
+	waiting = true
+
+
+func end() -> void:
+	waiting = false
 
 
 func check(cond: bool, msg: String) -> void:

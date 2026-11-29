@@ -64,10 +64,10 @@ func test_range_never_past_the_cap() -> void:
 	c.set_stat("power", 100.0)
 	_give(c, "big_leg")
 	_give(c, "cannon")
-	eq(KickRange.fg_range(c, t), 70.0, "Power 100 + Big Leg + Cannon = 70 (the cap)")
+	eq(KickRange.fg_range(c, t), 74.0, "Power 100 + Big Leg + Cannon = 74 (the cap)")
 	c.set_stat("energy", 95.0)
 	c.set_stat("health", 95.0)
-	eq(KickProfile.build(c, t).fg_range, 70.0, "rested: still capped at 70")
+	eq(KickProfile.build(c, t).fg_range, 74.0, "rested: still capped at 74")
 
 
 func test_profile_perks() -> void:

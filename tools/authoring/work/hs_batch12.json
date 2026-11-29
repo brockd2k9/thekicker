@@ -1,4 +1,5 @@
 {
+  "recruiting_units": 1000,
   "_about": "Batch 12, written in-session. Junior year (season 3): HS_124, 128, 130, 131, 138, 140; juniors or seniors (seasons 3-4): HS_076, 078, 088, 098; senior year (season 4): HS_051, 141, 052. HS_141's new special teams coordinator is named Ray Hollis. HS_088 is {coach} deciding what to tell a recruiter, not a recruiter scene.",
   "_how": "Fill in category, text and choices; leave _info alone (it's read-only). See tools/authoring/WRITING_GUIDE.md. Import: python3 tools/import_scenarios.py <this file> --dry-run",
   "scenarios": [
@@ -39,7 +40,7 @@
           "set_flags": {
             "handled_old_post": true
           },
-          "recruiting": 1
+          "recruiting": 10
         },
         {
           "label": "Bury it under a flashy clip",
@@ -62,7 +63,7 @@
           "set_flags": {
             "questionable_recruiting_clip": true
           },
-          "recruiting": 2
+          "recruiting": 20
         }
       ]
     },
@@ -99,7 +100,7 @@
           "set_flags": {
             "verified_scholarship_rumor": true
           },
-          "recruiting": 1
+          "recruiting": 10
         },
         {
           "label": "Ride the wave",
@@ -279,7 +280,7 @@
           "set_flags": {
             "honest_recruiting_video": true
           },
-          "recruiting": 2
+          "recruiting": 20
         },
         {
           "label": "Let your teammate jazz it up",
@@ -302,7 +303,7 @@
           "set_flags": {
             "questionable_recruiting_clip": true
           },
-          "recruiting": 3
+          "recruiting": 30
         },
         {
           "label": "Ask {coach} to review it first",
@@ -328,7 +329,7 @@
           "rel": {
             "coach": 5
           },
-          "recruiting": 2
+          "recruiting": 20
         }
       ]
     },
@@ -426,7 +427,7 @@
             "focused"
           ],
           "set_flags": {},
-          "recruiting": 2
+          "recruiting": 20
         },
         {
           "label": "Follow the old coach",
@@ -446,7 +447,7 @@
             "confident"
           ],
           "set_flags": {},
-          "recruiting": 1
+          "recruiting": 10
         },
         {
           "label": "Let it go and focus on kicking",
@@ -495,7 +496,7 @@
             "pumped_up"
           ],
           "set_flags": {},
-          "recruiting": 2
+          "recruiting": 20
         },
         {
           "label": "Say you'd help whoever won it",
@@ -515,7 +516,7 @@
             "confident"
           ],
           "set_flags": {},
-          "recruiting": 1
+          "recruiting": 10
         },
         {
           "label": "Ask what usually happens",
@@ -535,7 +536,7 @@
             "focused"
           ],
           "set_flags": {},
-          "recruiting": 2
+          "recruiting": 20
         }
       ]
     },
@@ -584,7 +585,7 @@
           "rel": {
             "coach": 6
           },
-          "recruiting": 3
+          "recruiting": 30
         },
         {
           "label": "Ask {coach} to focus on your best",
@@ -606,7 +607,7 @@
           "rel": {
             "coach": -2
           },
-          "recruiting": 2
+          "recruiting": 20
         },
         {
           "label": "Leave it entirely to {coach}",
@@ -628,7 +629,7 @@
           "rel": {
             "coach": 4
           },
-          "recruiting": 1
+          "recruiting": 10
         }
       ]
     },
@@ -660,7 +661,7 @@
             "inspired"
           ],
           "set_flags": {},
-          "recruiting": 3
+          "recruiting": 30
         },
         {
           "label": "Be polite, but keep waiting",
@@ -679,7 +680,7 @@
             "focused"
           ],
           "set_flags": {},
-          "recruiting": 1
+          "recruiting": 10
         },
         {
           "label": "Ask how you'd fit right away",
@@ -700,7 +701,7 @@
             "confident"
           ],
           "set_flags": {},
-          "recruiting": 2
+          "recruiting": 20
         }
       ]
     },
@@ -870,7 +871,7 @@
             "focused"
           ],
           "set_flags": {},
-          "recruiting": 1
+          "recruiting": 10
         },
         {
           "label": "Ask about the scholarship money",
@@ -890,7 +891,7 @@
             "confident"
           ],
           "set_flags": {},
-          "recruiting": 2
+          "recruiting": 20
         },
         {
           "label": "Tell them you're very interested",
@@ -910,7 +911,7 @@
             "inspired"
           ],
           "set_flags": {},
-          "recruiting": 2
+          "recruiting": 20
         }
       ]
     }
