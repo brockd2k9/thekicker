@@ -5,6 +5,7 @@ the checked-in file is exactly what the fixed seed makes, every name is
 unique across the whole book, no real kicker's surname is used, and the
 compact encoding decodes to consistent seasons.
 """
+import hashlib
 import json
 import os
 import sys
@@ -99,6 +100,26 @@ class RecordBookDataTests(unittest.TestCase):
             lv = self.book["levels"][level]
             got = sorted(lv["teams"]) if isinstance(lv["teams"], list) else sorted(lv["teams"].keys())
             self.assertEqual(got, ids, level)
+
+    def test_versions_changed_only_high_school_data(self):
+        self.assertEqual(self.book["version"], gen.BOOK_VERSION)
+        self.assertEqual(gen.BOOK_VERSION, 3)
+        # Hashes of the version 1 college and pro books: they must not change.
+        want = {"college": "f7c124f650f319ddea70ba8f99e6d2aa", "pro": "4b0da10f27d67c422ebd9a52d6dd5915"}
+        for level, h in want.items():
+            got = hashlib.md5(json.dumps(self.book["levels"][level], sort_keys=True).encode()).hexdigest()
+            self.assertEqual(got, h, level + " changed")
+
+    def test_high_school_lists_worth_chasing(self):
+        seasons = sorted((sum(s[4]) for lv, _, ss in self.players if lv == "high_school" for s in ss), reverse=True)
+        careers = sorted((sum(sum(s[4]) for s in ss) for lv, _, ss in self.players if lv == "high_school"),
+                         reverse=True)
+        longest = max(s[5] for lv, _, ss in self.players if lv == "high_school" for s in ss)
+        self.assertTrue(25 <= seasons[0] <= 31, seasons[0])
+        self.assertTrue(14 <= seasons[24] <= 18, seasons[24])
+        self.assertTrue(68 <= careers[0] <= 82, careers[0])
+        self.assertTrue(27 <= careers[49] <= 34, careers[49])
+        self.assertTrue(58 <= longest <= 60, longest)
 
     def test_file_size(self):
         self.assertLess(os.path.getsize(PATH), 700 * 1024)

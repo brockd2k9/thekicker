@@ -44,7 +44,7 @@ func _build(col: VBoxContainer) -> void:
 
 
 func _exit_tree() -> void:
-	if _task >= 0:
+	if _task >= 0 and OS.has_feature("threads"):
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 
@@ -84,19 +84,21 @@ func _refresh() -> void:
 
 func _build_head() -> void:
 	for ch in _head.get_children():
+		_head.remove_child(ch)  # out now: the new header takes its names
 		ch.queue_free()
-	var levels := []
+	var names := PackedStringArray()
 	for lv in RecordBook.LEVELS:
-		levels.append([CareerRecords.LEVEL_SHORT[lv] if lv == CareerRecords.LEVEL_HS else CareerRecords.LEVEL_NAMES[lv], lv])
-	_head.add_child(_segment(levels, level, func(v: String) -> void:
-		level = v
-		_refresh()))
+		names.append(CareerRecords.LEVEL_SHORT[lv] if lv == CareerRecords.LEVEL_HS else CareerRecords.LEVEL_NAMES[lv])
+	var levels := BrandSegmented.make(names, RecordBook.LEVELS.find(level), _pick_level)
+	levels.name = "Levels"
+	_head.add_child(levels)
 	var key := _scope_key()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	# The scope as a tappable card: names can be long, so they wrap.
 	var parts := CareerUi.card(_pick_scope)
 	var sc: PanelContainer = parts[0]
+	sc.name = "Scope"
 	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var box: VBoxContainer = parts[1]
 	box.add_theme_constant_override("separation", 0)
@@ -104,26 +106,40 @@ func _build_head() -> void:
 		UiTokens.FONT_CONDENSED))
 	box.add_child(UiKit.label(_short_scope(key), 26))
 	row.add_child(sc)
-	for it in [["Season", RecordBook.SEASON], ["Career", RecordBook.CAREER]]:
-		var v := str(it[1])
-		var b := UiKit.button(str(it[0]), func() -> void:
-			span = v
-			_refresh(), UiKit.PRIMARY if v == span else UiKit.SECONDARY)
-		b.add_theme_font_size_override("font_size", 24)
-		b.custom_minimum_size = Vector2(124, UiTokens.TAP_MIN)
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(b)
+	var spans := BrandSegmented.make(PackedStringArray(["Season", "Career"]), RecordBook.SPANS.find(span), _pick_span)
+	spans.name = "Spans"
+	spans.font_size = 24
+	spans.custom_minimum_size.x = 300
+	spans.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(spans)
 	_head.add_child(row)
 	var cr := HBoxContainer.new()
 	cr.add_theme_constant_override("separation", 10)
 	cr.add_child(_arrow("back", -1))
 	var cb := UiKit.button(RecordBook.CAT_NAMES[cat], _pick_cat, UiKit.PRIMARY)
+	cb.name = "Category"
 	cb.add_theme_font_size_override("font_size", 28)
 	cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cb.custom_minimum_size.y = UiTokens.TAP_MIN
 	cr.add_child(cb)
 	cr.add_child(_arrow("next", 1))
 	_head.add_child(cr)
+
+
+func _pick_level(i: int) -> void:
+	level = RecordBook.LEVELS[i]
+	_refresh()
+
+
+func _pick_span(i: int) -> void:
+	span = RecordBook.SPANS[i]
+	_refresh()
+
+
+## The category arrows (step -1 / +1 through RecordBook.CATS).
+func step_cat(step: int) -> void:
+	cat = RecordBook.CATS[posmod(RecordBook.CATS.find(cat) + step, RecordBook.CATS.size())]
+	_refresh()
 
 
 ## A scope's name for the button: team abbreviations stay readable on phones.
@@ -135,24 +151,10 @@ func _short_scope(key: String) -> String:
 
 
 func _arrow(icon: String, step: int) -> Button:
-	var b := UiKit.button("", func() -> void:
-		cat = RecordBook.CATS[posmod(RecordBook.CATS.find(cat) + step, RecordBook.CATS.size())]
-		_refresh(), UiKit.SECONDARY, icon)
+	var b := UiKit.button("", step_cat.bind(step), UiKit.SECONDARY, icon)
+	b.name = "Prev" if step < 0 else "Next"
 	b.custom_minimum_size = Vector2(UiTokens.TAP_MIN, UiTokens.TAP_MIN)
 	return b
-
-
-func _segment(items: Array, selected: String, on_pick: Callable, font_size := 28) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	for it in items:
-		var v := str(it[1])
-		var b := UiKit.button(str(it[0]), on_pick.bind(v), UiKit.PRIMARY if v == selected else UiKit.SECONDARY)
-		b.add_theme_font_size_override("font_size", font_size)
-		b.custom_minimum_size.y = UiTokens.TAP_MIN
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(b)
-	return row
 
 
 # --- the list -----------------------------------------------------------------------------------
@@ -174,11 +176,31 @@ func _show_list() -> void:
 
 
 ## Builds a scope's lists on a worker thread; the screen shows them when done.
+## Web builds without threads (itch.io) would run the task inside the tap that
+## asked for it, freezing the screen before "Opening..." shows: there the list
+## is built on the main thread a couple of frames later instead.
 func _load(lv: String, key: String) -> void:
 	if _task >= 0:
 		return  # _process starts the newest request when this one finishes
+	if not OS.has_feature("threads"):
+		_task = 0
+		_load_inline.call_deferred(lv, key)
+		return
 	_task = WorkerThreadPool.add_task(RecordBook.baseline.bind(lv, key), false, "record book")
 	set_process(true)
+
+
+func _load_inline(lv: String, key: String) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	RecordBook.baseline(lv, key)
+	_task = -1
+	if RecordBook.is_cached(level, _scope_key()):
+		_show_list()
+	else:
+		_load(level, _scope_key())
 
 
 func _process(_delta: float) -> void:
@@ -255,77 +277,111 @@ func _fill_best(st: Dictionary) -> void:
 
 func _pick_cat() -> void:
 	var v := UiKit.modal(self, "Category")
-	var root := UiKit.modal_root(v)
-	var sc := _modal_scroll(v)
+	var sc := _modal_scroll(v, RecordBook.CATS.size())
 	for ct in RecordBook.CATS:
-		var b := UiKit.button(RecordBook.CAT_NAMES[ct], func() -> void:
-			cat = ct
-			root.queue_free()
-			_refresh(), UiKit.PRIMARY if ct == cat else UiKit.SECONDARY)
+		var b := UiKit.button(RecordBook.CAT_NAMES[ct], _choose_cat.bind(v, ct),
+			UiKit.PRIMARY if ct == cat else UiKit.SECONDARY)
 		b.add_theme_font_size_override("font_size", 28)
 		sc.add_child(b)
-	v.add_child(UiKit.button("Cancel", root.queue_free, UiKit.SECONDARY, "back"))
+	v.add_child(UiKit.button("Cancel", UiKit.modal_root(v).queue_free, UiKit.SECONDARY, "back"))
 
 
-## League / Conference / Division / Team, then the scope; teams of big
-## levels are picked through their conference (or pro division).
+func _choose_cat(v: VBoxContainer, ct: String) -> void:
+	cat = ct
+	UiKit.modal_root(v).queue_free()
+	_refresh()
+
+
+## League / Conference / Division / Team, then the scope. The kind tabs are
+## built once; a tap restyles them and refills the choices under them:
+##   League      the level
+##   Conference  the level's conferences (pro: AFC / NFC; college: FBS ...)
+##   Division    its divisions / conferences
+##   Team        "Your team" first, then every team under its conference
+##               header; college (400+ teams) goes through its conferences.
 func _pick_scope() -> void:
 	var v := UiKit.modal(self, "Record book")
-	var root := UiKit.modal_root(v)
-	var kinds := []
-	for k in RecordBook.KINDS[level]:
-		kinds.append([RecordBook.kind_name(level, k), k])
-	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 10)
-	var state := {"kind": RecordBook.kind_of(_scope_key())}
-	var fill: Callable
-	fill = func(conf: String) -> void:
-		for ch in body.get_children():
-			ch.queue_free()
-		# Kinds: one row of two, or rows of two (long words like "Conference" fit).
-		var grid := GridContainer.new()
-		grid.columns = 2 if kinds.size() > 2 else kinds.size()
-		grid.add_theme_constant_override("h_separation", 8)
-		grid.add_theme_constant_override("v_separation", 8)
-		for k in kinds:
-			var kb := UiKit.button(str(k[0]), func() -> void:
-				state["kind"] = str(k[1])
-				fill.call(""), UiKit.PRIMARY if str(k[1]) == state["kind"] else UiKit.SECONDARY)
-			kb.add_theme_font_size_override("font_size", 24)
-			kb.custom_minimum_size.y = UiTokens.TAP_MIN
-			kb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			grid.add_child(kb)
-		body.add_child(grid)
-		var sc := _modal_scroll(body)
-		var pick := func(key: String) -> void:
-			scope[level] = key
-			root.queue_free()
-			_refresh()
-		var kind: String = state["kind"]
-		if kind == "team":
-			var confs := RecordBook.scopes(level, "conference")
-			var my_team := _my_team(level)
-			if conf == "" and confs.size() > 1:
-				if my_team != "":
-					sc.add_child(_pick_button("Your team: " + str(TeamDatabase.team(my_team)["name"]),
-						pick.bind("team:" + my_team), true))
-				for cs in confs:
-					sc.add_child(_pick_button(_conf_text(cs) + "  ›", fill.bind(str(cs["key"]))))
-				return
-			if conf != "":
-				sc.add_child(_pick_button("‹  All", fill.bind("")))
-			for t in RecordBook.scopes(level, "team"):
-				var tm := TeamDatabase.team(str(t["key"]).substr(5))
-				if conf != "" and not RecordBook.team_in(tm, conf):
-					continue
-				sc.add_child(_pick_button(str(t["name"]), pick.bind(str(t["key"])), str(t["key"]) == _scope_key()))
+	var kinds: Array = RecordBook.KINDS[level]
+	var names := PackedStringArray()
+	for k in kinds:
+		names.append(RecordBook.kind_name(level, k))
+	# One list height for every tab (the longest one's), so the tabs don't move between taps.
+	var rows := 1
+	for k in kinds:
+		rows = maxi(rows, RecordBook.scopes(level, k).size())
+	var pick := {"kind": RecordBook.kind_of(_scope_key()), "conf": "", "rows": rows + 2}
+	var tabs := BrandSegmented.make(names, kinds.find(pick["kind"]), func(i: int) -> void:
+		pick["kind"] = str(kinds[i])
+		pick["conf"] = ""
+		_fill_scopes(v, pick), 2 if kinds.size() > 3 else 0)
+	tabs.name = "Kinds"
+	tabs.font_size = 24
+	v.add_child(tabs)
+	var holder := VBoxContainer.new()
+	holder.name = "Choices"
+	v.add_child(holder)
+	v.add_child(UiKit.button("Cancel", UiKit.modal_root(v).queue_free, UiKit.SECONDARY, "back"))
+	_fill_scopes(v, pick)
+
+
+## The scope picker's choices for pick.kind (and pick.conf, a college
+## conference opened from the Team tab).
+func _fill_scopes(v: VBoxContainer, pick: Dictionary) -> void:
+	var holder: VBoxContainer = v.get_node("Choices")
+	for ch in holder.get_children():
+		holder.remove_child(ch)
+		ch.queue_free()
+	var items: Array = []  # [text, Callable or null (a header), selected]
+	var kind := str(pick["kind"])
+	var here := _scope_key()
+	if kind == "team":
+		var my_team := _my_team(level)
+		var conf := str(pick["conf"])
+		if my_team != "" and conf == "":
+			items.append(["Your team: " + str(TeamDatabase.team(my_team)["name"]),
+				_choose_scope.bind(v, "team:" + my_team), "team:" + my_team == here])
+		var confs := RecordBook.scopes(level, "conference")
+		var teams := RecordBook.scopes(level, "team")
+		if level == RecordBook.LEVEL_COLLEGE and conf == "":
+			for cs in confs:
+				items.append([_conf_text(cs) + "  ›", _open_conf.bind(v, pick, str(cs["key"])), false])
 		else:
-			for s in RecordBook.scopes(level, kind):
-				var text := _conf_text(s) if kind == "conference" else str(s["name"])
-				sc.add_child(_pick_button(text, pick.bind(str(s["key"])), str(s["key"]) == _scope_key()))
-	v.add_child(body)
-	fill.call("")
-	v.add_child(UiKit.button("Cancel", root.queue_free, UiKit.SECONDARY, "back"))
+			if conf != "":
+				items.append(["‹  All conferences", _open_conf.bind(v, pick, ""), false])
+			for cs in confs:
+				if conf != "" and str(cs["key"]) != conf:
+					continue
+				var in_conf := teams.filter(func(t: Dictionary) -> bool:
+					return RecordBook.team_in(TeamDatabase.team(str(t["key"]).substr(5)), str(cs["key"])))
+				if in_conf.is_empty():
+					continue
+				if confs.size() > 1 or conf != "":
+					items.append([_conf_text(cs), null, false])
+				for t in in_conf:
+					items.append([str(t["name"]), _choose_scope.bind(v, str(t["key"])), str(t["key"]) == here])
+	else:
+		for s in RecordBook.scopes(level, kind):
+			var text := _conf_text(s) if kind == "conference" else str(s["name"])
+			items.append([text, _choose_scope.bind(v, str(s["key"])), str(s["key"]) == here])
+	var sc := _modal_scroll(holder, int(pick["rows"]))
+	for it in items:
+		if it[1] == null:
+			var head := UiKit.line(str(it[0]).to_upper(), 20, UiKit.ACCENT, UiTokens.FONT_CONDENSED)
+			head.set_meta(&"header", true)
+			sc.add_child(head)
+		else:
+			sc.add_child(_pick_button(str(it[0]), it[1], bool(it[2])))
+
+
+func _open_conf(v: VBoxContainer, pick: Dictionary, conf: String) -> void:
+	pick["conf"] = conf
+	_fill_scopes(v, pick)
+
+
+func _choose_scope(v: VBoxContainer, key: String) -> void:
+	scope[level] = key
+	UiKit.modal_root(v).queue_free()
+	_refresh()
 
 
 ## College conference names can repeat across divisions: "FBS · Mountain
@@ -347,11 +403,14 @@ func _pick_button(text: String, on: Callable, selected := false) -> Button:
 	return b
 
 
-## A scroll list inside a modal, at most most of the screen tall.
-func _modal_scroll(parent: Control) -> VBoxContainer:
+## A scroll list inside a modal: as tall as its rows (about `rows` of them),
+## at most most of the screen.
+func _modal_scroll(parent: Control, rows := 99) -> VBoxContainer:
 	var sc := TouchScroll.new()
+	sc.name = "Scroll"
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.custom_minimum_size.y = minf(get_viewport_rect().size.y * 0.55, 820.0)
+	sc.custom_minimum_size.y = minf(minf(get_viewport_rect().size.y * 0.55, 820.0),
+		maxf(rows, 1) * (UiTokens.TAP_MIN + 8.0))
 	parent.add_child(sc)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -104,6 +104,8 @@ func _sanitize() -> void:
 	League.migrate(data, tuning)
 	# Saves from before the attribute caps: clamp to this stage, refund the SP.
 	Leveling.fix_old_save(data, tuning)
+	# Records checked against an older record book: re-checked against the new lists.
+	RecordBook.recheck(data)
 
 
 func save() -> bool:
