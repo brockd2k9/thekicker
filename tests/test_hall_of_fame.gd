@@ -32,7 +32,9 @@ func test_the_formula() -> void:
 	var m := _pro(12, 246, 300, 10)
 	for i in 15:
 		m.data.kick_log.append({"kind": "fg", "stage": CareerData.STAGE_PRO, "made": 1, "yd": 51})
+	m.data.glory_points = 70.0 + 75.0 + 80.0  # pro Overall milestones 70, 75, 80
 	var hof := HallOfFame.evaluate(m.data, t)
+	eq(_points(hof, "Overall milestones"), 225, "Glory Points from milestones")
 	eq(_points(hof, "Longevity"), 30, "2.5 a season")
 	eq(_points(hof, "Accuracy"), 18, "82% is 7 points over 75%, 2.5 each")
 	eq(_points(hof, "Volume"), 25, "0.1 a make")
