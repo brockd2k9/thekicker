@@ -1,5 +1,6 @@
 extends "res://tests/test_case.gd"
-## Recruiting points move after every game (Progression.credit_recruiting) and
+## Each game pays its own recruiting points (Progression.game_recruiting), the
+## season formula pays once at season end, and
 ## the Recruiting screen lists every college (CareerRecords.all_schools).
 
 var t := CareerTuning.get_default()
@@ -15,7 +16,7 @@ func _hs() -> CareerManager:
 	return m
 
 
-func test_points_move_after_a_game() -> void:
+func test_a_game_pays_only_its_own_points() -> void:
 	var m := _hs()
 	var c := m.data
 	c.set_stat("power", 80.0)
@@ -28,45 +29,79 @@ func test_points_move_after_a_game() -> void:
 	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [
 		{"kind": "fg", "yards": 44, "made": true, "pressure": 0.3, "label": ""},
 		{"kind": "pat", "yards": 20, "made": true, "pressure": 0.1, "label": ""}]})
-	check(c.last_week.has("recruiting"), "Results knows the change")
-	check(not is_equal_approx(c.recruiting_score, before), "points moved after one game")
-	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["recruiting"]), "the change shown is the change made")
-	var expect := Progression.recruiting_so_far(c, t)
-	eq(float(c.flags["_recruit_credit"]), expect, "credited what the season has earned so far")
-	eq(expect, (Progression.recruiting_gain(c, t) - Progression.coach_rec(c, t)) / float(t.games_for(c.stage)),
-		"one game = one game's share of the season")
+	# 40-49 field goal 4 + extra point 1 + perfect game 5 + win 3, nothing else.
+	eq(c.recruiting_score - before, 13.0, "exactly this game's points")
+	eq(float(c.last_week["recruiting"]), 13.0, "Results shows the change made")
+	var sum := 0.0
+	for p in c.last_week.get("recruiting_parts", []):
+		sum += float(p[1])
+	eq(sum, 13.0, "the breakdown adds up to the number shown")
+	eq(float(c.flags.get("_recruit_credit", 0.0)), 0.0, "no season projection during the season")
 
 
-func test_season_total_is_unchanged() -> void:
+func test_a_miss_costs_only_the_miss() -> void:
+	var m := _hs()
+	var c := m.data
+	c.flags["overall_recruit"] = [40, 45, 50, 55]
+	while m.is_bye():
+		c.week += 1
+	c.phase = CareerManager.PHASE_GAME
+	c.recruiting_score = 400.0
+	m.finish_game({"outcome": "W", "us": 21, "them": 7, "kicks": [
+		{"kind": "fg", "yards": 35, "made": true, "pressure": 0.3, "label": ""},
+		{"kind": "fg", "yards": 38, "made": false, "pressure": 0.3, "label": ""}]})
+	# 30-39 make 3, miss -5, win 3: +1, however earlier games went.
+	eq(c.recruiting_score, 401.0, "one make, one miss, a win")
+
+
+func test_benched_week_moves_nothing() -> void:
+	var m := _hs()
+	var c := m.data
+	c.recruiting_score = 400.0
+	c.record = {"w": 5, "l": 0, "t": 0}
+	c.season_stats = {"fg_att": 6, "fg_made": 6, "pat_att": 10, "pat_made": 10, "long": 50, "games": 5,
+		"points": 28, "game_winners": 0}
+	c.flags["overall_recruit"] = [40, 45, 50, 55]
+	while m.is_bye():
+		c.week += 1
+	c.phase = CareerManager.PHASE_GAME
+	m._bench_game()  # the week's game played without you
+	eq(c.recruiting_score, 400.0, "a game you sat out moves no recruiting points")
+	check(not c.last_week.has("recruiting"), "nothing to show on Results")
+
+
+func test_season_formula_once_at_season_end() -> void:
 	var m := _hs()
 	var c := m.data
 	c.recruiting_score = 300.0
-	# A whole season on paper: stats, record, a credit after each game.
 	c.season_stats = {"fg_att": 14, "fg_made": 11, "pat_att": 30, "pat_made": 29, "long": 47, "games": 10,
 		"points": 62, "game_winners": 1}
 	for g in t.games_for(c.stage):
 		c.record["w" if g % 3 != 0 else "l"] += 1
-		Progression.credit_recruiting(c, t)
-	var credited := float(c.flags["_recruit_credit"])
-	eq(credited, Progression.recruiting_gain(c, t) - Progression.coach_rec(c, t), "a full season credited")
-	eq(c.recruiting_score, 300.0 + credited, "points rose during the season")
-	# Season end: the total gain is what it always was; only the rest is added now.
+	c.phase = CareerManager.PHASE_SEASON_END
+	c.week = m.weeks_in_season() + 1
+	c.postseason = {"kind": "none", "status": "missed", "w": 0, "l": 0, "games": []}
+	var formula := Progression.recruiting_gain(c, t) - Progression.coach_rec(c, t)
+	m.end_season()
+	var upd: Dictionary = c.flags.get("recruiting_update", {})
+	eq(float(upd["season_formula"]), formula, "the season formula, as its own line")
+	eq(c.recruiting_score, maxf(300.0 + float(upd["gain"]), 0.0), "the whole season gain added once")
+	eq(float(upd["gain"]), float(upd["season_formula"]) + float(upd["coach_rec"]) + float(upd["followers"])
+		+ float(upd["postseason"]), "the update's parts add up")
+
+
+func test_old_save_credit_is_subtracted_once() -> void:
+	var m := _hs()
+	var c := m.data
+	c.recruiting_score = 300.0
+	c.flags["_recruit_credit"] = 40.0  # an old save: part of the formula already paid during the season
 	c.phase = CareerManager.PHASE_SEASON_END
 	c.week = m.weeks_in_season() + 1
 	c.postseason = {"kind": "none", "status": "missed", "w": 0, "l": 0, "games": []}
 	m.end_season()
 	var upd: Dictionary = c.flags.get("recruiting_update", {})
-	eq(c.recruiting_score, maxf(300.0 + float(upd["gain"]), 0.0), "season total unchanged")
-	eq(float(c.flags["_recruit_credit"]), 0.0, "credit reset for next season")
-
-
-func test_pro_and_college_dont_move_recruiting() -> void:
-	var c := CareerData.create("Pro", t)
-	c.stage = CareerData.STAGE_PRO
-	c.recruiting_score = 50.0
-	c.record = {"w": 5, "l": 0, "t": 0}
-	eq(Progression.credit_recruiting(c, t), 0.0, "no recruiting change outside HS / JUCO")
-	eq(c.recruiting_score, 50.0, "unchanged")
+	eq(c.recruiting_score, maxf(300.0 + float(upd["gain"]) - 40.0, 0.0), "no double pay")
+	eq(float(c.flags["_recruit_credit"]), 0.0, "cleared")
 
 
 func test_every_college_is_listed() -> void:
