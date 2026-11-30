@@ -98,6 +98,10 @@ func _build(col: VBoxContainer) -> void:
 
 	var main := BrandUi.button(_main_text(), _main_action, "primary", "play")
 	var menu := BrandUi.button("Menu", go_back, "secondary", "home")
+	# A game week: "Kicks Only" plays it without the off-field choices or Game
+	# Day, straight to your kicks (CareerManager.begin_week(true)).
+	if _kicks_only_offered():
+		col.add_child(BrandUi.button("Kicks Only: Skip to My Kicks", _kicks_only_action, "secondary", "fast"))
 	col.add_child(BrandUi.button_row([menu, main]))
 	main.size_flags_stretch_ratio = 2.0
 	if not OS.has_feature("mobile"):
@@ -604,4 +608,15 @@ func _main_text() -> String:
 func _main_action() -> void:
 	if career.data.phase == CareerManager.PHASE_WEEK_START:
 		career.begin_week()
+	go_to_current()
+
+
+## The start of a game week (not a bye or a bench audition).
+func _kicks_only_offered() -> bool:
+	return career.data.phase == CareerManager.PHASE_WEEK_START and not career.is_bye() \
+		and not Bench.audition_due(career.data)
+
+
+func _kicks_only_action() -> void:
+	career.begin_week(true)
 	go_to_current()

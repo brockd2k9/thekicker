@@ -26,7 +26,7 @@ extends Node
 ## a debug line when KickTuning.show_debug_readout is on.
 ##   Leaving the result screen counts the game for the forced post-game ad
 ##   (AdManager.after_career_game).
-## Kicks Only careers (CareerData.kicks_only): the play-by-play always runs
+## Kicks Only games (CareerData.kicks_only_week): the play-by-play always runs
 ## "To My Kick", warmups are taken as "loose" (no bonus, no cold leg), and a
 ## coach call or ask goes straight to the kick (an ask is answered "yes").
 ## Score bug: one ScoreBugState, set from every sim event, drives the
@@ -168,9 +168,9 @@ func _step() -> void:
 			_end_game()
 
 
-## A Kicks Only career: skip everything but the kicks.
+## A Kicks Only game: skip everything but the kicks.
 func _kicks_only() -> bool:
-	return career != null and career.data.kicks_only
+	return career != null and career.data.kicks_only_week
 
 
 # --- layout -------------------------------------------------------------------------
