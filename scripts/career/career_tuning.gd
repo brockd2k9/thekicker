@@ -991,10 +991,10 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var hof_per_suspension: float = -8.0
 @export var hof_concerns: float = -10.0
 @export var hof_dismissed: float = -25.0
-@export var hof_ring_of_honor: int = 150
-@export var hof_finalist: int = 220
-@export var hof_inducted: int = 280
-@export var hof_first_ballot: int = 350
+@export var hof_ring_of_honor: int = 1500
+@export var hof_finalist: int = 2250
+@export var hof_inducted: int = 3000
+@export var hof_first_ballot: int = 3750
 
 @export_group("Stadiums")
 ## Stadiums (scripts/career/stadiums.gd): the home team's stadium by stage.
