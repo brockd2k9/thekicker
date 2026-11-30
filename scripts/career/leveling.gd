@@ -83,10 +83,8 @@ static func cap_reason(c: CareerData, stat: String) -> String:
 		return ""
 	if now + 1.0 > config().attribute_max + 0.001:
 		return "Maxed out."
-	var where := stage_word(c.stage)
-	if now + 1.0 > attribute_cap(c.stage) + 0.001:
-		return "At the %s limit for one attribute (%d)." % [where, roundi(attribute_cap(c.stage))]
-	return "At the %s attribute average limit (%d): raise it in the next stage." % [where, roundi(overall_cap(c.stage))]
+	# The stage caps are hidden from the player: no numbers, no stage named.
+	return "Maxed out for now."
 
 
 static func stage_word(stage: String) -> String:
@@ -156,8 +154,8 @@ static func fix_old_save(c: CareerData, t: CareerTuning) -> int:
 	var names := PackedStringArray()
 	for s in lowered:
 		names.append("%s -%d" % [str(CareerData.STAT_NAMES.get(s, s)), ceili(float(lowered[s]) - 0.001)])
-	var text := "New attribute limits for %s: %s. You got %d skill points back." % [
-		stage_word(c.stage), ", ".join(names), sp]
+	var text := "Attributes adjusted to the new rules: %s. You got %d skill points back." % [
+		", ".join(names), sp]
 	c.notice = text if c.notice == "" else c.notice + " " + text
 	return sp
 

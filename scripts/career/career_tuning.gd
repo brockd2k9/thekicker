@@ -461,6 +461,9 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## High school only: recruiting points the first time your shown Overall
 ## reaches each value (Progression.overall_recruiting), once per career.
 @export var rec_overall_milestones: Dictionary = {40: 25.0, 45: 25.0, 50: 50.0, 55: 50.0}
+## College only: Draft Points the first time the shown Overall reaches each
+## value (same rule, flags "overall_draft"), continuing the milestones by 5s.
+@export var draft_overall_milestones: Dictionary = {60: 60.0, 65: 65.0, 70: 70.0, 75: 75.0}
 
 @export_group("Draft")
 ## Draft points (0 and up, no cap; x15 the old 0-100 scale) gained each college season, times the school's exposure:
@@ -468,10 +471,13 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## record * (wins - losses) + leg * ((Power + Accuracy) / 2 - draft_leg_from)),
 ## plus choices ("draft" in the data) and trait bonuses.
 @export var draft_season_weights: PackedFloat32Array = PackedFloat32Array([0.4, 0.6, 0.9, 1.1])
-@export var draft_base: float = 165.0
+## (draft_base 165 -> 185, draft_record 6 -> 3: a kicker on a losing college
+## team, common since per-school recruiting, isn't sent to Unwanted for the
+## team's record; simulator pro 56% -> 61-62%, drafted 24% -> 34-38%.)
+@export var draft_base: float = 185.0
 @export var draft_fg_pct: float = 5.25
 @export var draft_long: float = 7.5
-@export var draft_record: float = 6.0
+@export var draft_record: float = 3.0
 @export var draft_leg: float = 3.0
 ## The leg term counts from this (Power + Accuracy) / 2.
 @export var draft_leg_from: float = 42.0

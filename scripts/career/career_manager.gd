@@ -736,7 +736,7 @@ func finish_game(summary: Dictionary) -> void:
 	if not sat:
 		_game_recruiting(summary.get("kicks", []), outcome)
 	var ov := Progression.overall_recruiting(data, tuning)
-	if ov > 0.0:
+	if ov > 0.0 and data.stage == CareerData.STAGE_HIGH_SCHOOL:
 		data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + ov, 0.01)
 		var parts: Array = data.last_week.get("recruiting_parts", [])
 		parts.append(["Overall milestone", ov])

@@ -34,7 +34,8 @@ func _build(col: VBoxContainer) -> void:
 	# High school Overall milestones paid recruiting points (Progression.overall_recruiting).
 	Progression.overall_recruiting(c, career.tuning)
 	if str(c.flags.get("overall_recruit_note", "")) != "":
-		list.add_child(BrandUi.banner("info", "Recruiting", str(c.flags["overall_recruit_note"])))
+		list.add_child(BrandUi.banner("info", "Draft Points" if c.stage == CareerData.STAGE_COLLEGE else "Recruiting",
+			str(c.flags["overall_recruit_note"])))
 		c.flags.erase("overall_recruit_note")
 		career.save()
 	# New stage scale: the Overall re-rates once (OverallRating.on_stage_change).
