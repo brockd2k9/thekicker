@@ -58,7 +58,8 @@ func _build(col: VBoxContainer) -> void:
 			col.add_child(CareerUi.button_row([UiKit.button("Retire", _retire, UiKit.DANGER),
 				UiKit.button("Go to Camp", _tryout, UiKit.PRIMARY)]))
 		"unwanted":
-			list.add_child(_stripe_panel(team, "UNWANTED", "Seven rounds, no call, and no camp invite. No pro team "
+			# No team is interested, so no team colors.
+			list.add_child(_stripe_panel({}, "UNWANTED", "Seven rounds, no call, and no camp invite. No pro team "
 				+ "is interested. Your playing days end after college."))
 			list.add_child(UiKit.stat_row("Undrafted free agents need", "%d Draft Points"
 				% roundi(float(Progression.rules().get("draft", {}).get("udfa_min", 550))), UiKit.MUTED))
@@ -98,6 +99,7 @@ static func _stripe_panel(team: Dictionary, head: String, body: String) -> Panel
 	v.add_theme_constant_override("separation", 8)
 	p.add_child(v)
 	var h := HBoxContainer.new()
+	h.visible = not (team.get("colors", []) as Array).is_empty()
 	for col in team.get("colors", []):
 		var r := ColorRect.new()
 		r.color = Color.from_string(str(col), Color.GRAY)
