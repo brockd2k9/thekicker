@@ -59,13 +59,10 @@ func _init(c: CareerData, t: CareerTuning = null) -> void:
 
 ## A new career in `slot`, saved and ready at week 1. Every career starts at
 ## Hoboken High School (TeamDatabase.start_team, data/teams/leagues.json).
-## kicks_only: the Kicks Only career (CareerData.kicks_only).
-static func create(slot: int, player_name: String, number: int, appearance: Dictionary,
-		kicks_only := false) -> CareerManager:
+static func create(slot: int, player_name: String, number: int, appearance: Dictionary) -> CareerManager:
 	var t := CareerTuning.get_default()
 	var c := CareerData.create(player_name, t)
 	c.slot = slot
-	c.kicks_only = kicks_only
 	c.player["number"] = number
 	c.player["appearance"] = appearance.duplicate()
 	var s := TeamDatabase.start_team()
@@ -359,13 +356,16 @@ static func build_schedule(c: CareerData, t: CareerTuning, r: RandomNumberGenera
 
 ## Hub "Play Week": roll the week (weather, injury check) and pick its scenarios.
 ## Saved right away, so quitting can't reroll them.
-func begin_week() -> void:
+## kicks_only (Hub "Kicks Only", game weeks): no scenarios this week, no Game
+## Day Outlook, straight into the game (CareerData.kicks_only_week).
+func begin_week(kicks_only := false) -> void:
 	if data.phase != PHASE_WEEK_START:
 		return
 	# Benched and the time is up: the audition comes first (a tryout), then the week.
 	if Bench.audition_due(data):
 		start_audition()
 		return
+	data.kicks_only_week = kicks_only and not is_bye()
 	# A suspended game isn't a benched game (Reputation): pass it as a bye.
 	Bench.begin_week(data, tuning, is_bye() or Reputation.suspended(data))
 	_sync_flags()
@@ -408,10 +408,10 @@ func _upgrade_week_weather() -> void:
 	w.merge(kept, true)
 
 
-## The week's (or offseason's) scenarios: none in a Kicks Only career.
+## The week's (or offseason's) scenarios: none in a Kicks Only week (queued
+## story scenes wait for the next full week).
 func _pick_scenarios(when: String, count: int) -> Array:
-	if data.kicks_only:
-		data.queued_scenarios.clear()
+	if data.kicks_only_week:
 		return []
 	return ScenarioEngine.pick(data, when, count, rng, tuning)
 
@@ -450,8 +450,8 @@ func _after_scenarios() -> void:
 		_finish_bye()
 	elif is_ineligible() or Reputation.suspended(data):
 		_bench_game()
-	elif data.kicks_only:
-		start_game()  # no Game Day Outlook: straight to the game
+	elif data.kicks_only_week:
+		start_game(true)  # no Game Day Outlook: straight to the game
 	else:
 		data.phase = PHASE_OUTLOOK
 
@@ -477,7 +477,10 @@ func profile(ctx: Dictionary = {}) -> KickProfile:
 
 ## Outlook "Play Game": checkpoint the game. Returns the game's seed; the
 ## same seed is reused if the game is restarted after a quit.
-func start_game() -> int:
+## kicks_only (Outlook "Kicks Only"): the game skips straight to your kicks.
+func start_game(kicks_only := false) -> int:
+	if kicks_only:
+		data.kicks_only_week = true
 	if not data.game_checkpoint.has("seed"):
 		data.game_checkpoint["seed"] = rng.randi()
 		data.game_checkpoint["week"] = data.week
@@ -927,6 +930,7 @@ func end_week() -> void:
 	CareerStats.apply(data, Followers.end_week(data, tuning), tuning)
 	data.sp_week.clear()
 	data.trust_week = {}
+	data.kicks_only_week = false
 	if data.is_injured():
 		data.injury["weeks_left"] = int(data.injury["weeks_left"]) - 1
 		if int(data.injury["weeks_left"]) <= 0:
@@ -1441,11 +1445,9 @@ func _retirement_flags(reason: String) -> void:
 ## after every choice so earlier choices can open later scenes. None left: the
 ## Hall of Fame vote (pro careers) or the career summary.
 func _next_epilogue() -> void:
-	var left: Array = []
-	if not data.kicks_only:  # Kicks Only: no closing scenes
-		left = CareerContent.scenarios().filter(func(s: Dictionary) -> bool:
-			return "epilogue" in s.get("when", []) and not data.scenario_log.has(str(s.get("id", ""))) \
-				and ScenarioEngine.is_eligible(data, s, "epilogue", tuning, true))
+	var left := CareerContent.scenarios().filter(func(s: Dictionary) -> bool:
+		return "epilogue" in s.get("when", []) and not data.scenario_log.has(str(s.get("id", ""))) \
+			and ScenarioEngine.is_eligible(data, s, "epilogue", tuning, true))
 	if not left.is_empty():
 		left.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			var ka := [int(a.get("order", 0)), str(a.get("id", ""))]
