@@ -469,6 +469,20 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## So a milestone missed in high school still pays in college, and one missed in
 ## college still pays as a pro.
 @export var overall_milestone_first: int = 40
+## Glory Points (pros, Hall of Fame): every pro game pays like a high school
+## game pays recruiting points (the rec_* kick, perfect-game, win, record and
+## clutch values above), except the playoffs: a playoff win glory_playoff_win,
+## the conference championship glory_conference_title, the league championship
+## glory_league_title. A contract pays each pro season from glory_contract_min
+## (the minimum salary) to glory_contract_max (glory_contract_max_salary or more).
+## Individual awards pay glory_award each (no awards exist yet).
+@export var glory_playoff_win: float = 5.0
+@export var glory_conference_title: float = 10.0
+@export var glory_league_title: float = 15.0
+@export var glory_contract_min: float = 15.0
+@export var glory_contract_max: float = 50.0
+@export var glory_contract_max_salary: int = 3000000
+@export var glory_award: float = 5.0
 @export var overall_milestone_last: int = 100
 @export var overall_milestone_step: int = 5
 

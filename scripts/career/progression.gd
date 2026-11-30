@@ -68,10 +68,13 @@ static func recruiting_gain(c: CareerData, t: CareerTuning) -> float:
 ## {"total": points, "parts": [[label, points], ...]} (CareerTuning
 ## "Recruiting per game"). Your kicks only (not the backup's); kickoffs don't
 ## count. postseason / final: a playoff game / the championship game.
+## Pros (and free agents with games) get the same as Glory Points, with the pro
+## playoff values (round_name: "Conference Championship" pays the conference title).
 static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcome: String,
-		postseason: bool, final: bool) -> Dictionary:
+		postseason: bool, final: bool, round_name := "") -> Dictionary:
 	var out := {"total": 0.0, "parts": []}
-	if not (c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]):
+	var pro := c.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]
+	if not (c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]) and not pro:
 		return out
 	var xp := 0
 	var fg := 0.0
@@ -104,7 +107,13 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 	if miss == 0 and xp + fg_n > 0:
 		parts.append(["Perfect game", t.rec_perfect_game])
 	if outcome == "W":
-		if final:
+		if pro and final:
+			parts.append(["League championship", t.glory_league_title])
+		elif pro and postseason and "Conference Championship" in round_name:
+			parts.append(["Conference championship", t.glory_conference_title])
+		elif pro and postseason:
+			parts.append(["Playoff win", t.glory_playoff_win])
+		elif final:
 			parts.append(["Championship", t.rec_title_win])
 		elif postseason:
 			parts.append(["Playoff win", t.rec_playoff_win])
@@ -150,7 +159,7 @@ static func overall_recruiting(c: CareerData, t: CareerTuning) -> float:
 		"draft":
 			c.draft_score = maxf(c.draft_score + total, 0.0)
 		"glory":
-			c.glory_points += total
+			add_glory(c, total, "Overall milestones")
 	var old := str(c.flags.get("overall_recruit_note", ""))
 	c.flags["overall_recruit_note"] = (old + "  " if old != "" else "") + ".  ".join(notes) + "."
 	return total
@@ -179,6 +188,26 @@ static func milestones_paid(c: CareerData) -> Array:
 			if not (int(m) in done):
 				done.append(int(m))
 	return done
+
+
+## Adds Glory Points (pros; the Hall of Fame counts them) under a source label,
+## kept in flags "glory_sources" for the Hall of Fame screen.
+static func add_glory(c: CareerData, v: float, source: String) -> void:
+	c.glory_points += v
+	var src: Dictionary = c.flags.get("glory_sources", {})
+	src[source] = float(src.get(source, 0.0)) + v
+	c.flags["glory_sources"] = src
+
+
+## A pro season's Glory Points from the contract: glory_contract_min at the
+## minimum salary up to glory_contract_max at glory_contract_max_salary.
+static func contract_glory(c: CareerData, t: CareerTuning) -> float:
+	if c.contract.is_empty():
+		return 0.0
+	var lo := float(rules().get("contracts", {}).get("min_salary", 750000))
+	var hi := maxf(float(t.glory_contract_max_salary), lo + 1.0)
+	var k := clampf((float(c.contract.get("salary", 0)) - lo) / (hi - lo), 0.0, 1.0)
+	return roundf(lerpf(t.glory_contract_min, t.glory_contract_max, k))
 
 
 ## Adds recruiting points (never below 0; no upper limit). Returns the change.

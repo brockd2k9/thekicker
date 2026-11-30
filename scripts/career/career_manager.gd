@@ -138,6 +138,14 @@ func _records(final: bool) -> Array:
 		if str(e["kind"]) == "record":
 			broken += 1
 			_event({"event": "record", "level": e["level"], "scope": e["scope_kind"], "cat": e["cat"]})
+	# A pro record broken: Glory Points.
+	if broken > 0 and data.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
+		Progression.add_glory(data, broken * tuning.rec_record, "Records")
+		if not final and data.phase == PHASE_RESULTS:
+			data.last_week["glory"] = float(data.last_week.get("glory", 0.0)) + broken * tuning.rec_record
+			var gp: Array = data.last_week.get("glory_parts", [])
+			gp.append(["Records broken (%d)" % broken, broken * tuning.rec_record])
+			data.last_week["glory_parts"] = gp
 	# Each record you break is worth recruiting points (high school / junior college).
 	if broken > 0 and data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]:
 		var d := Progression.add_recruiting(data, broken * tuning.rec_record)
@@ -668,11 +676,15 @@ func _bench_game() -> void:
 ## Recruiting points straight from the game you kicked in (Progression.game_recruiting):
 ## added now and shown on the Results screen with the week's change.
 func _game_recruiting(kicks: Array, outcome: String) -> void:
-	if not (data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]):
-		return
 	var g := Progression.game_recruiting(data, tuning, kicks, outcome, is_postseason(),
-		bool(entry().get("final", false)))
+		bool(entry().get("final", false)), str(entry().get("round_name", "")))
 	if (g["parts"] as Array).is_empty():
+		return
+	if data.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
+		# Pros: Glory Points (Hall of Fame).
+		Progression.add_glory(data, float(g["total"]), "Games")
+		data.last_week["glory"] = float(g["total"])
+		data.last_week["glory_parts"] = g["parts"]
 		return
 	var d := Progression.add_recruiting(data, float(g["total"]))
 	data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + d, 0.01)
@@ -1074,6 +1086,11 @@ func end_season() -> void:
 		CareerData.STAGE_PRO:
 			# The season's pay, after taxes and the agent's fee (Savings).
 			h["pay"] = Savings.pay_season(data, tuning)
+			# The contract's Glory Points for this season (Hall of Fame).
+			var cg := Progression.contract_glory(data, tuning)
+			if cg > 0.0:
+				Progression.add_glory(data, cg, "Contracts")
+			h["glory"] = data.glory_points
 			data.retention_bonus += float(fans["progress"]) + tuning.retention_maintained * preserved \
 				+ Postseason.progress_bonus(data)
 			data.retention_score = Progression.retention(data, tuning)

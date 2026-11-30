@@ -94,9 +94,16 @@ static func evaluate(c: CareerData, t: CareerTuning) -> Dictionary:
 		character += t.hof_dismissed
 		why.append("dismissed")
 	lines.append(_line("Character", ", ".join(why) if not why.is_empty() else "clean record", character))
-	# Pro Overall milestones (Progression.overall_recruiting): Glory Points.
-	lines.append(_line("Overall milestones", "pro milestones reached" if c.glory_points > 0.0 else "none as a pro",
-		c.glory_points))
+	# Glory Points earned as a pro (Progression.add_glory): games, playoffs,
+	# records, contracts and Overall milestones, one line each.
+	var src: Dictionary = c.flags.get("glory_sources", {})
+	var listed := 0.0
+	for label in ["Games", "Records", "Contracts", "Overall milestones", "Awards"]:
+		if src.has(label):
+			lines.append(_line(label, "Glory Points", float(src[label])))
+			listed += float(src[label])
+	if c.glory_points - listed > 0.5:
+		lines.append(_line("Overall milestones", "Glory Points", c.glory_points - listed))
 	var score := 0.0
 	for l in lines:
 		score += float(l["points"])
