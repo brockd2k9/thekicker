@@ -174,7 +174,7 @@ func _perk_card(d: Dictionary, state: String) -> PanelContainer:
 	var name := UiKit.label(str(d.get("name", id)), 32, UiKit.TEXT if state != "locked" else UiKit.MUTED, UiTokens.FONT_DISPLAY)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(name)
-	head.add_child(UiKit.chip("OWNED" if state == "owned" else "%d SP" % int(d.get("cost", 0)),
+	head.add_child(UiKit.chip("OWNED" if state == "owned" else "%d SP" % Perks.cost(d),
 		UiKit.GOOD if state == "owned" else col, state == "owned", "", 22))
 	v.add_child(head)
 	v.add_child(UiKit.label(str(d.get("description", "")), 24))
@@ -190,8 +190,8 @@ func _perk_card(d: Dictionary, state: String) -> PanelContainer:
 		v.add_child(reqs)
 	if state == "available":
 		var can := Perks.can_buy(c, id)
-		var b := UiKit.button("Get %s  (%d SP)" % [d.get("name", id), int(d.get("cost", 0))] if can
-			else "Needs %d SP (you have %d)" % [int(d.get("cost", 0)), c.skill_points], _ask_perk.bind(id),
+		var b := UiKit.button("Get %s  (%d SP)" % [d.get("name", id), Perks.cost(d)] if can
+			else "Needs %d SP (you have %d)" % [Perks.cost(d), c.skill_points], _ask_perk.bind(id),
 			UiKit.PRIMARY if can else UiKit.SECONDARY, "skill")
 		b.disabled = not can
 		v.add_child(b)
@@ -205,7 +205,7 @@ static func _cap(s: String) -> String:
 func _ask_perk(id: String) -> void:
 	var d := Perks.def(id)
 	UiKit.confirm(self, "GET %s?" % str(d.get("name", id)).to_upper(), "%s\n%s\nCosts %d skill points."
-		% [d.get("description", ""), _cap(Perks.effect_text(d)), int(d.get("cost", 0))], "Get Perk", func() -> void:
+		% [d.get("description", ""), _cap(Perks.effect_text(d)), Perks.cost(d)], "Get Perk", func() -> void:
 			Perks.buy(career.data, id)
 			career.save()
 			Screens.go(Screens.CAREER_SKILLS))

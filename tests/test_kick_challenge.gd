@@ -142,7 +142,8 @@ func test_no_game_sp_trust_or_season_stats() -> void:
 		eq(Relationships.value(c, "coach"), coach, "Coach unchanged (no rel in this scenario)")
 		eq(Relationships.value(c, Relationships.TEAM), team, "Team unchanged")
 		eq(int(c.season_stats.get("fg_att", 0)), fg, "season stats untouched")
-		check(not c.sp_sources.has("Field goals made"), "no game skill points")
+		for src in [SkillPoints.SRC_FG, SkillPoints.SRC_MISS, SkillPoints.SRC_WIN, SkillPoints.SRC_PERFECT]:
+			check(not c.sp_sources.has(src), "no game skill points (%s)" % src)
 		check(not c.sp_sources.has(KickChallenge.SP_SOURCE), "not perfect: no challenge bonus")
 		check(c.recent_fg.is_empty(), "the trust window never sees challenge kicks"))
 

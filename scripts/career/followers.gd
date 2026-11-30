@@ -245,7 +245,7 @@ static func from_game(c: CareerData, kicks: Array, range: float, rng: RandomNumb
 		made += 1
 		var yd := int(k.get("yards", 0))
 		var buzz := t.buzz_make
-		if yd >= t.long_make_yards or yd >= range - t.sp_long_range_yd:
+		if yd >= t.long_make_yards or yd >= range - t.long_make_range_yd:
 			long += 1
 			buzz += t.buzz_long_make
 		if float(k.get("pressure", 0.0)) >= t.clutch_pressure:

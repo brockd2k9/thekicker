@@ -145,10 +145,11 @@ const FORCED_AD_SKIP_AFTER_ANY_DECLINE := true
 ## fallback shown before the store returns its localized price, and the price
 ## to set in the consoles. Set "enabled" to sell a pack.
 ##
-## Pricing (see the README, "Store"): players earn about 45 skill points a
-## season (tools/career_sim_baseline.md) and an attribute point costs 2-3 SP
-## at 40-50, 9 at 80, 15 near 100. So the 50-point pack is about one season
-## of play for $4.99, a fair "skip a season's grind" price. Bigger packs give
+## Pricing (see the README, "Store"): players earn about 70 skill points a
+## season in high school and college, about 55 in the pros
+## (tools/career_sim_baseline.md), and an attribute point costs 9-12 SP at
+## 40-50, 22 at 80, 30 near 100. So the 50-point pack is most of a season of
+## play for $4.99. Bigger packs give
 ## more points per dollar (+11%, +25%, +43%) on standard store price points.
 const STORE_PRODUCTS: Array[Dictionary] = [
 	{"id": "remove_ads", "kind": "non_consumable", "enabled": true,
@@ -157,10 +158,10 @@ const STORE_PRODUCTS: Array[Dictionary] = [
 			+ "if you want them, and you get 1 free retry or replay every game."},
 	{"id": "skill_points_50", "kind": "consumable", "enabled": true, "skill_points": 50,
 		"title": "50 Skill Points", "price_usd": 4.99,
-		"description": "About one season of training, right away."},
+		"description": "Most of a season of training, right away."},
 	{"id": "skill_points_100", "kind": "consumable", "enabled": false, "skill_points": 100,
 		"title": "100 Skill Points", "price_usd": 8.99,
-		"description": "About two seasons of training."},
+		"description": "About a season and a half of training."},
 	{"id": "skill_points_250", "kind": "consumable", "enabled": false, "skill_points": 250,
 		"title": "250 Skill Points", "price_usd": 19.99,
 		"description": "About five seasons of training."},

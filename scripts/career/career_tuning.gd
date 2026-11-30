@@ -100,8 +100,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var aging_rate_accuracy: float = 0.6
 @export var aging_rate_resilience: float = 0.3
 ## Preserving an attribute for a season costs decline * (cost of its next
-## point) * this, rounded up. Level 85 at age 30 / 35 / 38: 6 / 26 / 38 SP.
-@export var maintain_cost_mult: float = 0.4
+## point) * this, rounded up. Power 85 at age 30 / 33 / 36 / 38: 11 / 33 / 54 / 69 SP.
+@export var maintain_cost_mult: float = 0.32
 
 @export_group("Accuracy -> Aim")
 ## Random aim error at release (std-dev, degrees) at Accuracy 0.
@@ -337,9 +337,11 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var game_health_cost: float = -3.0
 ## Your kicks change life and personality stats only; football attributes
 ## grow through skill points (group "Skill Points").
-## A make from this far or more counts as a long make (skill points).
+## A make from this far or more, or within long_make_range_yd of your range,
+## counts as a long make (followers).
 @export var long_make_yards: int = 45
-## A make under this much pressure is a clutch make (skill points, Charisma).
+@export var long_make_range_yd: float = 3.0
+## A make under this much pressure is a clutch make (followers, Charisma).
 @export_range(0.0, 1.0) var clutch_pressure: float = 0.6
 @export var clutch_charisma_gain: float = 2.0
 @export var miss_fun: float = -2.0
@@ -676,17 +678,38 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export_range(0.0, 1.0) var ask_go_td_chance: float = 0.5
 
 @export_group("Skill Points")
-## Earned on the field (per kick of yours, field goals only) ...
-@export var sp_make: int = 1
-## ... a long make (long_make_yards+, or within sp_long_range_yd of your range) ...
-@export var sp_long_make: int = 1
-@export var sp_long_range_yd: float = 3.0
-## ... a make under pressure (clutch_pressure+) ...
-@export var sp_clutch_make: int = 1
-## ... a game winner ...
+## GAME SKILL POINTS (SkillPoints.game_lines): every game you kick in pays
+## one Results line per item, the exact amounts below (not scaled by the
+## season's length). Benched, suspended and grades weeks, kick challenges,
+## tryouts and practice mode earn none. The balance never goes below 0.
+## A field goal made, by distance: under 30 / 30-39 / 40-49 / 50-59 / 60+ yards.
+@export var sp_fg_under_30: int = 3
+@export var sp_fg_30s: int = 3
+@export var sp_fg_40s: int = 4
+@export var sp_fg_50s: int = 5
+@export var sp_fg_60_plus: int = 6
+## An extra point made.
+@export var sp_pat_made: int = 1
+## A missed kick, field goal or extra point (blocks count). Negative.
+@export var sp_miss: int = -5
+## Extra on a made kick in overtime, and on a made game-winning kick (a made
+## overtime game winner gets both). A missed one costs only sp_miss.
+@export var sp_overtime_make: int = 3
 @export var sp_game_winner: int = 3
-## ... a perfect game (2+ kicks of yours, all made) ...
-@export var sp_perfect_game: int = 1
+## A perfect game: no misses, at least sp_perfect_min_fg field goals tried.
+@export var sp_perfect_game: int = 5
+@export var sp_perfect_min_fg: int = 2
+## One win line per game: a regular-season win / a postseason win (playoff,
+## bowl, conference title game) / winning the bracket's final.
+@export var sp_team_win: int = 3
+@export var sp_playoff_win: int = 5
+@export var sp_championship_win: int = 10
+## Breaking a record (RecordBook "record" events: #1 on a list; ties and
+## "entered top N" don't count): sp_record a game, at most
+## sp_record_max_per_game records counted; and the same at season end
+## (records only the final check can set, e.g. FG%).
+@export var sp_record: int = 3
+@export var sp_record_max_per_game: int = 1
 ## ... and in practice: every week (game or bye); low Energy costs some.
 @export var sp_weekly_practice: int = 1
 @export var sp_weekly_practice_tired: int = 0
@@ -703,6 +726,12 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var sp_warmup_max_per_season: int = 5
 ## Scenario choices' "skill_points" are multiplied by this.
 @export var sp_scenario_scale: float = 1.0
+## Scenario SP is awarded less often: at most this many choices a season pay
+## skill points (the offseason counts toward the season after it; kick
+## challenge results don't count, their rewards are shown up front). Later
+## choices still apply everything else. Lost SP (negative) always applies.
+## 0 = no limit.
+@export var sp_scenario_awards_per_season: int = 3
 ## Scenario choices still change football stats directly ("stats": {"football"});
 ## those changes are multiplied by this (the simulator checks total growth).
 @export_range(0.0, 2.0) var scenario_football_scale: float = 0.5
@@ -710,8 +739,18 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## (the story graphs give many of them; the simulator checks pro / draft rates).
 @export_range(0.0, 2.0) var scenario_recruiting_scale: float = 0.75
 @export_range(0.0, 2.0) var scenario_draft_scale: float = 1.0
-## Upgrade costs and the attribute caps moved to LevelingConfig
-## (res://tuning/leveling.tres).
+## Upgrade cost (SkillPoints.cost_at), SP to raise an attribute from L to L + 1:
+##   ceil(sp_cost_base + sp_cost_scale * (L / 100) ^ sp_cost_exponent)
+## Defaults 2 / 28 / 1.6: 7 SP at 30, 12 at 50, 18 at 70, 22 at 80, 26 at 90, 30 at
+## 99 (dearer low down, where game income rose most; cheaper at the top). The
+## old curve 2 / 36 / 2.6: 4 / 8 / 17 / 23 / 30 / 38.
+## Aging maintenance and buying back points lost to exhaustion use this price
+## too. (The attribute caps stay in LevelingConfig, res://tuning/leveling.tres.)
+@export var sp_cost_base: float = 2.0
+@export var sp_cost_scale: float = 28.0
+@export_range(1.0, 5.0) var sp_cost_exponent: float = 1.6
+## Perk prices: data/career/perks.json "cost" times this, rounded up (Perks.cost).
+@export var perk_cost_mult: float = 1.5
 ## Saves from before skill points (version < 4) start with this many per
 ## season played in high school / at college or junior college / in the pros.
 @export var sp_migrate_hs_per_season: int = 5
@@ -777,7 +816,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## Gains (not losses) x (1 + this x Charisma / 100).
 @export var buzz_charisma_bonus: float = 0.2
 ## Field goals of yours in a game: a make, a long make (long_make_yards+ or near
-## your range, like skill points), a clutch make, a game winner, a perfect game,
+## your range, long_make_range_yd), a clutch make, a game winner, a perfect game,
 ## and a missed game-winning kick (a high-profile miss).
 @export var buzz_make: float = 1.0
 @export var buzz_long_make: float = 2.0
@@ -1002,10 +1041,15 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var poor_min_attempts: int = 3
 ## This many poor seasons / failed tryouts in a row, with no offer on the
 ## table, ends the career.
-@export var career_end_poor_streak: int = 3
+@export var career_end_poor_streak: int = 4
 ## Open free-agent tryouts you get in one spell of free agency before your
 ## playing days are over.
-@export var free_agent_attempts: int = 2
+@export var free_agent_attempts: int = 4
+## Pro tryouts (training camp, free agent): no field goal longer than your
+## range - 1 (as kick challenges do), so an undrafted kicker isn't asked for
+## kicks a full swing can't reach. Off = the distances in progression.json.
+## (On: the simulator's pro rate 44-51% -> 61-66%, drafted unchanged.)
+@export var tryout_clamp_to_range: bool = true
 ## No age cap: careers end through decline, release or retiring. Older free
 ## agents get fewer tryouts: the chance a club calls is 1 at fa_age_from and
 ## drops fa_age_drop a year after (a year with no call uses up one of the

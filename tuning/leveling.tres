@@ -4,9 +4,6 @@
 
 [resource]
 script = ExtResource("1_lvl")
-cost_base = 1.5
-cost_scale = 28.0
-cost_exponent = 2.6
 attribute_max = 100.0
 hs_overall_cap = 55.0
 hs_attribute_cap = 65.0

@@ -21,7 +21,7 @@ extends Node
 ## finished (acknowledged / consumed) only after the grant is saved.
 ## Saved under the main save's "monetization" > "store" (to_dict / from_dict).
 ## Skill points never gate the story or core progression: they're earned by
-## playing (about 45 a season); a pack only skips some of that.
+## playing (about 55-70 a season); a pack only skips some of that.
 
 signal purchase_finished(product_id: String, result: String)
 signal purchases_restored(product_ids: Array)
