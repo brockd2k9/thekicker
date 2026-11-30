@@ -511,3 +511,25 @@ func test_practice_and_challenge_have_no_weather() -> void:
 	r.set_weather({})
 	eq(r.weather_type, "", "no weather")
 	eq(KickModifiers.new().slip_chance, 0.0, "no slips")
+
+
+func test_miami_never_freezes() -> void:
+	var miami := WeatherRoll.location(TeamDatabase.team("miami_sharks"))
+	eq(miami["temp_floor"], 45.0, "Miami's floor from the data")
+	check(is_inf(float(WeatherRoll.location(TeamDatabase.team("miami_valley_university"))["temp_floor"])),
+		"Miami Valley (Oxford, OH) has no floor")
+	eq(WeatherRoll.location(TeamDatabase.team("miami_atlantic_university"))["temp_floor"], 45.0,
+		"Miami, FL colleges too")
+	var coldest := 999
+	var gulf_cold := 999
+	for s in 4000:
+		for d in ["12-20", "01-10", "01-25", "02-05"]:
+			coldest = mini(coldest, int(WeatherRoll.roll(s, 1, 1, miami, _sday(d), true)["temp_f"]))
+			gulf_cold = mini(gulf_cold, int(WeatherRoll.roll(s, 1, 1, _loc("SOUTHEAST_GULF"), _sday(d), true)["temp_f"]))
+	check(coldest >= 45, "Miami: never below 45°F (coldest %d)" % coldest)
+	check(gulf_cold < 32, "the rest of the zone can still freeze (coldest %d)" % gulf_cold)
+	# Same seed, same draws: a floor never changes the sky.
+	for s in 200:
+		eq(WeatherRoll.roll(s, 2, 9, miami, _sday("01-10"), false)["type"],
+			WeatherRoll.roll(s, 2, 9, _loc("SOUTHEAST_GULF", "outdoor", "miami_sharks"), _sday("01-10"), false)["type"],
+			"the floor only lifts the temperature")
