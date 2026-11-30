@@ -38,7 +38,11 @@ func _ready() -> void:
 		var t := CareerTuning.get_default()
 		var width: float = {"high_school": t.goal_width_high_school, "pro": t.goal_width_pro}.get(posts,
 			t.goal_width_college)
-		_game.set_look({"posts": posts, "width": width, "stadium": st})
+		_game.set_look({"posts": posts, "width": width, "stadium": st, "weather": WeatherRoll.forced_weather(),
+			"game_progress": 0.8})
+	elif not WeatherRoll.forced.is_empty():
+		# Forced weather (Career Debug): see it, with late-game snow on the field.
+		_game.set_look({"weather": WeatherRoll.forced_weather(), "game_progress": 0.8})
 	add_child(_game)
 	var overlay := PlayOverlay.new()
 	overlay.quit_text = "Back to Debug"

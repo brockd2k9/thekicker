@@ -64,8 +64,8 @@ const PATH := "res://tuning/weather_tuning.tres"
 
 @export_group("Visuals")
 ## Particles at full intensity (heavy snow / hard rain), per preset.
-@export var particles_high: int = 1400
-@export var particles_low: int = 450
+@export var particles_high: int = 2400
+@export var particles_low: int = 800
 ## Intensity 0..1 per type (scales particle count, fog, overcast).
 @export_range(0.0, 1.0) var rain_intensity: float = 0.7
 @export_range(0.0, 1.0) var light_snow_intensity: float = 0.3
@@ -76,7 +76,7 @@ const PATH := "res://tuning/weather_tuning.tres"
 ## Heavy snow fog (visual only: the uprights fade a little). Exponential fog
 ## density at full intensity.
 @export var heavy_snow_fog_density: float = 0.022
-@export var snow_fog_color: Color = Color(0.82, 0.84, 0.88)
+@export var snow_fog_color: Color = Color(0.68, 0.7, 0.75)
 ## Snow on the field: cover at the end of a game (0..1), medium / heavy snow.
 ## It builds from 0 at kickoff with the game clock.
 @export_range(0.0, 1.0) var medium_snow_cover: float = 0.45

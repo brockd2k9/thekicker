@@ -369,3 +369,86 @@ func test_slip_pushes_the_kick_sideways() -> void:
 	check(slipped.power < clean.power, "and costs a little power")
 	eq(clean.slipped, 0, "no slip without weather")
 	kc.free()
+
+
+# --- visuals and UI ----------------------------------------------------------------
+
+func test_score_bug_badge() -> void:
+	var s := ScoreBugState.new()
+	eq(s.weather_badge(), ["", ""], "no weather, nothing shown")
+	s.set_weather(_w("HEAVY_SNOW", 18))
+	eq(s.weather_badge(), ["snow", "18°F"], "snow")
+	s.set_weather(_w("RAIN", 50))
+	eq(s.weather_badge()[0], "rain", "rain")
+	var night := _w("CLEAR", 40)
+	night["night"] = true
+	s.set_weather(night)
+	eq(s.weather_badge(), ["moon", "40°F"], "a clear night")
+	s.set_weather(_w("CLEAR", 70, "dome"))
+	eq(s.weather_badge(), ["stadium", "DOME"], "a dome")
+	for n in ["sun", "moon", "rain", "snow"]:
+		check(BrandIcons.texture(n, Color.WHITE, 24) != null, "icon %s draws" % n)
+
+
+func test_pre_game_line() -> void:
+	var m := _manager()
+	var c := m.data
+	var e: Dictionary = {}
+	for x in c.schedule:
+		if str(x.get("type", "")) == "regular":
+			e = x
+			break
+	e["home"] = false
+	e["opponent"] = Progression.team_from(TeamDatabase.team("buffalo_bisons"), CareerData.STAGE_PRO)
+	e["weather"] = {"wind": 5.0, "type": "HEAVY_SNOW", "temp_f": 18, "zone": "COLD_NORTH", "roof": "outdoor"}
+	eq(WeatherRoll.game_line(c, e, t), "@ Buffalo  —  Heavy Snow, 18°F", "away, rolled")
+	e["home"] = true
+	e.erase("weather")
+	var line := WeatherRoll.game_line(c, e, t)
+	check(line.begins_with("Green Bay  —  "), "home, forecast from the seed: %s" % line)
+	eq(line, WeatherRoll.game_line(c, e, t), "the forecast is the same every time")
+	eq(WeatherRoll.game_line(c, {"type": "bye"}, t), "", "bye: no line")
+
+
+func _visuals(w: Dictionary, progress: float, q: VisualQuality) -> Dictionary:
+	var field := FieldBuilder.new()
+	field._field_mat = ShaderMaterial.new()
+	var cam := Node3D.new()
+	var v := WeatherVisuals.new()
+	v.weather = w
+	v.game_progress = progress
+	v.build(cam, field, q)
+	var out := {"particles": v.precipitation.amount if v.precipitation != null else 0,
+		"breath": v.breath != null, "cover": v.snow_cover,
+		"shader_cover": field._field_mat.get_shader_parameter("snow_cover")}
+	v.free()
+	cam.free()
+	field.free()
+	return out
+
+
+func test_weather_visuals() -> void:
+	var wt := WeatherTuning.get_default()
+	var high := VisualQuality.make(VisualQuality.HIGH)
+	var low := VisualQuality.make(VisualQuality.LOW)
+	var heavy_hi := _visuals(_w("HEAVY_SNOW", 18), 1.0, high)
+	var heavy_lo := _visuals(_w("HEAVY_SNOW", 18), 1.0, low)
+	eq(heavy_hi["particles"], wt.particles_high, "heavy snow, HIGH: every particle")
+	eq(heavy_lo["particles"], wt.particles_low, "heavy snow, LOW: fewer")
+	check(int(_visuals(_w("LIGHT_SNOW", 30), 0.5, high)["particles"]) < int(heavy_hi["particles"]) / 2,
+		"light snow: far fewer than heavy")
+	check(int(_visuals(_w("RAIN", 50), 0.5, high)["particles"]) > 0, "rain falls")
+	eq(_visuals(_w("CLEAR", 60), 0.5, high)["particles"], 0, "clear: nothing falls")
+	eq(heavy_hi["cover"], wt.heavy_snow_cover, "heavy snow: full cover at the end")
+	eq(heavy_hi["shader_cover"], wt.heavy_snow_cover, "set on the field shader")
+	eq(_visuals(_w("HEAVY_SNOW", 18), 0.0, high)["cover"], 0.0, "no snow on the field at kickoff")
+	eq(_visuals(_w("MEDIUM_SNOW", 25), 0.5, high)["cover"], wt.medium_snow_cover * 0.5, "medium snow: half way")
+	eq(_visuals(_w("LIGHT_SNOW", 25), 1.0, high)["cover"], 0.0, "light snow doesn't stick")
+	check(bool(heavy_hi["breath"]), "breath at 18°F")
+	check(not bool(_visuals(_w("RAIN", 50), 0.5, high)["breath"]), "no breath at 50°F")
+	var dome := _visuals(_w("HEAVY_SNOW", 18, "dome"), 1.0, high)
+	check(int(dome["particles"]) == 0 and not bool(dome["breath"]) and float(dome["cover"]) == 0.0, "a dome: nothing")
+	var off := VisualQuality.make(VisualQuality.HIGH, {VisualQuality.WEATHER: false})
+	var o := _visuals(_w("HEAVY_SNOW", 18), 1.0, off)
+	check(int(o["particles"]) == 0 and not bool(o["breath"]), "Weather Effects off: no particles or breath")
+	eq(o["cover"], wt.heavy_snow_cover, "the snow on the field stays (free)")

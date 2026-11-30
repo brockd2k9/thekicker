@@ -300,6 +300,32 @@ static func text(w: Dictionary) -> String:
 	return "%s, %d°F" % [label(str(w["type"])), int(w.get("temp_f", 0))]
 
 
+## This week's game weather: the one rolled on the schedule entry, else the
+## same roll worked out now (it's seeded, so the Hub can show it before the
+## week starts). The Career Debug override wins.
+static func for_entry(c: CareerData, e: Dictionary, t: CareerTuning) -> Dictionary:
+	if not forced.is_empty():
+		return forced_weather()
+	var w: Variant = e.get("weather", {})
+	if w is Dictionary and (w as Dictionary).has("type"):
+		return w
+	return for_week(c, e, t)
+
+
+## The pre-game line: "@ Green Bay — Heavy Snow, 18°F" on the road,
+## "Hoboken — Clear, 61°F" at home ("" for a bye or no game).
+static func game_line(c: CareerData, e: Dictionary, t: CareerTuning) -> String:
+	if e.is_empty() or str(e.get("type", "")) == "bye":
+		return ""
+	var opp: Dictionary = e.get("opponent", {}) if e.get("opponent") is Dictionary else {}
+	var home := bool(e.get("home", true)) or opp.is_empty()
+	var host := _located(c.team if home else opp)
+	var city := str(host.get("city", host.get("town", "")))
+	var where := ("@ " if not home else "") + (city if city != "" else str(host.get("name", "")))
+	var sky := text(for_entry(c, e, t))
+	return where if sky == "" else "%s  —  %s" % [where, sky]
+
+
 ## "Dec 14".
 static func date_text(w: Dictionary) -> String:
 	var m := int(w.get("month", 0))

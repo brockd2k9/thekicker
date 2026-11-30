@@ -13,6 +13,9 @@ uniform vec3 outside_color : source_color = vec3(0.15, 0.34, 0.15);
 uniform float field_half_width = 24.38;
 uniform float grain_strength = 0.4;
 uniform float hash_x = 3.12; // hash marks' distance from the middle (m), by stage
+// Snow lying on the field (weather, 0..1; WeatherVisuals raises it as the game goes on).
+uniform float snow_cover = 0.0;
+uniform vec3 snow_color : source_color = vec3(0.9, 0.92, 0.96);
 
 varying vec3 world_pos;
 
@@ -71,6 +74,13 @@ void fragment() {
 	// Painted lines take a little grain too.
 	col = mix(col, line_color * (0.9 + 0.1 * clumps), lines);
 
+	if (snow_cover > 0.001) {
+		// Patchy at first (drifts and footprints), then a white field with the
+		// paint faintly showing through.
+		float sn = vnoise(p * 0.35) * 0.6 + vnoise(p * 2.3) * 0.4;
+		float m = clamp((sn - (1.0 - snow_cover * 1.3)) * 4.0, 0.0, 1.0);
+		col = mix(col, snow_color, m * 0.93);
+	}
 	ALBEDO = col;
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.25;

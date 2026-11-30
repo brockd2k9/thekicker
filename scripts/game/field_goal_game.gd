@@ -78,6 +78,11 @@ var last_shot_penalty := 0.0
 var last_shot_slipped := false
 ## Career: the nerves line for the debug overlay ("" = none).
 var nerves_debug := ""
+## This game's weather and how far into the game we are (set_look "weather",
+## "game_progress"): rain / snow, snow on the field, breath (WeatherVisuals).
+var weather: Dictionary = {}
+var game_progress := 0.0
+var weather_visuals: WeatherVisuals
 
 @onready var field: FieldBuilder = $Field
 @onready var ball: Ball = $Ball
@@ -116,6 +121,13 @@ func set_look(look: Dictionary) -> void:
 		f.stadium = st
 		if st.night:
 			_set_night()
+	var w: Variant = look.get("weather", {})
+	if w is Dictionary and not (w as Dictionary).is_empty():
+		weather = (w as Dictionary).duplicate()
+		if st is StadiumSpec:
+			weather["night"] = st.night
+		game_progress = float(look.get("game_progress", 0.0))
+		(get_node("StageLook") as StageLook).weather = weather
 
 
 ## Night games: StageLook lights the scene (a dark sky with stars, the stadium
@@ -152,6 +164,13 @@ func _ready() -> void:
 	ball.landed.connect(_on_ball_landed)
 	_goal_marker = GoalMarker.new()
 	add_child(_goal_marker)
+	if not weather.is_empty():
+		weather_visuals = WeatherVisuals.new()
+		weather_visuals.weather = weather
+		weather_visuals.game_progress = game_progress
+		weather_visuals.wind_mph = (mode as CareerGameMode).situation.wind_mph if mode is CareerGameMode else 0.0
+		add_child(weather_visuals)
+		weather_visuals.build(cam, field)
 	# Debug overlay (with the other debug numbers): Career nerves breakdown.
 	if nerves_debug != "" and tuning.show_debug_readout:
 		hud.set_debug_line(nerves_debug)
