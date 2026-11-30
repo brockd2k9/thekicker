@@ -407,3 +407,49 @@ func test_a_maxed_pro_can_reach_overall_100() -> void:
 	var best := OverallRating.rate(OverallRating.score(vals, 30, t), "pro", t)
 	check(OverallRating.shown(best) >= 100, "every attribute 100: Overall %.1f reaches the 100 milestone" % best)
 	check(best < OverallRating.ceiling("pro", t), "still under the ceiling")
+
+
+# --- Glory Points (pros) -----------------------------------------------------------------
+
+func test_pro_games_pay_glory_points() -> void:
+	var c := _hs().data
+	c.stage = CareerData.STAGE_PRO
+	var g := Progression.game_recruiting(c, t, [_k("fg", 45, true), _k("pat", 20, true)], "W", false, false)
+	eq(float(g["total"]), 4.0 + 1.0 + 5.0 + 3.0, "same per-game values as recruiting")
+	eq(float(Progression.game_recruiting(c, t, [], "W", true, false, "Divisional Round")["total"]), 5.0, "playoff win 5")
+	eq(float(Progression.game_recruiting(c, t, [], "W", true, false, "Conference Championship")["total"]), 10.0,
+		"conference championship 10")
+	eq(float(Progression.game_recruiting(c, t, [], "W", true, true, "Gridiron Championship")["total"]), 15.0,
+		"league championship 15")
+
+
+func test_contracts_pay_glory_points() -> void:
+	var c := _hs().data
+	c.stage = CareerData.STAGE_PRO
+	var lo := int(Progression.rules().get("contracts", {}).get("min_salary", 750000))
+	c.contract = {"salary": lo}
+	eq(Progression.contract_glory(c, t), 15.0, "minimum contract: 15 a year")
+	c.contract = {"salary": t.glory_contract_max_salary}
+	eq(Progression.contract_glory(c, t), 50.0, "max contract: 50 a year")
+	c.contract = {"salary": t.glory_contract_max_salary * 3}
+	eq(Progression.contract_glory(c, t), 50.0, "never more than 50")
+	c.contract = {}
+	eq(Progression.contract_glory(c, t), 0.0, "no contract, no Glory")
+
+
+func test_glory_in_a_pro_game_and_the_hall() -> void:
+	var m := _hs()
+	var c := m.data
+	c.stage = CareerData.STAGE_PRO
+	c.flags["overall_milestones"] = [40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
+	while m.is_bye():
+		c.week += 1
+	c.phase = CareerManager.PHASE_GAME
+	var rec := c.recruiting_score
+	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [_k("fg", 52, true), _k("pat", 20, true)]})
+	eq(c.glory_points, 5.0 + 1.0 + 5.0 + 3.0, "Glory Points from the game")
+	eq(float(c.last_week["glory"]), c.glory_points, "Results shows it")
+	eq(c.recruiting_score, rec, "no recruiting points as a pro")
+	var hof := HallOfFame.evaluate(c, t)
+	check((hof["lines"] as Array).any(func(l: Dictionary) -> bool: return str(l["label"]) == "Games"),
+		"the Hall of Fame lists Glory from games")
