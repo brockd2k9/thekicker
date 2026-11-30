@@ -550,8 +550,8 @@ static func _college_conference_champion(c: CareerData) -> bool:
 	for e in c.schedule:
 		if e is Dictionary and str(e.get("postseason", "")) == "conference":
 			return false  # played the title game and lost it
-	if not League.valid(c.league, c.stage):
-		return false
+	if not League.active(c):
+		return false  # no league results this season: no standings to crown anyone
 	var lg := c.league
 	var p := League.player_index(c)
 	if p < 0:
