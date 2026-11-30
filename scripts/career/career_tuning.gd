@@ -1115,7 +1115,9 @@ static var _cached: CareerTuning
 ## retired kickers use pro's (retired: the stage they retired from).
 @export var overall_ceiling_high_school: float = 55.0
 @export var overall_ceiling_college: float = 80.0
-@export var overall_ceiling_pro: float = 99.0
+## Pro is above 100 so a maxed-out pro (every attribute 100, many perks) can
+## just reach Overall 100 (the last Glory Points milestone): about 101 at most.
+@export var overall_ceiling_pro: float = 106.0
 ## Attributes in the blend and their weights (same order). Add an attribute by
 ## adding its key and a weight (provisional until the kick retune sets them).
 @export var overall_attributes: PackedStringArray = PackedStringArray(["power", "accuracy", "resilience", "toughness"])

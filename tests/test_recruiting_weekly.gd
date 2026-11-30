@@ -398,3 +398,12 @@ func test_pro_overall_milestones_pay_glory_points() -> void:
 		return str(l["label"]) == "Overall milestones" and int(l["points"]) == roundi(want)), "the Hall of Fame counts them")
 	var back := CareerData.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
 	eq(back.glory_points, want, "saved")
+
+
+func test_a_maxed_pro_can_reach_overall_100() -> void:
+	var vals := {}
+	for k in OverallRating.weights(t):
+		vals[k] = 100.0
+	var best := OverallRating.rate(OverallRating.score(vals, 30, t), "pro", t)
+	check(OverallRating.shown(best) >= 100, "every attribute 100: Overall %.1f reaches the 100 milestone" % best)
+	check(best < OverallRating.ceiling("pro", t), "still under the ceiling")
