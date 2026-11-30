@@ -330,6 +330,9 @@ func _play_career(strat: String, n: int) -> Dictionary:
 	out["retire_age"] = c.age
 	out["pro_seasons"] = c.history.filter(func(h: Dictionary) -> bool:
 		return h.get("stage", "") == CareerData.STAGE_PRO).size()
+	out["trophies"] = {}
+	for id in Trophies.ids():
+		out["trophies"][id] = Trophies.count(c, id)
 	for id in out["seen"]:
 		_scen_careers[id] = int(_scen_careers.get(id, 0)) + 1
 	return out
@@ -552,6 +555,21 @@ func _play_game(m: CareerManager) -> Dictionary:
 
 # --- report ---------------------------------------------------------------------------
 
+## Trophy Room (Trophies / TrophyConfig): how many careers win each trophy,
+## and how many times on average for those that do.
+func _trophy_report(L: PackedStringArray, all: Array) -> void:
+	L.append("## Trophies (share of careers that won it, and times won per winner)")
+	L.append("")
+	L.append("| Trophy | Careers | Times (avg / max) |")
+	L.append("|---|---|---|")
+	for id in Trophies.ids():
+		var won := all.filter(func(r): return int(r.get("trophies", {}).get(id, 0)) > 0)
+		var n: Array = won.map(func(r): return int(r["trophies"][id]))
+		L.append("| %s | %s | %s |" % [Trophies.def(id)["name"] + " (" + id + ")", _pct(won.size(), all.size()),
+			"%.1f / %d" % [_avgf(n), n.max()] if not n.is_empty() else "-"])
+	L.append("")
+
+
 func _report(results: Dictionary, n: int, problems: PackedStringArray, ms: int) -> String:
 	var t := CareerTuning.get_default()
 	var all: Array = []
@@ -583,6 +601,7 @@ func _report(results: Dictionary, n: int, problems: PackedStringArray, ms: int) 
 			_pct(drafted, rs.size()), _avgf(ps), ps.max() if not ps.is_empty() else 0,
 			_avgf(rs.map(func(r): return int(r["retire_age"])))])
 	L.append("")
+	_trophy_report(L, all)
 	L.append("## Routes and fallbacks (all strategies)")
 	L.append("")
 	var ev := {}

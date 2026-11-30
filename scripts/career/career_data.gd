@@ -269,6 +269,15 @@ var fatigue: Dictionary = {}
 ## recent}. Empty = calm; missing in older saves means the same.
 var nerves: Dictionary = {}
 
+# --- trophy room (optional fields, no save version bump) ---
+## Trophies (Trophies): {trophy id: [record, ...]}, oldest first; the count is
+## the list's length. A record: {season_year, season, stage, team_name, label,
+## stats} (+ week: Game Ball). Saves from before the Trophy Room have none and
+## load with an empty room.
+var trophies: Dictionary = {}
+## Career checks already made once ("exit:high_school", "exit:college", "retired").
+var trophy_checks: Array = []
+
 
 ## A fresh career with starting stats from the tuning file.
 static func create(player_name: String, tuning: CareerTuning) -> CareerData:
@@ -518,6 +527,8 @@ func to_dict() -> Dictionary:
 		"fg_streak": fg_streak,
 		"fatigue": fatigue.duplicate(true),
 		"nerves": nerves.duplicate(true),
+		"trophies": trophies.duplicate(true),
+		"trophy_checks": trophy_checks.duplicate(),
 	}
 
 
@@ -643,6 +654,9 @@ static func from_dict(d: Dictionary) -> CareerData:
 	c.fg_streak = _num(d, "fg_streak")
 	c.fatigue = _dict(d, "fatigue")
 	c.nerves = _dict(d, "nerves")
+	c.trophies = Trophies.sanitize(_dict(d, "trophies"))
+	for k in _array(d, "trophy_checks"):
+		c.trophy_checks.append(str(k))
 	for id in _dict(d, "people"):
 		var p: Variant = d["people"][id]
 		if p is Dictionary and not Relationships.def(str(id)).is_empty():

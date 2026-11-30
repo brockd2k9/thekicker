@@ -45,6 +45,9 @@ const PHASE_HALL := "hall_of_fame"
 ## value_text, rank, season, week}], best first. Also kept in data.records
 ## ("log"), so screens that open later can show them.
 signal records_set(events: Array)
+## Trophies (Trophies) just earned: [{id, name, count, repeat, record}].
+## Already saved in data.trophies; the unlock banner comes from GameState.
+signal trophies_earned(events: Array)
 
 var data: CareerData
 var tuning: CareerTuning
@@ -149,6 +152,15 @@ func _records(final: bool) -> Array:
 func _event(e: Dictionary) -> void:
 	if data.slot != 0:
 		GameState.report_career_event(e)
+
+
+## Trophies just awarded (Trophies): tell the UI. The caller saves right after.
+func _trophies(events: Array) -> void:
+	if events.is_empty():
+		return
+	trophies_earned.emit(events)
+	if data.slot != 0:
+		GameState.report_trophies(events)
 
 
 ## How far this career has gone: {rank, text, seasons} for My Stats.
@@ -745,6 +757,8 @@ func finish_game(summary: Dictionary) -> void:
 		parts.append(["Overall milestone", ov])
 		data.last_week["recruiting_parts"] = parts
 	_tag_postseason()
+	# Game Ball: a late go-ahead / winning field goal in a win (Trophies).
+	_trophies(Trophies.check_game(data, summary.get("kicks", []), outcome, str(opp.get("name", ""))))
 	data.game_checkpoint = {}
 	data.phase = PHASE_RESULTS
 	var new_records := _records(false)
@@ -957,6 +971,9 @@ func end_week() -> void:
 		# (shown on the season summary). A record only this check can set
 		# (season FG%) pays like one set in a game.
 		SkillPoints.apply_lines(data, SkillPoints.record_lines(_records(true), tuning))
+	# Trophies: region / conference champions once the regular season is over,
+	# titles and bowls after the game, season honors when the season ends.
+	_trophies(Trophies.check_season(data, data.phase == PHASE_SEASON_END))
 	save()
 
 
@@ -1111,6 +1128,9 @@ func _start_next_season() -> void:
 ## A new stage starts with its offseason (that stage's offseason scenarios),
 ## then season 1.
 func _enter_stage(stage: String, team: Dictionary, route_text: String) -> void:
+	# Leaving high school / college: that stage's career trophies, judged
+	# before the new stage's coach arrives (Trophies.on_stage_exit).
+	_trophies(Trophies.on_stage_exit(data, data.stage))
 	if stage == CareerData.STAGE_PRO:
 		var clubs := data.pro_clubs() if data.stage == CareerData.STAGE_PRO or data.flags.get("pro_clubs") is Array \
 			else data.history.filter(func(h: Dictionary) -> bool: return h.get("stage", "") == CareerData.STAGE_PRO) \
@@ -1370,6 +1390,7 @@ func take_tryout() -> void:
 ## No team: a year in free agency, then another open tryout (or the end).
 func _free_agency(why: String) -> void:
 	var old_stage := data.stage
+	_trophies(Trophies.on_stage_exit(data, old_stage))
 	data.stage = CareerData.STAGE_FREE_AGENT
 	OverallRating.on_stage_change(data, tuning, old_stage)
 	if data.poor_streak >= tuning.career_end_poor_streak:
@@ -1531,10 +1552,14 @@ func retire(reason: String) -> void:
 		"stage": data.stage}
 	data.add_route(text)
 	_retirement_flags(reason)
+	var earned := Trophies.on_stage_exit(data, data.stage)  # retiring from high school / college
 	var hof := HallOfFame.evaluate(data, tuning)
 	data.retirement["hof"] = hof
 	HallOfFame.set_flags(data, hof)
 	data.stage = CareerData.STAGE_RETIRED
+	# The pro jersey and the Hall of Fame: only now, never while active.
+	earned.append_array(Trophies.on_retire(data, hof))
+	_trophies(earned)
 	data.queued_scenarios.clear()
 	data.pending_scenarios.clear()
 	data.phase = PHASE_EPILOGUE
