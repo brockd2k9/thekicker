@@ -225,3 +225,29 @@ func test_high_interest_without_offer_is_flagged() -> void:
 	check(not flagged.is_empty(), "offer-level interest without an offer is flagged")
 	for e in flagged:
 		check(float(e["interest"]) >= CareerRecords.OFFER_INTEREST and e["offer"].is_empty(), "flag only at 50+ without offer")
+
+
+func test_offer_limit_follows_recruiting_points() -> void:
+	eq(Progression.offer_limit(350.0), 0, "none at the lowest bar")
+	eq(Progression.offer_limit(1750.0), 30, "30 at 1,750")
+	eq(Progression.offer_limit(3000.0), 30, "never more than 30")
+	eq(Progression.offer_limit(1050.0), 15, "half way: 15")
+	check(Progression.offer_limit(900.0) < Progression.offer_limit(1300.0), "more points, more offers")
+	# An elite senior collects many offers, a middling one fewer.
+	var counts := []
+	for score in [800.0, 1700.0]:
+		var c := CareerData.create("Recruit", CareerTuning.get_default())
+		c.created = 4242
+		c.stage = CareerData.STAGE_HIGH_SCHOOL
+		c.gpa = 4.0
+		c.recruiting_score = score
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7
+		for season in [2, 3, 4]:
+			c.season_in_stage = season
+			c.season = season
+			Progression.update_offers(c, rng)
+		check(c.offers.size() <= Progression.offer_limit(score), "never past the limit")
+		counts.append(c.offers.size())
+	check(int(counts[1]) > int(counts[0]), "elite gets more offers (%s)" % [counts])
+	check(int(counts[1]) >= 20, "elite gets 20+ offers (%d)" % int(counts[1]))

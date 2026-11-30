@@ -282,6 +282,17 @@ static func offer_type(score: float, tier_id: String) -> String:
 	return offer_type_at(score, tier_floor(tier_id))
 
 
+## Most offers a player with this many recruiting points can hold: 0 up to
+## offers.max_offers_from, rising evenly to offers.max_offers at
+## offers.max_offers_at (30 offers at 1,750 points).
+static func offer_limit(score: float) -> int:
+	var o: Dictionary = rules().get("offers", {})
+	var lo := float(o.get("max_offers_from", 350))
+	var hi := float(o.get("max_offers_at", 1750))
+	var k := clampf((score - lo) / maxf(hi - lo, 1.0), 0.0, 1.0)
+	return roundi(k * float(o.get("max_offers", 30)))
+
+
 ## Does this school need a kicker this season? Fixed per school, season and
 ## career (offers.need_kicker_pct of schools a year), so a school's answer
 ## doesn't change when the screen is reopened.
@@ -309,6 +320,9 @@ static func update_offers(c: CareerData, rng: RandomNumberGenerator) -> Dictiona
 	var limits: Array = o.get("max_new_by_season", [0, 1, 2, 4, 4])
 	var max_new := int(o.get("juco_max_new", 4)) if c.stage == CareerData.STAGE_JUCO else \
 		int(limits[clampi(c.season_in_stage, 0, limits.size() - 1)])
+	# How many offers your recruiting points can hold (offer_limit): new ones
+	# only fill up to that.
+	max_new = mini(max_new, maxi(offer_limit(c.recruiting_score) - c.offers.size(), 0))
 	var have := {}
 	for off in c.offers:
 		have[str(off["school"])] = true
