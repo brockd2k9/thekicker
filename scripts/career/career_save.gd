@@ -73,7 +73,6 @@ static func summary(slot: int) -> Dictionary:
 		"week": c.week,
 		"record": "%d-%d" % [int(c.record["w"]), int(c.record["l"])],
 		"updated": c.updated,
-		"kicks_only": c.kicks_only,
 	}
 
 

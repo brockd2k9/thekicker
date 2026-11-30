@@ -16,6 +16,10 @@ extends Node
 ## standing in for real swipes. Skill points are spent every week by a simple
 ## balanced policy (_spend: preserve attributes from age 30, then upgrade;
 ## Step 4 adds spending strategies and perks).
+##
+## Recruiting pacing: barely=N (default 20, 0 = off) also plays N "random"
+## careers that sit out sit=0.8 (80%) of their high school games (the backup
+## kicks); they appear only in the recruiting pacing section.
 
 ## Strategy -> how a choice is scored from its projected stat changes.
 ## Focused players always take the best-scoring choice; random/mixed don't.
@@ -69,6 +73,11 @@ var _practice := "normal"  # scenario id -> [standing applied by choices, times]
 var _scen_careers := {}  # id -> careers that saw it
 ## impact -> [choices, full results shown] (ScenarioEngine.result_reasons).
 var _impact_count := {}
+## Share of high school games the current career sits out (the barely-plays
+## careers; 0 for every strategy run).
+var _sit_out := 0.0
+var _barely: Array = []
+var _sit_out_report := 0.8
 
 
 func _ready() -> void:
@@ -99,6 +108,11 @@ func _ready() -> void:
 	# to see what the weather costs (before / after comparisons).
 	if str(args.get("weather", "")) == "clear":
 		WeatherRoll.forced = {"type": WeatherRoll.CLEAR, "temp_f": 65}
+	# topcap=N: Top-division schools under strength N offer and play as
+	# Mid-majors (TeamDatabase.TOP_MIN_STRENGTH; topcap=0 turns it off).
+	if args.has("topcap"):
+		TeamDatabase.top_min_strength = float(args["topcap"])
+		TeamDatabase.load_files()
 	# rep=0: character reputation and suspensions have no effect.
 	Reputation.off = str(args.get("rep", "1")) == "0"
 	# practice=normal (default) / light / hard / sensible (hard when rested,
@@ -121,6 +135,20 @@ func _ready() -> void:
 		results[strat] = []
 		for i in careers:
 			results[strat].append(_play_career(strat, i))
+	# Barely plays: random choices, most high school games sat out. Kept out of
+	# every other table (only the recruiting pacing section reads them).
+	_sit_out = clampf(float(args.get("sit", 0.8)), 0.0, 1.0)
+	_sit_out_report = _sit_out
+	var keep := [_scen_count.duplicate(true), _ret_by_scen.duplicate(true), _scen_careers.duplicate(true),
+		_impact_count.duplicate(true), _chal.duplicate(true)]
+	for i in int(args.get("barely", 20)):
+		_barely.append(_play_career("random", i))
+	_sit_out = 0.0
+	_scen_count = keep[0]
+	_ret_by_scen = keep[1]
+	_scen_careers = keep[2]
+	_impact_count = keep[3]
+	_chal = keep[4]
 	var report := _report(results, careers, problems, Time.get_ticks_msec() - t0)
 	var pro_sp: Array = []
 	for st in results:
@@ -198,7 +226,10 @@ func _play_career(strat: String, n: int) -> Dictionary:
 					a[1] += 1
 					_ret_by_scen[sid] = a
 			CareerManager.PHASE_OUTLOOK:
-				m.start_game()
+				if _sit_out > 0.0 and c.stage == CareerData.STAGE_HIGH_SCHOOL and _rng.randf() < _sit_out:
+					m._bench_game()  # sits out: the backup kicks (as a grades / suspension week)
+				else:
+					m.start_game()
 			CareerManager.PHASE_GAME:
 				m.finish_game(_play_game(m))
 				_count_ot(c, out)
@@ -285,6 +316,36 @@ func _play_career(strat: String, n: int) -> Dictionary:
 		if str(h.get("stage", "")) == CareerData.STAGE_HIGH_SCHOOL:
 			rg += float(h.get("recruiting", 0.0)) - rg if false else 0.0
 	out["draft_season_gain"] = dg
+	# Recruiting points at the end of each high school year (freshman..senior)
+	# and high school field goal attempts (playing time).
+	var by_year := []
+	var hs_att := 0
+	var hs_made := 0
+	for h in c.history:
+		if str(h.get("stage", "")) == CareerData.STAGE_HIGH_SCHOOL:
+			by_year.append(float(h.get("recruiting", 0.0)))
+			hs_att += int(h.get("stats", {}).get("fg_att", 0))
+			hs_made += int(h.get("stats", {}).get("fg_made", 0))
+	out["rec_by_year"] = by_year
+	# College team record (regular season + postseason as recorded) and the
+	# school's base strength / capped tier (the first college signed with).
+	var cw := 0
+	var cl := 0
+	var cs := 0
+	for h in c.history:
+		if str(h.get("stage", "")) == CareerData.STAGE_COLLEGE:
+			cw += int(h.get("record", {}).get("w", 0))
+			cl += int(h.get("record", {}).get("l", 0))
+			cs += 1
+			if not out.has("col_team"):
+				var tr := TeamDatabase.team(str(h.get("team_id", "")))
+				out["col_team"] = str(h.get("team_id", ""))
+				out["col_strength"] = float(tr.get("strength", 50.0))
+				out["col_capped"] = bool(tr.get("tier_capped", false))
+	if cs > 0:
+		out["col_record"] = [cw, cl, cs]
+	out["hs_fg_att"] = hs_att
+	out["hs_fg_made"] = hs_made
 	ScenarioEngine.progress_tally = null
 	out["seasons"] = c.history.size()
 	# Postseason per season: [stage, status, wins].
@@ -330,6 +391,9 @@ func _play_career(strat: String, n: int) -> Dictionary:
 	out["retire_age"] = c.age
 	out["pro_seasons"] = c.history.filter(func(h: Dictionary) -> bool:
 		return h.get("stage", "") == CareerData.STAGE_PRO).size()
+	out["trophies"] = {}
+	for id in Trophies.ids():
+		out["trophies"][id] = Trophies.count(c, id)
 	for id in out["seen"]:
 		_scen_careers[id] = int(_scen_careers.get(id, 0)) + 1
 	return out
@@ -552,6 +616,21 @@ func _play_game(m: CareerManager) -> Dictionary:
 
 # --- report ---------------------------------------------------------------------------
 
+## Trophy Room (Trophies / TrophyConfig): how many careers win each trophy,
+## and how many times on average for those that do.
+func _trophy_report(L: PackedStringArray, all: Array) -> void:
+	L.append("## Trophies (share of careers that won it, and times won per winner)")
+	L.append("")
+	L.append("| Trophy | Careers | Times (avg / max) |")
+	L.append("|---|---|---|")
+	for id in Trophies.ids():
+		var won := all.filter(func(r): return int(r.get("trophies", {}).get(id, 0)) > 0)
+		var n: Array = won.map(func(r): return int(r["trophies"][id]))
+		L.append("| %s | %s | %s |" % [Trophies.def(id)["name"] + " (" + id + ")", _pct(won.size(), all.size()),
+			"%.1f / %d" % [_avgf(n), n.max()] if not n.is_empty() else "-"])
+	L.append("")
+
+
 func _report(results: Dictionary, n: int, problems: PackedStringArray, ms: int) -> String:
 	var t := CareerTuning.get_default()
 	var all: Array = []
@@ -583,6 +662,7 @@ func _report(results: Dictionary, n: int, problems: PackedStringArray, ms: int) 
 			_pct(drafted, rs.size()), _avgf(ps), ps.max() if not ps.is_empty() else 0,
 			_avgf(rs.map(func(r): return int(r["retire_age"])))])
 	L.append("")
+	_trophy_report(L, all)
 	L.append("## Routes and fallbacks (all strategies)")
 	L.append("")
 	var ev := {}
@@ -1723,18 +1803,139 @@ func _income_sections(results: Dictionary, all: Array) -> PackedStringArray:
 			continue
 		L.append("| %s | %d | %.0f | %.0f | %+.1f pts | %s |" % [st, n, sp0 / n, sp1 / n, 100.0 * d / n, _pct(up, n)])
 	L.append("")
-	# Recruiting stars at the end of high school (150 points a star).
-	L.append("## Recruiting stars at the end of high school")
+	L.append_array(_recruiting_pacing(results, all))
+	L.append_array(_college_records(all))
+	return L
+
+
+# --- recruiting pacing -----------------------------------------------------------------
+
+const STAR_POINTS := 150.0
+const YEAR_NAMES := ["Freshman", "Sophomore", "Junior", "Senior"]
+
+
+static func _stars(points: float) -> int:
+	return clampi(int(points / STAR_POINTS), 0, 5)
+
+
+## Value at quantile q of a sorted array.
+static func _q(v: Array, q: float) -> float:
+	return float(v[clampi(roundi(q * (v.size() - 1)), 0, v.size() - 1)]) if not v.is_empty() else 0.0
+
+
+## "0★ a% | 1★ b% | ..." cells for a list of point totals.
+static func _star_cells(pts: Array) -> String:
+	var n := [0, 0, 0, 0, 0, 0]
+	for x in pts:
+		n[_stars(float(x))] += 1
+	return " | ".join(n.map(func(k): return _pct(k, pts.size())))
+
+
+## Recruiting points at the end of each high school year (typical = median,
+## best case = p90 and the highest), and recruiting stars (150 points a star)
+## at the end of high school: per strategy, all careers, and the barely-plays
+## careers, against the targets.
+func _recruiting_pacing(results: Dictionary, all: Array) -> PackedStringArray:
+	var L := PackedStringArray()
+	var hs := all.filter(func(r): return (r.get("rec_by_year", []) as Array).size() >= 4)
+	L.append("## Recruiting pacing (150 points = 1 star)")
 	L.append("")
-	L.append("| Stars | 0 | 1 | 2 | 3 | 4 | 5 |")
+	L.append("Recruiting points at the end of each high school year, careers that played all four (%d). "
+		% hs.size() + "Typical = median; best case = p90 and the highest.")
+	L.append("")
+	L.append("| End of | p10 | Typical | Mean | Best case (p90) | Highest | Stars, typical / best case |")
 	L.append("|---|---|---|---|---|---|---|")
-	var stars := [0, 0, 0, 0, 0, 0]
-	var nh := 0
+	for y in 4:
+		var v: Array = hs.map(func(r): return float(r["rec_by_year"][y]))
+		v.sort()
+		var mean := 0.0
+		for x in v:
+			mean += x
+		mean /= maxf(v.size(), 1.0)
+		L.append("| %s | %d | %d | %d | %d | %d | %d / %d |" % [YEAR_NAMES[y], roundi(_q(v, 0.1)), roundi(_q(v, 0.5)),
+			roundi(mean), roundi(_q(v, 0.9)), roundi(_q(v, 1.0)), _stars(_q(v, 0.5)), _stars(_q(v, 0.9))])
+	L.append("")
+	L.append("### Recruiting stars at the end of high school")
+	L.append("")
+	L.append("| Careers | n | 0★ | 1★ | 2★ | 3★ | 4★ | 5★ |")
+	L.append("|---|---|---|---|---|---|---|---|")
+	for s in results:
+		var p: Array = (results[s] as Array).filter(func(r): return r.has("hs_recruiting")).map(
+			func(r): return float(r["hs_recruiting"]))
+		L.append("| %s | %d | %s |" % [s, p.size(), _star_cells(p)])
+	var ap: Array = all.filter(func(r): return r.has("hs_recruiting")).map(func(r): return float(r["hs_recruiting"]))
+	L.append("| **ALL** | %d | %s |" % [ap.size(), _star_cells(ap)])
+	var bp: Array = _barely.filter(func(r): return r.has("hs_recruiting")).map(func(r): return float(r["hs_recruiting"]))
+	if not bp.is_empty():
+		L.append("| barely plays (sits out %d%% of HS games) | %d | %s |" % [roundi(_sit_out_report * 100.0),
+			bp.size(), _star_cells(bp)])
+	L.append("")
+	# Targets.
+	var n := [0, 0, 0, 0, 0, 0]
+	for x in ap:
+		n[_stars(float(x))] += 1
+	var tot := maxi(ap.size(), 1)
+	var two_three := float(n[2] + n[3]) / tot
+	var five := float(n[5]) / tot
+	var b0 := bp.filter(func(x): return _stars(float(x)) == 0).size()
+	L.append("Targets (all strategies): most careers at 2-3★: %s (%s); 5★ under 5%%: %s (%s); "
+		% [_pct(n[2] + n[3], tot), "ok" if two_three >= 0.5 else "MISS", _pct(n[5], tot), "ok" if five < 0.05 else "MISS"]
+		+ "4★ is the strong-career band: %s (FG%% of 4-5★ careers vs the rest: %s vs %s)." % [_pct(n[4], tot),
+		_fg_of(all, func(x): return _stars(x) >= 4), _fg_of(all, func(x): return _stars(x) < 4)])
+	if not bp.is_empty():
+		L.append("Barely plays at 0★: %s (%s); their points at the end of high school: %s; high school field goal "
+			% [_pct(b0, bp.size()), "ok" if b0 * 2 >= bp.size() else "MISS", _fmt_dist(bp.duplicate(), false)]
+			+ "attempts %s (regular careers: %s)." % [_dist_key(_barely, "hs_fg_att"), _dist_key(hs, "hs_fg_att")])
+	L.append("")
+	return L
+
+
+## High school field goal % (career totals over HS seasons) of careers whose
+## end-of-high-school points pass the filter.
+static func _fg_of(all: Array, keep: Callable) -> String:
+	var m := 0
+	var a := 0
 	for r in all:
-		if r.has("hs_recruiting"):
-			nh += 1
-			stars[clampi(int(float(r["hs_recruiting"]) / 150.0), 0, 5)] += 1
-	L.append("| Careers | %s |" % " | ".join(stars.map(func(x): return _pct(x, nh))))
+		if r.has("hs_recruiting") and keep.call(float(r["hs_recruiting"])):
+			m += int(r.get("hs_fg_made", 0))
+			a += int(r.get("hs_fg_att", 0))
+	return "%.0f%%" % (100.0 * m / a) if a > 0 else "-"
+
+
+# --- college team records ---------------------------------------------------------------
+
+## How the college teams careers played for did: wins per season and win %,
+## by the tier the career entered college at, and by the school's base strength.
+func _college_records(all: Array) -> PackedStringArray:
+	var L := PackedStringArray()
+	L.append("## College team records (careers' own teams, all college seasons)")
+	L.append("")
+	L.append("| Group | Careers | Wins / season | Win % | Careers averaging 2 wins or fewer |")
+	L.append("|---|---|---|---|---|")
+	var groups := [["entered Top", func(r): return r["college_tier"] == "top"],
+		["entered Mid-major", func(r): return r["college_tier"] == "mid"],
+		["entered Small", func(r): return r["college_tier"] == "small"],
+		["team strength under 45", func(r): return float(r.get("col_strength", 50.0)) < 45.0],
+		["team strength 45-54", func(r): return float(r.get("col_strength", 50.0)) >= 45.0 and float(r.get("col_strength", 50.0)) < 55.0],
+		["team strength 55+", func(r): return float(r.get("col_strength", 50.0)) >= 55.0],
+		["FBS capped to Mid-major", func(r): return bool(r.get("col_capped", false))],
+		["ALL", func(r): return true]]
+	for g in groups:
+		var rs: Array = all.filter(func(r): return r.has("col_record") and g[1].call(r))
+		var w := 0
+		var l := 0
+		var seasons := 0
+		for r in rs:
+			w += int(r["col_record"][0])
+			l += int(r["col_record"][1])
+			seasons += int(r["col_record"][2])
+		var low := 0
+		# Per-career average approximation: careers whose average was 2 wins or fewer a season.
+		for r in rs:
+			if float(r["col_record"][0]) / maxf(float(r["col_record"][2]), 1.0) <= 2.0:
+				low += 1
+		L.append("| %s | %d | %.1f | %s | %s |" % [g[0], rs.size(), float(w) / maxf(seasons, 1.0),
+			_pct(w, w + l), _pct(low, rs.size())])
 	L.append("")
 	return L
 

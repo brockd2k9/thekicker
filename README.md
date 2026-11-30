@@ -621,12 +621,13 @@ Playable from freshman year to retirement: high school -> recruiting (offers by 
 GPA-gated) -> college (or walk-on tryout / junior college) -> draft (or training camp /
 open free-agent tryouts) -> pro contracts (re-sign, release, Retire; no age cap: older free agents get fewer tryouts) ->
 career summary. A long run of poor seasons and failed tryouts ends a career early.
-**Kicks Only** (a switch on the New Career screen, saved as `CareerData.kicks_only`, shown on the
-slot card): no off-field scenarios (weekly, bye, offseason or closing scenes) and no Game Day
-Outlook; Play Week goes straight to the game, which skips ahead to each kick (warmups count as
-"loose", a coach call or ask is kicked right away). Recruiting, the draft, tryouts, contracts and the
-Hub (Skills, Stats...) work as in a full career. Rules: `CareerManager._pick_scenarios`,
-`_after_scenarios`, `_next_epilogue`; `career_game.gd` `_kicks_only()`. Tests: `tests/test_kicks_only.gd`.
+**Kicks Only, game by game:** the Hub's "Kicks Only: Skip to My Kicks" button (game weeks,
+above Play Week) plays that week with no off-field scenarios and no Game Day Outlook, straight into
+the game; the Game Day Outlook has the same button above Play Game. Either way the game skips ahead
+to each kick (warmups count as "loose", a coach call or ask is kicked right away). Only that week:
+`CareerData.kicks_only_week`, cleared by `end_week` (queued story scenes wait for the next full
+week). Rules: `CareerManager.begin_week(kicks_only)`, `start_game(kicks_only)`, `_pick_scenarios`,
+`_after_scenarios`; `career_game.gd` `_kicks_only()`. Tests: `tests/test_kicks_only.gd`.
 A short tutorial runs the first time Career Mode opens (text: `data/career/tutorial.json`;
 "seen" flag: `career_tutorial_seen` in Settings; replay: "How Career Mode Works").
 Career milestones feed My Stats (CAREER section) and the career achievements.
@@ -703,6 +704,7 @@ dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career
 | Stats + traits -> kick | `scripts/career/kick_profile.gd` (`KickProfile.build()` -> `KickModifiers`) |
 | Scenario engine | `scripts/career/scenario_engine.gd` |
 | Hub → **Stats** (kicking record: Season view; Career view with HS / College / Pro / Career Total tabs, season rows and totals; distance, extra point, streak and misc sections; per-kick log `CareerData.kick_log`) and Hub → **Recruiting** (recruiting points, every college by level with its interest and offers) | `scripts/career/career_records.gd` (`CareerRecords`, read-only), screens `career_kicking.gd`, `career_recruiting_board.gd` |
+| Hub → **Trophy Room** (also on the retired career summary): 21 trophies on four shelves (High School, College, Pro, Legacy), locked as silhouettes with "how to earn", x2 / x3 badges on repeat wins, a detail panel per trophy listing every season won, and an unlock banner (Toast) the moment one is earned. Team trophies come from the league standings and the postseason; season honors and career bars are thresholds; the pro jersey and the Hall of Fame use the Hall of Fame vote and are only awarded after retirement. Per career (save field `trophies`, no version bump: older saves load with an empty room). Debug builds: "Debug: Grant trophy" at the bottom of the room. Art: `assets/trophies/<trophy id>.png` (+ `pro_league_ring.png`), a placeholder until then; see `assets/trophies/README.md` | rules `scripts/career/trophies.gd` (`Trophies`), every threshold `scripts/config/trophy_config.gd` (`TrophyConfig`; optional `tuning/trophies.tres`), images `scripts/ui/career/trophy_art.gd` + `shaders/trophy_silhouette.gdshader`, screen `scripts/ui/screens/career_trophies.gd`; the balance simulator's report has a Trophies table (how often each is won) |
 | Hub → **Records** (Records Book: High School / College / Pro, then League / Conference / Division / Team with a team picker, Single Season / Career (all tabs are the shared `BrandSegmented` toggle), ◀ category ▶; your entries highlighted and "Your best" with the gap to the next rank and to #1). New records, ties and lists entered show on the Results and Season screens | `scripts/ui/screens/career_records.gd`, row scene `scenes/ui/record_row.tscn`, `CareerUi.record_events` |
 
 Goalposts and uniforms: `field_goal_game.gd` `set_look()` (called before the scene enters the

@@ -86,6 +86,8 @@ func _build(col: VBoxContainer) -> void:
 		tf.add_child(UiKit.chip(str(CareerContent.trait_def(str(id)).get("name", id)), UiKit.ACCENT, false,
 			UiIcons.for_trait(str(id)), 26))
 	list.add_child(tf)
+	col.add_child(UiKit.button("Trophy Room  (%d / %d)" % [Trophies.unique_count(c), Trophies.total()],
+		Screens.go.bind(Screens.CAREER_TROPHIES), UiKit.SECONDARY, "achievements"))
 	col.add_child(UiKit.primary("Career Menu", Screens.go.bind(Screens.CAREER), "career"))
 
 

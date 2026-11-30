@@ -221,6 +221,88 @@ seasons per pro career 6.8 -> 4.7, draft score at the end of college 52 -> ~45, 
 college 49 / 54 -> 45 / 48.5, pro career FG% 61% -> 54%. Harder by design. If the pros feel out of
 reach, lower `cost_scale` first, then `draft_base` / the round minimums.
 
+## Skill points: game lines
+
+Every number: `career_tuning.tres` "Skill Points" (code: `SkillPoints.game_lines` / `apply_lines`).
+Each game you kick in pays one Results line per item, at the exact amounts below (not scaled by the
+season's length, so a 17-game pro season earns more than a 10-game high school one):
+
+| Item | SP | Results line |
+|---|---|---|
+| Field goal made: under 30 / 30-39 / 40-49 / 50-59 / 60+ yd | +3 / +3 / +4 / +5 / +6 | `Made 44-yd field goal +4` |
+| Extra points made | +1 each | `Extra points made (3) +3` |
+| Missed field goal or extra point (blocks count) | -5 | `Missed 44-yd field goal -5` |
+| Made overtime kick / made game-winning kick | +3 / +3 extra (both stack) | `Overtime kick (38-yd field goal) +3` |
+| Perfect game (no misses, 2+ field goals tried) | +5 | `Perfect game +5` |
+| Win: regular season / postseason (playoff, bowl, conference title) / bracket final | +3 / +5 / +10, one per game | `Championship win +10` |
+| New record (RecordBook #1; ties and "entered top N" don't count) | +3, at most 1 a game, and once at season end | `New record: ... +3` |
+
+- **Floor at 0:** the game's lines are applied together and the balance never goes below 0; a
+  "Balance can't go below 0 (N not taken)" line shows what the floor stopped.
+- **No game SP:** benched, suspended and grades weeks, kick challenges (they keep their +1 a make
+  "Challenge" points), tryouts, practice mode.
+- **Scenario SP awarded less often:** at most 3 paying choices a season
+  (`sp_scenario_awards_per_season`; kick challenge results don't count). Choices 7.5 -> 2.7 SP a season.
+- **Other sources unchanged:** weekly practice, offseason training, good seasons, warmups, the
+  perfect challenge, follower milestones and brand deals, good habits.
+
+**Costs** (all in `career_tuning.tres`): the curve moved here from `leveling.tres` and became
+2 / 28 / 1.6 with `sp_cost_top_step` 3 from level 85 (see "Leveling" above): 7 SP at 30, 12 at 50,
+18 at 70, 22 at 80, 27 at 85, 44 at 90, 75 at 99. `perk_cost_mult` 1.5 (perks 18-90 SP),
+`maintain_cost_mult` 0.28. Buying back points lost to exhaustion costs the curve's price.
+
+**Pro rate:** pro tryout kicks (camp, free agent) are never longer than your range - 1
+(`tryout_clamp_to_range`, as kick challenges do), `free_agent_attempts` 2 -> 4,
+`career_end_poor_streak` 3 -> 4. After the Draft Points rework (x15, Unwanted ends the career),
+`draft_base` 165 -> 185 and `draft_record` 6 -> 3: since per-school recruiting the simulator's
+kickers often join Top-tier schools whose teams are far weaker than their conference (0-12 to
+3-9 seasons), and the team's record was sending a third of careers to Unwanted.
+
+**Hidden limits:** the Skills and Stats screens don't show the stage caps or the Overall's
+ceiling; a capped attribute says "Maxed out for now."
+
+**Simulator (careers=20, seeds 1 and 2, current main):**
+
+| Target | Result |
+|---|---|
+| Pro 60-70% | 61% / 62% |
+| Drafted 25-35% | 34% / 38% (at the top of the band) |
+| Unwanted | 26% / 24% |
+| FG range end of HS / college (48-50 / 52-55) | 49.5 / 52.9 |
+| 70 yd under 2% | 0% (a kicker who makes 90%: 0%, was 29% before the steeper top) |
+| Range kept at 36 by maintaining (4-5 yd) | +5.0 yd averaged over pro incomes 45-60 (single runs +3 to +6) |
+| Overall end of HS / college / pro peak (~47 / 62 / 74) | 42.6 / 51.2 / 60.3 (not reachable by costs alone: an even spender inside the range targets tops out near 57-58 in college) |
+
+Net SP per season (misses taken off, the floor applied), by that season's FG%:
+
+| Season FG% | High school | College | Pro |
+|---|---|---|---|
+| under 65% | 50 | 38 | 42 |
+| 65-75% | 72 | 54 | 70 |
+| 75-85% | 87 | 66 | 93 |
+| 85%+ | 107 | 76 | 111 |
+| all seasons | 72 | 49 | 54 |
+| before the redesign (all) | 44 | 45 | 40 |
+
+By spending style (high school / college / pro): balanced 72 / 48 / 50, power-first 75 / 50 / 54,
+accuracy-first 72 / 50 / 60, perk-hunter 69 / 47 / 45. Sources per season (all stages): field goals
+made +31, extra points +23, team wins +16, practice +9, the floor +9, perfect games +7, offseason +5,
+warmups +5, choices +3, records +1, misses -49; net about 58.
+
+Fixed-quality kickers (make=0.6 / 0.7 / 0.8 / 0.9, every kick at that rate, before the Draft Points
+rework): high school 26 / 44 / 73 / 107, college 30 / 55 / 90 / 136, pro 37 / 68 / 119 / 172. A bad
+kicker earns clearly less (the -5 a miss matters) but still earns: practice, offseason, warmups and
+choices pay about 25 a season whatever happens, and the floor stops debt.
+
+**Slumps aren't a death spiral:** after a poor season (FG% under 60%), the next season earns more
+(high school 44 -> 68, college 34 -> 46, pro 39 -> 49) and FG% improves in 88% / 77% / 73% of cases
+(+20 / +13 / +7 points on average).
+
+**Known issue (recruiting data):** college SP is low (about 49 a season against 72 in high school)
+because the simulator's college teams win under 2 games a season (see "Pro rate"). Sent to the
+recruiting session; when Top-tier offers come from competitive teams, college income should return
+to about 70 and the draft change above may be undone.
+
 ## Skill points, range and kick trust (Step 2)
 
 Built: skill points (earned on the field and in practice, spent on the Skills screen), field goal
