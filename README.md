@@ -275,8 +275,8 @@ Skills screen), with **Restore Purchases** (required on iOS).
 
 **Why these prices:** players earn about 70 SP a season in high school and college and about 55 in the
 pros (game lines since the skill point retune; `tools/career_sim_baseline.md`), an attribute point costs
-9-12 SP at 40-50 and 22-30 SP from 80 up, perks 18-90 SP. So $4.99 buys most of a season's grind: about
-5 attribute points in high school and 2 at 90+, never a requirement. (Before the retune, 50 SP was about
+9-12 SP at 40-50, 22 at 80 and 44-75 from 90 up, perks 18-90 SP. So $4.99 buys most of a season's grind: about
+5 attribute points in high school and 1 at 90+, never a requirement. (Before the retune, 50 SP was about
 one season.) Bigger packs give more per dollar on standard store price points.
 
 **Bought skill points** go to the open career, else the last-played one (`GameState.store_grant_skill_points`;

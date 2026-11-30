@@ -6,7 +6,7 @@ extends Resource
 ## Reward scale, for comparison (tools/career_sim_baseline.md): a career season
 ## earns about 55-70 skill points net (game lines about 30-47 after misses,
 ## practice 9, offseason 5, warmups 5, choices 3...). One attribute point costs
-## 7-30 SP (12 at 50, 18 at 70, 26 at 90). Daily rewards are weekly only: 10 SP
+## 7-75 SP (12 at 50, 18 at 70, 44 at 90). Daily rewards are weekly only: 10 SP
 ## for 7 successful days in a row, so a perfect 30 days pays 40 SP (4 weeks),
 ## a bit over half a season.
 
