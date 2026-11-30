@@ -190,6 +190,44 @@ static func milestones_paid(c: CareerData) -> Array:
 	return done
 
 
+## Kicker of the Week for this pro game? (CareerTuning kotw_*)
+static func kicker_of_the_week(c: CareerData, t: CareerTuning, kicks: Array) -> bool:
+	if not (c.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]):
+		return false
+	var made := 0
+	var long := 0
+	var winner := false
+	for k in kicks:
+		var kind := str(k.get("kind", ""))
+		if k.get("backup", false) or not (kind in ["fg", "pat"]):
+			continue
+		if not k.get("made", false):
+			return false
+		if kind == "fg":
+			made += 1
+			long = maxi(long, int(k.get("yards", 0)))
+			winner = winner or "GAME WINNER" in str(k.get("label", ""))
+	return made >= t.kotw_min_fg or (made > 0 and long >= t.kotw_long) or winner
+
+
+## This pro season's awards from its kicking line: [] / ["Pro Bowl"] /
+## ["Pro Bowl", "All-Pro"] (CareerTuning pro_bowl_* / all_pro_*).
+static func season_awards(c: CareerData, t: CareerTuning) -> Array:
+	if not (c.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]):
+		return []
+	var s := c.season_stats
+	var att := int(s.get("fg_att", 0))
+	var pct := fg_pct(s)
+	var out: Array = []
+	if att >= t.pro_bowl_min_att and pct >= t.pro_bowl_pct:
+		out.append("Pro Bowl")
+	if att >= t.all_pro_min_att and pct >= t.all_pro_pct and int(s.get("long", 0)) >= t.all_pro_long:
+		if not ("Pro Bowl" in out):
+			out.append("Pro Bowl")
+		out.append("All-Pro")
+	return out
+
+
 ## Adds Glory Points (pros; the Hall of Fame counts them) under a source label,
 ## kept in flags "glory_sources" for the Hall of Fame screen.
 static func add_glory(c: CareerData, v: float, source: String) -> void:

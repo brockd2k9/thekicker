@@ -98,9 +98,17 @@ static func evaluate(c: CareerData, t: CareerTuning) -> Dictionary:
 	# records, contracts and Overall milestones, one line each.
 	var src: Dictionary = c.flags.get("glory_sources", {})
 	var listed := 0.0
+	var aw: Dictionary = c.flags.get("awards", {})
 	for label in ["Games", "Records", "Contracts", "Overall milestones", "Awards"]:
 		if src.has(label):
-			lines.append(_line(label, "Glory Points", float(src[label])))
+			var detail := "Glory Points"
+			if label == "Awards" and not aw.is_empty():
+				var bits := PackedStringArray()
+				for a in ["All-Pro", "Pro Bowl", "Kicker of the Week"]:
+					if aw.has(a):
+						bits.append("%d× %s" % [int(aw[a]), a])
+				detail = ", ".join(bits)
+			lines.append(_line(label, detail, float(src[label])))
 			listed += float(src[label])
 	if c.glory_points - listed > 0.5:
 		lines.append(_line("Overall milestones", "Glory Points", c.glory_points - listed))

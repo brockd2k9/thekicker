@@ -483,6 +483,19 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var glory_contract_max: float = 50.0
 @export var glory_contract_max_salary: int = 3000000
 @export var glory_award: float = 5.0
+## Awards (pros; Progression.game_awards / season_awards). Kicker of the Week:
+## a game with no missed field goal or extra point and at least kotw_min_fg made
+## field goals, or a made field goal of kotw_long+ yards, or a made game winner.
+## Pro Bowl: a season at pro_bowl_pct+ field goal % on pro_bowl_min_att+
+## attempts. All-Pro: all_pro_pct+ on all_pro_min_att+ attempts and a make of
+## all_pro_long+ yards (an All-Pro is a Pro Bowler too).
+@export var kotw_min_fg: int = 3
+@export var kotw_long: int = 50
+@export var pro_bowl_pct: float = 0.90
+@export var pro_bowl_min_att: int = 20
+@export var all_pro_pct: float = 0.95
+@export var all_pro_min_att: int = 25
+@export var all_pro_long: int = 50
 @export var overall_milestone_last: int = 100
 @export var overall_milestone_step: int = 5
 

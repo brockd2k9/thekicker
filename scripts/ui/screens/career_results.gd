@@ -156,6 +156,8 @@ func _build(col: VBoxContainer) -> void:
 		if str(fl[1]) != "":
 			list.add_child(UiKit.label(str(fl[1]), 22, UiKit.MUTED))
 	list.add_child(UiKit.label("Recovery is added when you continue.", 22, UiKit.MUTED))
+	if str(w.get("award", "")) != "":
+		list.add_child(UiKit.stat_row("Award", str(w["award"]), UiKit.GOOD, "medal"))
 	if w.has("glory"):
 		var gl := float(w["glory"])
 		list.add_child(UiKit.stat_row("Glory Points", "%s%d  (career %d)" % ["+" if gl >= 0.0 else "", roundi(gl),

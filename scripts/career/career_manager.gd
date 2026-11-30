@@ -667,9 +667,19 @@ func _game_recruiting(kicks: Array, outcome: String) -> void:
 		return
 	if data.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
 		# Pros: Glory Points (Hall of Fame).
-		Progression.add_glory(data, float(g["total"]), "Games")
-		data.last_week["glory"] = float(g["total"])
-		data.last_week["glory_parts"] = g["parts"]
+		var parts: Array = g["parts"]
+		var total := float(g["total"])
+		Progression.add_glory(data, total, "Games")
+		if Progression.kicker_of_the_week(data, tuning, kicks):
+			Progression.add_glory(data, tuning.glory_award, "Awards")
+			parts.append(["Kicker of the Week", tuning.glory_award])
+			total += tuning.glory_award
+			var aw: Dictionary = data.flags.get("awards", {})
+			aw["Kicker of the Week"] = int(aw.get("Kicker of the Week", 0)) + 1
+			data.flags["awards"] = aw
+			data.last_week["award"] = "Kicker of the Week"
+		data.last_week["glory"] = total
+		data.last_week["glory_parts"] = parts
 		return
 	var d := Progression.add_recruiting(data, float(g["total"]))
 	data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + d, 0.01)
@@ -1069,6 +1079,14 @@ func end_season() -> void:
 			var cg := Progression.contract_glory(data, tuning)
 			if cg > 0.0:
 				Progression.add_glory(data, cg, "Contracts")
+			# Pro Bowl / All-Pro (Progression.season_awards): Glory Points each.
+			var awards := Progression.season_awards(data, tuning)
+			var aw: Dictionary = data.flags.get("awards", {})
+			for a in awards:
+				Progression.add_glory(data, tuning.glory_award, "Awards")
+				aw[a] = int(aw.get(a, 0)) + 1
+			data.flags["awards"] = aw
+			h["awards"] = awards
 			h["glory"] = data.glory_points
 			data.retention_bonus += float(fans["progress"]) + tuning.retention_maintained * preserved \
 				+ Postseason.progress_bonus(data)
