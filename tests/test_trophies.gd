@@ -216,6 +216,23 @@ func test_college_bowl_lists_the_bowl_name() -> void:
 		check(bowl.ends_with("Bowl"), "a bowl name (%s)" % bowl)
 
 
+## No league results yet (every team tied): no conference champion by the
+## tiebreaker's coin flip, whatever the career's seed.
+func test_no_conference_title_without_results() -> void:
+	for i in 20:
+		var c := CareerData.create("Coin %d" % i, t)
+		c.slot = 0
+		c.created = 1_700_000_000 + i * 7919
+		c.stage = CareerData.STAGE_COLLEGE
+		c.team = Progression.team_from(CareerContent.colleges()[0], CareerData.STAGE_COLLEGE)
+		var m := CareerManager.new(c)
+		m.rng.seed = i
+		m._start_season(false)
+		c.postseason = {"kind": "none", "status": "missed"}
+		check(not ("col_conf_champs" in Trophies.check_season(c, true).map(func(e: Dictionary) -> String:
+			return e["id"])), "seed %d: no games played, no conference title" % i)
+
+
 func test_losing_wins_nothing() -> void:
 	var m := _manager()
 	_end_regular(m, 8, 2)
