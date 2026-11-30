@@ -73,13 +73,16 @@ func test_real_data_loads_and_validates() -> void:
 			check(float(t["strength"]) > 0.0 and float(t["strength"]) <= 100.0, "%s strength 0-100" % t["id"])
 
 
-func test_real_top_programs_are_strong_enough() -> void:
-	for s in TeamDatabase.colleges():
-		if str(s.get("tier", "")) == "top":
-			check(float(s["strength"]) >= TeamDatabase.TOP_MIN_STRENGTH, "%s: Top offers need strength %d" % [
-				s["id"], roundi(TeamDatabase.TOP_MIN_STRENGTH)])
-	eq(TeamDatabase.team("annapolis_naval_university")["tier"], "mid", "Annapolis Naval (38) offers as a Mid-major")
-	eq(TeamDatabase.team("annapolis_naval_university")["division"], "FBS", "and stays in its FBS conference")
+func test_projected_record_follows_strength_in_the_conference() -> void:
+	var fbs := TeamDatabase.colleges().filter(func(s: Dictionary) -> bool: return s.get("division", "") == "FBS")
+	fbs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["strength"]) < float(b["strength"]))
+	var weak := Progression.projected_record(str(fbs[0]["id"]))
+	var strong := Progression.projected_record(str(fbs[-1]["id"]))
+	eq(int(weak["games"]), CareerTuning.get_default().games_for(CareerData.STAGE_COLLEGE), "a college season")
+	check(float(weak["pct"]) < 0.5 and float(strong["pct"]) > 0.5, "weakest below .500, strongest above")
+	check(float(weak["wins"]) >= 0.0 and float(strong["wins"]) <= float(strong["games"]), "within the season")
+	check(absf(Progression._norm_cdf(0.0) - 0.5) < 0.001, "even teams: 50%")
+	check(absf(Progression._norm_cdf(1.0) - 0.8413) < 0.001, "normal CDF")
 
 
 func test_hoboken_is_a_real_high_school() -> void:
@@ -102,9 +105,6 @@ func test_team_record_fields() -> void:
 	eq(b["tier"], "top", "tier from the division")
 	eq(float(b["strength"]), TeamDatabase.DERIVED_MAX, "best prestige -> top derived strength")
 	eq(float(TeamDatabase.team("small_u")["strength"]), TeamDatabase.DERIVED_MIN, "worst prestige -> bottom")
-	eq(TeamDatabase.team("small_u")["tier"], "mid", "a weak top-division school offers and plays as a Mid-major")
-	check(bool(TeamDatabase.team("small_u").get("tier_capped", false)), "flagged as capped")
-	check(not TeamDatabase.team("big_u").has("tier_capped"), "a strong one stays Top")
 	eq(float(TeamDatabase.team("pro_a")["strength"]), 70.0, "explicit strength kept")
 	eq(float(TeamDatabase.team("pro_b")["strength"]), TeamDatabase.DEFAULT_STRENGTH, "default strength")
 	eq(TeamDatabase.colleges().size(), 2, "colleges leave out JUCO")

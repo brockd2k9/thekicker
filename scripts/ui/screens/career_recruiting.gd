@@ -127,9 +127,11 @@ static func _range_text(d: Array) -> String:
 
 static func _tier_line(tier_id: String, s: Dictionary) -> String:
 	var tr := Progression.tier(tier_id)
-	return "Team: %s. Exposure to pro scouts x%.1f. Kicks up to %d yd." % [
-		CareerScreen.strength_word(float(s.get("strength", 50))), float(tr.get("exposure", 1.0)),
-		int(tr.get("fg_max_yards", 50))]
+	var pr := Progression.projected_record(str(s.get("id", "")))
+	var w := roundi(float(pr["wins"]))
+	return "Team: %s, projected about %d-%d in its conference. Exposure to pro scouts x%.1f. Kicks up to %d yd." % [
+		CareerScreen.strength_word(float(s.get("strength", 50))), w, int(pr["games"]) - w,
+		float(tr.get("exposure", 1.0)), int(tr.get("fg_max_yards", 50))]
 
 
 static func _stripe(s: Dictionary) -> HBoxContainer:
