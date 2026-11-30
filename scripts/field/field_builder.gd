@@ -126,6 +126,12 @@ func set_distance(distance_m: float) -> void:
 	_field_mat.set_shader_parameter("goal_z", -distance_m)
 
 
+## Snow lying on the field (0..1, weather): the field shader whitens it.
+func set_snow_cover(v: float) -> void:
+	if _field_mat != null:
+		_field_mat.set_shader_parameter("snow_cover", clampf(v, 0.0, 1.0))
+
+
 ## How loud this stadium's crowd is (0-1): a hook for crowd sound later.
 func crowd_level() -> float:
 	return _stadium.crowd_level if _stadium != null else 0.8

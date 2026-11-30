@@ -74,8 +74,15 @@ var _hook := 0.0
 var _fg_flight_t := 0.0
 ## The last field goal's crooked-swipe penalty (0 = straight), for Career nerves.
 var last_shot_penalty := 0.0
+## The last field goal's plant foot slipped (weather), for the result line.
+var last_shot_slipped := false
 ## Career: the nerves line for the debug overlay ("" = none).
 var nerves_debug := ""
+## This game's weather and how far into the game we are (set_look "weather",
+## "game_progress"): rain / snow, snow on the field, breath (WeatherVisuals).
+var weather: Dictionary = {}
+var game_progress := 0.0
+var weather_visuals: WeatherVisuals
 
 @onready var field: FieldBuilder = $Field
 @onready var ball: Ball = $Ball
@@ -114,6 +121,13 @@ func set_look(look: Dictionary) -> void:
 		f.stadium = st
 		if st.night:
 			_set_night()
+	var w: Variant = look.get("weather", {})
+	if w is Dictionary and not (w as Dictionary).is_empty():
+		weather = (w as Dictionary).duplicate()
+		if st is StadiumSpec:
+			weather["night"] = st.night
+		game_progress = float(look.get("game_progress", 0.0))
+		(get_node("StageLook") as StageLook).weather = weather
 
 
 ## Night games: StageLook lights the scene (a dark sky with stars, the stadium
@@ -150,6 +164,13 @@ func _ready() -> void:
 	ball.landed.connect(_on_ball_landed)
 	_goal_marker = GoalMarker.new()
 	add_child(_goal_marker)
+	if not weather.is_empty():
+		weather_visuals = WeatherVisuals.new()
+		weather_visuals.weather = weather
+		weather_visuals.game_progress = game_progress
+		weather_visuals.wind_mph = (mode as CareerGameMode).situation.wind_mph if mode is CareerGameMode else 0.0
+		add_child(weather_visuals)
+		weather_visuals.build(cam, field)
 	# Debug overlay (with the other debug numbers): Career nerves breakdown.
 	if nerves_debug != "" and tuning.show_debug_readout:
 		hud.set_debug_line(nerves_debug)
@@ -319,6 +340,9 @@ func _try_kick(swipe: Swipe) -> void:
 	aim_marker.visible = false
 	hud.set_window(0.0, false)
 	hud.set_hint("")
+	last_shot_slipped = shot.slipped != 0
+	if last_shot_slipped:
+		hud.flash_hint("Plant foot slipped!")
 	if tuning.show_debug_readout:
 		hud.show_shot_info("Power %d%%  Aim %+.1f°  Wobble %+.1f°  Crooked %d%% (-%d%%)" % [
 			roundi(shot.power * 100.0), shot.final_aim_deg, shot.wobble_deg,
@@ -379,8 +403,11 @@ func _resolve(outcome: KickResult.Outcome, note: String = "") -> void:
 	phase = Phase.RESULT
 	var my_id := _attempt_id
 	# THE kick-result event: stats, achievements and modes all hear it from here.
-	GameState.report_kick(KickReport.create(outcome, situation, _wind_at_kick,
-		mode.id() if mode != null else &"practice", note))
+	var report := KickReport.create(outcome, situation, _wind_at_kick,
+		mode.id() if mode != null else &"practice", note)
+	report.set_weather(weather)
+	report.slipped = last_shot_slipped
+	GameState.report_kick(report)
 
 	if KickResult.is_good(outcome):
 		Sfx.play(&"good")

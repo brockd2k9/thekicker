@@ -189,7 +189,7 @@ func test_stadium_repeating_a_school_word() -> void:
 	var w := _warnings_for(raw)
 	check(_has(w, "'big_u' (Big U): stadium name 'Big Big Bowl' repeats 'Big' from the school name"),
 		"warning names the team, the stadium and the word: %s" % [w])
-	check(not _has(w, "small_u"), "no warning for a clean stadium")
+	check(not _has(w, "small_u' (Small U): stadium"), "no warning for a clean stadium")
 	raw["college"][1]["stadium"] = {"name": "Arena Arena"}
 	check(_has(_warnings_for(raw), "'small_u' (Small U): stadium name repeats a word ('Arena Arena')"),
 		"other doubled words still warn")
@@ -380,3 +380,41 @@ func test_full_career_high_school_to_pro() -> void:
 	sim.free()
 	for st in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_COLLEGE, CareerData.STAGE_PRO]:
 		check(reached.has(st), "a career reached %s" % st)
+
+
+func test_location_fields() -> void:
+	var raw := _raw()
+	raw["college"][0]["state"] = "ia"
+	raw["college"][0]["roof"] = "dome"
+	TeamDatabase.load_data(raw, _leagues(), PALETTE)
+	var a: Dictionary = TeamDatabase.team(str(raw["college"][0]["id"]))
+	var b: Dictionary = TeamDatabase.team(str(raw["college"][1]["id"]))
+	TeamDatabase.load_files()
+	eq(a["state"], "IA", "state upper-cased on the record")
+	eq(a["roof"], "dome", "roof kept")
+	eq(b["roof"], "outdoor", "no roof = outdoor")
+	eq(b["state"], "", "no state = empty")
+	check(_has(_warnings_for(raw), "'small_u' (Small U): no state"), "a team without a state warns")
+	raw["college"][0]["state"] = "ZZ"
+	raw["college"][1]["roof"] = "tent"
+	var e := _errors_for(raw)
+	check(_has(e, "state 'ZZ' has no climate zone"), "unknown state is an error: %s" % [e])
+	check(_has(e, "roof 'tent' must be outdoor, dome or retractable"), "unknown roof is an error")
+
+
+func test_real_teams_have_a_location() -> void:
+	TeamDatabase.load_files()
+	var zones: Dictionary = TeamDatabase._json(TeamDatabase.WEATHER_ZONES).get("states", {})
+	var missing: Array = []
+	for lv in TeamDatabase.LEVELS:
+		for t in TeamDatabase.teams(lv):
+			check(str(t["roof"]) in TeamDatabase.ROOFS, "%s roof %s" % [t["id"], t["roof"]])
+			if str(t["state"]) == "":
+				missing.append(t["id"])
+			else:
+				check(zones.has(str(t["state"])), "%s state %s has a zone" % [t["id"], t["state"]])
+	# Only the junior college placeholders (no real towns yet) have no state.
+	for id in missing:
+		check(bool(TeamDatabase.team(id)["placeholder"]), "%s has no state" % id)
+	eq(TeamDatabase.team("buffalo_bisons")["state"], "NY", "Buffalo")
+	eq(TeamDatabase.team("kansas_city_warriors")["state"], "MO", "Kansas City")

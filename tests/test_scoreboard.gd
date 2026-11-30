@@ -133,6 +133,9 @@ func test_possession_does_not_change_the_game_script() -> void:
 	var lines := []
 	for run in 2:
 		var c := CareerData.create("Bug Test", CareerTuning.get_default())
+		# The creation time (seconds) seeds the league schedule: fixed, or two runs a
+		# second apart meet different opponents.
+		c.created = 1700000000
 		c.team = Progression.team_from(TeamDatabase.high_schools()[1], CareerData.STAGE_HIGH_SCHOOL)
 		var m := CareerManager.new(c)
 		m.rng.seed = 11

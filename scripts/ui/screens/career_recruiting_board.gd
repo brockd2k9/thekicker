@@ -55,10 +55,11 @@ func _points_card(active: bool) -> PanelContainer:
 	h.add_child(UiKit.line("%d" % roundi(c.recruiting_score), 64, UiKit.ACCENT, UiTokens.FONT_BANNER))
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
-	# No cap on points: the bar runs to a full Top offer (or further, if you passed it).
-	var top := Progression.tier("top")
-	bar.max_value = maxf(float(top.get("min_recruiting", 1000)) + float(Progression.rules().get("offers", {}).get("full_margin", 0)),
-		c.recruiting_score)
+	# No cap on points: the bar runs to the hardest school's bar (or further, if you passed it).
+	var hardest := 0.0
+	for s in TeamDatabase.colleges():
+		hardest = maxf(hardest, Progression.school_bar(str(s["id"]), str(s.get("tier", ""))))
+	bar.max_value = maxf(hardest, c.recruiting_score)
 	bar.value = c.recruiting_score
 	bar.custom_minimum_size.y = 12
 	v.add_child(bar)
@@ -119,7 +120,8 @@ func _compact_row(e: Dictionary) -> Control:
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(left)
 	left.add_child(UiKit.label(str(s.get("name", "")), 28, UiKit.TEXT))
-	var sub := "%s  ·  %s" % [str(s.get("conference", "")), str(e["word"])]
+	var sub := "%s  ·  %s  ·  needs %d" % [str(s.get("conference", "")), str(e["word"]),
+		roundi(Progression.school_bar(str(s.get("id", "")), str(s.get("tier", ""))))]
 	var off: Dictionary = e["offer"]
 	var sub_col := UiKit.MUTED
 	if not off.is_empty():
@@ -180,6 +182,8 @@ func _school_row(e: Dictionary) -> PanelContainer:
 	chips.add_child(UiKit.chip(str(e["word"]), col, false, "", 22))
 	chips.add_child(UiKit.chip(str(Progression.tier(str(s.get("tier", ""))).get("name", "")), UiKit.MUTED, false, "", 22))
 	chips.add_child(UiKit.chip(CareerUi.league_line(s), UiKit.MUTED, false, "", 22))
+	chips.add_child(UiKit.chip("Needs %d" % roundi(Progression.school_bar(str(s.get("id", "")), str(s.get("tier", "")))),
+		UiKit.MUTED, false, "school", 22))
 	var off: Dictionary = e["offer"]
 	if not off.is_empty():
 		chips.add_child(UiKit.chip("OFFER: " + str(Progression.OFFER_NAMES.get(str(off.get("type", "")), "Offer")),

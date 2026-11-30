@@ -9,6 +9,7 @@
    "nickname": "Rebels",
    "mascot": "Rebel",
    "city": "Boston",
+   "state": "MA",
    "division": "AFC",
    "conference": "AFC East",
    "league": "Kicker Professional Football League",
@@ -36,6 +37,7 @@
     "name": "New York Guardians",
     "id": "new_york_guardians"
    },
+   "roof": "outdoor",
    "abbr": "BOS"
   },
   {
@@ -45,6 +47,7 @@
    "nickname": "Bisons",
    "mascot": "Bison",
    "city": "Buffalo",
+   "state": "NY",
    "division": "AFC",
    "conference": "AFC East",
    "league": "Kicker Professional Football League",
@@ -72,6 +75,7 @@
     "name": "Miami Sharks",
     "id": "miami_sharks"
    },
+   "roof": "outdoor",
    "abbr": "BUF"
   },
   {
@@ -81,6 +85,7 @@
    "nickname": "Sharks",
    "mascot": "Shark",
    "city": "Miami",
+   "state": "FL",
    "division": "AFC",
    "conference": "AFC East",
    "league": "Kicker Professional Football League",
@@ -108,6 +113,7 @@
     "name": "Buffalo Bisons",
     "id": "buffalo_bisons"
    },
+   "roof": "outdoor",
    "abbr": "MIA"
   },
   {
@@ -117,6 +123,7 @@
    "nickname": "Guardians",
    "mascot": "Guardian",
    "city": "New York",
+   "state": "NY",
    "division": "AFC",
    "conference": "AFC East",
    "league": "Kicker Professional Football League",
@@ -144,6 +151,7 @@
     "name": "Boston Rebels",
     "id": "boston_rebels"
    },
+   "roof": "outdoor",
    "abbr": "NYG"
   },
   {
@@ -153,6 +161,7 @@
    "nickname": "Admirals",
    "mascot": "Admiral",
    "city": "Baltimore",
+   "state": "MD",
    "division": "AFC",
    "conference": "AFC North",
    "league": "Kicker Professional Football League",
@@ -180,6 +189,7 @@
     "name": "Pittsburgh Ironmen",
     "id": "pittsburgh_ironmen"
    },
+   "roof": "outdoor",
    "abbr": "BAL"
   },
   {
@@ -189,6 +199,7 @@
    "nickname": "Tigers",
    "mascot": "Tiger",
    "city": "Cincinnati",
+   "state": "OH",
    "division": "AFC",
    "conference": "AFC North",
    "league": "Kicker Professional Football League",
@@ -216,6 +227,7 @@
     "name": "Cleveland Bulldogs",
     "id": "cleveland_bulldogs"
    },
+   "roof": "outdoor",
    "abbr": "CIN"
   },
   {
@@ -225,6 +237,7 @@
    "nickname": "Bulldogs",
    "mascot": "Bulldog",
    "city": "Cleveland",
+   "state": "OH",
    "division": "AFC",
    "conference": "AFC North",
    "league": "Kicker Professional Football League",
@@ -252,6 +265,7 @@
     "name": "Cincinnati Tigers",
     "id": "cincinnati_tigers"
    },
+   "roof": "outdoor",
    "abbr": "CLE"
   },
   {
@@ -261,6 +275,7 @@
    "nickname": "Ironmen",
    "mascot": "Ironman",
    "city": "Pittsburgh",
+   "state": "PA",
    "division": "AFC",
    "conference": "AFC North",
    "league": "Kicker Professional Football League",
@@ -288,6 +303,7 @@
     "name": "Baltimore Admirals",
     "id": "baltimore_admirals"
    },
+   "roof": "outdoor",
    "abbr": "PIT"
   },
   {
@@ -297,6 +313,7 @@
    "nickname": "Outlaws",
    "mascot": "Outlaw",
    "city": "Houston",
+   "state": "TX",
    "division": "AFC",
    "conference": "AFC South",
    "league": "Kicker Professional Football League",
@@ -324,6 +341,7 @@
     "name": "Nashville Renegades",
     "id": "nashville_renegades"
    },
+   "roof": "outdoor",
    "abbr": "HOU"
   },
   {
@@ -333,6 +351,7 @@
    "nickname": "Racers",
    "mascot": "Racehorse",
    "city": "Indianapolis",
+   "state": "IN",
    "division": "AFC",
    "conference": "AFC South",
    "league": "Kicker Professional Football League",
@@ -360,6 +379,7 @@
     "name": "Jacksonville Barracudas",
     "id": "jacksonville_barracudas"
    },
+   "roof": "outdoor",
    "abbr": "IND"
   },
   {
@@ -369,6 +389,7 @@
    "nickname": "Barracudas",
    "mascot": "Barracuda",
    "city": "Jacksonville",
+   "state": "FL",
    "division": "AFC",
    "conference": "AFC South",
    "league": "Kicker Professional Football League",
@@ -396,6 +417,7 @@
     "name": "Indianapolis Racers",
     "id": "indianapolis_racers"
    },
+   "roof": "outdoor",
    "abbr": "JAC"
   },
   {
@@ -405,6 +427,7 @@
    "nickname": "Renegades",
    "mascot": "Renegade",
    "city": "Nashville",
+   "state": "TN",
    "division": "AFC",
    "conference": "AFC South",
    "league": "Kicker Professional Football League",
@@ -432,6 +455,7 @@
     "name": "Houston Outlaws",
     "id": "houston_outlaws"
    },
+   "roof": "outdoor",
    "abbr": "NAS"
   },
   {
@@ -441,6 +465,7 @@
    "nickname": "Mountaineers",
    "mascot": "Mountaineer",
    "city": "Denver",
+   "state": "CO",
    "division": "AFC",
    "conference": "AFC West",
    "league": "Kicker Professional Football League",
@@ -468,6 +493,7 @@
     "name": "Oakland Invaders",
     "id": "oakland_invaders"
    },
+   "roof": "outdoor",
    "abbr": "DEN"
   },
   {
@@ -477,6 +503,7 @@
    "nickname": "Warriors",
    "mascot": "Warrior",
    "city": "Kansas City",
+   "state": "MO",
    "division": "AFC",
    "conference": "AFC West",
    "league": "Kicker Professional Football League",
@@ -504,6 +531,7 @@
     "name": "Oakland Invaders",
     "id": "oakland_invaders"
    },
+   "roof": "outdoor",
    "abbr": "KC"
   },
   {
@@ -513,6 +541,7 @@
    "nickname": "Invaders",
    "mascot": "Invader",
    "city": "Oakland",
+   "state": "CA",
    "division": "AFC",
    "conference": "AFC West",
    "league": "Kicker Professional Football League",
@@ -540,6 +569,7 @@
     "name": "San Diego Breakers",
     "id": "san_diego_breakers"
    },
+   "roof": "outdoor",
    "abbr": "OAK"
   },
   {
@@ -549,6 +579,7 @@
    "nickname": "Breakers",
    "mascot": "Wave Rider",
    "city": "San Diego",
+   "state": "CA",
    "division": "AFC",
    "conference": "AFC West",
    "league": "Kicker Professional Football League",
@@ -576,6 +607,7 @@
     "name": "Oakland Invaders",
     "id": "oakland_invaders"
    },
+   "roof": "outdoor",
    "abbr": "SD"
   },
   {
@@ -585,6 +617,7 @@
    "nickname": "Outriders",
    "mascot": "Outrider",
    "city": "Dallas",
+   "state": "TX",
    "division": "NFC",
    "conference": "NFC East",
    "league": "Kicker Professional Football League",
@@ -612,6 +645,7 @@
     "name": "Philadelphia Founders",
     "id": "philadelphia_founders"
    },
+   "roof": "outdoor",
    "abbr": "DAL"
   },
   {
@@ -621,6 +655,7 @@
    "nickname": "Empire",
    "mascot": "Empire",
    "city": "New York",
+   "state": "NY",
    "division": "NFC",
    "conference": "NFC East",
    "league": "Kicker Professional Football League",
@@ -648,6 +683,7 @@
     "name": "Philadelphia Founders",
     "id": "philadelphia_founders"
    },
+   "roof": "outdoor",
    "abbr": "NYE"
   },
   {
@@ -657,6 +693,7 @@
    "nickname": "Founders",
    "mascot": "Founder",
    "city": "Philadelphia",
+   "state": "PA",
    "division": "NFC",
    "conference": "NFC East",
    "league": "Kicker Professional Football League",
@@ -684,6 +721,7 @@
     "name": "Dallas Outriders",
     "id": "dallas_outriders"
    },
+   "roof": "outdoor",
    "abbr": "PHI"
   },
   {
@@ -693,6 +731,7 @@
    "nickname": "Sentinels",
    "mascot": "Sentinel",
    "city": "Washington",
+   "state": "MD",
    "division": "NFC",
    "conference": "NFC East",
    "league": "Kicker Professional Football League",
@@ -720,6 +759,7 @@
     "name": "Philadelphia Founders",
     "id": "philadelphia_founders"
    },
+   "roof": "outdoor",
    "abbr": "WAS"
   },
   {
@@ -729,6 +769,7 @@
    "nickname": "Hounds",
    "mascot": "Hound",
    "city": "Chicago",
+   "state": "IL",
    "division": "NFC",
    "conference": "NFC North",
    "league": "Kicker Professional Football League",
@@ -756,6 +797,7 @@
     "name": "Detroit Mustangs",
     "id": "detroit_mustangs"
    },
+   "roof": "outdoor",
    "abbr": "CHI"
   },
   {
@@ -765,6 +807,7 @@
    "nickname": "Mustangs",
    "mascot": "Mustang",
    "city": "Detroit",
+   "state": "MI",
    "division": "NFC",
    "conference": "NFC North",
    "league": "Kicker Professional Football League",
@@ -792,6 +835,7 @@
     "name": "Chicago Hounds",
     "id": "chicago_hounds"
    },
+   "roof": "outdoor",
    "abbr": "DET"
   },
   {
@@ -801,6 +845,7 @@
    "nickname": "Blizzard",
    "mascot": "Blizzard",
    "city": "Green Bay",
+   "state": "WI",
    "division": "NFC",
    "conference": "NFC North",
    "league": "Kicker Professional Football League",
@@ -828,6 +873,7 @@
     "name": "Minnesota Voyageurs",
     "id": "minnesota_voyageurs"
    },
+   "roof": "outdoor",
    "abbr": "GB"
   },
   {
@@ -837,6 +883,7 @@
    "nickname": "Voyageurs",
    "mascot": "Voyageur",
    "city": "Minnesota",
+   "state": "MN",
    "division": "NFC",
    "conference": "NFC North",
    "league": "Kicker Professional Football League",
@@ -864,6 +911,7 @@
     "name": "Green Bay Blizzard",
     "id": "green_bay_blizzard"
    },
+   "roof": "outdoor",
    "abbr": "MIN"
   },
   {
@@ -873,6 +921,7 @@
    "nickname": "Firebirds",
    "mascot": "Firebird",
    "city": "Atlanta",
+   "state": "GA",
    "division": "NFC",
    "conference": "NFC South",
    "league": "Kicker Professional Football League",
@@ -900,6 +949,7 @@
     "name": "Carolina Reapers",
     "id": "carolina_reapers"
    },
+   "roof": "outdoor",
    "abbr": "ATL"
   },
   {
@@ -909,6 +959,7 @@
    "nickname": "Reapers",
    "mascot": "Reaper",
    "city": "Carolina",
+   "state": "NC",
    "division": "NFC",
    "conference": "NFC South",
    "league": "Kicker Professional Football League",
@@ -936,6 +987,7 @@
     "name": "Atlanta Firebirds",
     "id": "atlanta_firebirds"
    },
+   "roof": "outdoor",
    "abbr": "CAR"
   },
   {
@@ -945,6 +997,7 @@
    "nickname": "Voodoo",
    "mascot": "Voodoo",
    "city": "New Orleans",
+   "state": "LA",
    "division": "NFC",
    "conference": "NFC South",
    "league": "Kicker Professional Football League",
@@ -972,6 +1025,7 @@
     "name": "Tampa Bay Tritons",
     "id": "tampa_bay_tritons"
    },
+   "roof": "outdoor",
    "abbr": "NO"
   },
   {
@@ -981,6 +1035,7 @@
    "nickname": "Tritons",
    "mascot": "Triton",
    "city": "Tampa Bay",
+   "state": "FL",
    "division": "NFC",
    "conference": "NFC South",
    "league": "Kicker Professional Football League",
@@ -1008,6 +1063,7 @@
     "name": "New Orleans Voodoo",
     "id": "new_orleans_voodoo"
    },
+   "roof": "outdoor",
    "abbr": "TB"
   },
   {
@@ -1017,6 +1073,7 @@
    "nickname": "Scorpions",
    "mascot": "Scorpion",
    "city": "Arizona",
+   "state": "AZ",
    "division": "NFC",
    "conference": "NFC West",
    "league": "Kicker Professional Football League",
@@ -1044,6 +1101,7 @@
     "name": "San Francisco Gold",
     "id": "san_francisco_gold"
    },
+   "roof": "outdoor",
    "abbr": "ARI"
   },
   {
@@ -1053,6 +1111,7 @@
    "nickname": "Gold",
    "mascot": "Gold Miner",
    "city": "San Francisco",
+   "state": "CA",
    "division": "NFC",
    "conference": "NFC West",
    "league": "Kicker Professional Football League",
@@ -1080,6 +1139,7 @@
     "name": "Seattle Thunder",
     "id": "seattle_thunder"
    },
+   "roof": "outdoor",
    "abbr": "SF"
   },
   {
@@ -1089,6 +1149,7 @@
    "nickname": "Thunder",
    "mascot": "Thunder",
    "city": "Seattle",
+   "state": "WA",
    "division": "NFC",
    "conference": "NFC West",
    "league": "Kicker Professional Football League",
@@ -1116,6 +1177,7 @@
     "name": "San Francisco Gold",
     "id": "san_francisco_gold"
    },
+   "roof": "outdoor",
    "abbr": "SEA"
   },
   {
@@ -1125,6 +1187,7 @@
    "nickname": "Archers",
    "mascot": "Archer",
    "city": "St. Louis",
+   "state": "MO",
    "division": "NFC",
    "conference": "NFC West",
    "league": "Kicker Professional Football League",
@@ -1152,6 +1215,7 @@
     "name": "Chicago Hounds",
     "id": "chicago_hounds"
    },
+   "roof": "outdoor",
    "abbr": "SL"
   }
  ]

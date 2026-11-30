@@ -174,36 +174,45 @@ func test_partial_season_shows_dashes_then_next_season_is_known() -> void:
 
 # --- recruiting ---------------------------------------------------------------------------
 
-func test_most_interested_school_in_a_tier_offers() -> void:
+func test_offers_need_the_school_bar_but_are_not_automatic() -> void:
+	var o: Dictionary = Progression.rules().get("offers", {})
+	var offers_total := 0
+	var cleared_total := 0
 	for seed_n in [1, 2, 3, 4, 5]:
 		var c := CareerData.create("Recruit %d" % seed_n, CareerTuning.get_default())
 		c.created = 1000 + seed_n * 7919
 		c.stage = CareerData.STAGE_HIGH_SCHOOL
 		c.season_in_stage = 4
 		c.gpa = 4.0
-		c.recruiting_score = 800.0
+		c.recruiting_score = 1000.0
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_n
 		Progression.update_offers(c, rng)
-		check(not c.offers.is_empty(), "offers made (seed %d)" % seed_n)
+		var per_tier := {}
 		for off in c.offers:
-			var tier_id := str(off["tier"])
-			var offered := TeamDatabase.team(str(off["school"]))
-			for s in TeamDatabase.colleges():
-				if str(s["tier"]) != tier_id or CareerRecords.offer_from(c, str(s["id"])).size() > 0:
-					continue
-				check(Progression.school_lean(c, str(s["id"])) <= Progression.school_lean(c, str(offered.get("id", ""))),
-					"seed %d: %s (no offer) isn't more interested than %s (offer)" % [seed_n, s["name"], offered.get("name")])
-		# Listed in interest order, and schools without an offer never outrank
-		# an offering school of the same tier.
-		var listed := CareerRecords.interested_schools(c)
-		for i in listed.size():
-			for j in range(i + 1, listed.size()):
-				var a: Dictionary = listed[i]
-				var b: Dictionary = listed[j]
-				if a["school"]["tier"] == b["school"]["tier"] and a["offer"].is_empty() and not b["offer"].is_empty():
-					check(false, "seed %d: %s listed above offering %s" % [seed_n, a["school"]["name"], b["school"]["name"]])
+			var bar := Progression.school_bar(str(off["school"]), str(off["tier"]))
+			check(c.recruiting_score >= bar + float(o.get("walk_on_margin", 0)), "seed %d: %s cleared its bar" % [seed_n, off["name"]])
+			eq(str(off["type"]), Progression.offer_type_at(c.recruiting_score, bar), "offer type from the school's own bar")
+			per_tier[off["tier"]] = int(per_tier.get(off["tier"], 0)) + 1
+		for k in per_tier:
+			check(int(per_tier[k]) <= int(o.get("per_tier", 1)), "seed %d: at most per_tier from %s" % [seed_n, k])
+		offers_total += c.offers.size()
+		for s in TeamDatabase.colleges():
+			if Progression.offer_type_at(c.recruiting_score, Progression.school_bar(str(s["id"]), str(s["tier"]))) != "":
+				cleared_total += 1
+	check(offers_total > 0, "some offers come")
+	check(offers_total * 20 < cleared_total, "clearing a bar isn't an offer (%d offers, %d bars cleared)" % [offers_total, cleared_total])
 
+
+func test_school_bars_from_the_list() -> void:
+	eq(Progression.school_bar("altoona_riverside_university"), 350.0, "lowest D2")
+	eq(Progression.school_bar("southern_mississippi_university"), 1750.0, "highest FBS")
+	eq(Progression.tier_floor("small"), 350.0, "D2 floor")
+	eq(Progression.tier_floor("mid"), 650.0, "FCS floor")
+	eq(Progression.tier_floor("top"), 900.0, "FBS floor")
+	for s in TeamDatabase.colleges():
+		var b := Progression.school_bar(str(s["id"]), str(s["tier"]))
+		check(b >= 350.0 and b <= 1750.0, "%s has a bar from the list (%d)" % [s["name"], roundi(b)])
 
 func test_high_interest_without_offer_is_flagged() -> void:
 	var c := CareerData.create("Recruit", CareerTuning.get_default())
@@ -216,3 +225,29 @@ func test_high_interest_without_offer_is_flagged() -> void:
 	check(not flagged.is_empty(), "offer-level interest without an offer is flagged")
 	for e in flagged:
 		check(float(e["interest"]) >= CareerRecords.OFFER_INTEREST and e["offer"].is_empty(), "flag only at 50+ without offer")
+
+
+func test_offer_limit_follows_recruiting_points() -> void:
+	eq(Progression.offer_limit(350.0), 0, "none at the lowest bar")
+	eq(Progression.offer_limit(1750.0), 30, "30 at 1,750")
+	eq(Progression.offer_limit(3000.0), 30, "never more than 30")
+	eq(Progression.offer_limit(1050.0), 15, "half way: 15")
+	check(Progression.offer_limit(900.0) < Progression.offer_limit(1300.0), "more points, more offers")
+	# An elite senior collects many offers, a middling one fewer.
+	var counts := []
+	for score in [800.0, 1700.0]:
+		var c := CareerData.create("Recruit", CareerTuning.get_default())
+		c.created = 4242
+		c.stage = CareerData.STAGE_HIGH_SCHOOL
+		c.gpa = 4.0
+		c.recruiting_score = score
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7
+		for season in [2, 3, 4]:
+			c.season_in_stage = season
+			c.season = season
+			Progression.update_offers(c, rng)
+		check(c.offers.size() <= Progression.offer_limit(score), "never past the limit")
+		counts.append(c.offers.size())
+	check(int(counts[1]) > int(counts[0]), "elite gets more offers (%s)" % [counts])
+	check(int(counts[1]) >= 20, "elite gets 20+ offers (%d)" % int(counts[1]))

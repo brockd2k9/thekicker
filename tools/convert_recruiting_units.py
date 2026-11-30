@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recruiting points: 0-100 -> 0-1000 (150 = one star, 750 = five stars).
+"""Recruiting points: the old 0-100 scale x10 (150 = one star, 750 = five stars; no upper limit).
 
     python3 tools/convert_recruiting_units.py            # convert (once per file)
     python3 tools/convert_recruiting_units.py --check    # exit 1 if any file still needs it

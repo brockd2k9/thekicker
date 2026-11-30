@@ -15,6 +15,9 @@ extends RefCounted
 ##   bloom     none                        none                     glow on lights and white paint
 ##   grass     the old flat field shader   stripes, variation, wind + blade detail and sheen
 ##   paint     the old thin lines          full markings            same
+##   weather   no rain / snow particles,   particles (fewer), breath,  more particles
+##             no snow fog (light and      heavy snow fog
+##             snow on the field stay)
 ##
 ## CLASSIC is not a player option: it draws the scene exactly as it was before
 ## the visual upgrade (the benchmark's "before" row).
@@ -30,9 +33,10 @@ const GRADING := &"grading"
 const BLOOM := &"bloom"
 const GRASS := &"grass"
 const PAINT := &"paint"
+const WEATHER := &"weather"
 
 ## Every feature, in the order the settings screen and the benchmark list them.
-const FEATURES: Array[StringName] = [SHADOWS, SKY, FOG, GRADING, BLOOM, GRASS, PAINT]
+const FEATURES: Array[StringName] = [SHADOWS, SKY, FOG, GRADING, BLOOM, GRASS, PAINT, WEATHER]
 const LABELS := {
 	SHADOWS: "Sun Shadows",
 	SKY: "Sky Lighting",
@@ -41,11 +45,12 @@ const LABELS := {
 	BLOOM: "Bloom",
 	GRASS: "Grass Shader",
 	PAINT: "Field Paint",
+	WEATHER: "Weather Effects",
 }
 ## What each preset turns on.
 const PRESET_FEATURES := {
-	LOW: {SHADOWS: true, SKY: true, FOG: true, GRADING: true, BLOOM: false, GRASS: true, PAINT: true},
-	HIGH: {SHADOWS: true, SKY: true, FOG: true, GRADING: true, BLOOM: true, GRASS: true, PAINT: true},
+	LOW: {SHADOWS: true, SKY: true, FOG: true, GRADING: true, BLOOM: false, GRASS: true, PAINT: true, WEATHER: true},
+	HIGH: {SHADOWS: true, SKY: true, FOG: true, GRADING: true, BLOOM: true, GRASS: true, PAINT: true, WEATHER: true},
 }
 
 ## Dev tools (the benchmark, the screenshot tool) set this to draw the scene

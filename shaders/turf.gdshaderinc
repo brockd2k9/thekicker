@@ -22,6 +22,9 @@ uniform vec3 outside_color : source_color = vec3(0.15, 0.34, 0.15);
 uniform float field_half_width = 24.38;
 uniform float grain_strength = 0.4;
 uniform float hash_x = 3.12; // hash marks' distance from the middle (m), by stage
+// Snow lying on the field (weather, 0..1; WeatherVisuals raises it as the game goes on).
+uniform float snow_cover = 0.0;
+uniform vec3 snow_color : source_color = vec3(0.9, 0.92, 0.96);
 uniform sampler2D noise_tex : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 
 #ifdef TURF_GRASS
@@ -215,6 +218,13 @@ void fragment() {
 	// Painted grass still shows its grain.
 	col = mix(col, paint_col * (1.0 + grain_strength * (blades * 0.5 + clumps * 0.35)), paint);
 
+	if (snow_cover > 0.001) {
+		// Patchy at first (drifts and footprints), then a white field with the
+		// paint faintly showing through.
+		float sn = texture(noise_tex, p * 0.031).r * 0.6 + texture(noise_tex, p * 0.21 + vec2(0.17, 0.53)).r * 0.4;
+		float m = clamp((sn - (1.0 - snow_cover * 1.3)) * 4.0, 0.0, 1.0);
+		col = mix(col, snow_color, m * 0.93);
+	}
 	ALBEDO = col;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n_world, 0.0)).xyz);
 	ROUGHNESS = mix(rough, 0.95, paint);

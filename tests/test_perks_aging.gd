@@ -217,37 +217,21 @@ func _with_weather(c: CareerData, w: Dictionary) -> void:
 
 func test_cold_and_snow_games() -> void:
 	var c := _career()
-	_with_weather(c, {"wind": 0.0})
+	c.range_physics = true
+	_with_weather(c, {"wind": 0.0, "type": "CLEAR", "temp_f": 65, "zone": "COLD_NORTH", "roof": "outdoor"})
 	var base := KickProfile.build(c, t)
-	_with_weather(c, {"wind": 0.0, "temp": "cold", "chill": 2})
+	_with_weather(c, {"wind": 0.0, "type": "CLEAR", "temp_f": 10, "zone": "COLD_NORTH", "roof": "outdoor"})
 	var cold := KickProfile.build(c, t)
-	eq(base.fg_range - cold.fg_range, 2.0, "cold: -2 yd")
-	check(cold.outlook.any(func(l: Dictionary) -> bool: return l["label"] == "Cold Night" and str(l["detail"]).contains("-2 yds")),
-		"Outlook: Cold Night -2 yds")
-	_with_weather(c, {"wind": 0.0, "temp": "snow", "chill": 3})
+	eq(snappedf(cold.fg_range / base.fg_range, 0.001), 0.9, "10°F: -10% range")
+	check(cold.outlook.any(func(l: Dictionary) -> bool: return l["label"] == "Clear, 10°F" and str(l["detail"]).contains("-10% range")),
+		"Outlook: Clear, 10°F -10%% range: %s" % [cold.outlook])
+	_with_weather(c, {"wind": 0.0, "type": "HEAVY_SNOW", "temp_f": 18, "zone": "COLD_NORTH", "roof": "outdoor"})
 	var snow := KickProfile.build(c, t)
-	eq(base.fg_range - snow.fg_range, 3.0, "snow: -3 yd")
+	check(snow.fg_range < cold.fg_range, "heavy snow: shorter still")
 	check(snow.accuracy_spread_deg > base.accuracy_spread_deg, "snow: aim penalty")
+	check(snow.slip_chance > 0.0, "heavy snow: the plant foot can slip")
 	_give(c, "cold_weather_kicker")
 	var perk := KickProfile.build(c, t)
-	check(base.fg_range - perk.fg_range < 1.0, "Cold Weather Kicker removes most of it")
+	check(perk.fg_range > snow.fg_range + 0.6 * (base.fg_range - snow.fg_range),
+		"Cold Weather Kicker removes most of it (%.1f / %.1f / %.1f)" % [base.fg_range, snow.fg_range, perk.fg_range])
 	check(perk.wind_mult < base.wind_mult, "Cold Weather Kicker: steadier in the wind in bad weather")
-
-
-func test_cold_only_late_in_the_season() -> void:
-	var c := _career()
-	var m := CareerManager.new(c, t)
-	m._start_season(false)
-	var early := 0
-	var late := 0
-	for i in 300:
-		var w := {}
-		c.week = 2
-		m._roll_cold(w)
-		early += 1 if w.has("temp") else 0
-		w = {}
-		c.week = m.weeks_in_season()
-		m._roll_cold(w)
-		late += 1 if w.has("temp") else 0
-	eq(early, 0, "never early in the season")
-	check(late > 60 and late < 160, "late season: about 35%% cold or snow (got %d / 300)" % late)

@@ -92,12 +92,16 @@ func _build(col: VBoxContainer) -> void:
 		play.grab_focus.call_deferred()
 
 
+## "Heavy Snow, 18°F · 7 mph crosswind, gusty" (the sky from WeatherRoll, the
+## Career Debug override when it's on; the wind as before).
 static func _weather_text(w: Dictionary) -> String:
 	var mph := absf(float(w.get("wind", 0.0)))
-	var temp: String = {"cold": "Cold, ", "snow": "Snow, "}.get(str(w.get("temp", "")), "")
-	if mph < 2.0:
-		return temp + ("calm" if temp != "" else "Calm")
-	return "%s%d mph crosswind%s" % [temp, roundi(mph), ", gusty" if w.get("gusty", false) else ""]
+	var sky := WeatherRoll.text(WeatherRoll.forced_weather() if not WeatherRoll.forced.is_empty()
+		else WeatherRoll.from_legacy(w))
+	var wind := "calm" if mph < 2.0 else "%d mph crosswind%s" % [roundi(mph), ", gusty" if w.get("gusty", false) else ""]
+	if WeatherRoll.indoors(w) and str(w.get("roof", "")) == "dome":
+		wind = "no wind"
+	return wind.capitalize() if sky == "" else "%s  ·  %s" % [sky, wind]
 
 
 ## Buckets a value: below cuts[0] -> words[0], ... above the last cut -> last word.

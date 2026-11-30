@@ -77,6 +77,7 @@ ALIASES = {
     "strength": "strength", "rating": "strength", "teamrating": "strength",
     "placeholder": "placeholder",
     "notes": "notes",
+    "roof": "roof", "rooftype": "roof", "stadiumroof": "roof",
 }
 INTS = ("capacity", "crowd_noise", "prestige", "draft_rating", "fan_base", "recruiting_points", "min_ovr",
         "national_titles", "conference_titles", "bowl_wins", "strength")
@@ -86,6 +87,10 @@ SHARED_MARKETS = set()
 # Collected while importing, written to REPORT_FILE: (row, before, after, why).
 REPORT = {"changed": [], "unsure": [], "cut_short": []}
 REPORT_FILE = "import_report.md"
+# Roof spellings -> outdoor / dome / retractable (weather: a dome never has any).
+ROOFS = {"outdoor": "outdoor", "outdoors": "outdoor", "open": "outdoor", "openair": "outdoor", "none": "outdoor",
+         "dome": "dome", "domed": "dome", "indoor": "dome", "indoors": "dome", "fixed": "dome", "fixedroof": "dome",
+         "retractable": "retractable", "retractableroof": "retractable", "retract": "retractable"}
 # Words left out of generated abbreviations.
 FILLER = {"of", "the", "at", "and", "&"}
 
@@ -336,6 +341,9 @@ def to_team(row, level):
         t["rival"] = {"name": row["rival"]}
         if row.get("rivalry_trophy"):
             t["rival"]["trophy"] = row["rivalry_trophy"]
+    if row.get("roof"):
+        # Unknown spellings are kept as written: the validator reports them.
+        t["roof"] = ROOFS.get(norm_header(row["roof"]), row["roof"].strip())
     s = number(row.get("strength", ""), int)
     if s is not None:
         t["strength"] = s
@@ -381,10 +389,29 @@ def write_report(path, teams):
         others = [n for n in nick_users.get(a.lower(), []) if n != r.get("name", "")]
         out.append("| %s | %s | %s | %s | %s | %s |" % (where(r), r.get("name", ""), r.get("city", ""), b, a,
                                                        ", ".join(others[:3]) + (" ..." if len(others) > 3 else "") or "-"))
+    ml = missing_location(teams)
+    out += ["", "## Teams missing a location (%d)" % len(ml), "",
+            "Weather needs the home team's State (a 2-letter code, climate zone in data/weather_zones.json).",
+            "A team without one plays with no weather. Roof left blank = outdoor (listed only when the",
+            "State is missing too). Add the columns to the team's CSV and run the importer again.", "",
+            "| Level | Id | School | City | Missing |", "|---|---|---|---|---|"]
+    out += ["| %s | %s | %s | %s | %s |" % (lv, t["id"], t.get("name", ""), t.get("city", "") or "-", what)
+            for lv, t, what in ml]
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
-    print("wrote %s (%d stadium names cleaned, %d to check, %d cut-short Team columns)"
-          % (path, len(ch), len(un), len(cs)))
+    print("wrote %s (%d stadium names cleaned, %d to check, %d cut-short Team columns, %d missing a location)"
+          % (path, len(ch), len(un), len(cs), len(ml)))
+
+
+def missing_location(teams):
+    """[(level, team, "state" / "city, state")] for teams weather can't place."""
+    out = []
+    for lv in LEVELS:
+        for t in teams[lv]:
+            miss = [k for k in ("city", "state") if not t.get(k)]
+            if "state" in miss:
+                out.append((lv, t, ", ".join(miss)))
+    return out
 
 
 def main():

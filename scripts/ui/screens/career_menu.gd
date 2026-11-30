@@ -54,7 +54,8 @@ func _slot_panel(slot: int) -> PanelContainer:
 static func _line(s: Dictionary) -> String:
 	var stage := str(s.get("stage", "")).replace("_", " ").capitalize()
 	var when := "Offseason" if int(s.get("week", 0)) == 0 else "Week %d" % int(s.get("week", 1))
-	return "%s  -  Season %d, %s  -  %s" % [stage, int(s.get("season", 1)), when, s.get("record", "0-0")]
+	return "%s  -  Season %d, %s  -  %s%s" % [stage, int(s.get("season", 1)), when, s.get("record", "0-0"),
+		"  -  Kicks Only" if bool(s.get("kicks_only", false)) else ""]
 
 
 func _play(slot: int) -> void:

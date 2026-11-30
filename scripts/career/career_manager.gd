@@ -59,10 +59,13 @@ func _init(c: CareerData, t: CareerTuning = null) -> void:
 
 ## A new career in `slot`, saved and ready at week 1. Every career starts at
 ## Hoboken High School (TeamDatabase.start_team, data/teams/leagues.json).
-static func create(slot: int, player_name: String, number: int, appearance: Dictionary) -> CareerManager:
+## kicks_only: the Kicks Only career (CareerData.kicks_only).
+static func create(slot: int, player_name: String, number: int, appearance: Dictionary,
+		kicks_only := false) -> CareerManager:
 	var t := CareerTuning.get_default()
 	var c := CareerData.create(player_name, t)
 	c.slot = slot
+	c.kicks_only = kicks_only
 	c.player["number"] = number
 	c.player["appearance"] = appearance.duplicate()
 	var s := TeamDatabase.start_team()
@@ -106,6 +109,8 @@ func _sanitize() -> void:
 	Leveling.fix_old_save(data, tuning)
 	# Records checked against an older record book: re-checked against the new lists.
 	RecordBook.recheck(data)
+	# Saves from before location weather: this week's game gets its weather.
+	_upgrade_week_weather()
 
 
 func save() -> bool:
@@ -367,13 +372,16 @@ func begin_week() -> void:
 	var when := "bye" if is_bye() else "season"
 	var count := tuning.bye_scenarios if is_bye() else \
 		(2 if rng.randf() < tuning.second_scenario_chance else 1)
-	data.pending_scenarios = ScenarioEngine.pick(data, when, count, rng, tuning)
+	data.pending_scenarios = _pick_scenarios(when, count)
 	if not is_bye():
 		var e := entry()
 		var wind_max := float(game_params()["wind_max"])
 		var wind := rng.randf_range(0.0, wind_max) * (1.0 if rng.randf() < 0.5 else -1.0)
 		e["weather"] = {"wind": roundf(wind), "gusty": rng.randf() < tuning.game_gust_chance}
-		_roll_cold(e["weather"])
+		e["weather"].merge(WeatherRoll.for_week(data, e, tuning), true)
+		if WeatherRoll.indoors(e["weather"]):  # a dome or a closed roof: no wind either
+			e["weather"]["wind"] = 0.0
+			e["weather"]["gusty"] = false
 		_injury_roll()
 		if Reputation.suspended(data):
 			data.notice = "SUSPENDED: you sit out this week's game%s. %d game%s left." % [
@@ -388,17 +396,27 @@ func begin_week() -> void:
 	save()
 
 
-## Late in the season: maybe a cold or snowy game ("temp" and "chill" yards).
-func _roll_cold(w: Dictionary) -> void:
-	if float(data.week) < ceilf(weeks_in_season() * tuning.late_season_from):
+## This week's game weather (WeatherRoll), filled in on old saves: a week
+## rolled before weather had locations gets the new roll (the same one every
+## load), keeping its wind.
+func _upgrade_week_weather() -> void:
+	var e := entry()
+	if e.is_empty() or is_bye() or not (e.get("weather") is Dictionary):
 		return
-	var r := rng.randf()
-	if r < tuning.snow_chance:
-		w["temp"] = "snow"
-		w["chill"] = rng.randi_range(tuning.snow_range_min, tuning.snow_range_max)
-	elif r < tuning.snow_chance + tuning.cold_chance:
-		w["temp"] = "cold"
-		w["chill"] = rng.randi_range(tuning.cold_range_min, tuning.cold_range_max)
+	var w: Dictionary = e["weather"]
+	if w.has("type"):
+		return
+	for k in ["temp", "chill"]:
+		w.erase(k)
+	w.merge(WeatherRoll.for_week(data, e, tuning), true)
+
+
+## The week's (or offseason's) scenarios: none in a Kicks Only career.
+func _pick_scenarios(when: String, count: int) -> Array:
+	if data.kicks_only:
+		data.queued_scenarios.clear()
+		return []
+	return ScenarioEngine.pick(data, when, count, rng, tuning)
 
 
 func current_scenario() -> Dictionary:
@@ -435,6 +453,8 @@ func _after_scenarios() -> void:
 		_finish_bye()
 	elif is_ineligible() or Reputation.suspended(data):
 		_bench_game()
+	elif data.kicks_only:
+		start_game()  # no Game Day Outlook: straight to the game
 	else:
 		data.phase = PHASE_OUTLOOK
 
@@ -1065,7 +1085,7 @@ func _stage_done() -> bool:
 func _begin_offseason() -> void:
 	data.phase = PHASE_OFFSEASON
 	data.week = 0
-	data.pending_scenarios = ScenarioEngine.pick(data, "offseason", tuning.offseason_scenarios, rng, tuning)
+	data.pending_scenarios = _pick_scenarios("offseason", tuning.offseason_scenarios)
 	if data.pending_scenarios.is_empty():
 		_start_next_season()
 
@@ -1425,9 +1445,11 @@ func _retirement_flags(reason: String) -> void:
 ## after every choice so earlier choices can open later scenes. None left: the
 ## Hall of Fame vote (pro careers) or the career summary.
 func _next_epilogue() -> void:
-	var left := CareerContent.scenarios().filter(func(s: Dictionary) -> bool:
-		return "epilogue" in s.get("when", []) and not data.scenario_log.has(str(s.get("id", ""))) \
-			and ScenarioEngine.is_eligible(data, s, "epilogue", tuning, true))
+	var left: Array = []
+	if not data.kicks_only:  # Kicks Only: no closing scenes
+		left = CareerContent.scenarios().filter(func(s: Dictionary) -> bool:
+			return "epilogue" in s.get("when", []) and not data.scenario_log.has(str(s.get("id", ""))) \
+				and ScenarioEngine.is_eligible(data, s, "epilogue", tuning, true))
 	if not left.is_empty():
 		left.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			var ka := [int(a.get("order", 0)), str(a.get("id", ""))]

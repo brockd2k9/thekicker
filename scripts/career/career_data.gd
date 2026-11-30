@@ -45,6 +45,10 @@ const STAT_NAMES := {
 
 # --- identity --------------------------------------------------------------------
 var slot: int = 0
+## Kicks Only (picked on New Career): no off-field scenarios (weekly, bye,
+## offseason, closing scenes), no Game Day Outlook, and the bench skips
+## straight to your kicks. Recruiting, the draft and contracts still happen.
+var kicks_only: bool = false
 ## Unix time (UTC seconds).
 var created: int = 0
 var updated: int = 0
@@ -177,6 +181,10 @@ var skill_points: int = 0
 ## Range physics for this career (CareerTuning.sp_range_physics when created;
 ## off for saves from before the switch).
 var range_physics: bool = false
+## Seeds every game's weather (WeatherRoll: + season + week + home team), so
+## a reload never rerolls it. Saves from before weather get one from their
+## slot and creation time (stable: the same every load).
+var weather_seed: int = 0
 ## Earned this season / whole career, net (missed kicks taken off; spent
 ## ones included).
 var sp_season: int = 0
@@ -276,6 +284,7 @@ static func create(player_name: String, tuning: CareerTuning) -> CareerData:
 	d.career_totals = empty_kick_totals()
 	d.gpa = tuning.start_gpa
 	d.range_physics = tuning.sp_range_physics
+	d.weather_seed = randi()
 	Relationships.seed_cast(d, tuning)
 	return d
 
@@ -422,6 +431,7 @@ func to_dict() -> Dictionary:
 	return {
 		"career_version": VERSION,
 		"slot": slot,
+		"kicks_only": kicks_only,
 		"created": created,
 		"updated": updated,
 		"player": player.duplicate(true),
@@ -475,6 +485,7 @@ func to_dict() -> Dictionary:
 		"notice": notice,
 		"skill_points": skill_points,
 		"range_physics": range_physics,
+		"weather_seed": weather_seed,
 		"sp_season": sp_season,
 		"sp_career": sp_career,
 		"sp_week": sp_week.duplicate(true),
@@ -510,6 +521,7 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> CareerData:
 	var c := CareerData.new()
 	c.slot = int(d.get("slot", 0))
+	c.kicks_only = bool(d.get("kicks_only", false))
 	c.created = int(d.get("created", 0))
 	c.updated = int(d.get("updated", 0))
 	var pl := _dict(d, "player")
@@ -582,6 +594,8 @@ static func from_dict(d: Dictionary) -> CareerData:
 	c.notice = str(d.get("notice", ""))
 	c.skill_points = maxi(_num(d, "skill_points"), 0)
 	c.range_physics = d.get("range_physics") is bool and d["range_physics"]
+	c.weather_seed = int(d["weather_seed"]) if d.has("weather_seed") \
+		else absi(hash("weather|%d|%d" % [c.slot, c.created]))
 	c.sp_season = _num(d, "sp_season")  # net: a season of misses can be below 0
 	c.sp_career = maxi(_num(d, "sp_career"), 0)
 	c.sp_week = _array(d, "sp_week")

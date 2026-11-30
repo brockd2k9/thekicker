@@ -26,6 +26,9 @@ extends Node
 ## a debug line when KickTuning.show_debug_readout is on.
 ##   Leaving the result screen counts the game for the forced post-game ad
 ##   (AdManager.after_career_game).
+## Kicks Only careers (CareerData.kicks_only): the play-by-play always runs
+## "To My Kick", warmups are taken as "loose" (no bonus, no cold leg), and a
+## coach call or ask goes straight to the kick (an ask is answered "yes").
 ## Score bug: one ScoreBugState, set from every sim event, drives the
 ## BrandScoreBug (scenes/ui/brand/score_bug.tscn) on this bench screen and the
 ## compact one over the kick scene, so both always show the same score and clock.
@@ -92,9 +95,11 @@ func _ready() -> void:
 	_kt = kt if kt is KickTuning else KickTuning.new()
 	sim = career.new_game_sim(_kt)
 	_trust_view = KickTrust.view(career.data)
-	_fg_range = career.profile().fg_range
+	var prof := career.profile()
+	_fg_range = prof.fg_range
 	bug.setup(career.data.team, career.entry().get("opponent", {}), sim.home,
 		int(career.data.player.get("number", 0)))
+	bug.set_weather(prof.weather)
 	var gp := Progression.game_params(career.data, career.tuning)
 	field.setup(career.data.team, career.entry().get("opponent", {}), sim.home, sim.quarter_seconds(),
 		_fg_range, float(gp.get("fg_max", 50)), int(gp.get("kickoff_spot", career.tuning.kickoff_spot_yards)),
@@ -128,10 +133,10 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if sim == null or _busy:
 		return
-	if _skip:
+	if _skip or _kicks_only():
 		# Fast-forward to the next moment that needs you.
 		for i in 400:
-			if _busy or not _skip:
+			if _busy or not (_skip or _kicks_only()):
 				break
 			_step()
 		return
@@ -161,6 +166,11 @@ func _step() -> void:
 		"end":
 			_skip = false
 			_end_game()
+
+
+## A Kicks Only career: skip everything but the kicks.
+func _kicks_only() -> bool:
+	return career != null and career.data.kicks_only
 
 
 # --- layout -------------------------------------------------------------------------
@@ -265,6 +275,9 @@ func _scroll_down() -> void:
 
 func _offer_warmup(e: Dictionary) -> void:
 	_busy = true
+	if _kicks_only():
+		_finish_warmup("loose")
+		return
 	var w: Dictionary = CareerContent.game_day().get("warmup", {})
 	var v := BrandUi.modal(_root, "Get loose")
 	v.add_child(BrandUi.text(CareerContent.fill(str(w.get("offer", "")), {"us": career.data.team.get("mascot", ""),
@@ -298,6 +311,11 @@ func _finish_warmup(result: String) -> void:
 
 func _coach_call(e: Dictionary) -> void:
 	_busy = true
+	if _kicks_only():
+		if e.get("ask") is Dictionary:
+			(e["ask"] as Dictionary)["said"] = "yes"
+		_launch_kick(e)
+		return
 	if e.get("ask") is Dictionary:
 		_coach_ask(e)
 		return
@@ -424,7 +442,11 @@ func _open_kick_scene(mode: KickMode, prof: KickProfile, e: Dictionary) -> void:
 	_kick_scene.modifiers = prof.to_kick_modifiers()
 	if not prof.nerves.is_empty():
 		_kick_scene.nerves_debug = KickNerves.debug_text(prof.nerves, career.tuning)
-	_kick_scene.set_look(career.kick_look())
+	var look := career.kick_look()
+	# Weather: rain / snow, the light, and snow building up as the game goes on.
+	look["weather"] = prof.weather
+	look["game_progress"] = clampf(float(e.get("elapsed", sim.elapsed)) / maxf(4.0 * career.tuning.quarter_minutes * 60.0, 1.0), 0.0, 1.0)
+	_kick_scene.set_look(look)
 	_layer.visible = false
 	_kick_made = false
 	GameState.kick_resolved.connect(_on_kick_resolved)
