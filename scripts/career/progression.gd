@@ -483,6 +483,36 @@ static func offer_rank(off: Dictionary) -> int:
 	return t * 10 + k
 
 
+## A college's projected season against its own conference: the chance to
+## beat each conference mate (League's score model: strength difference x
+## sim_points_per_strength for each side, sim_points_sd of noise each, no home
+## edge), summed and scaled to a college season. {"wins", "games", "pct"}.
+## Shown on the college choice cards; the simulator's pick weighs it. A
+## rough guide: team strengths drift a little every season.
+static func projected_record(school_id: String) -> Dictionary:
+	var s := TeamDatabase.team(school_id)
+	var games := CareerTuning.get_default().games_for(CareerData.STAGE_COLLEGE)
+	var mates := TeamDatabase.conference_mates(s)
+	if s.is_empty() or mates.is_empty():
+		return {"wins": games * 0.5, "games": games, "pct": 0.5}
+	var g := League.config()
+	var sd := maxf(g.sim_points_sd * sqrt(2.0), 0.1)
+	var p := 0.0
+	for m in mates:
+		var diff := float(s.get("strength", 50.0)) - float(m.get("strength", 50.0))
+		p += _norm_cdf(2.0 * diff * g.sim_points_per_strength / sd)
+	p /= mates.size()
+	return {"wins": p * games, "games": games, "pct": p}
+
+
+static func _norm_cdf(z: float) -> float:
+	# Abramowitz-Stegun approximation (good to about 1e-4).
+	var t := 1.0 / (1.0 + 0.2316419 * absf(z))
+	var d := 0.3989423 * exp(-z * z / 2.0)
+	var q := d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))))
+	return 1.0 - q if z >= 0.0 else q
+
+
 ## Fallbacks when choosing a college: walk-on tryouts at schools that didn't
 ## offer (GPA permitting), and junior college. Empty when the career is over.
 static func fallback_options(c: CareerData, t: CareerTuning) -> Array:

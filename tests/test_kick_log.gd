@@ -209,14 +209,7 @@ func test_school_bars_from_the_list() -> void:
 	eq(Progression.school_bar("southern_mississippi_university"), 1750.0, "highest FBS")
 	eq(Progression.tier_floor("small"), 350.0, "D2 floor")
 	eq(Progression.tier_floor("mid"), 650.0, "FCS floor")
-	# The weakest FBS programs (strength under TeamDatabase.TOP_MIN_STRENGTH)
-	# offer as Mid-majors, so the Top floor is the lowest bar among the rest.
-	var lo := INF
-	for s in TeamDatabase.colleges():
-		if str(s.get("division", "")) == "FBS" and float(s["strength"]) >= TeamDatabase.TOP_MIN_STRENGTH:
-			lo = minf(lo, Progression.school_bar(str(s["id"])))
-	eq(Progression.tier_floor("top"), lo, "Top floor: the easiest strong-enough FBS school")
-	check(lo > 900.0, "above the lowest FBS bar (900, a weak program)")
+	eq(Progression.tier_floor("top"), 900.0, "FBS floor")
 	for s in TeamDatabase.colleges():
 		var b := Progression.school_bar(str(s["id"]), str(s["tier"]))
 		check(b >= 350.0 and b <= 1750.0, "%s has a bar from the list (%d)" % [s["name"], roundi(b)])

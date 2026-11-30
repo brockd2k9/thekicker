@@ -9,7 +9,8 @@ extends Node
 ##
 ## Careers run from freshman year to retirement through the real progression
 ## (offers, college choice, tryouts, draft, contracts, release, age cap).
-## Sim player policy: take the best offer (no offers: walk-on tryout or junior
+## Sim player policy: take the best offer, weighing the team's projected
+## record (_pick_offer; no offers: walk-on tryout or junior
 ## college, 50/50), sign when drafted, take every tryout, re-sign when offered, never
 ## retire voluntarily. Kicks use a simple make-chance model (stats, distance
 ## against the field goal range, pressure, narrower posts at higher stages)
@@ -108,11 +109,19 @@ func _ready() -> void:
 	# to see what the weather costs (before / after comparisons).
 	if str(args.get("weather", "")) == "clear":
 		WeatherRoll.forced = {"type": WeatherRoll.CLEAR, "temp_f": 65}
-	# topcap=N: Top-division schools under strength N offer and play as
-	# Mid-majors (TeamDatabase.TOP_MIN_STRENGTH; topcap=0 turns it off).
-	if args.has("topcap"):
-		TeamDatabase.top_min_strength = float(args["topcap"])
-		TeamDatabase.load_files()
+	# colrange=lo:hi: college team strengths spread over lo..hi within each
+	# division (leagues.json college "strength_range"), for comparisons.
+	var cr := str(args.get("colrange", "")).split(":")
+	if cr.size() == 2:
+		var lg: Dictionary = TeamDatabase._leagues.duplicate(true)
+		lg["levels"]["college"]["strength_range"] = [float(cr[0]), float(cr[1])]
+		TeamDatabase.load_data(TeamDatabase._raw, lg, TeamDatabase._palette)
+	# recx=formula:game:choices:milestones multiplies the high school / junior
+	# college recruiting sources (season formula with the coach's word and the
+	# postseason; per-game points; scenario choices; Overall milestones).
+	var rx := str(args.get("recx", "")).split(":")
+	if rx.size() == 4:
+		_scale_recruiting(float(rx[0]), float(rx[1]), float(rx[2]), float(rx[3]))
 	# rep=0: character reputation and suspensions have no effect.
 	Reputation.off = str(args.get("rep", "1")) == "0"
 	# practice=normal (default) / light / hard / sensible (hard when rested,
@@ -162,6 +171,50 @@ func _ready() -> void:
 		f.close()
 		print("Saved: ", ProjectSettings.globalize_path("user://career_sim_report.md"))
 	get_tree().quit()
+
+
+## The offer a sim player signs: the best offer level (Progression.offer_rank:
+## tier, then scholarship) traded against the team's projected record
+## (Progression.projected_record): each 20 points of projected win % is worth
+## one step of offer_rank's tier (10). A weak Top program loses to a decent
+## Mid-major offer; a close call keeps the higher tier. Non-offers stay last.
+static func _pick_offer(opts: Array) -> Dictionary:
+	var best: Dictionary = opts[0]
+	var best_v := -INF
+	for o in opts:
+		if str(o["kind"]) != "offer":
+			continue
+		var off: Dictionary = o["offer"]
+		var v := float(Progression.offer_rank(off)) \
+			+ 50.0 * (float(Progression.projected_record(str(off["school"]))["pct"]) - 0.5)
+		if v > best_v:
+			best_v = v
+			best = o
+	return best
+
+
+## recx=: scales the default CareerTuning / PostseasonConfig recruiting values.
+func _scale_recruiting(formula: float, game: float, choices: float, milestones: float) -> void:
+	var t := CareerTuning.get_default()
+	for k in ["recruiting_base", "recruiting_fg_pct", "recruiting_long", "recruiting_record", "recruiting_leg",
+			"recruiting_range", "rel_rec_bonus", "rel_rec_penalty"]:
+		t.set(k, float(t.get(k)) * formula)
+	var pc := Postseason.config()
+	if pc != null:
+		pc.set("recruiting_per_win", float(pc.get("recruiting_per_win")) * formula)
+		pc.set("recruiting_title", float(pc.get("recruiting_title")) * formula)
+	for k in ["rec_xp", "rec_miss", "rec_perfect_game", "rec_win", "rec_playoff_win", "rec_title_win",
+			"rec_record", "rec_clutch_fg"]:
+		t.set(k, float(t.get(k)) * game)
+	var bands := PackedFloat32Array()
+	for v in t.rec_fg_by_band:
+		bands.append(v * game)
+	t.rec_fg_by_band = bands
+	t.scenario_recruiting_scale *= choices
+	var ms := {}
+	for k in t.rec_overall_milestones:
+		ms[k] = float(t.rec_overall_milestones[k]) * milestones
+	t.rec_overall_milestones = ms
 
 
 # --- one career -----------------------------------------------------------------------
@@ -272,7 +325,7 @@ func _play_career(strat: String, n: int) -> Dictionary:
 					out["events"].append("no_options")
 					m.retire("no_options")
 				else:
-					var o: Dictionary = opts[0]
+					var o: Dictionary = _pick_offer(opts)
 					if o["kind"] != "offer":
 						# No offers: half go the walk-on route, half junior college.
 						var fall: Array = opts.filter(func(x): return x["kind"] == ("juco" if _rng.randf() < 0.5 else "walk_on_tryout"))
@@ -328,7 +381,7 @@ func _play_career(strat: String, n: int) -> Dictionary:
 			hs_made += int(h.get("stats", {}).get("fg_made", 0))
 	out["rec_by_year"] = by_year
 	# College team record (regular season + postseason as recorded) and the
-	# school's base strength / capped tier (the first college signed with).
+	# school's base strength (the first college signed with).
 	var cw := 0
 	var cl := 0
 	var cs := 0
@@ -341,7 +394,6 @@ func _play_career(strat: String, n: int) -> Dictionary:
 				var tr := TeamDatabase.team(str(h.get("team_id", "")))
 				out["col_team"] = str(h.get("team_id", ""))
 				out["col_strength"] = float(tr.get("strength", 50.0))
-				out["col_capped"] = bool(tr.get("tier_capped", false))
 	if cs > 0:
 		out["col_record"] = [cw, cl, cs]
 	out["hs_fg_att"] = hs_att
@@ -1918,7 +1970,6 @@ func _college_records(all: Array) -> PackedStringArray:
 		["team strength under 45", func(r): return float(r.get("col_strength", 50.0)) < 45.0],
 		["team strength 45-54", func(r): return float(r.get("col_strength", 50.0)) >= 45.0 and float(r.get("col_strength", 50.0)) < 55.0],
 		["team strength 55+", func(r): return float(r.get("col_strength", 50.0)) >= 55.0],
-		["FBS capped to Mid-major", func(r): return bool(r.get("col_capped", false))],
 		["ALL", func(r): return true]]
 	for g in groups:
 		var rs: Array = all.filter(func(r): return r.has("col_record") and g[1].call(r))
