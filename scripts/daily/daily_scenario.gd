@@ -28,6 +28,19 @@ const WEATHER := {
 	"snow": {"label": "Snow", "weight": 1, "months": [12, 1, 2], "power": 0.04, "spread": 0.25},
 	"heat": {"label": "Heat", "weight": 1, "months": [6, 7, 8, 9], "window": 0.04},
 }
+## The day's weather as Career weather (WeatherRoll type + °F) for the kick
+## scene's look (rain / snow falling, overcast, snow on the field, breath).
+## The kick itself keeps the Daily's own tier-scaled numbers above. Clear
+## days take the month's temperature (MONTH_TEMP_F).
+const SKY := {
+	"clear": {"type": "CLEAR", "temp_f": -1},
+	"overcast": {"type": "CLEAR", "temp_f": -1},
+	"rain": {"type": "RAIN", "temp_f": 52},
+	"cold": {"type": "CLEAR", "temp_f": 20},
+	"snow": {"type": "MEDIUM_SNOW", "temp_f": 26},
+	"heat": {"type": "CLEAR", "temp_f": 94},
+}
+const MONTH_TEMP_F := [0, 38, 40, 50, 60, 70, 80, 85, 84, 76, 64, 52, 42]
 ## Field condition: label, weight, the weather it needs (empty = any), effects.
 const FIELDS := {
 	"dry": {"label": "Dry turf", "weight": 4, "needs": []},
@@ -297,6 +310,20 @@ static func wind_text(sc: Dictionary) -> String:
 	if absf(a) >= 1.0:
 		s += ", %s %d" % ["tail" if a > 0.0 else "head", roundi(absf(a))]
 	return s
+
+
+## The day's fixed weather for the kick scene (a WeatherRoll dict). A
+## scenario may set its own with an "sky" entry ({type, temp_f}). No random
+## draws: the day's seed and every scenario stay exactly as they were.
+static func sky(sc: Dictionary) -> Dictionary:
+	var s: Dictionary = sc.get("sky", {}) if sc.get("sky") is Dictionary else {}
+	if s.is_empty():
+		s = SKY.get(str(sc.get("weather", "clear")), SKY["clear"])
+	var temp := int(s.get("temp_f", -1))
+	if temp < 0:
+		var m := int(DailyClock.date_of(int(sc.get("day", 0)))["month"])
+		temp = int(MONTH_TEMP_F[clampi(m, 1, 12)])
+	return {"type": str(s.get("type", "CLEAR")), "temp_f": temp, "zone": "daily", "roof": "outdoor"}
 
 
 static func weather_text(sc: Dictionary) -> String:

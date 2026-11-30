@@ -403,8 +403,11 @@ func _resolve(outcome: KickResult.Outcome, note: String = "") -> void:
 	phase = Phase.RESULT
 	var my_id := _attempt_id
 	# THE kick-result event: stats, achievements and modes all hear it from here.
-	GameState.report_kick(KickReport.create(outcome, situation, _wind_at_kick,
-		mode.id() if mode != null else &"practice", note))
+	var report := KickReport.create(outcome, situation, _wind_at_kick,
+		mode.id() if mode != null else &"practice", note)
+	report.set_weather(weather)
+	report.slipped = last_shot_slipped
+	GameState.report_kick(report)
 
 	if KickResult.is_good(outcome):
 		Sfx.play(&"good")

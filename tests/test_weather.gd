@@ -452,3 +452,62 @@ func test_weather_visuals() -> void:
 	var o := _visuals(_w("HEAVY_SNOW", 18), 1.0, off)
 	check(int(o["particles"]) == 0 and not bool(o["breath"]), "Weather Effects off: no particles or breath")
 	eq(o["cover"], wt.heavy_snow_cover, "the snow on the field stays (free)")
+
+
+# --- stats and modes ---------------------------------------------------------------
+
+func _report(made: bool, yards: int, w: Dictionary, kind := KickSituation.KickType.FIELD_GOAL) -> KickReport:
+	var s := KickSituation.new()
+	s.distance_yards = yards
+	s.kick_type = kind
+	var r := KickReport.create(KickResult.Outcome.GOOD if made else KickResult.Outcome.SHORT, s, 0.0, &"career")
+	r.set_weather(w)
+	return r
+
+
+func test_stats_by_condition() -> void:
+	var k := KickStats.new()
+	k.record_kick(_report(true, 41, _w("RAIN", 50)))
+	k.record_kick(_report(false, 48, _w("RAIN", 50)))
+	k.record_kick(_report(true, 44, _w("HEAVY_SNOW", 18)))
+	k.record_kick(_report(true, 38, _w("LIGHT_SNOW", 30)))
+	k.record_kick(_report(false, 52, _w("MEDIUM_SNOW", 25)))
+	k.record_kick(_report(true, 30, _w("CLEAR", 15)))
+	k.record_kick(_report(true, 55, _w("CLEAR", 60)))
+	k.record_kick(_report(true, 20, _w("RAIN", 50), KickSituation.KickType.EXTRA_POINT))
+	k.record_kick(_report(true, 60, _w("HEAVY_SNOW", 10, "dome")))
+	eq([k.rain_made, k.rain_att], [1, 2], "rain: field goals only")
+	eq([k.snow_made, k.snow_att], [2, 3], "snow: every kind")
+	eq([k.freezing_made, k.freezing_att], [3, 4], "below 32°F (clear 15°F counts)")
+	eq(k.longest_snow_make_yards, 44, "longest FG in snow")
+	var back := KickStats.new()
+	back.from_dict(k.to_dict())
+	eq(back.to_dict(), k.to_dict(), "saved and loaded")
+	var old := KickStats.new()
+	old.from_dict({"attempts": 5, "makes": 3})
+	eq(old.snow_att, 0, "old stats files: zero")
+
+
+func test_daily_weather_is_fixed_for_the_day() -> void:
+	var tune := DailyTuning.new()
+	var seen := {}
+	for day in range(20000, 20400):
+		var sc := DailyScenario.generate(day, 1, tune)
+		var a := DailyScenario.sky(sc)
+		eq(DailyScenario.sky(DailyScenario.generate(day, 3, tune)), a, "every tier sees the same weather")
+		seen[a["type"]] = true
+		if str(sc["weather"]) == "snow":
+			eq(a["type"], "MEDIUM_SNOW", "snow")
+		if str(sc["weather"]) == "rain":
+			eq(a["type"], "RAIN", "rain")
+	check(seen.has("RAIN") and seen.has("CLEAR"), "rain and clear days: %s" % [seen.keys()])
+	var forced := DailyScenario.sky({"weather": "clear", "day": 20000, "sky": {"type": "HEAVY_SNOW", "temp_f": 12}})
+	eq([forced["type"], forced["temp_f"]], ["HEAVY_SNOW", 12], "a scenario can set its own weather")
+
+
+func test_practice_and_challenge_have_no_weather() -> void:
+	var s := KickSituation.new()
+	var r := KickReport.create(KickResult.Outcome.GOOD, s, 0.0, &"challenge")
+	r.set_weather({})
+	eq(r.weather_type, "", "no weather")
+	eq(KickModifiers.new().slip_chance, 0.0, "no slips")
