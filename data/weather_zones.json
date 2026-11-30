@@ -104,7 +104,7 @@
     "8": {
      "temp_f": 78,
      "temp_sd": 7,
-     "RAIN": 0.12,
+     "RAIN": 0.16,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -112,7 +112,7 @@
     "9": {
      "temp_f": 68,
      "temp_sd": 8,
-     "RAIN": 0.12,
+     "RAIN": 0.16,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -120,7 +120,7 @@
     "10": {
      "temp_f": 55,
      "temp_sd": 9,
-     "RAIN": 0.12,
+     "RAIN": 0.16,
      "LIGHT_SNOW": 0.03,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -128,7 +128,7 @@
     "11": {
      "temp_f": 40,
      "temp_sd": 9,
-     "RAIN": 0.07,
+     "RAIN": 0.1,
      "LIGHT_SNOW": 0.09,
      "MEDIUM_SNOW": 0.04,
      "HEAVY_SNOW": 0.01
@@ -136,7 +136,7 @@
     "12": {
      "temp_f": 27,
      "temp_sd": 9,
-     "RAIN": 0.03,
+     "RAIN": 0.04,
      "LIGHT_SNOW": 0.14,
      "MEDIUM_SNOW": 0.07,
      "HEAVY_SNOW": 0.025
@@ -144,7 +144,7 @@
     "1": {
      "temp_f": 21,
      "temp_sd": 10,
-     "RAIN": 0.02,
+     "RAIN": 0.03,
      "LIGHT_SNOW": 0.15,
      "MEDIUM_SNOW": 0.07,
      "HEAVY_SNOW": 0.03
@@ -152,7 +152,7 @@
     "2": {
      "temp_f": 25,
      "temp_sd": 10,
-     "RAIN": 0.03,
+     "RAIN": 0.04,
      "LIGHT_SNOW": 0.13,
      "MEDIUM_SNOW": 0.06,
      "HEAVY_SNOW": 0.025
@@ -166,7 +166,7 @@
     "8": {
      "temp_f": 84,
      "temp_sd": 7,
-     "RAIN": 0.12,
+     "RAIN": 0.17,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -174,7 +174,7 @@
     "9": {
      "temp_f": 76,
      "temp_sd": 8,
-     "RAIN": 0.12,
+     "RAIN": 0.17,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -182,7 +182,7 @@
     "10": {
      "temp_f": 63,
      "temp_sd": 9,
-     "RAIN": 0.12,
+     "RAIN": 0.17,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -190,7 +190,7 @@
     "11": {
      "temp_f": 48,
      "temp_sd": 9,
-     "RAIN": 0.1,
+     "RAIN": 0.14,
      "LIGHT_SNOW": 0.06,
      "MEDIUM_SNOW": 0.025,
      "HEAVY_SNOW": 0.005
@@ -198,7 +198,7 @@
     "12": {
      "temp_f": 36,
      "temp_sd": 9,
-     "RAIN": 0.07,
+     "RAIN": 0.09,
      "LIGHT_SNOW": 0.11,
      "MEDIUM_SNOW": 0.05,
      "HEAVY_SNOW": 0.015
@@ -206,7 +206,7 @@
     "1": {
      "temp_f": 31,
      "temp_sd": 10,
-     "RAIN": 0.05,
+     "RAIN": 0.07,
      "LIGHT_SNOW": 0.12,
      "MEDIUM_SNOW": 0.06,
      "HEAVY_SNOW": 0.02
@@ -214,7 +214,7 @@
     "2": {
      "temp_f": 35,
      "temp_sd": 10,
-     "RAIN": 0.06,
+     "RAIN": 0.08,
      "LIGHT_SNOW": 0.11,
      "MEDIUM_SNOW": 0.05,
      "HEAVY_SNOW": 0.015
@@ -228,7 +228,7 @@
     "8": {
      "temp_f": 82,
      "temp_sd": 6,
-     "RAIN": 0.14,
+     "RAIN": 0.2,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -236,7 +236,7 @@
     "9": {
      "temp_f": 74,
      "temp_sd": 7,
-     "RAIN": 0.14,
+     "RAIN": 0.2,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -244,7 +244,7 @@
     "10": {
      "temp_f": 62,
      "temp_sd": 8,
-     "RAIN": 0.14,
+     "RAIN": 0.2,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -252,7 +252,7 @@
     "11": {
      "temp_f": 51,
      "temp_sd": 8,
-     "RAIN": 0.15,
+     "RAIN": 0.2,
      "LIGHT_SNOW": 0.05,
      "MEDIUM_SNOW": 0.02,
      "HEAVY_SNOW": 0.005
@@ -260,7 +260,7 @@
     "12": {
      "temp_f": 41,
      "temp_sd": 8,
-     "RAIN": 0.12,
+     "RAIN": 0.16,
      "LIGHT_SNOW": 0.09,
      "MEDIUM_SNOW": 0.04,
      "HEAVY_SNOW": 0.01
@@ -268,7 +268,7 @@
     "1": {
      "temp_f": 36,
      "temp_sd": 9,
-     "RAIN": 0.1,
+     "RAIN": 0.13,
      "LIGHT_SNOW": 0.11,
      "MEDIUM_SNOW": 0.05,
      "HEAVY_SNOW": 0.015
@@ -276,7 +276,7 @@
     "2": {
      "temp_f": 39,
      "temp_sd": 9,
-     "RAIN": 0.1,
+     "RAIN": 0.13,
      "LIGHT_SNOW": 0.1,
      "MEDIUM_SNOW": 0.05,
      "HEAVY_SNOW": 0.015
@@ -290,7 +290,7 @@
     "8": {
      "temp_f": 78,
      "temp_sd": 7,
-     "RAIN": 0.05,
+     "RAIN": 0.08,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -298,7 +298,7 @@
     "9": {
      "temp_f": 70,
      "temp_sd": 7,
-     "RAIN": 0.12,
+     "RAIN": 0.16,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -306,7 +306,7 @@
     "10": {
      "temp_f": 60,
      "temp_sd": 6,
-     "RAIN": 0.25,
+     "RAIN": 0.32,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -314,7 +314,7 @@
     "11": {
      "temp_f": 50,
      "temp_sd": 5,
-     "RAIN": 0.35,
+     "RAIN": 0.42,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -322,7 +322,7 @@
     "12": {
      "temp_f": 45,
      "temp_sd": 5,
-     "RAIN": 0.38,
+     "RAIN": 0.45,
      "LIGHT_SNOW": 0.02,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -330,7 +330,7 @@
     "1": {
      "temp_f": 45,
      "temp_sd": 5,
-     "RAIN": 0.35,
+     "RAIN": 0.42,
      "LIGHT_SNOW": 0.02,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -338,7 +338,7 @@
     "2": {
      "temp_f": 49,
      "temp_sd": 5,
-     "RAIN": 0.3,
+     "RAIN": 0.38,
      "LIGHT_SNOW": 0.01,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -352,7 +352,7 @@
     "8": {
      "temp_f": 88,
      "temp_sd": 5,
-     "RAIN": 0.22,
+     "RAIN": 0.3,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -360,7 +360,7 @@
     "9": {
      "temp_f": 85,
      "temp_sd": 5,
-     "RAIN": 0.18,
+     "RAIN": 0.26,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -368,7 +368,7 @@
     "10": {
      "temp_f": 77,
      "temp_sd": 7,
-     "RAIN": 0.12,
+     "RAIN": 0.18,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -376,7 +376,7 @@
     "11": {
      "temp_f": 68,
      "temp_sd": 8,
-     "RAIN": 0.14,
+     "RAIN": 0.2,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -384,7 +384,7 @@
     "12": {
      "temp_f": 60,
      "temp_sd": 8,
-     "RAIN": 0.16,
+     "RAIN": 0.22,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -392,7 +392,7 @@
     "1": {
      "temp_f": 57,
      "temp_sd": 9,
-     "RAIN": 0.16,
+     "RAIN": 0.22,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -400,7 +400,7 @@
     "2": {
      "temp_f": 60,
      "temp_sd": 9,
-     "RAIN": 0.16,
+     "RAIN": 0.22,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -414,7 +414,7 @@
     "8": {
      "temp_f": 100,
      "temp_sd": 6,
-     "RAIN": 0.1,
+     "RAIN": 0.14,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -422,7 +422,7 @@
     "9": {
      "temp_f": 95,
      "temp_sd": 6,
-     "RAIN": 0.06,
+     "RAIN": 0.09,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -430,7 +430,7 @@
     "10": {
      "temp_f": 83,
      "temp_sd": 7,
-     "RAIN": 0.04,
+     "RAIN": 0.06,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -438,7 +438,7 @@
     "11": {
      "temp_f": 70,
      "temp_sd": 7,
-     "RAIN": 0.04,
+     "RAIN": 0.06,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -446,7 +446,7 @@
     "12": {
      "temp_f": 62,
      "temp_sd": 7,
-     "RAIN": 0.06,
+     "RAIN": 0.08,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -454,7 +454,7 @@
     "1": {
      "temp_f": 62,
      "temp_sd": 7,
-     "RAIN": 0.06,
+     "RAIN": 0.08,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -462,7 +462,7 @@
     "2": {
      "temp_f": 66,
      "temp_sd": 7,
-     "RAIN": 0.05,
+     "RAIN": 0.07,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -484,7 +484,7 @@
     "9": {
      "temp_f": 78,
      "temp_sd": 7,
-     "RAIN": 0.01,
+     "RAIN": 0.02,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -492,7 +492,7 @@
     "10": {
      "temp_f": 72,
      "temp_sd": 7,
-     "RAIN": 0.04,
+     "RAIN": 0.06,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -500,7 +500,7 @@
     "11": {
      "temp_f": 65,
      "temp_sd": 7,
-     "RAIN": 0.1,
+     "RAIN": 0.14,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -508,7 +508,7 @@
     "12": {
      "temp_f": 58,
      "temp_sd": 6,
-     "RAIN": 0.16,
+     "RAIN": 0.22,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -516,7 +516,7 @@
     "1": {
      "temp_f": 58,
      "temp_sd": 6,
-     "RAIN": 0.18,
+     "RAIN": 0.24,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0
@@ -524,7 +524,7 @@
     "2": {
      "temp_f": 60,
      "temp_sd": 6,
-     "RAIN": 0.16,
+     "RAIN": 0.22,
      "LIGHT_SNOW": 0,
      "MEDIUM_SNOW": 0,
      "HEAVY_SNOW": 0

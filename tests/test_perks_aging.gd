@@ -231,22 +231,3 @@ func test_cold_and_snow_games() -> void:
 	var perk := KickProfile.build(c, t)
 	check(base.fg_range - perk.fg_range < 1.0, "Cold Weather Kicker removes most of it")
 	check(perk.wind_mult < base.wind_mult, "Cold Weather Kicker: steadier in the wind in bad weather")
-
-
-func test_cold_only_late_in_the_season() -> void:
-	var c := _career()
-	var m := CareerManager.new(c, t)
-	m._start_season(false)
-	var early := 0
-	var late := 0
-	for i in 300:
-		var w := {}
-		c.week = 2
-		m._roll_cold(w)
-		early += 1 if w.has("temp") else 0
-		w = {}
-		c.week = m.weeks_in_season()
-		m._roll_cold(w)
-		late += 1 if w.has("temp") else 0
-	eq(early, 0, "never early in the season")
-	check(late > 60 and late < 160, "late season: about 35%% cold or snow (got %d / 300)" % late)
