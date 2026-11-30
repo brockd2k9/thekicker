@@ -910,6 +910,47 @@ a few at a time. Fill in `category`, `text` and `choices` (each choice setting t
   in its last week if not seen (`story_weight_mult`, `max_forced_per_week` in `career_tuning.tres`,
   "Scenario Picks").
 
+## Weather (Career Mode)
+
+Weather is occasional and depends on where the **home** team plays and what
+month the game is in. It stacks with wind and the game-day effects.
+
+| Piece | Where |
+|---|---|
+| Team location | `State` and `Roof` (`outdoor` / `dome` / `retractable`; blank = outdoor) columns in `data/teams/source/*.csv`. The import report lists teams missing a state; they play with no weather |
+| When and where (tune here) | `data/weather_zones.json`: state -> climate zone (plus city overrides: Buffalo is `COLD_NORTH`), each zone's monthly chance of rain / light / medium / heavy snow, temperature (average and spread), first snow date, the week -> date calendar per level, roofs |
+| What it does to a kick (tune here) | `tuning/weather_tuning.tres` (`WeatherTuning`): cold (none from 50°F, -10% max distance at 10°F, crooked swipes punished below 32°F), rain / snow distance, aim noise and slip chance, the -20% cap, slips, and every visual number |
+| Code | `scripts/weather/weather_roll.gd` (calendar, seeded roll, roofs, text), `weather_effects.gd` (the kick math), `weather_visuals.gd` (particles, snow on the field, breath); `KickProfile` applies it |
+
+* **Rolled once per game** when the week starts, seeded from the career's
+  `weather_seed` + season + week + home team, and saved on the schedule entry:
+  reloading never rerolls it. The Hub shows the forecast line
+  (`@ Buffalo — Heavy Snow, 18°F`) before the week starts; the Outlook, the
+  score bug (icon + temperature) and the kick scene show the same weather.
+* **Domes**: never any weather (or wind). **Retractable** roofs close for
+  anything but clear skies, or below 40°F.
+* **The kick**: the distance loss is a share of today's field goal and
+  kickoff range, so the launch speed, the coach's calls and the coach's
+  "are you good to kick?" range check all use the weather range. Aim noise
+  adds to the career's aim error. Rain and medium / heavy snow can make the
+  plant foot slip (a hook or slice; "Plant foot slipped!"). The Cold Weather
+  Kicker perk still keeps only 25% of the penalty.
+* **Look**: rain / snow particles sized by intensity (fewer on LOW), overcast
+  light, fog in heavy snow (visual only), snow building up on the field with
+  the game clock (medium / heavy snow), breath below 35°F. Settings > Graphics
+  > **Weather Effects** switches particles, breath and fog off.
+* **My Stats**: field goals in rain, in snow, below freezing, longest FG in
+  snow. Daily Challenge shows its day's weather (its kick numbers are its
+  own, and Daily kicks stay out of My Stats). Challenge Mode and Practice
+  have no weather.
+* **Debug**: Career Debug > WEATHER forces any weather and temperature for
+  every career game this session (and for Try Kicks).
+* **Check the climate**: `godot --headless --path . res://tools/weather_sim.tscn -- seasons=10000`
+  prints weather by zone and month and spotlight teams (Miami never snows,
+  Buffalo does in December); exit code 1 if those fail. Last run:
+  `docs/weather_sim_report.md` (78.7% of games clear). Screenshots:
+  `tools/visual_shot.tscn -- weather=HEAVY_SNOW temp=18 progress=0.8`.
+
 ## Sound
 
 `Sfx.play(&"kick")` is called for `snap`, `catch`, `kick`, `good`, `miss`, `block`, plus

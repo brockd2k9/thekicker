@@ -394,6 +394,11 @@ func _next_card() -> BrandCard:
 			orec.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			vs.add_child(orec)
 		card.content.add_child(vs)
+		var wx := WeatherRoll.game_line(c, e, career.tuning)
+		if wx != "":
+			var wl := BrandUi.text(wx, "Body")
+			wl.name = "WeatherLine"
+			card.content.add_child(wl)
 		if info["conference"] != "":
 			card.content.add_child(BrandUi.text(info["conference"], "Caption", Brand.GREY))
 		var pl := League.picture_line(c)

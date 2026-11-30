@@ -177,6 +177,10 @@ var skill_points: int = 0
 ## Range physics for this career (CareerTuning.sp_range_physics when created;
 ## off for saves from before the switch).
 var range_physics: bool = false
+## Seeds every game's weather (WeatherRoll: + season + week + home team), so
+## a reload never rerolls it. Saves from before weather get one from their
+## slot and creation time (stable: the same every load).
+var weather_seed: int = 0
 ## Earned this season / whole career, net (missed kicks taken off; spent
 ## ones included).
 var sp_season: int = 0
@@ -276,6 +280,7 @@ static func create(player_name: String, tuning: CareerTuning) -> CareerData:
 	d.career_totals = empty_kick_totals()
 	d.gpa = tuning.start_gpa
 	d.range_physics = tuning.sp_range_physics
+	d.weather_seed = randi()
 	Relationships.seed_cast(d, tuning)
 	return d
 
@@ -475,6 +480,7 @@ func to_dict() -> Dictionary:
 		"notice": notice,
 		"skill_points": skill_points,
 		"range_physics": range_physics,
+		"weather_seed": weather_seed,
 		"sp_season": sp_season,
 		"sp_career": sp_career,
 		"sp_week": sp_week.duplicate(true),
@@ -582,6 +588,8 @@ static func from_dict(d: Dictionary) -> CareerData:
 	c.notice = str(d.get("notice", ""))
 	c.skill_points = maxi(_num(d, "skill_points"), 0)
 	c.range_physics = d.get("range_physics") is bool and d["range_physics"]
+	c.weather_seed = int(d["weather_seed"]) if d.has("weather_seed") \
+		else absi(hash("weather|%d|%d" % [c.slot, c.created]))
 	c.sp_season = _num(d, "sp_season")  # net: a season of misses can be below 0
 	c.sp_career = maxi(_num(d, "sp_career"), 0)
 	c.sp_week = _array(d, "sp_week")

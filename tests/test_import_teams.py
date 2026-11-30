@@ -161,7 +161,22 @@ class ImportRunTests(unittest.TestCase):
         self.assertIn("Beaver Falls Beaver Stadium", report)
         self.assertIn("## Team column cut short for multi-word towns (1)", report)
         self.assertIn("| New Redtails | Redtails |", report)
-        self.assertNotIn("Waycross", report)
+        # A clean row isn't in the stadium sections (the location section lists every team without a state).
+        self.assertNotIn("Waycross", report.split("## Teams missing a location")[0])
+
+    def test_state_roof_and_missing_location(self):
+        row = {"Division": "D2", "Conference": "C", "Team": "Foxes", "Stadium": "", "State": "", "Roof": ""}
+        rows = [dict(row, School="Open U", City="Ames", State="IA", Roof="Outdoor"),
+                dict(row, School="Dome U", City="Mobile", State="AL", Roof="Indoor"),
+                dict(row, School="Lid U", City="Tempe", State="AZ", Roof="Retractable Roof"),
+                dict(row, School="Blank U", City="Boise", State="ID"),
+                dict(row, School="Nowhere U", City="Lakeland", Roof="")]
+        teams, report = self.run_import(rows)
+        self.assertEqual([teams[n].get("roof") for n in ("Open U", "Dome U", "Lid U", "Blank U")],
+                         ["outdoor", "dome", "retractable", None])
+        self.assertEqual(teams["Open U"]["state"], "IA")
+        self.assertIn("## Teams missing a location (1)", report)
+        self.assertIn("| college | nowhere_u | Nowhere U | Lakeland | state |", report)
 
 
 class CheckedInDataTests(unittest.TestCase):
@@ -180,6 +195,8 @@ class CheckedInDataTests(unittest.TestCase):
             self.assertEqual(", ".join(t["colors"]), r["Team Colors"])
             self.assertEqual(t["rival"]["name"], r["Primary Rival"])
             self.assertEqual(t["mascot"], r["Mascot"])
+            self.assertEqual(t["state"], r["State"])
+            self.assertEqual(t["roof"], r["Roof"])
 
     def test_data_matches_the_importer(self):
         out = tempfile.mkdtemp()

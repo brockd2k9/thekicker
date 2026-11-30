@@ -25,6 +25,13 @@ var mode: StringName = &"practice"
 var note: String = ""
 ## Unix time (UTC seconds).
 var timestamp: int = 0
+## A field goal (not an extra point, kickoff...): weather stats count these.
+var field_goal: bool = false
+## The game's weather (WeatherRoll type, "" = none: Practice, Challenge,
+## indoors) and temperature (°F), and whether the plant foot slipped.
+var weather_type: String = ""
+var temp_f: int = 0
+var slipped: bool = false
 
 
 static func create(o: KickResult.Outcome, s: KickSituation, wind_now: float,
@@ -42,7 +49,17 @@ static func create(o: KickResult.Outcome, s: KickSituation, wind_now: float,
 	r.mode = mode_id
 	r.note = note_text
 	r.timestamp = int(Time.get_unix_time_from_system())
+	r.field_goal = s.kick_type == KickSituation.KickType.FIELD_GOAL
 	return r
+
+
+## Adds the game's weather (a WeatherRoll dict). Indoors (a dome, a closed
+## roof) or no location counts as no weather.
+func set_weather(w: Dictionary) -> void:
+	if w.is_empty() or not w.has("type") or WeatherRoll.indoors(w) or str(w.get("zone", "")) == "":
+		return
+	weather_type = str(w["type"])
+	temp_f = int(w.get("temp_f", 60))
 
 
 static func miss_type_of(o: KickResult.Outcome) -> StringName:
@@ -70,4 +87,8 @@ func to_dict() -> Dictionary:
 		"wind_at_kick_mph": wind_at_kick_mph,
 		"mode": String(mode),
 		"timestamp": timestamp,
+		"field_goal": field_goal,
+		"weather": weather_type,
+		"temp_f": temp_f,
+		"slipped": slipped,
 	}

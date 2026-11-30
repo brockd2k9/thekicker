@@ -106,6 +106,8 @@ func _sanitize() -> void:
 	Leveling.fix_old_save(data, tuning)
 	# Records checked against an older record book: re-checked against the new lists.
 	RecordBook.recheck(data)
+	# Saves from before location weather: this week's game gets its weather.
+	_upgrade_week_weather()
 
 
 func save() -> bool:
@@ -373,7 +375,10 @@ func begin_week() -> void:
 		var wind_max := float(game_params()["wind_max"])
 		var wind := rng.randf_range(0.0, wind_max) * (1.0 if rng.randf() < 0.5 else -1.0)
 		e["weather"] = {"wind": roundf(wind), "gusty": rng.randf() < tuning.game_gust_chance}
-		_roll_cold(e["weather"])
+		e["weather"].merge(WeatherRoll.for_week(data, e, tuning), true)
+		if WeatherRoll.indoors(e["weather"]):  # a dome or a closed roof: no wind either
+			e["weather"]["wind"] = 0.0
+			e["weather"]["gusty"] = false
 		_injury_roll()
 		if Reputation.suspended(data):
 			data.notice = "SUSPENDED: you sit out this week's game%s. %d game%s left." % [
@@ -388,17 +393,19 @@ func begin_week() -> void:
 	save()
 
 
-## Late in the season: maybe a cold or snowy game ("temp" and "chill" yards).
-func _roll_cold(w: Dictionary) -> void:
-	if float(data.week) < ceilf(weeks_in_season() * tuning.late_season_from):
+## This week's game weather (WeatherRoll), filled in on old saves: a week
+## rolled before weather had locations gets the new roll (the same one every
+## load), keeping its wind.
+func _upgrade_week_weather() -> void:
+	var e := entry()
+	if e.is_empty() or is_bye() or not (e.get("weather") is Dictionary):
 		return
-	var r := rng.randf()
-	if r < tuning.snow_chance:
-		w["temp"] = "snow"
-		w["chill"] = rng.randi_range(tuning.snow_range_min, tuning.snow_range_max)
-	elif r < tuning.snow_chance + tuning.cold_chance:
-		w["temp"] = "cold"
-		w["chill"] = rng.randi_range(tuning.cold_range_min, tuning.cold_range_max)
+	var w: Dictionary = e["weather"]
+	if w.has("type"):
+		return
+	for k in ["temp", "chill"]:
+		w.erase(k)
+	w.merge(WeatherRoll.for_week(data, e, tuning), true)
 
 
 func current_scenario() -> Dictionary:
