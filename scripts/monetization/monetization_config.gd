@@ -148,7 +148,7 @@ const FORCED_AD_SKIP_AFTER_ANY_DECLINE := true
 ## Pricing (see the README, "Store"): players earn about 70 skill points a
 ## season in high school and college, about 55 in the pros
 ## (tools/career_sim_baseline.md), and an attribute point costs 9-12 SP at
-## 40-50, 22 at 80, 30 near 100. So the 50-point pack is most of a season of
+## 40-50, 22 at 80, 44-75 from 90. So the 50-point pack is most of a season of
 ## play for $4.99. Bigger packs give
 ## more points per dollar (+11%, +25%, +43%) on standard store price points.
 const STORE_PRODUCTS: Array[Dictionary] = [

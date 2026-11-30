@@ -203,7 +203,7 @@ Caps: `tuning/leveling.tres` (`LevelingConfig`). Cost curve: `career_tuning.tres
 Attribute average = the average of Power, Accuracy, Resilience and Toughness (called "overall" in the
 code, `Leveling.overall()`; the player's Overall rating is a different number, see "Overall rating").
 An upgrade costs `ceil(sp_cost_base + sp_cost_scale * (L/100)^sp_cost_exponent)`: the defaults 2 / 28 /
-1.6 give 7 SP at 30, 12 at 50, 18 at 70, 22 at 80, 26 at 90 (before the game-lines retune: 2 / 36 / 2.6,
+1.6, plus 3 SP more per level from 85 (`sp_cost_top_step`), give 7 SP at 30, 12 at 50, 18 at 70, 22 at 80, 44 at 90, 75 at 99 (before the game-lines retune: 2 / 36 / 2.6,
 4 / 8 / 17 / 23 / 30).
 Caps (attribute average / one attribute): high school 55 / 65, college and JUCO 78 / 88, pro 100 / 100. They
 stop upgrades and every stat gain, and are clamped again at each season end. Saves over the caps are

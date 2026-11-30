@@ -111,8 +111,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var aging_rate_accuracy: float = 0.6
 @export var aging_rate_resilience: float = 0.3
 ## Preserving an attribute for a season costs decline * (cost of its next
-## point) * this, rounded up. Power 85 at age 30 / 33 / 36 / 38: 11 / 33 / 54 / 69 SP.
-@export var maintain_cost_mult: float = 0.32
+## point) * this, rounded up. Power 85 at age 30 / 33 / 36 / 38: 12 / 35 / 57 / 72 SP.
+@export var maintain_cost_mult: float = 0.28
 
 @export_group("Accuracy -> Aim")
 ## Random aim error at release (std-dev, degrees) at Accuracy 0.
@@ -752,9 +752,10 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export_range(0.0, 2.0) var scenario_draft_scale: float = 1.0
 ## Upgrade cost (SkillPoints.cost_at), SP to raise an attribute from L to L + 1:
 ##   ceil(sp_cost_base + sp_cost_scale * (L / 100) ^ sp_cost_exponent)
-## Defaults 2 / 28 / 1.6: 7 SP at 30, 12 at 50, 18 at 70, 22 at 80, 26 at 90, 30 at
-## 99 (dearer low down, where game income rose most; cheaper at the top). The
-## old curve 2 / 36 / 2.6: 4 / 8 / 17 / 23 / 30 / 38.
+## Defaults 2 / 28 / 1.6 with the top step 3 from 85: 7 SP at 30, 12 at 50, 18
+## at 70, 22 at 80, 27 at 85, 44 at 90, 75 at 99 (dearer low down, where game
+## income rose most; steep at the top so a 90% kicker reaches 70 yd rarely).
+## The old curve 2 / 36 / 2.6: 4 / 8 / 17 / 23 / 30 / 38.
 ## Aging maintenance and buying back points lost to exhaustion use this price
 ## too. (The attribute caps stay in LevelingConfig, res://tuning/leveling.tres.)
 @export var sp_cost_base: float = 2.0
@@ -765,7 +766,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## (+ sp_cost_top_step * (L - sp_cost_top_from + 1)), so an elite kicker's last
 ## points stay dear and 70 yd stays rare. 0 = off.
 @export var sp_cost_top_from: float = 85.0
-@export var sp_cost_top_step: float = 0.0
+@export var sp_cost_top_step: float = 3.0
 ## Perk prices: data/career/perks.json "cost" times this, rounded up (Perks.cost).
 @export var perk_cost_mult: float = 1.5
 ## Saves from before skill points (version < 4) start with this many per
