@@ -1,8 +1,9 @@
 class_name CareerNewScreen
 extends MenuScreen
 ## New Career: name, jersey number, placeholder appearance, starting school
-## (data/career/world.json). Creates the career in the chosen slot and opens
-## the Hub.
+## (data/career/world.json), and the Kicks Only switch (CareerData.kicks_only:
+## no off-field story, straight to your kicks). Creates the career in the
+## chosen slot and opens the Hub.
 
 ## Set by the Career menu before opening this screen.
 static var slot: int = 1
@@ -19,6 +20,7 @@ var _school := ""
 var _number_label: Label
 var _face: AppearancePreview
 var _start: Button
+var _kicks_only := false
 
 
 ## Placeholder look: a head (skin) with hair, a jersey with the number.
@@ -107,6 +109,12 @@ func _build(col: VBoxContainer) -> void:
 	v.add_child(UiKit.label("Every career starts here: freshman kicker at %s." % s.get("name", ""), 22, UiKit.MUTED))
 	col.add_child(parts[0])
 	_school = str(s.get("id", ""))
+
+	col.add_child(UiKit.section("HOW YOU PLAY"))
+	col.add_child(CareerUi.toggle_row("Kicks Only", _kicks_only, func(on: bool) -> void:
+		_kicks_only = on))
+	col.add_child(UiKit.label("Skip the off-field story and Game Day: every week goes straight to "
+		+ "your kicks. Recruiting, the draft and contracts still happen.", 22, UiKit.MUTED))
 	_start = UiKit.button("Start Career", _create, UiKit.PRIMARY)
 	col.add_child(CareerUi.button_row([UiKit.button("Back", go_back), _start]))
 	if uses_name_chooser():
@@ -239,7 +247,7 @@ func _update_start() -> void:
 
 func _create() -> void:
 	var m := CareerManager.create(slot, _name.text.strip_edges(), _number,
-		{"skin": _skin, "hair": _hair})
+		{"skin": _skin, "hair": _hair}, _kicks_only)
 	GameState.career = m
 	GameState.store_deliver()  # skill points bought before this career existed
 	Screens.go(Screens.CAREER_HUB)
