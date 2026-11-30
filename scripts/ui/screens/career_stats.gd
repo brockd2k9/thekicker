@@ -11,11 +11,9 @@ func _build(col: VBoxContainer) -> void:
 	var list := UiKit.scroll_list(col)
 	var tun := career.tuning
 	list.add_child(UiKit.section("OVERALL"))
-	list.add_child(UiKit.stat_row("Overall", "%d  ·  %s" % [OverallRating.display(c, tun), OverallRating.ceiling_text(c, tun)],
-		UiKit.ACCENT, "skill"))
+	list.add_child(UiKit.stat_row("Overall", "%d" % OverallRating.display(c, tun), UiKit.ACCENT, "skill"))
 	list.add_child(UiKit.label("One number for your kicker, from Power, Accuracy, Resilience, Toughness and "
-		+ "your perks. Each stage has a ceiling you can get close to but never reach. Tired legs, injuries "
-		+ "and weather change game day, not your Overall.", 22, UiKit.MUTED))
+		+ "your perks. Tired legs, injuries and weather change game day, not your Overall.", 22, UiKit.MUTED))
 	list.add_child(UiKit.section("RANGE"))
 	list.add_child(CareerUi.range_strip(c, career.tuning, Callable(), false))
 	list.add_child(UiKit.label("Field goal range: the longest kick a full-strength flick clears (no wind). "
