@@ -419,7 +419,7 @@ class ProWritingStandardTests(unittest.TestCase):
 
 
 class RecruitingUnitsTests(unittest.TestCase):
-    """Recruiting points on the 0-1000 scale (150 = one star)."""
+    """Recruiting points x10 (150 = one star, no upper limit)."""
 
     def test_every_scenario_file_is_converted(self):
         import subprocess

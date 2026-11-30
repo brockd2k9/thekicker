@@ -52,7 +52,7 @@ METRICS = ["recruiting", "draft", "retention", "gpa", "age",
 # Hard limits per choice (errors). Typical values are in the writing guide.
 STAT_RANGE = {"life": (-20, 15), "football": (-2, 5), "personality": (-4, 6)}
 PROGRESS_RANGE = {"recruiting": (-30, 150), "grades": (-0.2, 0.4), "draft": (-10, 6), "retention": (-6, 6)}
-# Recruiting points are on the 0-1000 scale (150 = one star, 750 = five stars): +10 to +20 a nice
+# Recruiting points: 150 = one star, 750 = five stars (never below 0, no upper limit): +10 to +20 a nice
 # moment, +30 to +50 a strong one, +80 a big break, 150 a full star. A data file holding recruiting
 # values must say "recruiting_units": 1000 (tools/convert_recruiting_units.py), or the engine reads
 # it at the old 0-100 scale.
@@ -218,7 +218,7 @@ def check_requires(rep, sid, where, req, people, known_flags):
                 rep.add(sid, "ERROR", f"{where}: requirement '{k}' needs a number")
             elif k == "recruiting" and 0 < v <= 100:
                 rep.add(sid, "warning", f"{where}: recruiting {bound} {v} looks like the old 0-100 scale; "
-                        "the score is 0-1000 now (25 became 250)")
+                        "the scale is x10 now (25 became 250)")
     for f in flags_read(req):
         if f not in known_flags:
             rep.add(sid, "ERROR", f"{where}: requires flag '{f}' that nothing in the game sets (typo?)")
@@ -416,13 +416,13 @@ def main(argv=None):
             if isinstance(rv, (int, float)) and not isinstance(rv, bool) and rv != 0:
                 if abs(rv) < 10:
                     rep.add(sid, "warning", f"{w}: recruiting {rv:+} looks like the old 0-100 scale; points "
-                            "are 0-1000 now (+1 became +10, +3 became +30)")
+                            "are x10 now (+1 became +10, +3 became +30)")
                 elif rv > RECRUITING_BIG:
                     rep.add(sid, "warning", f"{w}: recruiting {rv:+} is more than a big break (+{RECRUITING_BIG}); "
                             "150 is a whole star")
                 target = where_is.get(sid)
                 if target and docs[target].get("recruiting_units") != RECRUITING_UNITS:
-                    rep.add(sid, "ERROR", f"{w}: {target} isn't on the 0-1000 recruiting scale yet; run "
+                    rep.add(sid, "ERROR", f"{w}: {target} isn't on the new recruiting scale (150 = one star) yet; run "
                             "tools/convert_recruiting_units.py first")
             if "skill_points" in ch:
                 sp = ch["skill_points"]
