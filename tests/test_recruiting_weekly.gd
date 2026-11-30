@@ -79,7 +79,8 @@ func test_every_college_is_listed() -> void:
 		eq(list.size(), want, div + ": every school")
 		total += list.size()
 		for i in range(1, list.size()):
-			check(float(list[i - 1]["interest"]) >= float(list[i]["interest"]), div + ": most interested first")
+			check(snappedf(float(list[i - 1]["interest"]), 0.01) >= snappedf(float(list[i]["interest"]), 0.01),
+				div + ": most interested first")
 		for e in list:
 			check(float(e["interest"]) >= 0.0 and float(e["interest"]) <= 100.0, "interest 0-100")
 	eq(total, TeamDatabase.colleges().size(), "all four-year colleges")

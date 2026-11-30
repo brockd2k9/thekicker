@@ -116,9 +116,8 @@ func test_interest_follows_recruiting_points() -> void:
 	c.recruiting_score = 900.0
 	var high := CareerRecords.school_interest(c, s)
 	check(high > low, "more points, more interest (%.0f > %.0f)" % [high, low])
-	# At a tier's offer bar, interest sits around 50 (the per-school lean is +/- 6).
-	var tr := Progression.tier(str(s["tier"]))
-	c.recruiting_score = float(tr.get("min_recruiting", 500))
+	# At the school's own offer bar, interest sits around 50 (the per-school lean is +/- 6).
+	c.recruiting_score = Progression.school_bar(str(s["id"]), str(s["tier"]))
 	var at_bar := CareerRecords.school_interest(c, s)
 	check(at_bar >= 44.0 and at_bar <= 56.0, "about 50 at the offer bar (%.0f)" % at_bar)
 
