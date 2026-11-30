@@ -20,8 +20,18 @@ func _update(col: VBoxContainer) -> void:
 		UiKit.MUTED))
 	var list := UiKit.scroll_list(col)
 	var gain := float(u.get("gain", 0.0))
-	list.add_child(UiKit.stat_row("Recruiting score", "%d  (%s%d)" % [roundi(c.recruiting_score),
+	list.add_child(UiKit.stat_row("Recruiting score", "%d  (%s%d this update)" % [roundi(c.recruiting_score),
 		"+" if gain >= 0.0 else "", roundi(gain)], UiKit.ACCENT))
+	# The season-end parts (each game's own points were added after the game).
+	if u.has("season_formula"):
+		var sf := float(u["season_formula"])
+		list.add_child(UiKit.stat_row("Season (FG%, long, record, leg, range)", "%s%d" % ["+" if sf >= 0.0 else "",
+			roundi(sf)], UiKit.GOOD if sf >= 0.0 else UiKit.BAD, "stats"))
+		for pair in [["Followers", float(u.get("followers", 0.0)), "social"],
+				["Postseason", float(u.get("postseason", 0.0)), "cup"]]:
+			if float(pair[1]) != 0.0:
+				list.add_child(UiKit.stat_row(str(pair[0]), "%+d" % roundi(float(pair[1])),
+					UiKit.GOOD if float(pair[1]) > 0.0 else UiKit.BAD, str(pair[2])))
 	list.add_child(UiKit.stat_row("Level", CareerScreen.recruit_word(c)))
 	list.add_child(UiKit.stat_row("GPA", "%.2f" % c.gpa, UiKit.GOOD if c.gpa >= 2.8 else
 		(Color.WHITE if c.gpa >= 2.2 else UiKit.BAD)))

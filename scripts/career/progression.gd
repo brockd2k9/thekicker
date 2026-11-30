@@ -64,32 +64,6 @@ static func recruiting_gain(c: CareerData, t: CareerTuning) -> float:
 	return w * g + trait_bonus(c, "recruiting") + coach_rec(c, t)
 
 
-## Recruiting points this season's games have earned so far: the season
-## formula (recruiting_gain, without the coach's final-season recommendation)
-## times the share of the regular season played. Points move after every game
-## and add up to the same season total.
-static func recruiting_so_far(c: CareerData, t: CareerTuning) -> float:
-	if not (c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]):
-		return 0.0
-	var played := int(c.record["w"]) + int(c.record["l"]) + int(c.record["t"])
-	var frac := clampf(float(played) / float(maxi(t.games_for(c.stage), 1)), 0.0, 1.0)
-	return (recruiting_gain(c, t) - coach_rec(c, t)) * frac
-
-
-## After a game: moves recruiting points to recruiting_so_far (they can drop
-## after a bad game). Returns the change. What's been credited this season is
-## kept in flags "_recruit_credit"; the season end adds the rest.
-static func credit_recruiting(c: CareerData, t: CareerTuning) -> float:
-	if not (c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]):
-		return 0.0
-	var target := recruiting_so_far(c, t)
-	var d := target - float(c.flags.get("_recruit_credit", 0.0))
-	var before := c.recruiting_score
-	c.recruiting_score = maxf(c.recruiting_score + d, 0.0)
-	c.flags["_recruit_credit"] = target
-	return c.recruiting_score - before
-
-
 ## Recruiting points from one high school / junior college game you kicked in:
 ## {"total": points, "parts": [[label, points], ...]} (CareerTuning
 ## "Recruiting per game"). Your kicks only (not the backup's); kickoffs don't
@@ -148,25 +122,35 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 ## rec_overall_milestones value (once per career; flags "overall_recruit").
 ## Several at once if a jump passes more than one. Adds them and returns the
 ## total; the Hub shows flags "overall_recruit_note" once.
+## College: the same for draft_overall_milestones (60, 65, 70, 75), paid in
+## Draft Points (flags "overall_draft"). Returns the total either way.
 static func overall_recruiting(c: CareerData, t: CareerTuning) -> float:
-	if c.stage != CareerData.STAGE_HIGH_SCHOOL or t.rec_overall_milestones.is_empty():
+	var college := c.stage == CareerData.STAGE_COLLEGE
+	if c.stage != CareerData.STAGE_HIGH_SCHOOL and not college:
 		return 0.0
-	var done: Array = c.flags.get("overall_recruit", [])
+	var table: Dictionary = t.draft_overall_milestones if college else t.rec_overall_milestones
+	if table.is_empty():
+		return 0.0
+	var flag := "overall_draft" if college else "overall_recruit"
+	var done: Array = c.flags.get(flag, [])
 	var shown := OverallRating.display(c, t)
-	var keys := t.rec_overall_milestones.keys()
+	var keys := table.keys()
 	keys.sort()
 	var total := 0.0
 	var notes := PackedStringArray()
 	for k in keys:
 		if shown >= int(k) and not (int(k) in done):
 			done.append(int(k))
-			var pts := float(t.rec_overall_milestones[k])
+			var pts := float(table[k])
 			total += pts
-			notes.append("Overall %d: +%d recruiting points" % [int(k), roundi(pts)])
+			notes.append("Overall %d: +%d %s" % [int(k), roundi(pts), "Draft Points" if college else "recruiting points"])
 	if notes.is_empty():
 		return 0.0
-	c.flags["overall_recruit"] = done
-	add_recruiting(c, total)
+	c.flags[flag] = done
+	if college:
+		c.draft_score = maxf(c.draft_score + total, 0.0)
+	else:
+		add_recruiting(c, total)
 	var old := str(c.flags.get("overall_recruit_note", ""))
 	c.flags["overall_recruit_note"] = (old + "  " if old != "" else "") + ".  ".join(notes) + "."
 	return total

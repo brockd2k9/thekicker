@@ -461,6 +461,9 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## High school only: recruiting points the first time your shown Overall
 ## reaches each value (Progression.overall_recruiting), once per career.
 @export var rec_overall_milestones: Dictionary = {40: 25.0, 45: 25.0, 50: 50.0, 55: 50.0}
+## College only: Draft Points the first time the shown Overall reaches each
+## value (same rule, flags "overall_draft"), continuing the milestones by 5s.
+@export var draft_overall_milestones: Dictionary = {60: 60.0, 65: 65.0, 70: 70.0, 75: 75.0}
 
 @export_group("Draft")
 ## Draft points (0 and up, no cap; x15 the old 0-100 scale) gained each college season, times the school's exposure:
