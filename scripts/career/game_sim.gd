@@ -175,7 +175,7 @@ func resolve_call(result: Dictionary) -> void:
 	var entry := {"kind": kind, "yards": int(call.get("yards", 0)),
 		"pressure": float(call.get("pressure", 0.0)), "label": str(call.get("label", "")),
 		"us": int(call.get("us", 0)), "them": int(call.get("them", 0)), "q": int(call.get("q", 1)),
-		"left": float(call.get("left", 0.0))}
+		"left": float(call.get("left", 0.0)), "ot": in_overtime()}
 	if backup or (kind == "fg" and backup_fg):
 		entry["backup"] = true
 	if in_overtime():

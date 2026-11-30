@@ -30,14 +30,14 @@ func test_perk_data_is_valid() -> void:
 
 func test_prerequisites_and_buying() -> void:
 	var c := _career()
-	c.skill_points = 100
+	c.skill_points = 200
 	check(not Perks.can_buy(c, "big_leg"), "Big Leg locked at Power 30")
 	var reqs := Perks.requirements(c, Perks.def("big_leg"))
 	check(reqs.size() == 1 and not reqs[0]["met"] and str(reqs[0]["text"]).contains("70"), "shows Power 70 unmet")
 	c.set_stat("power", 70.0)
 	var before := KickRange.fg_range(c, t)
 	check(Perks.buy(c, "big_leg"), "buys Big Leg")
-	eq(c.skill_points, 100 - int(Perks.def("big_leg")["cost"]), "paid")
+	eq(c.skill_points, 200 - Perks.cost(Perks.def("big_leg")), "paid (the data cost x perk_cost_mult)")
 	eq(KickRange.fg_range(c, t) - before, 2.0, "+2 yd range")
 	check(not Perks.buy(c, "big_leg"), "can't buy twice")
 	c.set_stat("power", 94.0)
@@ -48,7 +48,8 @@ func test_prerequisites_and_buying() -> void:
 	check(not Perks.can_buy(c, "cannon"), "Cannon: not in high school")
 	c.stage = CareerData.STAGE_COLLEGE
 	check(Perks.can_buy(c, "cannon"), "Cannon in college with Big Leg and Power 95")
-	eq(int(Perks.def("cannon")["cost"]), 60, "Cannon costs 60")
+	eq(int(Perks.def("cannon")["cost"]), 60, "Cannon costs 60 in the data")
+	eq(Perks.cost(Perks.def("cannon"), t), int(ceilf(60.0 * t.perk_cost_mult - 0.0001)), "times perk_cost_mult")
 	c.perks.erase("big_leg")
 	check(not Perks.can_buy(c, "cannon"), "Cannon needs Big Leg")
 	c.skill_points = 5

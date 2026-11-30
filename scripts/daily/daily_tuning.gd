@@ -4,10 +4,11 @@ extends Resource
 ## res://tuning/daily_tuning.tres can override any of them in the Inspector.
 ##
 ## Reward scale, for comparison (tools/career_sim_baseline.md): a career season
-## earns about 45 skill points (practice 9, field goals 9, choices 8, offseason
-## 6, warmups 5...). One attribute point costs 1-15 SP (about 3 at 50, 6 at 70,
-## 12 at 90). Daily rewards are weekly only: 10 SP for 7 successful days in a
-## row, so a perfect 30 days pays 40 SP (4 weeks), a bit under one season.
+## earns about 55-70 skill points net (game lines about 30-47 after misses,
+## practice 9, offseason 5, warmups 5, choices 3...). One attribute point costs
+## 7-30 SP (12 at 50, 18 at 70, 26 at 90). Daily rewards are weekly only: 10 SP
+## for 7 successful days in a row, so a perfect 30 days pays 40 SP (4 weeks),
+## a bit over half a season.
 
 const DEFAULT_PATH := "res://tuning/daily_tuning.tres"
 static var _cached: DailyTuning

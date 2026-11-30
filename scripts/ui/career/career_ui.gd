@@ -469,21 +469,22 @@ static func _range_tile(parent: HBoxContainer, caption: String, value: String, i
 		v.add_child(n)
 
 
-## "+6 skill points (12 to spend)" with each source on a line, for Results.
-static func sp_lines(c: CareerData) -> Array:
-	var out: Array = []
+## This week's skill points for Results: {total (net, what the balance really
+## moved), head ("+6 skill points" / "-3 skill points" / "" with no lines),
+## rows [{text, value ("+4" / "-5"), good (bool), floor (bool)}]} with one row
+## per line (game lines first, then practice, warmups, choices...).
+static func sp_lines(c: CareerData) -> Dictionary:
 	var total := 0
+	var rows: Array = []
 	for e in c.sp_week:
-		total += int(e.get("sp", 0))
-	if total > 0:
-		out.append("+%d skill points  (%d to spend)" % [total, c.skill_points])
-		var parts := PackedStringArray()
-		for e in c.sp_week:
-			parts.append("%s +%d" % [e.get("text", ""), int(e.get("sp", 0))])
-		out.append(", ".join(parts))
-	elif c.skill_points > 0:
-		out.append("%d skill points to spend" % c.skill_points)
-	return out
+		var sp := int(e.get("sp", 0))
+		total += sp
+		rows.append({"text": str(e.get("text", "")), "value": "%+d" % sp, "good": sp >= 0,
+			"floor": bool(e.get("floor", false))})
+	var head := ""
+	if not rows.is_empty():
+		head = "%+d skill point%s" % [total, "" if absi(total) == 1 else "s"]
+	return {"total": total, "head": head, "rows": rows}
 
 
 # --- followers ---------------------------------------------------------------------------

@@ -103,10 +103,10 @@ points** the player earns and spends (see below); personality stats shape who th
 | `life` | `health`, `energy`, `fun`, `social` | ±3 to ±8 (big night out: energy -15) | -20 to +15 |
 | `football` | `power`, `accuracy`, `resilience`, `toughness` | +1 to +2 (rarely +3; -1 for a bad habit) | -2 to +5 |
 | `personality` | `charisma`, `ambition`, `leadership`, `intelligence` | ±1 to ±3 | -4 to +6 |
-| `recruiting` | recruiting points (0-1000 score: 150 = one star, 750 = five) | +10 to +50 | -30 to +150 |
+| `recruiting` | recruiting points (150 = one star, 750 = five; no upper limit) | +10 to +50 | -30 to +150 |
 | `grades` | GPA points (0-4 scale) | ±0.05 to ±0.2 | -0.2 to +0.4 |
 
-**Recruiting (0-1000).** +10 to +20 is a nice moment, +30 to +50 a strong one, +80 a big break,
+**Recruiting (150 = one star; never below 0, no upper limit).** +10 to +20 is a nice moment, +30 to +50 a strong one, +80 a big break,
 150 a whole star; a loss is usually -10 to -30. Gates use the same scale (`"min": {"recruiting": 250}`).
 The engine still scales choice gains by `scenario_recruiting_scale` (0.75). Every scenario file says
 `"recruiting_units": 1000` at the top; a file without it is read at the old 0-100 scale, so new files
@@ -228,7 +228,7 @@ A choice can require something; the player sees it greyed out with a lock and th
                                                    // "Requires a clear recruiting plan"
 ```
 
-`min` / `max` take any stat, `recruiting` (0-1000), `gpa`, or `rel_<person>`. A flag requirement must have a
+`min` / `max` take any stat, `recruiting` (150 = one star), `gpa`, or `rel_<person>`. A flag requirement must have a
 `lock_text` (players never see flag names). Keep at least two choices unlocked. HS_160 (The Next
 Chapter) is built from locked choices: one per story ending the player earned, plus one open choice.
 
