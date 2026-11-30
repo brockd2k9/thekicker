@@ -150,8 +150,11 @@ static func interested_schools(c: CareerData) -> Array:
 		out.append({"school": s, "interest": v, "word": interest_word(v), "offer": off,
 			"gpa_short": gpa_short, "no_offer_yet": off.is_empty() and not gpa_short and v >= OFFER_INTEREST})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if not is_equal_approx(float(a["interest"]), float(b["interest"])):
-			return float(a["interest"]) > float(b["interest"])
+		# Rounded to 0.01, so near-equal interest sorts consistently (then offers, then name).
+		var ia := snappedf(float(a["interest"]), 0.01)
+		var ib := snappedf(float(b["interest"]), 0.01)
+		if ia != ib:
+			return ia > ib
 		if a["offer"].is_empty() != b["offer"].is_empty():
 			return not a["offer"].is_empty()  # equal interest: the school that offered first
 		return str(a["school"].get("name", "")) < str(b["school"].get("name", "")))

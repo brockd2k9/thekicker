@@ -232,11 +232,42 @@ static func shuffle(arr: Array, rng: RandomNumberGenerator) -> void:
 		arr[j] = tmp
 
 
-## Offer type a tier would make at this recruiting score ("" = none).
-static func offer_type(score: float, tier_id: String) -> String:
-	var tr := tier(tier_id)
+const SCHOOL_BARS := "res://data/recruiting/school_bars.json"
+static var _bars: Dictionary = {}
+static var _tier_floor: Dictionary = {}
+
+
+## Recruiting points a college needs before it can offer (data/recruiting/
+## school_bars.json; a school not listed uses its tier's min_recruiting).
+static func school_bar(school_id: String, tier_id := "") -> float:
+	if _bars.is_empty():
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SCHOOL_BARS)) \
+			if FileAccess.file_exists(SCHOOL_BARS) else null
+		_bars = (d.get("bars", {}) as Dictionary) if d is Dictionary else {"_none": 0}
+	if _bars.has(school_id):
+		return float(_bars[school_id])
+	if tier_id == "":
+		tier_id = str(TeamDatabase.team(school_id).get("tier", "small"))
+	return float(tier(tier_id).get("min_recruiting", 1000))
+
+
+## The lowest bar in a tier: where that tier's first school could offer.
+static func tier_floor(tier_id: String) -> float:
+	if not _tier_floor.has(tier_id):
+		var lo := INF
+		for s in TeamDatabase.colleges():
+			if str(s.get("tier", "")) == tier_id:
+				lo = minf(lo, school_bar(str(s["id"]), tier_id))
+		_tier_floor[tier_id] = lo if lo < INF else float(tier(tier_id).get("min_recruiting", 1000))
+	return float(_tier_floor[tier_id])
+
+
+## Offer type a school with this bar could make at this score ("" = none):
+## full scholarship at bar + full_margin, partial at the bar, preferred walk-on
+## down to bar + walk_on_margin.
+static func offer_type_at(score: float, bar: float) -> String:
 	var o: Dictionary = rules().get("offers", {})
-	var margin := score - float(tr.get("min_recruiting", 1000))
+	var margin := score - bar
 	if margin >= float(o.get("full_margin", 120)):
 		return OFFER_FULL
 	if margin >= 0.0:
@@ -244,6 +275,19 @@ static func offer_type(score: float, tier_id: String) -> String:
 	if margin >= float(o.get("walk_on_margin", -120)):
 		return OFFER_WALK_ON
 	return ""
+
+
+## Best offer type the tier's easiest school could make at this score ("" = none).
+static func offer_type(score: float, tier_id: String) -> String:
+	return offer_type_at(score, tier_floor(tier_id))
+
+
+## Does this school need a kicker this season? Fixed per school, season and
+## career (offers.need_kicker_pct of schools a year), so a school's answer
+## doesn't change when the screen is reopened.
+static func needs_kicker(c: CareerData, school_id: String) -> bool:
+	var pct := int(rules().get("offers", {}).get("need_kicker_pct", 100))
+	return absi(hash("need|%s|%d|%d" % [school_id, c.season, c.created])) % 100 < pct
 
 
 ## A teacher who vouches for you (relationship) adds a little grace.
@@ -258,7 +302,7 @@ static func update_offers(c: CareerData, rng: RandomNumberGenerator) -> Dictiona
 	var o: Dictionary = rules().get("offers", {})
 	var out := {"new": [], "rescinded": [], "blocked_by_gpa": []}
 	for off in c.offers.duplicate():
-		var margin := c.recruiting_score - float(tier(str(off["tier"])).get("min_recruiting", 0))
+		var margin := c.recruiting_score - school_bar(str(off["school"]), str(off["tier"]))
 		if margin < float(o.get("rescind_margin", -150)) or not gpa_ok(c, str(off["tier"])):
 			c.offers.erase(off)
 			out["rescinded"].append(off)
@@ -271,9 +315,8 @@ static func update_offers(c: CareerData, rng: RandomNumberGenerator) -> Dictiona
 	for tier_id in TIERS:
 		if out["new"].size() >= max_new:
 			break
-		var kind := offer_type(c.recruiting_score, tier_id)
-		if kind == "":
-			continue
+		if offer_type(c.recruiting_score, tier_id) == "":
+			continue  # not even the tier's easiest school could offer
 		if not gpa_ok(c, tier_id):
 			out["blocked_by_gpa"].append(tier_id)
 			continue
@@ -288,12 +331,26 @@ static func update_offers(c: CareerData, rng: RandomNumberGenerator) -> Dictiona
 			interest[str(s["id"])] = school_interest(c, s)
 		schools.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			return float(interest[str(a["id"])]) > float(interest[str(b["id"])]))
-		for s in schools.slice(0, mini(int(o.get("per_tier", 2)), max_new - out["new"].size())):
-			var off := {"school": str(s["id"]), "name": str(s["name"]), "tier": tier_id, "type": kind,
+		# Each school judges you against its own bar (school_bar). Clearing it
+		# makes an offer possible, not certain: the school has to need a kicker
+		# this year (needs_kicker), then offers with offers.offer_chance for that
+		# offer type. At most per_tier new offers from a tier a season.
+		var chance: Dictionary = o.get("offer_chance", {})
+		var made := 0
+		for s in schools:
+			if made >= int(o.get("per_tier", 2)) or out["new"].size() >= max_new:
+				break
+			var sk := offer_type_at(c.recruiting_score, school_bar(str(s["id"]), tier_id))
+			if sk == "" or not needs_kicker(c, str(s["id"])):
+				continue
+			if rng.randf() >= float(chance.get(sk, 1.0)):
+				continue
+			var off := {"school": str(s["id"]), "name": str(s["name"]), "tier": tier_id, "type": sk,
 				"season": c.season}
 			c.offers.append(off)
 			out["new"].append(off)
 			have[str(s["id"])] = true
+			made += 1
 	# Best offers first.
 	c.offers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return offer_rank(a) > offer_rank(b))
 	return out
@@ -309,7 +366,7 @@ static func update_offers(c: CareerData, rng: RandomNumberGenerator) -> Dictiona
 ## offer). Computed, never saved.
 static func school_interest(c: CareerData, school: Dictionary) -> float:
 	var tier_id := str(school.get("tier", "small"))
-	var margin := c.recruiting_score - float(tier(tier_id).get("min_recruiting", 1000))
+	var margin := c.recruiting_score - school_bar(str(school.get("id", "")), tier_id)
 	# About 0.25 per point near the bar, leveling off toward 94 far above or 6
 	# far below it, so the per-school lean always separates schools in a tier
 	# (no ties at a cap).
