@@ -156,6 +156,15 @@ func _build(col: VBoxContainer) -> void:
 		if str(fl[1]) != "":
 			list.add_child(UiKit.label(str(fl[1]), 22, UiKit.MUTED))
 	list.add_child(UiKit.label("Recovery is added when you continue.", 22, UiKit.MUTED))
+	if w.has("glory"):
+		var gl := float(w["glory"])
+		list.add_child(UiKit.stat_row("Glory Points", "%s%d  (career %d)" % ["+" if gl >= 0.0 else "", roundi(gl),
+			roundi(c.glory_points)], UiKit.GOOD if gl > 0.0 else (UiKit.BAD if gl < 0.0 else UiKit.MUTED), "cup"))
+		var gparts := PackedStringArray()
+		for p in w.get("glory_parts", []):
+			gparts.append("%s %+d" % [str(p[0]), roundi(float(p[1]))])
+		if not gparts.is_empty():
+			list.add_child(UiKit.label("This game: " + ",  ".join(gparts) + ".", 22, UiKit.MUTED))
 	if w.has("recruiting"):
 		var rp := float(w["recruiting"])
 		list.add_child(UiKit.stat_row("Recruiting points", "%s%d  (now %d)" % ["+" if rp >= 0.0 else "", roundi(rp),
