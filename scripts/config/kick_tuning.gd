@@ -59,6 +59,21 @@ extends Resource
 @export var max_gust_mph: float = 10.0
 ## Gust cycles per second (how quickly gusts come and go).
 @export var gust_speed: float = 0.35
+## How hard the wind pushes the ball (Wind.push_mph): every mode, crosswind and
+## head / tailwind alike. The push is in "mph-equivalent" (x wind_accel_per_mph):
+##   1. each mph above strong_wind_from_mph pushes (1 + strong_wind_extra)
+##      times as hard (15 mph is a breeze, 25 is a problem);
+##   2. rain / snow games add more above KickModifiers.wet_wind_from_mph
+##      (WeatherTuning "Wind");
+##   3. x the kicker's wind_mult (Career Toughness), x wind_push_scale;
+##   4. above wind_push_knee_mph it bends toward wind_push_ceiling_mph, so a
+##      55 mph blizzard is brutal but a short, perfectly aimed kick can still
+##      make it (aim tops out at max_aim_deg).
+@export var wind_push_scale: float = 1.2
+@export var strong_wind_from_mph: float = 15.0
+@export var strong_wind_extra: float = 0.6
+@export var wind_push_knee_mph: float = 45.0
+@export var wind_push_ceiling_mph: float = 62.0
 
 @export_group("Pressure")
 ## Aim wobble (degrees) at maximum pressure.

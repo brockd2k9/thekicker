@@ -74,7 +74,7 @@ static func simulate(seasons: int, seed: int) -> Dictionary:
 		days[lv] = []
 		for e in sch:
 			days[lv].append(WeatherRoll.season_day_for(lv, sch, e))
-	var out := {"games": 0, "zones": {}, "teams": {}, "levels": {}, "all": _counts()}
+	var out := {"games": 0, "zones": {}, "teams": {}, "levels": {}, "all": _counts(), "wind": {}}
 	for season in range(1, seasons + 1):
 		var career_seed := rng.randi()
 		for lv in SEASONS:
@@ -129,6 +129,17 @@ static func _add(out: Dictionary, level: String, id: String, w: Dictionary) -> v
 		out["levels"][level] = _counts()
 	_bump(out["levels"][level], w)
 	_bump(out["all"], w)
+	# Wind by weather type: games over 15 / 20 / 35 mph, the strongest.
+	var wt := str(w["type"])
+	if not out["wind"].has(wt):
+		out["wind"][wt] = {"n": 0, "over_15": 0, "over_20": 0, "over_35": 0, "max": 0.0}
+	var ws: Dictionary = out["wind"][wt]
+	var mph := absf(float(w.get("wind", 0.0)))
+	ws["n"] = int(ws["n"]) + 1
+	for cut in [15, 20, 35]:
+		if mph > cut:
+			ws["over_%d" % cut] = int(ws["over_%d" % cut]) + 1
+	ws["max"] = maxf(float(ws["max"]), mph)
 
 
 static func _row(name: String, c: Dictionary) -> String:
@@ -161,6 +172,14 @@ static func report(r: Dictionary, seasons: int) -> String:
 			for m in MONTH_ORDER:
 				if (section[1][name] as Dictionary).has(m):
 					out.append(_row(WeatherRoll.MONTH_NAMES[m], section[1][name][m]))
+	out.append("\n## Wind by weather type\n")
+	out.append("| weather | games | over 15 mph % | over 20 mph % | over 35 mph % | strongest |\n|---|---|---|---|---|---|")
+	for type in WeatherRoll.TYPES:
+		if r["wind"].has(type):
+			var ws: Dictionary = r["wind"][type]
+			var n := maxf(float(ws["n"]), 1.0)
+			out.append("| %s | %d | %.1f | %.1f | %.3f | %d |" % [type, int(ws["n"]), 100.0 * float(ws["over_15"]) / n,
+				100.0 * float(ws["over_20"]) / n, 100.0 * float(ws["over_35"]) / n, int(ws["max"])])
 	var p := problems(r)
 	out.append("\n## Checks\n")
 	out.append("- Miami snow games: %d" % _snow(r["teams"].get("miami_sharks", {}), []))
@@ -203,4 +222,10 @@ static func problems(r: Dictionary) -> PackedStringArray:
 	for zone in ["SOUTHEAST_GULF", "SOUTHWEST_DESERT", "CALIFORNIA"]:
 		if _snow(r["zones"].get(zone, {}), []) > 0:
 			p.append(zone + " got snow")
+	for type in r.get("wind", {}):
+		var ws: Dictionary = r["wind"][type]
+		if type != WeatherRoll.HEAVY_SNOW and int(ws["over_35"]) > 0:
+			p.append(type + " wind over 35 mph")
+		if float(ws["max"]) > 55.0:
+			p.append(type + " wind over 55 mph")
 	return p

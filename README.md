@@ -955,7 +955,15 @@ month the game is in. It stacks with wind and the game-day effects.
   snow. Daily Challenge shows its day's weather (its kick numbers are its
   own, and Daily kicks stay out of My Stats). Challenge Mode and Practice
   have no weather.
-* **Debug**: Career Debug > WEATHER forces any weather and temperature for
+* **Wind**: rolled with the weather (seeded), by weather type
+  (`data/weather_zones.json` "wind": calm chance, p50 / p90 / p99 / max).
+  Over 15 mph is uncommon, over 35 mph happens only in heavy snow (about 3%
+  of those games), up to 55 mph. Domes and closed roofs: none. The push grows
+  faster above 15 mph and faster again for a wet ball (rain / snow) above
+  20 mph, then bends toward a ceiling so a perfect short kick is always
+  possible (`KickTuning` "Wind" for every mode; `WeatherTuning` "Wind" for
+  the wet ball). The Hub line and the Outlook warn about strong wind.
+* **Debug**: Career Debug > WEATHER forces any weather, temperature and crosswind for
   every career game this session (and for Try Kicks).
 * **Check the climate**: `godot --headless --path . res://tools/weather_sim.tscn -- seasons=10000`
   prints weather by zone and month and spotlight teams (Miami never snows,

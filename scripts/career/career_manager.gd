@@ -375,13 +375,8 @@ func begin_week() -> void:
 	data.pending_scenarios = _pick_scenarios(when, count)
 	if not is_bye():
 		var e := entry()
-		var wind_max := float(game_params()["wind_max"])
-		var wind := rng.randf_range(0.0, wind_max) * (1.0 if rng.randf() < 0.5 else -1.0)
-		e["weather"] = {"wind": roundf(wind), "gusty": rng.randf() < tuning.game_gust_chance}
-		e["weather"].merge(WeatherRoll.for_week(data, e, tuning), true)
-		if WeatherRoll.indoors(e["weather"]):  # a dome or a closed roof: no wind either
-			e["weather"]["wind"] = 0.0
-			e["weather"]["gusty"] = false
+		# The game's weather and wind, seeded (WeatherRoll): the same on a reload.
+		e["weather"] = WeatherRoll.for_week(data, e, tuning)
 		_injury_roll()
 		if Reputation.suspended(data):
 			data.notice = "SUSPENDED: you sit out this week's game%s. %d game%s left." % [
@@ -408,7 +403,9 @@ func _upgrade_week_weather() -> void:
 		return
 	for k in ["temp", "chill"]:
 		w.erase(k)
+	var kept := {"wind": w.get("wind", 0.0), "gusty": w.get("gusty", false)}  # already shown: keep it
 	w.merge(WeatherRoll.for_week(data, e, tuning), true)
+	w.merge(kept, true)
 
 
 ## The week's (or offseason's) scenarios: none in a Kicks Only career.

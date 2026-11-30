@@ -72,7 +72,7 @@ func _make_precipitation(type: String, amount: int) -> GPUParticles3D:
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	m.emission_box_extents = BOX_EXTENTS
 	m.direction = Vector3(0.0, -1.0, 0.0)
-	var drift := clampf(wind_mph, -30.0, 30.0)
+	var drift := clampf(wind_mph, -55.0, 55.0)  # a blizzard blows sideways
 	if rain:
 		m.spread = 4.0
 		m.initial_velocity_min = 14.0

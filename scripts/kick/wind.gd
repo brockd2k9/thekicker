@@ -100,6 +100,29 @@ func _current_along() -> float:
 
 
 ## Acceleration applied to the ball right now (tailwind pushes toward -Z,
-## downfield).
-func acceleration(tuning: KickTuning) -> Vector3:
-	return Vector3(mph * tuning.wind_accel_per_mph, 0.0, -along_mph * tuning.wind_accel_per_mph)
+## downfield). mods: the kicker's wind_mult and the rain / snow extra (null =
+## neutral).
+func acceleration(tuning: KickTuning, mods: KickModifiers = null) -> Vector3:
+	return Vector3(push_mph(mph, tuning, mods) * tuning.wind_accel_per_mph, 0.0,
+		-push_mph(along_mph, tuning, mods) * tuning.wind_accel_per_mph)
+
+
+## How hard `mph` of wind pushes, in mph-equivalent (signed like mph): grows
+## faster above strong_wind_from_mph, faster again in rain / snow above
+## mods.wet_wind_from_mph, then bends toward wind_push_ceiling_mph
+## (KickTuning "Wind").
+static func push_mph(mph: float, t: KickTuning, mods: KickModifiers = null) -> float:
+	var m := absf(mph)
+	if m <= 0.0:
+		return 0.0
+	var e := m + maxf(m - t.strong_wind_from_mph, 0.0) * t.strong_wind_extra
+	if mods != null:
+		if mods.wet_wind_extra > 0.0:
+			e += maxf(m - mods.wet_wind_from_mph, 0.0) * mods.wet_wind_extra
+		e *= mods.wind_mult
+	e *= t.wind_push_scale
+	var knee := t.wind_push_knee_mph
+	var room := t.wind_push_ceiling_mph - knee
+	if e > knee and room > 0.0:
+		e = knee + room * (1.0 - exp(-(e - knee) / room))
+	return signf(mph) * e

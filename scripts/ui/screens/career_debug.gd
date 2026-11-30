@@ -81,7 +81,8 @@ func go_back() -> void:
 static func weather_label() -> String:
 	if WeatherRoll.forced.is_empty():
 		return "Weather: real (rolled)"
-	return "Weather: " + WeatherRoll.text(WeatherRoll.forced_weather())
+	return "Weather: %s, %d mph" % [WeatherRoll.text(WeatherRoll.forced_weather()),
+		roundi(float(WeatherRoll.forced.get("wind", 0)))]
 
 
 static func stadium_label() -> String:
@@ -162,6 +163,12 @@ func _fill_list() -> void:
 				WeatherRoll.forced["temp_f"] = int(x)
 			wx_b.text = weather_label()
 			_refresh(), -10.0, 100.0, 1.0))
+	_list.add_child(CareerUi.slider_row("Crosswind mph (when forced; - = from the right)",
+		float(WeatherRoll.forced.get("wind", 0)), func(x: float) -> void:
+			if not WeatherRoll.forced.is_empty():
+				WeatherRoll.forced["wind"] = x
+			wx_b.text = weather_label()
+			_refresh(), -55.0, 55.0, 1.0))
 
 	_list.add_child(UiKit.section("TRAITS (on = unlocked)"))
 	for t in CareerContent.traits():
