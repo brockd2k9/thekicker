@@ -107,8 +107,13 @@ points** the player earns and spends (see below); personality stats shape who th
 | `grades` | GPA points (0-4 scale) | ±0.05 to ±0.2 | -0.2 to +0.4 |
 
 **Recruiting (150 = one star; never below 0, no upper limit).** +10 to +20 is a nice moment, +30 to +50 a strong one, +80 a big break,
-150 a whole star; a loss is usually -10 to -30. Gates use the same scale (`"min": {"recruiting": 250}`).
-The engine still scales choice gains by `scenario_recruiting_scale` (0.75). Every scenario file says
+150 a whole star; a loss is usually -10 to -30. Write these sizes as "how big this moment is": in play a
+choice counts `scenario_recruiting_scale` (0.28) times what you write, so +10 is about +3, +30 about +8,
++80 about +22 and -30 about -8. Choices are roughly a quarter to a third of a career's recruiting;
+games and seasons are the rest. Gates (`"min": {"recruiting": 150}`) are not scaled: they compare the
+player's actual points. Typical totals at the end of each high school year are about 50 / 150 / 295 /
+485 (freshman to senior; a strong career about 90 / 230 / 420 / 630), so gate by when a scene should
+come: 150 is a typical player early in junior year, 240 early in senior year. Every scenario file says
 `"recruiting_units": 1000` at the top; a file without it is read at the old 0-100 scale, so new files
 need the line too (`tools/convert_recruiting_units.py` adds it and converts old values once). The
 importer warns about values that look like the old scale (under 10, or a gate of 100 or less).

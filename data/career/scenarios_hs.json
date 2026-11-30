@@ -1253,7 +1253,7 @@
 			],
 			"requires": {
 				"min": {
-					"recruiting": 250
+					"recruiting": 150
 				}
 			},
 			"cooldown": 6,
@@ -1330,7 +1330,7 @@
 			],
 			"requires": {
 				"min": {
-					"recruiting": 400
+					"recruiting": 240
 				}
 			},
 			"once": true,
