@@ -37,7 +37,7 @@ const ALL := ["main", "career_menu", "tutorial", "new", "new_web", "name_chooser
 	"hub_pro", "records", "records_league_career", "records_college", "records_hs", "records_scope_picker",
 	"records_scope_league", "records_scope_conference", "records_scope_division", "records_scope_team",
 	"records_scope_hs_team", "records_team_picker", "records_cat_picker", "results_records", "kicking_season", "kicking_hs", "kicking_total",
-	"kicking_total_sections", "kicking_season_sections", "kicking_season_misc", "contract", "hall_of_fame", "retired", "trophies", "trophies_pro", "trophy_detail", "trophy_locked",
+	"kicking_total_sections", "kicking_season_sections", "kicking_season_misc", "contract", "hall_of_fame", "retired", "trophies", "trophies_pro", "trophies_legacy", "trophy_detail", "trophy_locked",
 	"trophy_toast", "pause", "toast", "gallery",
 	"standings", "schedule", "schedule_other", "divisions", "pick_team", "standings_picture", "standings_final",
 	"standings_bracket", "standings_pro", "schedule_pro", "divisions_pro", "standings_college",
@@ -309,13 +309,17 @@ func _trophy_shots() -> void:
 	var c := _m.data
 	for id in ["hs_state_champs", "hs_state_champs", "hs_state_champs", "hs_all_region", "hs_hall_of_honor",
 			"col_bowl_champs", "col_all_american", "pro_league_champs", "pro_league_champs", "pro_game_ball",
-			"pro_game_ball", "legacy_jersey_hs"]:
+			"pro_game_ball", "legacy_jersey_hs", "legacy_jersey_col"]:
 		Trophies.debug_grant(c, id)
 	await _shot("trophies", Screens.CAREER_TROPHIES)
 	if _want("trophies_pro"):
 		await _open(Screens.CAREER_TROPHIES)
 		await _scroll_down(1300)
 		await _capture("trophies_pro")
+	if _want("trophies_legacy"):
+		await _open(Screens.CAREER_TROPHIES)
+		await _scroll_down(99999)
+		await _capture("trophies_legacy")
 	if _want("trophy_detail"):
 		await _open(Screens.CAREER_TROPHIES)
 		get_tree().current_scene._open_detail("hs_state_champs")
