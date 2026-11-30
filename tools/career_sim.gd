@@ -604,9 +604,9 @@ func _report(results: Dictionary, n: int, problems: PackedStringArray, ms: int) 
 	var dk := {}
 	for r in all:
 		var d: Dictionary = r["draft"]
-		var key := "never reached the draft" if d.is_empty() else \
+		var key: String = "never reached the draft" if d.is_empty() else \
 			("round %d" % int(d["round"]) if d.get("kind") == "drafted" else \
-			({"camp": "undrafted, camp invite", "unwanted": "unwanted (career over)"}.get(str(d.get("kind")), "undrafted, open tryout")))
+			str({"camp": "undrafted, camp invite", "unwanted": "unwanted (career over)"}.get(str(d.get("kind")), "undrafted, open tryout")))
 		dk[key] = int(dk.get(key, 0)) + 1
 	var dkeys := dk.keys()
 	dkeys.sort()
