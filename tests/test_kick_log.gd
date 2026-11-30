@@ -184,7 +184,7 @@ func test_offers_need_the_school_bar_but_are_not_automatic() -> void:
 		c.stage = CareerData.STAGE_HIGH_SCHOOL
 		c.season_in_stage = 4
 		c.gpa = 4.0
-		c.recruiting_score = 1000.0
+		c.recruiting_score = 700.0
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_n
 		Progression.update_offers(c, rng)
@@ -205,14 +205,15 @@ func test_offers_need_the_school_bar_but_are_not_automatic() -> void:
 
 
 func test_school_bars_from_the_list() -> void:
-	eq(Progression.school_bar("altoona_riverside_university"), 350.0, "lowest D2")
-	eq(Progression.school_bar("southern_mississippi_university"), 1750.0, "highest FBS")
-	eq(Progression.tier_floor("small"), 350.0, "D2 floor")
-	eq(Progression.tier_floor("mid"), 650.0, "FCS floor")
-	eq(Progression.tier_floor("top"), 900.0, "FBS floor")
+	# The sheet's thresholds x 0.7 (tools/recruiting/import_school_bars.py BAR_SCALE).
+	eq(Progression.school_bar("altoona_riverside_university"), 245.0, "lowest D2")
+	eq(Progression.school_bar("southern_mississippi_university"), 1225.0, "highest FBS")
+	eq(Progression.tier_floor("small"), 245.0, "D2 floor")
+	eq(Progression.tier_floor("mid"), 455.0, "FCS floor (3 stars)")
+	eq(Progression.tier_floor("top"), 630.0, "FBS floor (4 stars)")
 	for s in TeamDatabase.colleges():
 		var b := Progression.school_bar(str(s["id"]), str(s["tier"]))
-		check(b >= 350.0 and b <= 1750.0, "%s has a bar from the list (%d)" % [s["name"], roundi(b)])
+		check(b >= 245.0 and b <= 1225.0, "%s has a bar from the list (%d)" % [s["name"], roundi(b)])
 
 func test_high_interest_without_offer_is_flagged() -> void:
 	var c := CareerData.create("Recruit", CareerTuning.get_default())
@@ -228,14 +229,14 @@ func test_high_interest_without_offer_is_flagged() -> void:
 
 
 func test_offer_limit_follows_recruiting_points() -> void:
-	eq(Progression.offer_limit(350.0), 0, "none at the lowest bar")
-	eq(Progression.offer_limit(1750.0), 30, "30 at 1,750")
+	eq(Progression.offer_limit(245.0), 0, "none at the lowest bar")
+	eq(Progression.offer_limit(1225.0), 30, "30 at 1,225")
 	eq(Progression.offer_limit(3000.0), 30, "never more than 30")
-	eq(Progression.offer_limit(1050.0), 15, "half way: 15")
-	check(Progression.offer_limit(900.0) < Progression.offer_limit(1300.0), "more points, more offers")
+	eq(Progression.offer_limit(735.0), 15, "half way: 15")
+	check(Progression.offer_limit(600.0) < Progression.offer_limit(900.0), "more points, more offers")
 	# An elite senior collects many offers, a middling one fewer.
 	var counts := []
-	for score in [800.0, 1700.0]:
+	for score in [560.0, 1190.0]:
 		var c := CareerData.create("Recruit", CareerTuning.get_default())
 		c.created = 4242
 		c.stage = CareerData.STAGE_HIGH_SCHOOL

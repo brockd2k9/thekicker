@@ -1249,3 +1249,29 @@ offer margins (full 120, walk-on -80, rescind -150) and `result_recruiting_min` 
 recruiting by 30+ shows the full result card). Benched weeks, a stretch of misses and followers keep
 their 0-100 tuning values and count x10 in high school / junior college. School interest keeps its
 shape (2.5 interest per 10 points near a tier's bar). `scenario_recruiting_scale` stays 0.75.
+
+### Recruiting points retune, offer bars x0.7, college strengths 45-75
+
+Simulator (180 careers, seed 1, plus 20 "barely plays" careers that sit out 80% of high school games;
+`tools/career_sim.gd` "Recruiting pacing" and "College team records"). Before: 66% of careers ended
+high school at 5 stars, college teams won 16% of their games and college skill points were 53 a season.
+
+- College team strengths spread 45-75 within each division (`leagues.json` college `strength_range`,
+  was 35-80): the weakest programs also had the lowest offer bars, so kickers kept signing with teams
+  that won 0-3 games. Offer cards show a projected conference record (`Progression.projected_record`);
+  the simulator's pick weighs it.
+- Offer bars x0.7 (`tools/recruiting/import_school_bars.py` BAR_SCALE; the sheet keeps its numbers):
+  245-1,225, Mid-majors from 455 (3 stars), Top programs from 630 (4 stars). `progression.json` on the
+  same scale (tier fallbacks, offers 245 -> 30 at 1,225, margins 119 / -77 / -147).
+- Recruiting points: season formula and coach's word x0.75, per-game points x0.75 in high school /
+  junior college (`rec_hs_scale`; pro Glory Points keep the full values), `scenario_recruiting_scale`
+  0.75 -> 0.28, Overall milestones 9 / 9 / 18 / 18.
+- Draft: `draft_base` 185 -> 165 and `draft_record` 3 -> 6 (the offset for losing college teams undone).
+
+| End of high school | Typical | Best case (p90) |
+|---|---|---|
+| Freshman / sophomore / junior / senior | 54 / 142 / 279 / 467 | 91 / 237 / 421 / 642 |
+
+Stars at the end of high school: 0★ 3%, 1★ 13%, 2★ 29%, 3★ 42%, 4★ 12%, 5★ 1%. Barely plays: 0★ 15%,
+1★ 60%, 2★ 15%, 3★ 10%. College skill points 69 a season, college win % 37%, pro 64%, drafted 36%.
+College entered: Top 9%, Mid-major 60%, Small 30%.

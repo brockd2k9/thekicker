@@ -426,15 +426,15 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## record * (wins - losses) + leg * ((Power + Accuracy) / 2 - 50)),
 ## plus scenario choices ("recruiting" in the data) and trait bonuses.
 @export var recruiting_season_weights: PackedFloat32Array = PackedFloat32Array([0.4, 0.7, 1.0, 1.0])
-@export var recruiting_base: float = 15.0
-@export var recruiting_fg_pct: float = 3.0
-@export var recruiting_long: float = 5.0
-@export var recruiting_record: float = 5.0
-@export var recruiting_leg: float = 1.5
+@export var recruiting_base: float = 11.25
+@export var recruiting_fg_pct: float = 2.25
+@export var recruiting_long: float = 3.75
+@export var recruiting_record: float = 3.75
+@export var recruiting_leg: float = 1.125
 ## (Power + Accuracy) / 2 above this adds recruiting_leg per point, below it costs.
 @export var recruiting_leg_from: float = 42.0
 ## Points per yard of field goal range past recruiting_range_from.
-@export var recruiting_range: float = 3.0
+@export var recruiting_range: float = 2.25
 @export var recruiting_range_from: float = 41.0
 ## A junior college season counts this much (then offers come again).
 @export var juco_recruiting_weight: float = 1.4
@@ -458,9 +458,14 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var rec_title_win: float = 10.0
 @export var rec_record: float = 3.0
 @export var rec_clutch_fg: float = 3.0
+## High school and junior college pay the per-game values above (and records
+## broken) times this, as recruiting points; the pros pay them in full as
+## Glory Points. 0.75 with the recruiting points retune (most careers end at
+## 2-3 stars).
+@export var rec_hs_scale: float = 0.75
 ## High school only: recruiting points the first time your shown Overall
 ## reaches each value (Progression.overall_recruiting), once per career.
-@export var rec_overall_milestones: Dictionary = {40: 25.0, 45: 25.0, 50: 50.0, 55: 50.0}
+@export var rec_overall_milestones: Dictionary = {40: 9.0, 45: 9.0, 50: 18.0, 55: 18.0}
 ## Overall milestones every overall_milestone_step from overall_milestone_first
 ## to overall_milestone_last: each pays once per career, in the currency of the
 ## stage where you first reach it. High school / junior college: recruiting
@@ -505,11 +510,13 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## record * (wins - losses) + leg * ((Power + Accuracy) / 2 - draft_leg_from)),
 ## plus choices ("draft" in the data) and trait bonuses.
 @export var draft_season_weights: PackedFloat32Array = PackedFloat32Array([0.4, 0.6, 0.9, 1.1])
-## (draft_base 165 -> 125, draft_record 6: tuned after the Draft Points rework
-## and the college strength fix (45-75 within a division); simulator pro about
-## 62%, drafted about 34%. 185 / 3 was a stopgap while college teams lost
-## nearly every game.)
-@export var draft_base: float = 125.0
+## (draft_base 165, draft_record 6. 185 / 3 was a stopgap while college teams
+## lost nearly every game. After the college strength fix (45-75 within a
+## division) 125 put pro at about 62% / drafted 34% with the old recruiting
+## values; the recruiting retune (offer bars x0.7, most careers at 2-3 stars)
+## sends fewer kickers to high-exposure Top programs, and 165 gives pro 64%,
+## drafted 36% with both.)
+@export var draft_base: float = 165.0
 @export var draft_fg_pct: float = 5.25
 @export var draft_long: float = 7.5
 @export var draft_record: float = 6.0
@@ -581,9 +588,9 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## or above rec_high recommends you (+rel_rec_bonus recruiting points); at or
 ## below rec_low the coach's lukewarm word costs rel_rec_penalty.
 @export var rel_rec_high: float = 70.0
-@export var rel_rec_bonus: float = 60.0
+@export var rel_rec_bonus: float = 45.0
 @export var rel_rec_low: float = 25.0
-@export var rel_rec_penalty: float = 40.0
+@export var rel_rec_penalty: float = 30.0
 ## A teacher at or above this vouches for you: college GPA minimums are
 ## checked against your GPA plus rel_teacher_gpa_grace.
 @export var rel_teacher_vouch: float = 70.0
@@ -778,7 +785,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export_range(0.0, 2.0) var scenario_football_scale: float = 0.5
 ## Scenario choices' "recruiting" and "draft" points are multiplied by these
 ## (the story graphs give many of them; the simulator checks pro / draft rates).
-@export_range(0.0, 2.0) var scenario_recruiting_scale: float = 0.75
+@export_range(0.0, 2.0) var scenario_recruiting_scale: float = 0.28
 @export_range(0.0, 2.0) var scenario_draft_scale: float = 1.0
 ## Upgrade cost (SkillPoints.cost_at), SP to raise an attribute from L to L + 1:
 ##   ceil(sp_cost_base + sp_cost_scale * (L / 100) ^ sp_cost_exponent)

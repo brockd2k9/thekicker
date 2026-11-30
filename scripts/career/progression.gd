@@ -66,7 +66,7 @@ static func recruiting_gain(c: CareerData, t: CareerTuning) -> float:
 
 ## Recruiting points from one high school / junior college game you kicked in:
 ## {"total": points, "parts": [[label, points], ...]} (CareerTuning
-## "Recruiting per game"). Your kicks only (not the backup's); kickoffs don't
+## "Recruiting per game", times rec_hs_scale). Your kicks only (not the backup's); kickoffs don't
 ## count. postseason / final: a playoff game / the championship game.
 ## Pros (and free agents with games) get the same as Glory Points, with the pro
 ## playoff values (round_name: "Conference Championship" pays the conference title).
@@ -119,6 +119,10 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 			parts.append(["Playoff win", t.rec_playoff_win])
 		else:
 			parts.append(["Win", t.rec_win])
+	# Recruiting (high school, junior college): rec_hs_scale of the Glory values.
+	if not pro:
+		for p in parts:
+			p[1] = float(p[1]) * t.rec_hs_scale
 	var total := 0.0
 	for p in parts:
 		total += float(p[1])
@@ -360,11 +364,11 @@ static func offer_type(score: float, tier_id: String) -> String:
 
 ## Most offers a player with this many recruiting points can hold: 0 up to
 ## offers.max_offers_from, rising evenly to offers.max_offers at
-## offers.max_offers_at (30 offers at 1,750 points).
+## offers.max_offers_at (30 offers at 1,225 points).
 static func offer_limit(score: float) -> int:
 	var o: Dictionary = rules().get("offers", {})
-	var lo := float(o.get("max_offers_from", 350))
-	var hi := float(o.get("max_offers_at", 1750))
+	var lo := float(o.get("max_offers_from", 245))
+	var hi := float(o.get("max_offers_at", 1225))
 	var k := clampf((score - lo) / maxf(hi - lo, 1.0), 0.0, 1.0)
 	return roundi(k * float(o.get("max_offers", 30)))
 

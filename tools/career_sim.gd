@@ -122,6 +122,11 @@ func _ready() -> void:
 	var rx := str(args.get("recx", "")).split(":")
 	if rx.size() == 4:
 		_scale_recruiting(float(rx[0]), float(rx[1]), float(rx[2]), float(rx[3]))
+	# barx=f: every college offer bar x f (school_bars.json, the tiers'
+	# min_recruiting) with the offer rules on the same scale (progression.json
+	# offers: max_offers_from / max_offers_at, full / walk-on / rescind margins).
+	if args.has("barx"):
+		_scale_bars(float(args["barx"]))
 	# rep=0: character reputation and suspensions have no effect.
 	Reputation.off = str(args.get("rep", "1")) == "0"
 	# practice=normal (default) / light / hard / sensible (hard when rested,
@@ -193,6 +198,21 @@ static func _pick_offer(opts: Array) -> Dictionary:
 	return best
 
 
+## barx=: scales the offer bars and the offer rules in memory (not the files).
+func _scale_bars(f: float) -> void:
+	Progression.school_bar("")  # loads the bar list
+	for k in Progression._bars:
+		Progression._bars[k] = roundf(float(Progression._bars[k]) * f)
+	Progression._tier_floor.clear()
+	var rules := Progression.rules()
+	for t in rules.get("college_tiers", {}).values():
+		t["min_recruiting"] = roundf(float(t.get("min_recruiting", 0)) * f)
+	var o: Dictionary = rules.get("offers", {})
+	for k in ["max_offers_from", "max_offers_at", "full_margin", "walk_on_margin", "rescind_margin"]:
+		if o.has(k):
+			o[k] = roundf(float(o[k]) * f)
+
+
 ## recx=: scales the default CareerTuning / PostseasonConfig recruiting values.
 func _scale_recruiting(formula: float, game: float, choices: float, milestones: float) -> void:
 	var t := CareerTuning.get_default()
@@ -203,13 +223,7 @@ func _scale_recruiting(formula: float, game: float, choices: float, milestones: 
 	if pc != null:
 		pc.set("recruiting_per_win", float(pc.get("recruiting_per_win")) * formula)
 		pc.set("recruiting_title", float(pc.get("recruiting_title")) * formula)
-	for k in ["rec_xp", "rec_miss", "rec_perfect_game", "rec_win", "rec_playoff_win", "rec_title_win",
-			"rec_record", "rec_clutch_fg"]:
-		t.set(k, float(t.get(k)) * game)
-	var bands := PackedFloat32Array()
-	for v in t.rec_fg_by_band:
-		bands.append(v * game)
-	t.rec_fg_by_band = bands
+	t.rec_hs_scale *= game  # per-game points (not the pros' Glory Points)
 	t.scenario_recruiting_scale *= choices
 	var ms := {}
 	for k in t.rec_overall_milestones:

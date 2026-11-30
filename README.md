@@ -661,7 +661,10 @@ number shown. Benched weeks move nothing. The season formula (FG%, longest kick,
 is paid once at season end, with the coach's word, followers and the postseason, each shown on the
 Recruiting Update screen.
 **Recruiting points: 0 and up, no cap** (the x10 scale; 150 = one star, 750 = five stars;
-college tiers start offering at Small 755, Mid 980, Top 1260 in `progression.json`). Draft points and
+each college's own offer bar in `data/recruiting/school_bars.json`, 245-1,225: Small schools from 245,
+Mid-majors from 455 (3 stars), Top programs from 630 (4 stars); most careers end at 2-3 stars, see
+`PLAYTEST.md` "Recruiting points retune"). College choice cards show each team's projected record in its
+conference (`Progression.projected_record`). Draft points and
 pro standing stay 0-100. A scenario file marked `"recruiting_units": 1000` is read as written; an
 unmarked file is at the old 0-100 scale and its recruiting values are multiplied by 10 on load
 (`CareerContent.to_recruiting_units`). Engine amounts shared by every stage (a benched week, a stretch
