@@ -21,9 +21,13 @@ func _build(col: VBoxContainer) -> void:
 	if post:
 		sub = "%s  ·  %s" % [str(e.get("round_name", "Postseason")), "Home" if home else "Away"]
 	col.add_child(UiKit.title_block("Game Day", sub))
-	var board := CareerUi.scoreboard(c.team, opp, "%d-%d" % [int(c.record["w"]), int(c.record["l"])],
-		CareerScreen.strength_word(float(opp.get("strength", 50))).to_upper(), "VS" if home else "AT",
-		"KICKOFF", 52)
+	# Both records on the scoreboard (the opponent's strength word only when
+	# the league doesn't know their record: a team from outside it).
+	var opp_rec := str(CareerScreen.opponent_info(c, opp)["record"])
+	if opp_rec == "":
+		opp_rec = CareerScreen.strength_word(float(opp.get("strength", 50))).to_upper()
+	var board := CareerUi.scoreboard(c.team, opp, CareerRecords.record_text(c.record), opp_rec,
+		"VS" if home else "AT", "KICKOFF", 52)
 	col.add_child(board["root"])
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 8)
