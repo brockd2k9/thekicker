@@ -73,6 +73,15 @@ func test_real_data_loads_and_validates() -> void:
 			check(float(t["strength"]) > 0.0 and float(t["strength"]) <= 100.0, "%s strength 0-100" % t["id"])
 
 
+func test_real_top_programs_are_strong_enough() -> void:
+	for s in TeamDatabase.colleges():
+		if str(s.get("tier", "")) == "top":
+			check(float(s["strength"]) >= TeamDatabase.TOP_MIN_STRENGTH, "%s: Top offers need strength %d" % [
+				s["id"], roundi(TeamDatabase.TOP_MIN_STRENGTH)])
+	eq(TeamDatabase.team("annapolis_naval_university")["tier"], "mid", "Annapolis Naval (38) offers as a Mid-major")
+	eq(TeamDatabase.team("annapolis_naval_university")["division"], "FBS", "and stays in its FBS conference")
+
+
 func test_hoboken_is_a_real_high_school() -> void:
 	TeamDatabase.load_files()
 	var h := TeamDatabase.start_team()
@@ -93,6 +102,9 @@ func test_team_record_fields() -> void:
 	eq(b["tier"], "top", "tier from the division")
 	eq(float(b["strength"]), TeamDatabase.DERIVED_MAX, "best prestige -> top derived strength")
 	eq(float(TeamDatabase.team("small_u")["strength"]), TeamDatabase.DERIVED_MIN, "worst prestige -> bottom")
+	eq(TeamDatabase.team("small_u")["tier"], "mid", "a weak top-division school offers and plays as a Mid-major")
+	check(bool(TeamDatabase.team("small_u").get("tier_capped", false)), "flagged as capped")
+	check(not TeamDatabase.team("big_u").has("tier_capped"), "a strong one stays Top")
 	eq(float(TeamDatabase.team("pro_a")["strength"]), 70.0, "explicit strength kept")
 	eq(float(TeamDatabase.team("pro_b")["strength"]), TeamDatabase.DEFAULT_STRENGTH, "default strength")
 	eq(TeamDatabase.colleges().size(), 2, "colleges leave out JUCO")
