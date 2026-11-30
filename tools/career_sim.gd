@@ -108,6 +108,11 @@ func _ready() -> void:
 	# to see what the weather costs (before / after comparisons).
 	if str(args.get("weather", "")) == "clear":
 		WeatherRoll.forced = {"type": WeatherRoll.CLEAR, "temp_f": 65}
+	# topcap=N: Top-division schools under strength N offer and play as
+	# Mid-majors (TeamDatabase.TOP_MIN_STRENGTH; topcap=0 turns it off).
+	if args.has("topcap"):
+		TeamDatabase.top_min_strength = float(args["topcap"])
+		TeamDatabase.load_files()
 	# rep=0: character reputation and suspensions have no effect.
 	Reputation.off = str(args.get("rep", "1")) == "0"
 	# practice=normal (default) / light / hard / sensible (hard when rested,
@@ -322,6 +327,23 @@ func _play_career(strat: String, n: int) -> Dictionary:
 			hs_att += int(h.get("stats", {}).get("fg_att", 0))
 			hs_made += int(h.get("stats", {}).get("fg_made", 0))
 	out["rec_by_year"] = by_year
+	# College team record (regular season + postseason as recorded) and the
+	# school's base strength / capped tier (the first college signed with).
+	var cw := 0
+	var cl := 0
+	var cs := 0
+	for h in c.history:
+		if str(h.get("stage", "")) == CareerData.STAGE_COLLEGE:
+			cw += int(h.get("record", {}).get("w", 0))
+			cl += int(h.get("record", {}).get("l", 0))
+			cs += 1
+			if not out.has("col_team"):
+				var tr := TeamDatabase.team(str(h.get("team_id", "")))
+				out["col_team"] = str(h.get("team_id", ""))
+				out["col_strength"] = float(tr.get("strength", 50.0))
+				out["col_capped"] = bool(tr.get("tier_capped", false))
+	if cs > 0:
+		out["col_record"] = [cw, cl, cs]
 	out["hs_fg_att"] = hs_att
 	out["hs_fg_made"] = hs_made
 	ScenarioEngine.progress_tally = null
@@ -1763,6 +1785,7 @@ func _income_sections(results: Dictionary, all: Array) -> PackedStringArray:
 		L.append("| %s | %d | %.0f | %.0f | %+.1f pts | %s |" % [st, n, sp0 / n, sp1 / n, 100.0 * d / n, _pct(up, n)])
 	L.append("")
 	L.append_array(_recruiting_pacing(results, all))
+	L.append_array(_college_records(all))
 	return L
 
 
@@ -1858,6 +1881,44 @@ static func _fg_of(all: Array, keep: Callable) -> String:
 			m += int(r.get("hs_fg_made", 0))
 			a += int(r.get("hs_fg_att", 0))
 	return "%.0f%%" % (100.0 * m / a) if a > 0 else "-"
+
+
+# --- college team records ---------------------------------------------------------------
+
+## How the college teams careers played for did: wins per season and win %,
+## by the tier the career entered college at, and by the school's base strength.
+func _college_records(all: Array) -> PackedStringArray:
+	var L := PackedStringArray()
+	L.append("## College team records (careers' own teams, all college seasons)")
+	L.append("")
+	L.append("| Group | Careers | Wins / season | Win % | Careers averaging 2 wins or fewer |")
+	L.append("|---|---|---|---|---|")
+	var groups := [["entered Top", func(r): return r["college_tier"] == "top"],
+		["entered Mid-major", func(r): return r["college_tier"] == "mid"],
+		["entered Small", func(r): return r["college_tier"] == "small"],
+		["team strength under 45", func(r): return float(r.get("col_strength", 50.0)) < 45.0],
+		["team strength 45-54", func(r): return float(r.get("col_strength", 50.0)) >= 45.0 and float(r.get("col_strength", 50.0)) < 55.0],
+		["team strength 55+", func(r): return float(r.get("col_strength", 50.0)) >= 55.0],
+		["FBS capped to Mid-major", func(r): return bool(r.get("col_capped", false))],
+		["ALL", func(r): return true]]
+	for g in groups:
+		var rs: Array = all.filter(func(r): return r.has("col_record") and g[1].call(r))
+		var w := 0
+		var l := 0
+		var seasons := 0
+		for r in rs:
+			w += int(r["col_record"][0])
+			l += int(r["col_record"][1])
+			seasons += int(r["col_record"][2])
+		var low := 0
+		# Per-career average approximation: careers whose average was 2 wins or fewer a season.
+		for r in rs:
+			if float(r["col_record"][0]) / maxf(float(r["col_record"][2]), 1.0) <= 2.0:
+				low += 1
+		L.append("| %s | %d | %.1f | %s | %s |" % [g[0], rs.size(), float(w) / maxf(seasons, 1.0),
+			_pct(w, w + l), _pct(low, rs.size())])
+	L.append("")
+	return L
 
 
 # --- aging probe ------------------------------------------------------------------------

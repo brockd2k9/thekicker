@@ -33,6 +33,8 @@ const DERIVED_MAX := 80.0
 ## (_record): they finished 0-12 to 3-9 in their conferences in the simulator,
 ## and their low offer bars made them most kickers' "best" offer.
 const TOP_MIN_STRENGTH := 45.0
+## The strength in use (the simulator's topcap=N sets it, then load_files()).
+var top_min_strength := TOP_MIN_STRENGTH
 const REQUIRED := ["id", "name", "nickname", "abbr", "division", "conference", "colors"]
 ## Stadium roofs (weather: a dome never has any, a retractable roof closes in
 ## bad weather). A team without "roof" plays outdoors.
@@ -209,7 +211,7 @@ func _record(e: Dictionary, level: String, derived: Dictionary) -> Dictionary:
 	# A weak program can't make Top-tier offers: a top-division school below
 	# TOP_MIN_STRENGTH recruits, offers and plays as a Mid-major (exposure,
 	# start of draft points, offer bars by tier). It stays in its conference.
-	if r["tier"] == "top" and float(r["strength"]) < TOP_MIN_STRENGTH:
+	if r["tier"] == "top" and float(r["strength"]) < top_min_strength:
 		r["tier"] = "mid"
 		r["tier_capped"] = true
 	r["placeholder"] = bool(e.get("placeholder", false))
