@@ -76,11 +76,13 @@ func test_tiers() -> void:
 
 func test_retirement_sets_the_signals() -> void:
 	var m := _pro(12, 246, 300, 10)
+	m.data.glory_points = 70.0 + 75.0 + 80.0  # pro Overall milestones: a real Hall of Fame case
 	m.retire("chose")
 	var f := m.data.flags
 	eq(f.get("hall_of_fame_tier"), str(m.data.retirement["hof"]["tier"]), "the tier")
 	eq(bool(f.get("hall_of_fame_earned")), HallOfFame.earned(str(f["hall_of_fame_tier"])), "earned")
-	eq(bool(f.get("hof_" + str(f["hall_of_fame_tier"]))), true, "one true tier flag")
+	check(str(f["hall_of_fame_tier"]) != "none", "a tier was reached (%s)" % f["hall_of_fame_tier"])
+	eq(bool(f.get("hof_" + str(f["hall_of_fame_tier"]), false)), true, "one true tier flag")
 	check(bool(f.get("retired_by_choice")), "by choice")
 	check(not bool(f.get("retired_out_of_football")), "not forced out")
 	var r := _pro(5, 100, 140, 1)
