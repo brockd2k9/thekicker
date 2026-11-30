@@ -447,9 +447,43 @@ func test_glory_in_a_pro_game_and_the_hall() -> void:
 	c.phase = CareerManager.PHASE_GAME
 	var rec := c.recruiting_score
 	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [_k("fg", 52, true), _k("pat", 20, true)]})
-	eq(c.glory_points, 5.0 + 1.0 + 5.0 + 3.0, "Glory Points from the game")
+	eq(c.glory_points, 5.0 + 1.0 + 5.0 + 3.0 + t.glory_award, "Glory Points from the game (a 50+ make: Kicker of the Week too)")
 	eq(float(c.last_week["glory"]), c.glory_points, "Results shows it")
 	eq(c.recruiting_score, rec, "no recruiting points as a pro")
 	var hof := HallOfFame.evaluate(c, t)
 	check((hof["lines"] as Array).any(func(l: Dictionary) -> bool: return str(l["label"]) == "Games"),
 		"the Hall of Fame lists Glory from games")
+
+
+func test_awards() -> void:
+	var c := _hs().data
+	c.stage = CareerData.STAGE_PRO
+	check(Progression.kicker_of_the_week(c, t, [_k("fg", 30, true), _k("fg", 35, true), _k("fg", 40, true)]),
+		"3 makes, no misses: Kicker of the Week")
+	check(Progression.kicker_of_the_week(c, t, [_k("fg", 52, true)]), "a 50+ make, no misses")
+	check(not Progression.kicker_of_the_week(c, t, [_k("fg", 52, true), _k("pat", 20, false)]), "a miss: no")
+	check(not Progression.kicker_of_the_week(c, t, [_k("fg", 30, true)]), "one short make: no")
+	c.season_stats = {"fg_att": 30, "fg_made": 29, "long": 54}
+	eq(Progression.season_awards(c, t), ["Pro Bowl", "All-Pro"], "97% on 30 with a 54: All-Pro and Pro Bowl")
+	c.season_stats = {"fg_att": 22, "fg_made": 20, "long": 47}
+	eq(Progression.season_awards(c, t), ["Pro Bowl"], "91% on 22: Pro Bowl")
+	c.season_stats = {"fg_att": 30, "fg_made": 25, "long": 55}
+	eq(Progression.season_awards(c, t), [], "83%: none")
+	c.stage = CareerData.STAGE_COLLEGE
+	c.season_stats = {"fg_att": 30, "fg_made": 29, "long": 54}
+	eq(Progression.season_awards(c, t), [], "college: no pro awards")
+
+
+func test_kicker_of_the_week_in_a_game() -> void:
+	var m := _hs()
+	var c := m.data
+	c.stage = CareerData.STAGE_PRO
+	c.flags["overall_milestones"] = [40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
+	while m.is_bye():
+		c.week += 1
+	c.phase = CareerManager.PHASE_GAME
+	m.finish_game({"outcome": "L", "us": 9, "them": 10, "kicks": [_k("fg", 30, true), _k("fg", 35, true),
+		_k("fg", 40, true)]})
+	eq(str(c.last_week.get("award", "")), "Kicker of the Week", "named")
+	eq(int(c.flags["awards"]["Kicker of the Week"]), 1, "counted")
+	eq(c.glory_points, 3.0 + 3.0 + 4.0 + 5.0 + t.glory_award, "kicks (30, 35, 40 yd), perfect game and the award")
