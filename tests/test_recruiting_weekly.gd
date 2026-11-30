@@ -255,3 +255,64 @@ func test_overall_milestone_in_a_game_shows_on_results() -> void:
 	var parts: Array = c.last_week.get("recruiting_parts", [])
 	check(parts.any(func(p: Array) -> bool: return str(p[0]) == "Overall milestone"), "milestone in the breakdown (%s)" % [parts])
 	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["recruiting"]), "Results shows the whole change")
+
+
+# --- draft points (x15, no cap) ------------------------------------------------------------
+
+func test_draft_tiers() -> void:
+	eq(Progression.draft_tier_name(0.0), "Unwanted", "nothing: unwanted")
+	eq(Progression.draft_tier_name(549.0), "Unwanted", "under 550")
+	eq(Progression.draft_tier_name(550.0), "Undrafted Free Agent", "550")
+	eq(Progression.draft_tier_name(1000.0), "7th Round", "1000")
+	eq(Progression.draft_tier_name(1150.0), "6th Round", "1150")
+	eq(Progression.draft_tier_name(1300.0), "5th Round", "1300")
+	eq(Progression.draft_tier_name(1500.0), "4th Round", "1500")
+	eq(Progression.draft_tier_name(1700.0), "3rd Round", "1700")
+	eq(Progression.draft_tier_name(2000.0), "2nd Round", "2000")
+	eq(Progression.draft_tier_name(2500.0), "1st Round", "2500")
+	eq(Progression.draft_tier_name(9000.0), "1st Round", "no cap")
+	var c := CareerData.create("Draft", t)
+	c.stage = CareerData.STAGE_COLLEGE
+	var rng := RandomNumberGenerator.new()
+	for pair in [[2600.0, "drafted", 1], [2100.0, "drafted", 2], [1000.0, "drafted", 7], [700.0, "camp", 0],
+			[400.0, "unwanted", 0]]:
+		c.draft_score = float(pair[0])
+		var d := Progression.draft(c, rng)
+		eq(str(d["kind"]), str(pair[1]), "%d points: %s" % [int(pair[0]), pair[1]])
+		eq(int(d["round"]), int(pair[2]), "%d points: round %d" % [int(pair[0]), int(pair[2])])
+	for r in [1, 2]:
+		check(int(Progression.contract("", "drafted", r).get("salary", 0)) > 0, "round %d has a rookie deal" % r)
+
+
+func test_unwanted_ends_the_career() -> void:
+	var c := CareerData.create("Unwanted", t)
+	var m := CareerManager.new(c)
+	c.stage = CareerData.STAGE_COLLEGE
+	c.draft_result = {"kind": "unwanted", "round": 0, "team": "", "team_name": ""}
+	c.phase = CareerManager.PHASE_DRAFT
+	m.take_tryout()
+	eq(c.stage, CareerData.STAGE_RETIRED, "career over")
+	eq(str(c.retirement.get("reason", "")), "unwanted", "reason: unwanted")
+
+
+func test_draft_units_in_scenarios_and_saves() -> void:
+	var doc := {"scenarios": [{"id": "x", "draft": true, "requires": {"min": {"draft": 40}},
+		"choices": [{"text": "a", "draft": 6}, {"text": "b", "kick_challenge": {"on_fail": {"draft": -4}}}]}]}
+	eq(CareerContent.to_draft_units(doc), 3, "three draft numbers scaled (the bool flag isn't)")
+	var s: Dictionary = doc["scenarios"][0]
+	eq(s["draft"], true, "draft scenario flag untouched")
+	eq(float(s["requires"]["min"]["draft"]), 600.0, "gate x15")
+	eq(float(s["choices"][0]["draft"]), 90.0, "choice x15")
+	eq(float(s["choices"][1]["kick_challenge"]["on_fail"]["draft"]), -60.0, "challenge x15")
+	eq(CareerContent.to_draft_units(doc), 0, "marked: never twice")
+	var marked := {"draft_units": 2500, "scenarios": [{"id": "y", "choices": [{"text": "a", "draft": 150}]}]}
+	eq(CareerContent.to_draft_units(marked), 0, "marked file read as written")
+	var d := {"career_version": 13, "stage": CareerData.STAGE_COLLEGE, "draft_score": 56.0,
+		"bench": {"progress_lost": -1.5}, "draft_result": {"character": -20.0},
+		"history": [{"stage": "college", "draft": 40.0, "draft_gain": 12.0}, {"stage": "high_school", "recruiting": 300.0}]}
+	CareerSave._migrate_draft_units(d)
+	eq(float(d["draft_score"]), 840.0, "score x15")
+	eq(float(d["bench"]["progress_lost"]), -22.5, "college bench x15")
+	eq(float(d["draft_result"]["character"]), -300.0, "character x15")
+	eq(float(d["history"][0]["draft"]), 600.0, "college history x15")
+	eq(float(d["history"][1]["recruiting"]), 300.0, "high school untouched")

@@ -439,9 +439,9 @@ func test_bad_stretch() -> void:
 	check(not KickTrust._bad_stretch(d, [_fg(false), _fg(false), _fg(false)], t), "too few attempts")
 	var col := _career()
 	col.stage = CareerData.STAGE_COLLEGE
-	col.draft_score = 20.0
+	col.draft_score = 300.0
 	KickTrust._bad_stretch(col, kicks, t)
-	eq(col.draft_score, 20.0 + t.stretch_progress, "college: draft stock -2")
+	eq(col.draft_score, 300.0 + t.stretch_progress * CareerData.DRAFT_SCALE, "college: Draft Points -30 (x15)")
 
 
 func test_team_social_drift() -> void:

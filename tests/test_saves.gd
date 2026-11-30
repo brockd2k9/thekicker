@@ -52,6 +52,7 @@ func test_v2_round_trip_is_lossless() -> void:
 		var raw := fixture(name)
 		# Kept as saved, except recruiting points move to the 0-1000 scale (v13).
 		CareerSave._migrate_recruiting_units(raw)
+		CareerSave._migrate_draft_units(raw)
 		for key in ["flags", "scenario_log", "route"]:
 			eq(JSON.stringify(c.to_dict()[key]), JSON.stringify(raw[key]), "%s keeps %s" % [name, key])
 		eq(history_json(c.to_dict()["history"]), history_json(raw["history"]), name + " keeps history")
