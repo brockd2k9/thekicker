@@ -62,9 +62,22 @@ var outlook: Array[Dictionary] = []
 ## in_slump, clean_run, status} for the Outlook and the debug overlay.
 var straightness_penalty_mult: float = 1.0
 var nerves: Dictionary = {}
+## This game's weather (WeatherRoll: type, temp_f, zone, roof...; {} = none)
+## and what it does (WeatherEffects.compute: distance_loss, aim_noise_deg,
+## slip_chance, straightness_add...). distance_loss is taken off fg_range and
+## kickoff_range (so the coach's range check uses it too).
+var weather: Dictionary = {}
+var weather_fx: Dictionary = {}
+## Plant-foot slips (rain, snow): chance per kick and what a slip does
+## (WeatherTuning "Slip"). KickController.build_shot rolls it.
+var slip_chance: float = 0.0
+var slip_aim_deg: float = 0.0
+var slip_hook_accel: float = 0.0
+var slip_power_loss: float = 0.0
 
 
-## data: the career. ctx (optional): {"miss_streak": int} during a game,
+## data: the career. ctx (optional): "weather" (a WeatherRoll dict) to use
+## instead of this week's, {"miss_streak": int} during a game,
 ## "extra_modifiers": [ids] for in-game ones (sideline warmup), and
 ## "modifiers": [ids] to override data.week_modifiers.
 static func build(data: CareerData, tuning: CareerTuning, ctx: Dictionary = {}) -> KickProfile:
@@ -145,17 +158,28 @@ static func build(data: CareerData, tuning: CareerTuning, ctx: Dictionary = {}) 
 			continue
 		p._add_line(str(m.get("label", id)), m.get("effects", {}), "modifier")
 
-	# 5a. Cold or snow (late season): yards lost, snow also costs aim.
-	# Perks with "weather_keep" (Cold Weather Kicker) keep only that share.
-	var w := _week_weather(data)
-	var temp := str(w.get("temp", ""))
-	if temp in ["cold", "snow"]:
-		var keep := Perks.weather_keep(data)
-		var fx := {"range_yd": -float(w.get("chill", 1)) * keep}
-		if temp == "snow":
-			fx["accuracy_spread_deg"] = t.snow_spread * keep
-		fx.merge(Perks.bad_weather_fx(data))
-		p._add_state("snow_game" if temp == "snow" else "cold_game", fx)
+	# 5a. Weather (WeatherRoll / WeatherEffects): cold and rain / snow cost a
+	# share of today's range (applied in _finish_range), aim and footing.
+	# Perks with "weather_keep" (Cold Weather Kicker) keep only that share;
+	# "bad_weather" perk effects apply whenever the weather bites.
+	var wt := WeatherTuning.get_default()
+	# The debug override (Career Debug screen) wins over the week's roll.
+	p.weather = ctx.get("weather", WeatherRoll.forced_weather() if not WeatherRoll.forced.is_empty()
+		else week_weather(data))
+	p.weather_fx = WeatherEffects.compute(p.weather, wt, Perks.weather_keep(data))
+	if bool(p.weather_fx["any"]):
+		var bw := Perks.bad_weather_fx(data)
+		p._apply(bw)
+		p.slip_chance = float(p.weather_fx["slip_chance"])
+		p.slip_aim_deg = wt.slip_aim_deg
+		p.slip_hook_accel = wt.slip_hook_accel
+		p.slip_power_loss = wt.slip_power_loss
+		var detail := WeatherEffects.describe(p.weather_fx)
+		if describe(bw) != "":
+			detail += " (" + describe(bw) + ")"
+		p.outlook.append({"label": WeatherRoll.text(p.weather), "detail": detail,
+			"note": WeatherEffects.cold_note(float(p.weather_fx["temp_f"]), wt), "good": false,
+			"source": "weather"})
 
 	# 5b. The people around you (coach, holder, Tyler Brooks); nothing at neutral.
 	for line in Relationships.profile_lines(data, t):
@@ -173,6 +197,12 @@ static func build(data: CareerData, tuning: CareerTuning, ctx: Dictionary = {}) 
 	# 7. Nerves: off-field trouble and slumps make a crooked swipe miss wider.
 	p.nerves = KickNerves.breakdown(data, t)
 	p.straightness_penalty_mult = float(p.nerves["mult"])
+	# Weather aim noise adds to the career's own aim error (independent errors);
+	# below freezing a crooked swipe misses wider (the hard ball).
+	var noise := float(p.weather_fx.get("aim_noise_deg", 0.0))
+	if noise > 0.0:
+		p.accuracy_spread_deg = minf(sqrt(p.accuracy_spread_deg * p.accuracy_spread_deg + noise * noise), t.spread_max)
+	p.straightness_penalty_mult += float(p.weather_fx.get("straightness_add", 0.0))
 	if str(p.nerves["status"]) != "":
 		p.outlook.append({"label": str(p.nerves["status"]),
 			"detail": "Crooked swipes miss %d%% wider (%s). Straight swipes are unaffected." % [
@@ -182,12 +212,13 @@ static func build(data: CareerData, tuning: CareerTuning, ctx: Dictionary = {}) 
 	return p
 
 
-## This week's weather from the schedule ({} if none).
-static func _week_weather(data: CareerData) -> Dictionary:
+## This week's weather from the schedule ({} if none). Weather rolled before
+## locations ({temp: cold / snow}) reads as the nearest new kind.
+static func week_weather(data: CareerData) -> Dictionary:
 	for e in data.schedule:
 		if int(e.get("week", 0)) == data.week:
 			var w: Variant = e.get("weather", {})
-			return w if w is Dictionary else {}
+			return WeatherRoll.from_legacy(w) if w is Dictionary else {}
 	return {}
 
 
@@ -198,11 +229,16 @@ static func _week_weather(data: CareerData) -> Dictionary:
 func _finish_range(data: CareerData, t: CareerTuning) -> void:
 	fg_range = clampf(fg_range_base + range_yd, t.range_min, KickRange.fg_cap(data, t))
 	kickoff_range = clampf(KickRange.kickoff_range(data, t) + range_yd, t.range_min, t.kickoff_range_cap)
+	# Weather and cold: a share of today's max distance (WeatherEffects).
+	var keep := 1.0 - float(weather_fx.get("distance_loss", 0.0))
+	fg_range = maxf(fg_range * keep, t.range_min)
+	kickoff_range = maxf(kickoff_range * keep, t.range_min)
 	if data.range_physics:
 		power_mult = KickRange.speed_mult_for(fg_range, KickRange.kick_tuning(), t.range_physics_margin_yd)
 	else:
+		# Old saves: distance goes with launch speed squared.
 		power_mult = clampf(CareerTuning.blend(t.power_mult_at_0, t.power_mult_at_100, data.stat("power"),
-			t.power_curve) + range_yd / maxf(t.legacy_power_mult_yards, 1.0), 0.3, 2.0)
+			t.power_curve) + range_yd / maxf(t.legacy_power_mult_yards, 1.0), 0.3, 2.0) * sqrt(keep)
 
 
 ## What the kick scene reads (field_goal_game.gd `modifiers`).
@@ -215,6 +251,10 @@ func to_kick_modifiers() -> KickModifiers:
 	m.wobble_mult = wobble_mult
 	m.wind_mult = wind_mult
 	m.straightness_penalty_mult = straightness_penalty_mult
+	m.slip_chance = slip_chance
+	m.slip_aim_deg = slip_aim_deg
+	m.slip_hook_accel = slip_hook_accel
+	m.slip_power_loss = slip_power_loss
 	m.kickoff_range_yd = kickoff_range
 	m.kickoff_mult = kickoff_range / KickoffRules.new().max_carry_yards
 	return m

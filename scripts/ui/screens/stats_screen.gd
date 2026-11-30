@@ -24,6 +24,13 @@ func _build(col: VBoxContainer) -> void:
 	list.add_child(UiKit.stat_row("Short", str(s.misses_by_type.get("short", 0))))
 	list.add_child(UiKit.stat_row("Blocked", str(s.misses_by_type.get("blocked", 0))))
 
+	list.add_child(UiKit.section("WEATHER (FIELD GOALS)"))
+	list.add_child(UiKit.stat_row("In Rain", _accuracy(s.rain_made, s.rain_att)))
+	list.add_child(UiKit.stat_row("In Snow", _accuracy(s.snow_made, s.snow_att)))
+	list.add_child(UiKit.stat_row("Below Freezing", _accuracy(s.freezing_made, s.freezing_att)))
+	list.add_child(UiKit.stat_row("Longest FG in Snow",
+		("%d yd" % s.longest_snow_make_yards) if s.longest_snow_make_yards > 0 else "-", UiKit.ACCENT))
+
 	list.add_child(UiKit.section("CHALLENGE"))
 	list.add_child(UiKit.stat_row("Best Streak", "%d makes" % s.challenge_best_makes))
 	list.add_child(UiKit.stat_row("Runs Played", str(s.challenge_runs)))

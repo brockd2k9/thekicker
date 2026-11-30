@@ -1,0 +1,535 @@
+{
+ "_doc": "Career Mode weather (scripts/weather/weather_roll.gd). Tune here, no code changes needed. states: 2-letter state -> climate zone. cities: 'ST|City' -> zone, for a city that doesn't match its state. zones.<ZONE>.months.<month 1-12>: chance per game of each weather type (CLEAR = whatever is left), temp_f / temp_sd = game-time temperature (deg F) average and spread (normal). snow_from: 'MM-DD', no snow before this date in the season ('' = never snow in this zone). calendar: the date of a career week (regular week N = start + (N-1) * 7 days; postseason games follow, see weather_roll.gd date_for). roof: dome games never have weather; a retractable roof closes for anything but CLEAR or below close_below_f. Effects on the kick: tuning/weather_tuning.tres.",
+ "types": [
+  "CLEAR",
+  "RAIN",
+  "LIGHT_SNOW",
+  "MEDIUM_SNOW",
+  "HEAVY_SNOW"
+ ],
+ "night_temp_offset_f": -6,
+ "snow_max_temp_f": 33,
+ "rain_min_temp_f": 34,
+ "roof": {
+  "indoor_temp_f": 70,
+  "close_below_f": 40
+ },
+ "calendar": {
+  "high_school": {
+   "start": "08-22",
+   "postseason_start": "",
+   "spacing_days": 7,
+   "final_extra_days": 0
+  },
+  "juco": {
+   "start": "08-29",
+   "postseason_start": "",
+   "spacing_days": 7,
+   "final_extra_days": 0
+  },
+  "college": {
+   "start": "08-29",
+   "postseason_start": "12-20",
+   "spacing_days": 9,
+   "final_extra_days": 0
+  },
+  "pro": {
+   "start": "09-08",
+   "postseason_start": "",
+   "spacing_days": 7,
+   "final_extra_days": 7
+  }
+ },
+ "states": {
+  "AK": "COLD_NORTH",
+  "AL": "SOUTHEAST_GULF",
+  "AR": "SOUTHEAST_GULF",
+  "AZ": "SOUTHWEST_DESERT",
+  "CA": "CALIFORNIA",
+  "CO": "MIDWEST_PLAINS",
+  "CT": "NORTHEAST_MIDATLANTIC",
+  "DC": "NORTHEAST_MIDATLANTIC",
+  "DE": "NORTHEAST_MIDATLANTIC",
+  "FL": "SOUTHEAST_GULF",
+  "GA": "SOUTHEAST_GULF",
+  "HI": "CALIFORNIA",
+  "IA": "MIDWEST_PLAINS",
+  "ID": "MIDWEST_PLAINS",
+  "IL": "MIDWEST_PLAINS",
+  "IN": "MIDWEST_PLAINS",
+  "KS": "MIDWEST_PLAINS",
+  "KY": "NORTHEAST_MIDATLANTIC",
+  "LA": "SOUTHEAST_GULF",
+  "MA": "NORTHEAST_MIDATLANTIC",
+  "MD": "NORTHEAST_MIDATLANTIC",
+  "ME": "COLD_NORTH",
+  "MI": "COLD_NORTH",
+  "MN": "COLD_NORTH",
+  "MO": "MIDWEST_PLAINS",
+  "MS": "SOUTHEAST_GULF",
+  "MT": "COLD_NORTH",
+  "NC": "NORTHEAST_MIDATLANTIC",
+  "ND": "COLD_NORTH",
+  "NE": "MIDWEST_PLAINS",
+  "NH": "COLD_NORTH",
+  "NJ": "NORTHEAST_MIDATLANTIC",
+  "NM": "SOUTHWEST_DESERT",
+  "NV": "SOUTHWEST_DESERT",
+  "NY": "NORTHEAST_MIDATLANTIC",
+  "OH": "MIDWEST_PLAINS",
+  "OK": "SOUTHEAST_GULF",
+  "OR": "PACIFIC_NW",
+  "PA": "NORTHEAST_MIDATLANTIC",
+  "RI": "NORTHEAST_MIDATLANTIC",
+  "SC": "SOUTHEAST_GULF",
+  "SD": "COLD_NORTH",
+  "TN": "NORTHEAST_MIDATLANTIC",
+  "TX": "SOUTHEAST_GULF",
+  "UT": "MIDWEST_PLAINS",
+  "VA": "NORTHEAST_MIDATLANTIC",
+  "VT": "COLD_NORTH",
+  "WA": "PACIFIC_NW",
+  "WI": "COLD_NORTH",
+  "WV": "NORTHEAST_MIDATLANTIC",
+  "WY": "COLD_NORTH"
+ },
+ "cities": {
+  "NY|Buffalo": "COLD_NORTH"
+ },
+ "zones": {
+  "COLD_NORTH": {
+   "label": "Cold north",
+   "snow_from": "10-20",
+   "months": {
+    "8": {
+     "temp_f": 78,
+     "temp_sd": 7,
+     "RAIN": 0.16,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "9": {
+     "temp_f": 68,
+     "temp_sd": 8,
+     "RAIN": 0.16,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "10": {
+     "temp_f": 55,
+     "temp_sd": 9,
+     "RAIN": 0.16,
+     "LIGHT_SNOW": 0.03,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "11": {
+     "temp_f": 40,
+     "temp_sd": 9,
+     "RAIN": 0.1,
+     "LIGHT_SNOW": 0.09,
+     "MEDIUM_SNOW": 0.04,
+     "HEAVY_SNOW": 0.01
+    },
+    "12": {
+     "temp_f": 27,
+     "temp_sd": 9,
+     "RAIN": 0.04,
+     "LIGHT_SNOW": 0.14,
+     "MEDIUM_SNOW": 0.07,
+     "HEAVY_SNOW": 0.025
+    },
+    "1": {
+     "temp_f": 21,
+     "temp_sd": 10,
+     "RAIN": 0.03,
+     "LIGHT_SNOW": 0.15,
+     "MEDIUM_SNOW": 0.07,
+     "HEAVY_SNOW": 0.03
+    },
+    "2": {
+     "temp_f": 25,
+     "temp_sd": 10,
+     "RAIN": 0.04,
+     "LIGHT_SNOW": 0.13,
+     "MEDIUM_SNOW": 0.06,
+     "HEAVY_SNOW": 0.025
+    }
+   }
+  },
+  "MIDWEST_PLAINS": {
+   "label": "Midwest and plains",
+   "snow_from": "11-15",
+   "months": {
+    "8": {
+     "temp_f": 84,
+     "temp_sd": 7,
+     "RAIN": 0.17,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "9": {
+     "temp_f": 76,
+     "temp_sd": 8,
+     "RAIN": 0.17,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "10": {
+     "temp_f": 63,
+     "temp_sd": 9,
+     "RAIN": 0.17,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "11": {
+     "temp_f": 48,
+     "temp_sd": 9,
+     "RAIN": 0.14,
+     "LIGHT_SNOW": 0.06,
+     "MEDIUM_SNOW": 0.025,
+     "HEAVY_SNOW": 0.005
+    },
+    "12": {
+     "temp_f": 36,
+     "temp_sd": 9,
+     "RAIN": 0.09,
+     "LIGHT_SNOW": 0.11,
+     "MEDIUM_SNOW": 0.05,
+     "HEAVY_SNOW": 0.015
+    },
+    "1": {
+     "temp_f": 31,
+     "temp_sd": 10,
+     "RAIN": 0.07,
+     "LIGHT_SNOW": 0.12,
+     "MEDIUM_SNOW": 0.06,
+     "HEAVY_SNOW": 0.02
+    },
+    "2": {
+     "temp_f": 35,
+     "temp_sd": 10,
+     "RAIN": 0.08,
+     "LIGHT_SNOW": 0.11,
+     "MEDIUM_SNOW": 0.05,
+     "HEAVY_SNOW": 0.015
+    }
+   }
+  },
+  "NORTHEAST_MIDATLANTIC": {
+   "label": "Northeast and Mid-Atlantic",
+   "snow_from": "11-15",
+   "months": {
+    "8": {
+     "temp_f": 82,
+     "temp_sd": 6,
+     "RAIN": 0.2,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "9": {
+     "temp_f": 74,
+     "temp_sd": 7,
+     "RAIN": 0.2,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "10": {
+     "temp_f": 62,
+     "temp_sd": 8,
+     "RAIN": 0.2,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "11": {
+     "temp_f": 51,
+     "temp_sd": 8,
+     "RAIN": 0.2,
+     "LIGHT_SNOW": 0.05,
+     "MEDIUM_SNOW": 0.02,
+     "HEAVY_SNOW": 0.005
+    },
+    "12": {
+     "temp_f": 41,
+     "temp_sd": 8,
+     "RAIN": 0.16,
+     "LIGHT_SNOW": 0.09,
+     "MEDIUM_SNOW": 0.04,
+     "HEAVY_SNOW": 0.01
+    },
+    "1": {
+     "temp_f": 36,
+     "temp_sd": 9,
+     "RAIN": 0.13,
+     "LIGHT_SNOW": 0.11,
+     "MEDIUM_SNOW": 0.05,
+     "HEAVY_SNOW": 0.015
+    },
+    "2": {
+     "temp_f": 39,
+     "temp_sd": 9,
+     "RAIN": 0.13,
+     "LIGHT_SNOW": 0.1,
+     "MEDIUM_SNOW": 0.05,
+     "HEAVY_SNOW": 0.015
+    }
+   }
+  },
+  "PACIFIC_NW": {
+   "label": "Pacific Northwest",
+   "snow_from": "12-01",
+   "months": {
+    "8": {
+     "temp_f": 78,
+     "temp_sd": 7,
+     "RAIN": 0.08,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "9": {
+     "temp_f": 70,
+     "temp_sd": 7,
+     "RAIN": 0.16,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "10": {
+     "temp_f": 60,
+     "temp_sd": 6,
+     "RAIN": 0.32,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "11": {
+     "temp_f": 50,
+     "temp_sd": 5,
+     "RAIN": 0.42,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "12": {
+     "temp_f": 45,
+     "temp_sd": 5,
+     "RAIN": 0.45,
+     "LIGHT_SNOW": 0.02,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "1": {
+     "temp_f": 45,
+     "temp_sd": 5,
+     "RAIN": 0.42,
+     "LIGHT_SNOW": 0.02,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "2": {
+     "temp_f": 49,
+     "temp_sd": 5,
+     "RAIN": 0.38,
+     "LIGHT_SNOW": 0.01,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    }
+   }
+  },
+  "SOUTHEAST_GULF": {
+   "label": "Southeast and Gulf",
+   "snow_from": "",
+   "months": {
+    "8": {
+     "temp_f": 88,
+     "temp_sd": 5,
+     "RAIN": 0.3,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "9": {
+     "temp_f": 85,
+     "temp_sd": 5,
+     "RAIN": 0.26,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "10": {
+     "temp_f": 77,
+     "temp_sd": 7,
+     "RAIN": 0.18,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "11": {
+     "temp_f": 68,
+     "temp_sd": 8,
+     "RAIN": 0.2,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "12": {
+     "temp_f": 60,
+     "temp_sd": 8,
+     "RAIN": 0.22,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "1": {
+     "temp_f": 57,
+     "temp_sd": 9,
+     "RAIN": 0.22,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "2": {
+     "temp_f": 60,
+     "temp_sd": 9,
+     "RAIN": 0.22,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    }
+   }
+  },
+  "SOUTHWEST_DESERT": {
+   "label": "Southwest desert",
+   "snow_from": "",
+   "months": {
+    "8": {
+     "temp_f": 100,
+     "temp_sd": 6,
+     "RAIN": 0.14,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "9": {
+     "temp_f": 95,
+     "temp_sd": 6,
+     "RAIN": 0.09,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "10": {
+     "temp_f": 83,
+     "temp_sd": 7,
+     "RAIN": 0.06,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "11": {
+     "temp_f": 70,
+     "temp_sd": 7,
+     "RAIN": 0.06,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "12": {
+     "temp_f": 62,
+     "temp_sd": 7,
+     "RAIN": 0.08,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "1": {
+     "temp_f": 62,
+     "temp_sd": 7,
+     "RAIN": 0.08,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "2": {
+     "temp_f": 66,
+     "temp_sd": 7,
+     "RAIN": 0.07,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    }
+   }
+  },
+  "CALIFORNIA": {
+   "label": "California",
+   "snow_from": "",
+   "months": {
+    "8": {
+     "temp_f": 78,
+     "temp_sd": 7,
+     "RAIN": 0,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "9": {
+     "temp_f": 78,
+     "temp_sd": 7,
+     "RAIN": 0.02,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "10": {
+     "temp_f": 72,
+     "temp_sd": 7,
+     "RAIN": 0.06,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "11": {
+     "temp_f": 65,
+     "temp_sd": 7,
+     "RAIN": 0.14,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "12": {
+     "temp_f": 58,
+     "temp_sd": 6,
+     "RAIN": 0.22,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "1": {
+     "temp_f": 58,
+     "temp_sd": 6,
+     "RAIN": 0.24,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    },
+    "2": {
+     "temp_f": 60,
+     "temp_sd": 6,
+     "RAIN": 0.22,
+     "LIGHT_SNOW": 0,
+     "MEDIUM_SNOW": 0,
+     "HEAVY_SNOW": 0
+    }
+   }
+  }
+ }
+}
