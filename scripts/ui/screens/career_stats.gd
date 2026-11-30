@@ -135,7 +135,7 @@ func _followers(list: VBoxContainer) -> void:
 	var fx := PackedStringArray(["Followers open new opportunities (deals, interviews, appearances)."])
 	var bonus := Followers.progress_bonus(c, t) * CareerData.progress_unit(c.stage)
 	if bonus > 0.0:
-		fx.append("End of season: +%d %s." % [roundi(bonus), {CareerData.STAGE_COLLEGE: "draft stock",
+		fx.append("End of season: +%d %s." % [roundi(bonus), {CareerData.STAGE_COLLEGE: "Draft Points",
 			CareerData.STAGE_PRO: "standing"}.get(c.stage, "recruiting")])
 	if c.stage == CareerData.STAGE_PRO and Followers.salary_bonus(c, t) > 0.0:
 		fx.append("New contracts pay %d%% more." % roundi(Followers.salary_bonus(c, t) * 100.0))

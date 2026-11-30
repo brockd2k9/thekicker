@@ -1024,9 +1024,9 @@ func end_season() -> void:
 			h["recruiting"] = data.recruiting_score
 			data.phase = PHASE_RECRUITING
 		CareerData.STAGE_COLLEGE:
-			var gain := Progression.draft_gain(data, tuning) + float(fans["progress"]) \
+			var gain := Progression.draft_gain(data, tuning) + float(fans["progress"]) * CareerData.DRAFT_SCALE \
 				+ Postseason.progress_bonus(data)
-			data.draft_score = clampf(data.draft_score + gain, 0.0, 100.0)
+			data.draft_score = maxf(data.draft_score + gain, 0.0)
 			data.gpa = clampf(data.gpa + Progression.gpa_drift(data, tuning), 0.0, 4.0)
 			h["draft"] = data.draft_score
 			h["draft_gain"] = gain
@@ -1351,6 +1351,9 @@ func sign_drafted() -> void:
 func take_tryout() -> void:
 	var d := data.draft_result
 	var kind := str(d.get("kind", "open"))
+	if kind == "unwanted":
+		retire("unwanted")  # no pro team is interested: there is no tryout
+		return
 	start_tryout("camp" if kind == "camp" else "free_agent", str(d.get("team", "")))
 
 
@@ -1512,7 +1515,8 @@ func retire(reason: String) -> void:
 	var text: String = {"age_cap": "Retired at %d, the end of the road." % data.age,
 		"chose": "Retired on your own terms at %d." % data.age,
 		"out_of_football": "No team called. Your playing days are over at %d." % data.age,
-		"no_options": "No college roster spot. Your playing days end after high school."}.get(reason, "Retired.")
+		"no_options": "No college roster spot. Your playing days end after high school.",
+		"unwanted": "No pro team was interested. Your playing days end after college."}.get(reason, "Retired.")
 	data.retirement = {"reason": reason, "text": text, "age": data.age, "season": data.season,
 		"stage": data.stage}
 	data.add_route(text)

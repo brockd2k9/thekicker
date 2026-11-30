@@ -659,6 +659,11 @@ unmarked file is at the old 0-100 scale and its recruiting values are multiplied
 (`CareerContent.to_recruiting_units`). Engine amounts shared by every stage (a benched week, a stretch
 of misses, followers) are written at 0-100 and count x10 toward recruiting (`CareerData.progress_unit`).
 Saves before version 13 have their recruiting points multiplied by 10 on load.
+**Draft Points (college) have no cap either** (x15 the old 0-100 draft score, `CareerData.DRAFT_SCALE`).
+Draft day (`progression.json` "draft"): 1st round 2,500, 2nd 2,000, 3rd 1,700, 4th 1,500, 5th 1,300,
+6th 1,150, 7th 1,000; from 550 undrafted with a training camp invite; below 550 "Unwanted": no pro team
+is interested and the career ends after college. Scenario files marked `"draft_units": 2500` are read
+as written, unmarked ones x15 (`CareerContent.to_draft_units`); saves before version 14 x15 on load.
 Old career saves load and are upgraded (format versions and steps in
 `scripts/career/career_save.gd`); content that was renamed or removed since a save was made is
 dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career Mode".

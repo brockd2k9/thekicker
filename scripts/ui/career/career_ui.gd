@@ -497,7 +497,7 @@ static func reputation_chip(c: CareerData, t: CareerTuning) -> Control:
 			else "out of the program"), UiKit.BAD, true, "career", 22)
 	match Reputation.state(c):
 		"concerns":
-			return UiKit.chip("Character concerns: %d draft stock on draft day" % roundi(t.rep_concerns_draft)
+			return UiKit.chip("Character concerns: %d Draft Points on draft day" % roundi(t.rep_concerns_draft)
 				if c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO, CareerData.STAGE_COLLEGE]
 				else "Character concerns", UiKit.BAD, false, "career", 22)
 		"rebuilt":

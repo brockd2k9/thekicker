@@ -463,20 +463,20 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var rec_overall_milestones: Dictionary = {40: 25.0, 45: 25.0, 50: 50.0, 55: 50.0}
 
 @export_group("Draft")
-## Draft score (0-100) gained each college season, times the school's exposure:
+## Draft points (0 and up, no cap; x15 the old 0-100 scale) gained each college season, times the school's exposure:
 ## season_weight * (base + fg_pct * (FG% - 70) + long * yards past 40 +
 ## record * (wins - losses) + leg * ((Power + Accuracy) / 2 - draft_leg_from)),
 ## plus choices ("draft" in the data) and trait bonuses.
 @export var draft_season_weights: PackedFloat32Array = PackedFloat32Array([0.4, 0.6, 0.9, 1.1])
-@export var draft_base: float = 11.0
-@export var draft_fg_pct: float = 0.35
-@export var draft_long: float = 0.5
-@export var draft_record: float = 0.4
-@export var draft_leg: float = 0.2
+@export var draft_base: float = 165.0
+@export var draft_fg_pct: float = 5.25
+@export var draft_long: float = 7.5
+@export var draft_record: float = 6.0
+@export var draft_leg: float = 3.0
 ## The leg term counts from this (Power + Accuracy) / 2.
 @export var draft_leg_from: float = 42.0
 ## Points per yard of field goal range past draft_range_from.
-@export var draft_range: float = 0.3
+@export var draft_range: float = 4.5
 @export var draft_range_from: float = 44.0
 
 @export_group("Pro Contracts")
@@ -556,7 +556,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## rec_high / rec_low thresholds above); the draft gets up to +/- rel_draft_rec
 ## points every college season, scaled linearly from 50.
 @export_range(0.0, 1.0) var rel_trust_coach_weight: float = 0.7
-@export var rel_draft_rec: float = 3.0
+@export var rel_draft_rec: float = 45.0
 
 ## --- Kick results (every field goal and extra point you kick) ---
 ## Base change to Coach / Team for a miss and for a make, before multipliers.
@@ -1021,7 +1021,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## draft stock added on draft day, and pro standing (retention) in the first
 ## rep_pro_seasons pro seasons. rebuilt_reputation replaces both (it wins
 ## when both are set): no draft penalty, a little early standing.
-@export var rep_concerns_draft: float = -20.0
+@export var rep_concerns_draft: float = -300.0
 @export var rep_rebuilt_draft: float = 0.0
 @export var rep_concerns_retention: float = -6.0
 @export var rep_rebuilt_retention: float = 2.0

@@ -182,6 +182,10 @@ static func _migrate(d: Dictionary) -> Dictionary:
 	if v < 13:
 		_migrate_recruiting_units(d)
 		v = 13
+	# Version 13 -> 14: draft points 0-100 -> x15 (CareerData.DRAFT_SCALE), no cap.
+	if v < 14:
+		_migrate_draft_units(d)
+		v = 14
 	if v > CareerData.VERSION:
 		push_warning("CareerSave: career is from a newer version (%d)" % v)
 	d["career_version"] = CareerData.VERSION
@@ -215,6 +219,27 @@ static func _migrate_recruiting_units(d: Dictionary) -> void:
 		for h in hist:
 			if h is Dictionary and str(h.get("stage", "")) in hs:
 				for key in ["recruiting", "follower_bonus"]:
+					if h.has(key):
+						h[key] = float(h[key]) * k
+
+
+## Draft points x15: the score, a college bench's lost points, college seasons'
+## history ("draft", "draft_gain", "follower_bonus") and a draft day already
+## decided (its character adjustment).
+static func _migrate_draft_units(d: Dictionary) -> void:
+	var k := CareerData.DRAFT_SCALE
+	d["draft_score"] = float(d.get("draft_score", 0.0)) * k
+	var bench: Variant = d.get("bench", {})
+	if bench is Dictionary and str(d.get("stage", "")) == CareerData.STAGE_COLLEGE and bench.has("progress_lost"):
+		bench["progress_lost"] = float(bench["progress_lost"]) * k
+	var dr: Variant = d.get("draft_result", {})
+	if dr is Dictionary and dr.has("character"):
+		dr["character"] = float(dr["character"]) * k
+	var hist: Variant = d.get("history", [])
+	if hist is Array:
+		for h in hist:
+			if h is Dictionary and str(h.get("stage", "")) == CareerData.STAGE_COLLEGE:
+				for key in ["draft", "draft_gain", "follower_bonus"]:
 					if h.has(key):
 						h[key] = float(h[key]) * k
 

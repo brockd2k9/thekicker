@@ -79,13 +79,7 @@ static func recruit_word(c: CareerData) -> String:
 
 
 static func draft_word(c: CareerData) -> String:
-	var d: Dictionary = Progression.rules().get("draft", {})
-	for r in d.get("rounds", []):
-		if c.draft_score >= float(r["min"]):
-			return "Round %d projection" % int(r["round"])
-	if c.draft_score >= float(d.get("udfa_min", 45)):
-		return "Camp invite projection"
-	return "Off the board"
+	return Progression.draft_tier_name(c.draft_score)
 
 
 static func standing_word(score: float, t: CareerTuning) -> String:

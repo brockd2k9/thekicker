@@ -282,7 +282,7 @@ static func _bad_stretch(c: CareerData, kicks: Array, t: CareerTuning) -> bool:
 		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
 			c.recruiting_score = maxf(c.recruiting_score + t.stretch_progress * CareerData.RECRUITING_SCALE, 0.0)
 		CareerData.STAGE_COLLEGE:
-			c.draft_score = clampf(c.draft_score + t.stretch_progress, 0.0, 100.0)
+			c.draft_score = maxf(c.draft_score + t.stretch_progress * CareerData.DRAFT_SCALE, 0.0)
 		_:
 			c.retention_bonus += t.stretch_progress
 	return true

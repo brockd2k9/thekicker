@@ -50,7 +50,7 @@ const SPEND := {
 	"perk-hunter": {"w": {"power": 1.0, "accuracy": 1.0, "resilience": 1.0, "toughness": 1.0},
 		"perks": ["any"], "spare": 1.0},
 }
-const PROGRESS_WEIGHT := {"recruiting": 0.03, "draft": 0.3, "retention": 0.3, "grades": 3.0}
+const PROGRESS_WEIGHT := {"recruiting": 0.03, "draft": 0.02, "retention": 0.3, "grades": 3.0}
 
 var _kt: KickTuning
 var _rng := RandomNumberGenerator.new()

@@ -444,7 +444,7 @@ func _player_chips() -> HFlowContainer:
 			if c.offers.size() > 0:
 				f.add_child(BrandUi.chip("%d offer%s" % [c.offers.size(), "" if c.offers.size() == 1 else "s"], "red"))
 		CareerData.STAGE_COLLEGE:
-			f.add_child(BrandUi.chip("Draft stock %d  ·  %s" % [roundi(c.draft_score), CareerScreen.draft_word(c)],
+			f.add_child(BrandUi.chip("Draft Points %d  ·  %s" % [roundi(c.draft_score), CareerScreen.draft_word(c)],
 				"neutral", "trend"))
 			var bad_gpa := c.gpa < t.college_min_gpa
 			f.add_child(BrandUi.chip("GPA %.2f%s" % [c.gpa, "  ineligible" if bad_gpa else ""], "red" if bad_gpa else "neutral"))

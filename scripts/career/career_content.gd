@@ -148,19 +148,35 @@ static func to_recruiting_units(doc: Dictionary) -> int:
 	return n
 
 
-static func _scale_recruiting(x: Variant, f: float) -> int:
+## Draft points: a file marked "draft_units": 2500 is written at the new
+## scale (no cap; tiers in progression.json "draft"); without the marker every
+## numeric "draft" value is at the old 0-100 scale and is multiplied by
+## CareerData.DRAFT_SCALE here (a scenario's "draft": true flag is a bool and
+## isn't touched). Marked afterwards, so never scaled twice.
+const DRAFT_UNITS := 2500
+
+
+static func to_draft_units(doc: Dictionary) -> int:
+	if int(doc.get("draft_units", 0)) == DRAFT_UNITS:
+		return 0
+	var n := _scale_recruiting(doc, CareerData.DRAFT_SCALE, "draft")
+	doc["draft_units"] = DRAFT_UNITS
+	return n
+
+
+static func _scale_recruiting(x: Variant, f: float, key := "recruiting") -> int:
 	var n := 0
 	if x is Dictionary:
 		for k in x:
 			var v: Variant = x[k]
-			if str(k) == "recruiting" and (v is float or v is int):
+			if str(k) == key and (v is float or v is int):
 				x[k] = float(v) * f
 				n += 1
 			else:
-				n += _scale_recruiting(v, f)
+				n += _scale_recruiting(v, f, key)
 	elif x is Array:
 		for i in x:
-			n += _scale_recruiting(i, f)
+			n += _scale_recruiting(i, f, key)
 	return n
 
 
@@ -169,6 +185,7 @@ static func scenarios() -> Array:
 		for f in SCENARIO_FILES:
 			var doc := file(f)
 			to_recruiting_units(doc)
+			to_draft_units(doc)
 			_scenario_list.append_array(doc.get("scenarios", []))
 		for s in _scenario_list:
 			if not _scenario_index.has(str(s.get("id", ""))):

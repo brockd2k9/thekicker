@@ -447,9 +447,23 @@ static func draft(c: CareerData, rng: RandomNumberGenerator) -> Dictionary:
 			out["round"] = int(r["round"])
 			out["kind"] = "drafted"
 			return out
-	if score >= float(d.get("udfa_min", 45)):
+	if score >= float(d.get("udfa_min", 550)):
 		out["kind"] = "camp"
+	else:
+		out["kind"] = "unwanted"  # no pro team is interested: the career ends after college
 	return out
+
+
+## The draft tier for these draft points: "1st Round" ... "7th Round",
+## "Undrafted Free Agent" or "Unwanted" (progression.json "draft").
+static func draft_tier_name(score: float) -> String:
+	var d: Dictionary = rules().get("draft", {})
+	for r in d.get("rounds", []):
+		if score >= float(r["min"]):
+			return str(r.get("name", "Round %d" % int(r["round"])))
+	if score >= float(d.get("udfa_min", 550)):
+		return str(d.get("udfa_name", "Undrafted Free Agent"))
+	return str(d.get("unwanted_name", "Unwanted"))
 
 
 ## A contract dict: {team, team_name, years_left, salary, how}.

@@ -90,7 +90,7 @@ func _visual(kind: String) -> Control:
 			v.add_child(CareerUi.outlook_line({"label": "Stressed", "detail": "+pressure", "good": false}, 28))
 		"road":
 			for step in ["High school: get recruited", "Signing day: pick a college (or walk on / junior college)",
-					"College: build draft stock", "Draft day (or a tryout)", "Pro: earn every contract",
+					"College: build Draft Points", "Draft day (or a tryout)", "Pro: earn every contract",
 					"Retire on your own terms"]:
 				v.add_child(UiKit.label(step, 26))
 	return v

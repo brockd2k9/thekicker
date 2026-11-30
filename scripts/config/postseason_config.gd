@@ -61,8 +61,8 @@ extends Resource
 ## rec_playoff_win / rec_title_win, Progression.game_recruiting).
 @export var recruiting_per_win: float = 0.0
 @export var recruiting_title: float = 0.0
-@export var draft_per_win: float = 1.0
-@export var draft_title: float = 3.0
+@export var draft_per_win: float = 15.0
+@export var draft_title: float = 45.0
 @export var retention_per_win: float = 1.0
 @export var retention_title: float = 4.0
 ## (Skill points for postseason wins and titles: CareerTuning "Skill Points",

@@ -26,8 +26,8 @@ func _build(col: VBoxContainer) -> void:
 			UiKit.button("Try Out", _tryout, UiKit.PRIMARY)]))
 		return
 	col.add_child(UiKit.title_block("DRAFT DAY"))
-	col.add_child(UiKit.label("%s  -  Draft stock %d" % [CareerScreen.team_name(c.team), roundi(c.draft_score)],
-		26, UiKit.MUTED))
+	col.add_child(UiKit.label("%s  -  Draft Points %d  ·  %s" % [CareerScreen.team_name(c.team), roundi(c.draft_score),
+		Progression.draft_tier_name(c.draft_score)], 26, UiKit.MUTED))
 	list = UiKit.scroll_list(col)
 	var team := TeamDatabase.team(str(d.get("team", "")))
 	if d.get("dismissed", false):
@@ -36,10 +36,10 @@ func _build(col: VBoxContainer) -> void:
 	# Character on draft day (Reputation).
 	var adj := float(d.get("character", 0.0))
 	if str(d.get("character_state", "")) == "concerns":
-		list.add_child(UiKit.stat_row("Character concerns", "%d draft stock" % roundi(adj), UiKit.BAD, "career"))
+		list.add_child(UiKit.stat_row("Character concerns", "%d Draft Points" % roundi(adj), UiKit.BAD, "career"))
 	elif str(d.get("character_state", "")) == "rebuilt":
 		list.add_child(UiKit.stat_row("Rebuilt reputation", "no character penalty" if adj == 0.0
-			else "%+d draft stock" % roundi(adj), UiKit.GOOD, "career"))
+			else "%+d Draft Points" % roundi(adj), UiKit.GOOD, "career"))
 	match kind:
 		"drafted":
 			list.add_child(_stripe_panel(team, "ROUND %d" % int(d["round"]),
@@ -57,6 +57,14 @@ func _build(col: VBoxContainer) -> void:
 			_tryout_info(list, "camp")
 			col.add_child(CareerUi.button_row([UiKit.button("Retire", _retire, UiKit.DANGER),
 				UiKit.button("Go to Camp", _tryout, UiKit.PRIMARY)]))
+		"unwanted":
+			list.add_child(_stripe_panel(team, "UNWANTED", "Seven rounds, no call, and no camp invite. No pro team "
+				+ "is interested. Your playing days end after college."))
+			list.add_child(UiKit.stat_row("Undrafted free agents need", "%d Draft Points"
+				% roundi(float(Progression.rules().get("draft", {}).get("udfa_min", 550))), UiKit.MUTED))
+			col.add_child(UiKit.button("Hang Up the Cleats", func() -> void:
+				career.take_tryout()
+				go_to_current(), UiKit.PRIMARY))
 		_:
 			list.add_child(_stripe_panel(team, "UNDRAFTED", "No team called. The %s are holding an open tryout."
 				% team.get("name", "")))

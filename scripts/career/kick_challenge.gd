@@ -164,7 +164,7 @@ static func block_text(c: CareerData, block: Dictionary, t: CareerTuning, pass_d
 	var parts := PackedStringArray()
 	for k in ["recruiting", "draft", "retention"]:
 		if block.has(k) and float(block[k]) != 0.0:
-			parts.append("%+d %s" % [roundi(float(block[k])), {"recruiting": "Recruiting", "draft": "Draft stock",
+			parts.append("%+d %s" % [roundi(float(block[k])), {"recruiting": "Recruiting", "draft": "Draft Points",
 				"retention": "Standing"}[k]])
 	if block.has("grades") and float(block["grades"]) != 0.0:
 		parts.append("%+.1f GPA" % float(block["grades"]))

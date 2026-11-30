@@ -9,9 +9,9 @@
 			"fg_max_yards": 55,
 			"pressure_bonus": 0.08,
 			"start_draft": {
-				"full": 12,
-				"partial": 8,
-				"walk_on": 4
+				"full": 180,
+				"partial": 120,
+				"walk_on": 60
 			}
 		},
 		"mid": {
@@ -22,9 +22,9 @@
 			"fg_max_yards": 52,
 			"pressure_bonus": 0.04,
 			"start_draft": {
-				"full": 8,
-				"partial": 5,
-				"walk_on": 2
+				"full": 120,
+				"partial": 75,
+				"walk_on": 30
 			}
 		},
 		"small": {
@@ -35,8 +35,8 @@
 			"fg_max_yards": 50,
 			"pressure_bonus": 0.0,
 			"start_draft": {
-				"full": 5,
-				"partial": 3,
+				"full": 75,
+				"partial": 45,
 				"walk_on": 0
 			}
 		}
@@ -74,29 +74,19 @@
 		"juco_max_new": 30
 	},
 	"draft": {
+		"_doc": "Draft points (no cap): the first round whose min you reach drafts you; at udfa_min or more, undrafted with a training camp invite; below it 'Unwanted': no pro team is interested and the career ends after college. Names are the tiers shown on screen.",
 		"rounds": [
-			{
-				"round": 3,
-				"min": 90
-			},
-			{
-				"round": 4,
-				"min": 84
-			},
-			{
-				"round": 5,
-				"min": 78
-			},
-			{
-				"round": 6,
-				"min": 72
-			},
-			{
-				"round": 7,
-				"min": 66
-			}
+			{"round": 1, "min": 2500, "name": "1st Round"},
+			{"round": 2, "min": 2000, "name": "2nd Round"},
+			{"round": 3, "min": 1700, "name": "3rd Round"},
+			{"round": 4, "min": 1500, "name": "4th Round"},
+			{"round": 5, "min": 1300, "name": "5th Round"},
+			{"round": 6, "min": 1150, "name": "6th Round"},
+			{"round": 7, "min": 1000, "name": "7th Round"}
 		],
-		"udfa_min": 52
+		"udfa_min": 550,
+		"udfa_name": "Undrafted Free Agent",
+		"unwanted_name": "Unwanted"
 	},
 	"tryouts": {
 		"walk_on": {
@@ -145,6 +135,8 @@
 	"contracts": {
 		"_doc": "Salaries are fictional league dollars per season.",
 		"rookie_years": {
+			"1": 4,
+			"2": 4,
 			"3": 4,
 			"4": 4,
 			"5": 3,
@@ -152,6 +144,8 @@
 			"7": 3
 		},
 		"rookie_salary": {
+			"1": 2600000,
+			"2": 1800000,
 			"3": 1400000,
 			"4": 1100000,
 			"5": 950000,
