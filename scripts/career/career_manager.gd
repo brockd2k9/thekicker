@@ -45,6 +45,9 @@ const PHASE_HALL := "hall_of_fame"
 ## value_text, rank, season, week}], best first. Also kept in data.records
 ## ("log"), so screens that open later can show them.
 signal records_set(events: Array)
+## Trophies (Trophies) just earned: [{id, name, count, repeat, record}].
+## Already saved in data.trophies; the unlock banner comes from GameState.
+signal trophies_earned(events: Array)
 
 var data: CareerData
 var tuning: CareerTuning
@@ -59,13 +62,10 @@ func _init(c: CareerData, t: CareerTuning = null) -> void:
 
 ## A new career in `slot`, saved and ready at week 1. Every career starts at
 ## Hoboken High School (TeamDatabase.start_team, data/teams/leagues.json).
-## kicks_only: the Kicks Only career (CareerData.kicks_only).
-static func create(slot: int, player_name: String, number: int, appearance: Dictionary,
-		kicks_only := false) -> CareerManager:
+static func create(slot: int, player_name: String, number: int, appearance: Dictionary) -> CareerManager:
 	var t := CareerTuning.get_default()
 	var c := CareerData.create(player_name, t)
 	c.slot = slot
-	c.kicks_only = kicks_only
 	c.player["number"] = number
 	c.player["appearance"] = appearance.duplicate()
 	var s := TeamDatabase.start_team()
@@ -138,6 +138,14 @@ func _records(final: bool) -> Array:
 		if str(e["kind"]) == "record":
 			broken += 1
 			_event({"event": "record", "level": e["level"], "scope": e["scope_kind"], "cat": e["cat"]})
+	# A pro record broken: Glory Points.
+	if broken > 0 and data.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
+		Progression.add_glory(data, broken * tuning.rec_record, "Records")
+		if not final and data.phase == PHASE_RESULTS:
+			data.last_week["glory"] = float(data.last_week.get("glory", 0.0)) + broken * tuning.rec_record
+			var gp: Array = data.last_week.get("glory_parts", [])
+			gp.append(["Records broken (%d)" % broken, broken * tuning.rec_record])
+			data.last_week["glory_parts"] = gp
 	# Each record you break is worth recruiting points (high school / junior college).
 	if broken > 0 and data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]:
 		var d := Progression.add_recruiting(data, broken * tuning.rec_record)
@@ -152,6 +160,15 @@ func _records(final: bool) -> Array:
 func _event(e: Dictionary) -> void:
 	if data.slot != 0:
 		GameState.report_career_event(e)
+
+
+## Trophies just awarded (Trophies): tell the UI. The caller saves right after.
+func _trophies(events: Array) -> void:
+	if events.is_empty():
+		return
+	trophies_earned.emit(events)
+	if data.slot != 0:
+		GameState.report_trophies(events)
 
 
 ## How far this career has gone: {rank, text, seasons} for My Stats.
@@ -359,13 +376,16 @@ static func build_schedule(c: CareerData, t: CareerTuning, r: RandomNumberGenera
 
 ## Hub "Play Week": roll the week (weather, injury check) and pick its scenarios.
 ## Saved right away, so quitting can't reroll them.
-func begin_week() -> void:
+## kicks_only (Hub "Kicks Only", game weeks): no scenarios this week, no Game
+## Day Outlook, straight into the game (CareerData.kicks_only_week).
+func begin_week(kicks_only := false) -> void:
 	if data.phase != PHASE_WEEK_START:
 		return
 	# Benched and the time is up: the audition comes first (a tryout), then the week.
 	if Bench.audition_due(data):
 		start_audition()
 		return
+	data.kicks_only_week = kicks_only and not is_bye()
 	# A suspended game isn't a benched game (Reputation): pass it as a bye.
 	Bench.begin_week(data, tuning, is_bye() or Reputation.suspended(data))
 	_sync_flags()
@@ -408,10 +428,10 @@ func _upgrade_week_weather() -> void:
 	w.merge(kept, true)
 
 
-## The week's (or offseason's) scenarios: none in a Kicks Only career.
+## The week's (or offseason's) scenarios: none in a Kicks Only week (queued
+## story scenes wait for the next full week).
 func _pick_scenarios(when: String, count: int) -> Array:
-	if data.kicks_only:
-		data.queued_scenarios.clear()
+	if data.kicks_only_week:
 		return []
 	return ScenarioEngine.pick(data, when, count, rng, tuning)
 
@@ -450,8 +470,8 @@ func _after_scenarios() -> void:
 		_finish_bye()
 	elif is_ineligible() or Reputation.suspended(data):
 		_bench_game()
-	elif data.kicks_only:
-		start_game()  # no Game Day Outlook: straight to the game
+	elif data.kicks_only_week:
+		start_game(true)  # no Game Day Outlook: straight to the game
 	else:
 		data.phase = PHASE_OUTLOOK
 
@@ -477,7 +497,10 @@ func profile(ctx: Dictionary = {}) -> KickProfile:
 
 ## Outlook "Play Game": checkpoint the game. Returns the game's seed; the
 ## same seed is reused if the game is restarted after a quit.
-func start_game() -> int:
+## kicks_only (Outlook "Kicks Only"): the game skips straight to your kicks.
+func start_game(kicks_only := false) -> int:
+	if kicks_only:
+		data.kicks_only_week = true
 	if not data.game_checkpoint.has("seed"):
 		data.game_checkpoint["seed"] = rng.randi()
 		data.game_checkpoint["week"] = data.week
@@ -653,11 +676,25 @@ func _bench_game() -> void:
 ## Recruiting points straight from the game you kicked in (Progression.game_recruiting):
 ## added now and shown on the Results screen with the week's change.
 func _game_recruiting(kicks: Array, outcome: String) -> void:
-	if not (data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]):
-		return
 	var g := Progression.game_recruiting(data, tuning, kicks, outcome, is_postseason(),
-		bool(entry().get("final", false)))
+		bool(entry().get("final", false)), str(entry().get("round_name", "")))
 	if (g["parts"] as Array).is_empty():
+		return
+	if data.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
+		# Pros: Glory Points (Hall of Fame).
+		var parts: Array = g["parts"]
+		var total := float(g["total"])
+		Progression.add_glory(data, total, "Games")
+		if Progression.kicker_of_the_week(data, tuning, kicks):
+			Progression.add_glory(data, tuning.glory_award, "Awards")
+			parts.append(["Kicker of the Week", tuning.glory_award])
+			total += tuning.glory_award
+			var aw: Dictionary = data.flags.get("awards", {})
+			aw["Kicker of the Week"] = int(aw.get("Kicker of the Week", 0)) + 1
+			data.flags["awards"] = aw
+			data.last_week["award"] = "Kicker of the Week"
+		data.last_week["glory"] = total
+		data.last_week["glory_parts"] = parts
 		return
 	var d := Progression.add_recruiting(data, float(g["total"]))
 	data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + d, 0.01)
@@ -742,6 +779,8 @@ func finish_game(summary: Dictionary) -> void:
 		parts.append(["Overall milestone", ov])
 		data.last_week["recruiting_parts"] = parts
 	_tag_postseason()
+	# Game Ball: a late go-ahead / winning field goal in a win (Trophies).
+	_trophies(Trophies.check_game(data, summary.get("kicks", []), outcome, str(opp.get("name", ""))))
 	data.game_checkpoint = {}
 	data.phase = PHASE_RESULTS
 	var new_records := _records(false)
@@ -927,6 +966,7 @@ func end_week() -> void:
 	CareerStats.apply(data, Followers.end_week(data, tuning), tuning)
 	data.sp_week.clear()
 	data.trust_week = {}
+	data.kicks_only_week = false
 	if data.is_injured():
 		data.injury["weeks_left"] = int(data.injury["weeks_left"]) - 1
 		if int(data.injury["weeks_left"]) <= 0:
@@ -953,6 +993,9 @@ func end_week() -> void:
 		# (shown on the season summary). A record only this check can set
 		# (season FG%) pays like one set in a game.
 		SkillPoints.apply_lines(data, SkillPoints.record_lines(_records(true), tuning))
+	# Trophies: region / conference champions once the regular season is over,
+	# titles and bowls after the game, season honors when the season ends.
+	_trophies(Trophies.check_season(data, data.phase == PHASE_SEASON_END))
 	save()
 
 
@@ -1053,6 +1096,19 @@ func end_season() -> void:
 		CareerData.STAGE_PRO:
 			# The season's pay, after taxes and the agent's fee (Savings).
 			h["pay"] = Savings.pay_season(data, tuning)
+			# The contract's Glory Points for this season (Hall of Fame).
+			var cg := Progression.contract_glory(data, tuning)
+			if cg > 0.0:
+				Progression.add_glory(data, cg, "Contracts")
+			# Pro Bowl / All-Pro (Progression.season_awards): Glory Points each.
+			var awards := Progression.season_awards(data, tuning)
+			var aw: Dictionary = data.flags.get("awards", {})
+			for a in awards:
+				Progression.add_glory(data, tuning.glory_award, "Awards")
+				aw[a] = int(aw.get(a, 0)) + 1
+			data.flags["awards"] = aw
+			h["awards"] = awards
+			h["glory"] = data.glory_points
 			data.retention_bonus += float(fans["progress"]) + tuning.retention_maintained * preserved \
 				+ Postseason.progress_bonus(data)
 			data.retention_score = Progression.retention(data, tuning)
@@ -1107,6 +1163,9 @@ func _start_next_season() -> void:
 ## A new stage starts with its offseason (that stage's offseason scenarios),
 ## then season 1.
 func _enter_stage(stage: String, team: Dictionary, route_text: String) -> void:
+	# Leaving high school / college: that stage's career trophies, judged
+	# before the new stage's coach arrives (Trophies.on_stage_exit).
+	_trophies(Trophies.on_stage_exit(data, data.stage))
 	if stage == CareerData.STAGE_PRO:
 		var clubs := data.pro_clubs() if data.stage == CareerData.STAGE_PRO or data.flags.get("pro_clubs") is Array \
 			else data.history.filter(func(h: Dictionary) -> bool: return h.get("stage", "") == CareerData.STAGE_PRO) \
@@ -1366,6 +1425,7 @@ func take_tryout() -> void:
 ## No team: a year in free agency, then another open tryout (or the end).
 func _free_agency(why: String) -> void:
 	var old_stage := data.stage
+	_trophies(Trophies.on_stage_exit(data, old_stage))
 	data.stage = CareerData.STAGE_FREE_AGENT
 	OverallRating.on_stage_change(data, tuning, old_stage)
 	if data.poor_streak >= tuning.career_end_poor_streak:
@@ -1441,11 +1501,9 @@ func _retirement_flags(reason: String) -> void:
 ## after every choice so earlier choices can open later scenes. None left: the
 ## Hall of Fame vote (pro careers) or the career summary.
 func _next_epilogue() -> void:
-	var left: Array = []
-	if not data.kicks_only:  # Kicks Only: no closing scenes
-		left = CareerContent.scenarios().filter(func(s: Dictionary) -> bool:
-			return "epilogue" in s.get("when", []) and not data.scenario_log.has(str(s.get("id", ""))) \
-				and ScenarioEngine.is_eligible(data, s, "epilogue", tuning, true))
+	var left := CareerContent.scenarios().filter(func(s: Dictionary) -> bool:
+		return "epilogue" in s.get("when", []) and not data.scenario_log.has(str(s.get("id", ""))) \
+			and ScenarioEngine.is_eligible(data, s, "epilogue", tuning, true))
 	if not left.is_empty():
 		left.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			var ka := [int(a.get("order", 0)), str(a.get("id", ""))]
@@ -1529,10 +1587,14 @@ func retire(reason: String) -> void:
 		"stage": data.stage}
 	data.add_route(text)
 	_retirement_flags(reason)
+	var earned := Trophies.on_stage_exit(data, data.stage)  # retiring from high school / college
 	var hof := HallOfFame.evaluate(data, tuning)
 	data.retirement["hof"] = hof
 	HallOfFame.set_flags(data, hof)
 	data.stage = CareerData.STAGE_RETIRED
+	# The pro jersey and the Hall of Fame: only now, never while active.
+	earned.append_array(Trophies.on_retire(data, hof))
+	_trophies(earned)
 	data.queued_scenarios.clear()
 	data.pending_scenarios.clear()
 	data.phase = PHASE_EPILOGUE

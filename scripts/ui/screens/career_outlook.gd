@@ -86,6 +86,10 @@ func _build(col: VBoxContainer) -> void:
 	var play := UiKit.primary("Play Game", func() -> void:
 		career.start_game()
 		go_to_current(), "play")
+	# "Kicks Only": this game skips straight to your kicks (no play-by-play stops).
+	col.add_child(UiKit.button("Kicks Only: Skip to My Kicks", func() -> void:
+		career.start_game(true)
+		go_to_current(), UiKit.SECONDARY, "fast"))
 	col.add_child(CareerUi.button_row([UiKit.button("Hub", go_back, UiKit.SECONDARY, "home"), play]))
 	play.size_flags_stretch_ratio = 2.0
 	if not OS.has_feature("mobile"):

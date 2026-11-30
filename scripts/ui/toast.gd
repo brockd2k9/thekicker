@@ -60,6 +60,7 @@ func _ready() -> void:
 	_panel.visible = false
 
 	GameState.achievement_unlocked.connect(_on_achievement)
+	GameState.trophy_earned.connect(_on_trophy)
 
 
 ## icon: a UiIcons id ("achievements", "charisma"...).
@@ -85,6 +86,22 @@ func pending() -> int:
 func _on_achievement(def: Dictionary) -> void:
 	UiKit.feedback(&"achievement")
 	show_message("ACHIEVEMENT UNLOCKED", str(def.get("name", "")), "achievements")
+
+
+## A Career trophy (Trophies event): the trophy's image, its name, and
+## "x3!" when it's a repeat. Held a little longer than other toasts.
+func _on_trophy(e: Dictionary) -> void:
+	UiKit.feedback(&"achievement")
+	var n := int(e.get("count", 1))
+	var title := "TROPHY EARNED  x%d!" % n if n > 1 else "TROPHY UNLOCKED"
+	var r: Dictionary = e.get("record", {})
+	var sub := BrandUi.text(str(r.get("label", "")) if str(r.get("label", "")) != "" else str(r.get("stats", "")),
+		"Caption", Brand.GREY)
+	sub.custom_minimum_size.x = 420  # wraps at the toast's text width (no width = one letter a line)
+	_queue.append([title, str(e.get("name", "")), "trophy", sub, SHOW_TIME + 0.8,
+		TrophyArt.texture(str(e.get("id", "")))])
+	if not _busy:
+		_next()
 
 
 func _next() -> void:
@@ -119,7 +136,14 @@ func _next() -> void:
 	box.content_margin_bottom = 14
 	_panel.add_theme_stylebox_override("panel", box)
 	_title.add_theme_color_override("font_color", Brand.WHITE)
-	_icon.texture = UiIcons.texture(str(item[2]) if item.size() > 2 else "info", Brand.RED_HOT, 64)
+	# A trophy brings its own image (item[5]); everything else uses an icon.
+	var art: Variant = item[5] if item.size() > 5 else null
+	if art is Texture2D:
+		_icon.texture = art
+		_icon.custom_minimum_size = Vector2(112, 112)
+	else:
+		_icon.texture = UiIcons.texture(str(item[2]) if item.size() > 2 else "info", Brand.RED_HOT, 64)
+		_icon.custom_minimum_size = Vector2(64, 64)
 	_panel.visible = true
 	_panel.reset_size()
 	var vw := get_viewport().get_visible_rect().size.x

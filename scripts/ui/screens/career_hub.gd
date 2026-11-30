@@ -34,7 +34,8 @@ func _build(col: VBoxContainer) -> void:
 	# High school Overall milestones paid recruiting points (Progression.overall_recruiting).
 	Progression.overall_recruiting(c, career.tuning)
 	if str(c.flags.get("overall_recruit_note", "")) != "":
-		list.add_child(BrandUi.banner("info", "Draft Points" if c.stage == CareerData.STAGE_COLLEGE else "Recruiting",
+		list.add_child(BrandUi.banner("info", {"draft": "Draft Points", "glory": "Glory Points"}.get(
+			Progression.milestone_currency(c.stage), "Recruiting"),
 			str(c.flags["overall_recruit_note"])))
 		c.flags.erase("overall_recruit_note")
 		career.save()
@@ -67,6 +68,8 @@ func _build(col: VBoxContainer) -> void:
 			["Kicking stats", "This season, career and records", "FG %d/%d" % [int(st["fg_made"]), int(st["fg_att"])],
 				"football", Screens.CAREER_KICKING],
 			["Recruiting", "Who's watching, offers", "", "school", Screens.CAREER_RECRUITING_BOARD],
+			["Trophy Room", "Titles, honors and legacy", "%d/%d" % [Trophies.unique_count(c), Trophies.total()],
+				"trophy", Screens.CAREER_TROPHIES],
 			["Record book", "All-time records you can chase", "", "medal", Screens.CAREER_RECORDS],
 			["Stats & traits", "Every attribute and trait", "", "star", Screens.CAREER_STATS],
 			["People", "Coach, team, family and friends", "", "team", Screens.CAREER_PEOPLE]]:
@@ -95,6 +98,10 @@ func _build(col: VBoxContainer) -> void:
 
 	var main := BrandUi.button(_main_text(), _main_action, "primary", "play")
 	var menu := BrandUi.button("Menu", go_back, "secondary", "home")
+	# A game week: "Kicks Only" plays it without the off-field choices or Game
+	# Day, straight to your kicks (CareerManager.begin_week(true)).
+	if _kicks_only_offered():
+		col.add_child(BrandUi.button("Kicks Only: Skip to My Kicks", _kicks_only_action, "secondary", "fast"))
 	col.add_child(BrandUi.button_row([menu, main]))
 	main.size_flags_stretch_ratio = 2.0
 	if not OS.has_feature("mobile"):
@@ -601,4 +608,15 @@ func _main_text() -> String:
 func _main_action() -> void:
 	if career.data.phase == CareerManager.PHASE_WEEK_START:
 		career.begin_week()
+	go_to_current()
+
+
+## The start of a game week (not a bye or a bench audition).
+func _kicks_only_offered() -> bool:
+	return career.data.phase == CareerManager.PHASE_WEEK_START and not career.is_bye() \
+		and not Bench.audition_due(career.data)
+
+
+func _kicks_only_action() -> void:
+	career.begin_week(true)
 	go_to_current()

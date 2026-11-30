@@ -15,6 +15,9 @@ extends RefCounted
 ##   Fame       up to hof_fame_max by the best followers tier reached
 ##   Character  hof_per_suspension a suspension, hof_concerns for character
 ##              concerns at retirement, hof_dismissed if ever dismissed
+##   Milestones the Glory Points from pro Overall milestones (CareerData.glory_points)
+##
+## The total is the career's Glory Points (shown as such).
 ##
 ## Tiers by score: first_ballot (hof_first_ballot+), inducted (hof_inducted+),
 ## finalist (hof_finalist+), ring_of_honor (hof_ring_of_honor+: by the club you
@@ -91,6 +94,24 @@ static func evaluate(c: CareerData, t: CareerTuning) -> Dictionary:
 		character += t.hof_dismissed
 		why.append("dismissed")
 	lines.append(_line("Character", ", ".join(why) if not why.is_empty() else "clean record", character))
+	# Glory Points earned as a pro (Progression.add_glory): games, playoffs,
+	# records, contracts and Overall milestones, one line each.
+	var src: Dictionary = c.flags.get("glory_sources", {})
+	var listed := 0.0
+	var aw: Dictionary = c.flags.get("awards", {})
+	for label in ["Games", "Records", "Contracts", "Overall milestones", "Awards"]:
+		if src.has(label):
+			var detail := "Glory Points"
+			if label == "Awards" and not aw.is_empty():
+				var bits := PackedStringArray()
+				for a in ["All-Pro", "Pro Bowl", "Kicker of the Week"]:
+					if aw.has(a):
+						bits.append("%d× %s" % [int(aw[a]), a])
+				detail = ", ".join(bits)
+			lines.append(_line(label, detail, float(src[label])))
+			listed += float(src[label])
+	if c.glory_points - listed > 0.5:
+		lines.append(_line("Overall milestones", "Glory Points", c.glory_points - listed))
 	var score := 0.0
 	for l in lines:
 		score += float(l["points"])

@@ -68,10 +68,13 @@ static func recruiting_gain(c: CareerData, t: CareerTuning) -> float:
 ## {"total": points, "parts": [[label, points], ...]} (CareerTuning
 ## "Recruiting per game"). Your kicks only (not the backup's); kickoffs don't
 ## count. postseason / final: a playoff game / the championship game.
+## Pros (and free agents with games) get the same as Glory Points, with the pro
+## playoff values (round_name: "Conference Championship" pays the conference title).
 static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcome: String,
-		postseason: bool, final: bool) -> Dictionary:
+		postseason: bool, final: bool, round_name := "") -> Dictionary:
 	var out := {"total": 0.0, "parts": []}
-	if not (c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]):
+	var pro := c.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]
+	if not (c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]) and not pro:
 		return out
 	var xp := 0
 	var fg := 0.0
@@ -104,7 +107,13 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 	if miss == 0 and xp + fg_n > 0:
 		parts.append(["Perfect game", t.rec_perfect_game])
 	if outcome == "W":
-		if final:
+		if pro and final:
+			parts.append(["League championship", t.glory_league_title])
+		elif pro and postseason and "Conference Championship" in round_name:
+			parts.append(["Conference championship", t.glory_conference_title])
+		elif pro and postseason:
+			parts.append(["Playoff win", t.glory_playoff_win])
+		elif final:
 			parts.append(["Championship", t.rec_title_win])
 		elif postseason:
 			parts.append(["Playoff win", t.rec_playoff_win])
@@ -118,42 +127,125 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 	return out
 
 
-## High school: recruiting points the first time the shown Overall reaches each
-## rec_overall_milestones value (once per career; flags "overall_recruit").
-## Several at once if a jump passes more than one. Adds them and returns the
-## total; the Hub shows flags "overall_recruit_note" once.
-## College: the same for draft_overall_milestones (60, 65, 70, 75), paid in
-## Draft Points (flags "overall_draft"). Returns the total either way.
+## Overall milestones (CareerTuning overall_milestone_*): the first time the
+## shown Overall reaches each one (once per career; flags "overall_milestones"),
+## it pays in this stage's currency: recruiting points (high school, junior
+## college), Draft Points (college) or Glory Points (pros, CareerData.
+## glory_points, counted by the Hall of Fame). Several at once if a jump passes
+## more than one. Returns the total paid; the Hub shows flags
+## "overall_recruit_note" once. (Named for its first use; it covers all stages.)
 static func overall_recruiting(c: CareerData, t: CareerTuning) -> float:
-	var college := c.stage == CareerData.STAGE_COLLEGE
-	if c.stage != CareerData.STAGE_HIGH_SCHOOL and not college:
+	var kind := milestone_currency(c.stage)
+	if kind == "":
 		return 0.0
-	var table: Dictionary = t.draft_overall_milestones if college else t.rec_overall_milestones
-	if table.is_empty():
-		return 0.0
-	var flag := "overall_draft" if college else "overall_recruit"
-	var done: Array = c.flags.get(flag, [])
+	var done := milestones_paid(c)
 	var shown := OverallRating.display(c, t)
-	var keys := table.keys()
-	keys.sort()
 	var total := 0.0
 	var notes := PackedStringArray()
-	for k in keys:
-		if shown >= int(k) and not (int(k) in done):
-			done.append(int(k))
-			var pts := float(table[k])
+	var m := t.overall_milestone_first
+	while m <= t.overall_milestone_last:
+		if shown >= m and not (m in done):
+			done.append(m)
+			var pts := float(t.rec_overall_milestones.get(m, float(m))) if kind == "recruiting" else float(m)
 			total += pts
-			notes.append("Overall %d: +%d %s" % [int(k), roundi(pts), "Draft Points" if college else "recruiting points"])
+			notes.append("Overall %d: +%d %s" % [m, roundi(pts), CURRENCY_NAMES[kind]])
+		m += maxi(t.overall_milestone_step, 1)
 	if notes.is_empty():
 		return 0.0
-	c.flags[flag] = done
-	if college:
-		c.draft_score = maxf(c.draft_score + total, 0.0)
-	else:
-		add_recruiting(c, total)
+	c.flags["overall_milestones"] = done
+	match kind:
+		"recruiting":
+			add_recruiting(c, total)
+		"draft":
+			c.draft_score = maxf(c.draft_score + total, 0.0)
+		"glory":
+			add_glory(c, total, "Overall milestones")
 	var old := str(c.flags.get("overall_recruit_note", ""))
 	c.flags["overall_recruit_note"] = (old + "  " if old != "" else "") + ".  ".join(notes) + "."
 	return total
+
+
+const CURRENCY_NAMES := {"recruiting": "recruiting points", "draft": "Draft Points", "glory": "Glory Points"}
+
+
+## "recruiting", "draft", "glory" or "" (retired) for a stage's milestones.
+static func milestone_currency(stage: String) -> String:
+	match stage:
+		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
+			return "recruiting"
+		CareerData.STAGE_COLLEGE:
+			return "draft"
+		CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT:
+			return "glory"
+	return ""
+
+
+## Milestones already paid (also reads the older per-stage flags).
+static func milestones_paid(c: CareerData) -> Array:
+	var done: Array = (c.flags.get("overall_milestones", []) as Array).duplicate()
+	for f in ["overall_recruit", "overall_draft"]:
+		for m in c.flags.get(f, []):
+			if not (int(m) in done):
+				done.append(int(m))
+	return done
+
+
+## Kicker of the Week for this pro game? (CareerTuning kotw_*)
+static func kicker_of_the_week(c: CareerData, t: CareerTuning, kicks: Array) -> bool:
+	if not (c.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]):
+		return false
+	var made := 0
+	var long := 0
+	var winner := false
+	for k in kicks:
+		var kind := str(k.get("kind", ""))
+		if k.get("backup", false) or not (kind in ["fg", "pat"]):
+			continue
+		if not k.get("made", false):
+			return false
+		if kind == "fg":
+			made += 1
+			long = maxi(long, int(k.get("yards", 0)))
+			winner = winner or "GAME WINNER" in str(k.get("label", ""))
+	return made >= t.kotw_min_fg or (made > 0 and long >= t.kotw_long) or winner
+
+
+## This pro season's awards from its kicking line: [] / ["Pro Bowl"] /
+## ["Pro Bowl", "All-Pro"] (CareerTuning pro_bowl_* / all_pro_*).
+static func season_awards(c: CareerData, t: CareerTuning) -> Array:
+	if not (c.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]):
+		return []
+	var s := c.season_stats
+	var att := int(s.get("fg_att", 0))
+	var pct := fg_pct(s)
+	var out: Array = []
+	if att >= t.pro_bowl_min_att and pct >= t.pro_bowl_pct:
+		out.append("Pro Bowl")
+	if att >= t.all_pro_min_att and pct >= t.all_pro_pct and int(s.get("long", 0)) >= t.all_pro_long:
+		if not ("Pro Bowl" in out):
+			out.append("Pro Bowl")
+		out.append("All-Pro")
+	return out
+
+
+## Adds Glory Points (pros; the Hall of Fame counts them) under a source label,
+## kept in flags "glory_sources" for the Hall of Fame screen.
+static func add_glory(c: CareerData, v: float, source: String) -> void:
+	c.glory_points += v
+	var src: Dictionary = c.flags.get("glory_sources", {})
+	src[source] = float(src.get(source, 0.0)) + v
+	c.flags["glory_sources"] = src
+
+
+## A pro season's Glory Points from the contract: glory_contract_min at the
+## minimum salary up to glory_contract_max at glory_contract_max_salary.
+static func contract_glory(c: CareerData, t: CareerTuning) -> float:
+	if c.contract.is_empty():
+		return 0.0
+	var lo := float(rules().get("contracts", {}).get("min_salary", 750000))
+	var hi := maxf(float(t.glory_contract_max_salary), lo + 1.0)
+	var k := clampf((float(c.contract.get("salary", 0)) - lo) / (hi - lo), 0.0, 1.0)
+	return roundf(lerpf(t.glory_contract_min, t.glory_contract_max, k))
 
 
 ## Adds recruiting points (never below 0; no upper limit). Returns the change.

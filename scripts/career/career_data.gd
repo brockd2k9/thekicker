@@ -48,10 +48,10 @@ const STAT_NAMES := {
 
 # --- identity --------------------------------------------------------------------
 var slot: int = 0
-## Kicks Only (picked on New Career): no off-field scenarios (weekly, bye,
-## offseason, closing scenes), no Game Day Outlook, and the bench skips
-## straight to your kicks. Recruiting, the draft and contracts still happen.
-var kicks_only: bool = false
+## Kicks Only, this week's game only (Hub "Kicks Only" or the Game Day
+## Outlook's): no off-field scenarios this week (from the Hub), no Outlook, and
+## the bench skips straight to your kicks. Cleared at the end of the week.
+var kicks_only_week: bool = false
 ## Unix time (UTC seconds).
 var created: int = 0
 var updated: int = 0
@@ -138,6 +138,9 @@ var injury: Dictionary = {"weeks_left": 0, "severity": 0.0}
 # --- progression ------------------------------------------------------------------
 var recruiting_score: float = 0.0  ## 0 and up, no cap
 var draft_score: float = 0.0
+## Glory Points: pro Overall milestones (Progression.overall_recruiting); the
+## Hall of Fame vote counts them with the rest of the career (HallOfFame).
+var glory_points: float = 0.0
 ## Offers waiting for a decision (recruiting / signing).
 var offers: Array = []
 ## team_id, years_left, salary, retention.
@@ -265,6 +268,15 @@ var fatigue: Dictionary = {}
 ## Kick nerves (KickNerves): {decisions, bad_week, slump, clean_run, miss_run,
 ## recent}. Empty = calm; missing in older saves means the same.
 var nerves: Dictionary = {}
+
+# --- trophy room (optional fields, no save version bump) ---
+## Trophies (Trophies): {trophy id: [record, ...]}, oldest first; the count is
+## the list's length. A record: {season_year, season, stage, team_name, label,
+## stats} (+ week: Game Ball). Saves from before the Trophy Room have none and
+## load with an empty room.
+var trophies: Dictionary = {}
+## Career checks already made once ("exit:high_school", "exit:college", "retired").
+var trophy_checks: Array = []
 
 
 ## A fresh career with starting stats from the tuning file.
@@ -434,7 +446,7 @@ func to_dict() -> Dictionary:
 	return {
 		"career_version": VERSION,
 		"slot": slot,
-		"kicks_only": kicks_only,
+		"kicks_only_week": kicks_only_week,
 		"created": created,
 		"updated": updated,
 		"player": player.duplicate(true),
@@ -467,6 +479,7 @@ func to_dict() -> Dictionary:
 		"injury": injury.duplicate(),
 		"recruiting_score": recruiting_score,
 		"draft_score": draft_score,
+		"glory_points": glory_points,
 		"offers": offers.duplicate(true),
 		"contract": contract.duplicate(true),
 		"poor_streak": poor_streak,
@@ -514,6 +527,8 @@ func to_dict() -> Dictionary:
 		"fg_streak": fg_streak,
 		"fatigue": fatigue.duplicate(true),
 		"nerves": nerves.duplicate(true),
+		"trophies": trophies.duplicate(true),
+		"trophy_checks": trophy_checks.duplicate(),
 	}
 
 
@@ -524,7 +539,7 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> CareerData:
 	var c := CareerData.new()
 	c.slot = int(d.get("slot", 0))
-	c.kicks_only = bool(d.get("kicks_only", false))
+	c.kicks_only_week = bool(d.get("kicks_only_week", false))
 	c.created = int(d.get("created", 0))
 	c.updated = int(d.get("updated", 0))
 	var pl := _dict(d, "player")
@@ -579,6 +594,7 @@ static func from_dict(d: Dictionary) -> CareerData:
 		"severity": clampf(float(inj.get("severity", 0.0)), 0.0, 1.0)}
 	c.recruiting_score = float(d.get("recruiting_score", 0.0))
 	c.draft_score = float(d.get("draft_score", 0.0))
+	c.glory_points = float(d.get("glory_points", 0.0))
 	c.offers = _array(d, "offers")
 	c.contract = _dict(d, "contract")
 	c.poor_streak = maxi(int(d.get("poor_streak", 0)), 0)
@@ -638,6 +654,9 @@ static func from_dict(d: Dictionary) -> CareerData:
 	c.fg_streak = _num(d, "fg_streak")
 	c.fatigue = _dict(d, "fatigue")
 	c.nerves = _dict(d, "nerves")
+	c.trophies = Trophies.sanitize(_dict(d, "trophies"))
+	for k in _array(d, "trophy_checks"):
+		c.trophy_checks.append(str(k))
 	for id in _dict(d, "people"):
 		var p: Variant = d["people"][id]
 		if p is Dictionary and not Relationships.def(str(id)).is_empty():

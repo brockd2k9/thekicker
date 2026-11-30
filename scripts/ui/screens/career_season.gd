@@ -26,6 +26,11 @@ func _build(col: VBoxContainer) -> void:
 		list.add_child(UiKit.stat_row("Postseason", post + rec,
 			UiKit.GOOD if str(ps.get("status", "")) in ["champion", "bowl_won"] else UiKit.MUTED))
 	_stat_rows(list, c.season_stats)
+	# Pro awards this season (paid Glory Points when you continue).
+	var awards := Progression.season_awards(c, career.tuning)
+	if not awards.is_empty():
+		list.add_child(UiKit.stat_row("Awards", "  ·  ".join(PackedStringArray(awards)), UiKit.GOOD, "medal"))
+		list.add_child(UiKit.label("+%d Glory Points each." % roundi(career.tuning.glory_award), 22, UiKit.MUTED))
 	var rec := CareerUi.record_events(c)
 	if rec != null:
 		list.add_child(rec)

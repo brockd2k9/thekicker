@@ -461,9 +461,43 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## High school only: recruiting points the first time your shown Overall
 ## reaches each value (Progression.overall_recruiting), once per career.
 @export var rec_overall_milestones: Dictionary = {40: 25.0, 45: 25.0, 50: 50.0, 55: 50.0}
-## College only: Draft Points the first time the shown Overall reaches each
-## value (same rule, flags "overall_draft"), continuing the milestones by 5s.
-@export var draft_overall_milestones: Dictionary = {60: 60.0, 65: 65.0, 70: 70.0, 75: 75.0}
+## Overall milestones every overall_milestone_step from overall_milestone_first
+## to overall_milestone_last: each pays once per career, in the currency of the
+## stage where you first reach it. High school / junior college: recruiting
+## points (rec_overall_milestones above for 40-55, else the milestone's number);
+## college: that many Draft Points; pros: that many Glory Points (Hall of Fame).
+## So a milestone missed in high school still pays in college, and one missed in
+## college still pays as a pro.
+@export var overall_milestone_first: int = 40
+## Glory Points (pros, Hall of Fame): every pro game pays like a high school
+## game pays recruiting points (the rec_* kick, perfect-game, win, record and
+## clutch values above), except the playoffs: a playoff win glory_playoff_win,
+## the conference championship glory_conference_title, the league championship
+## glory_league_title. A contract pays each pro season from glory_contract_min
+## (the minimum salary) to glory_contract_max (glory_contract_max_salary or more).
+## Individual awards pay glory_award each (no awards exist yet).
+@export var glory_playoff_win: float = 5.0
+@export var glory_conference_title: float = 10.0
+@export var glory_league_title: float = 15.0
+@export var glory_contract_min: float = 15.0
+@export var glory_contract_max: float = 50.0
+@export var glory_contract_max_salary: int = 3000000
+@export var glory_award: float = 5.0
+## Awards (pros; Progression.game_awards / season_awards). Kicker of the Week:
+## a game with no missed field goal or extra point and at least kotw_min_fg made
+## field goals, or a made field goal of kotw_long+ yards, or a made game winner.
+## Pro Bowl: a season at pro_bowl_pct+ field goal % on pro_bowl_min_att+
+## attempts. All-Pro: all_pro_pct+ on all_pro_min_att+ attempts and a make of
+## all_pro_long+ yards (an All-Pro is a Pro Bowler too).
+@export var kotw_min_fg: int = 3
+@export var kotw_long: int = 50
+@export var pro_bowl_pct: float = 0.90
+@export var pro_bowl_min_att: int = 20
+@export var all_pro_pct: float = 0.95
+@export var all_pro_min_att: int = 25
+@export var all_pro_long: int = 50
+@export var overall_milestone_last: int = 100
+@export var overall_milestone_step: int = 5
 
 @export_group("Draft")
 ## Draft points (0 and up, no cap; x15 the old 0-100 scale) gained each college season, times the school's exposure:
@@ -957,10 +991,10 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var hof_per_suspension: float = -8.0
 @export var hof_concerns: float = -10.0
 @export var hof_dismissed: float = -25.0
-@export var hof_ring_of_honor: int = 60
-@export var hof_finalist: int = 80
-@export var hof_inducted: int = 100
-@export var hof_first_ballot: int = 125
+@export var hof_ring_of_honor: int = 1500
+@export var hof_finalist: int = 2250
+@export var hof_inducted: int = 3000
+@export var hof_first_ballot: int = 3750
 
 @export_group("Stadiums")
 ## Stadiums (scripts/career/stadiums.gd): the home team's stadium by stage.
@@ -1108,7 +1142,9 @@ static var _cached: CareerTuning
 ## retired kickers use pro's (retired: the stage they retired from).
 @export var overall_ceiling_high_school: float = 55.0
 @export var overall_ceiling_college: float = 80.0
-@export var overall_ceiling_pro: float = 99.0
+## Pro is above 100 so a maxed-out pro (every attribute 100, many perks) can
+## just reach Overall 100 (the last Glory Points milestone): about 101 at most.
+@export var overall_ceiling_pro: float = 106.0
 ## Attributes in the blend and their weights (same order). Add an attribute by
 ## adding its key and a weight (provisional until the kick retune sets them).
 @export var overall_attributes: PackedStringArray = PackedStringArray(["power", "accuracy", "resilience", "toughness"])

@@ -270,11 +270,17 @@ func test_overall_milestones_pay_once() -> void:
 	eq(Progression.overall_recruiting(c, t), 0.0, "all reachable ones paid")
 
 
-func test_overall_milestones_high_school_only() -> void:
+func test_overall_milestones_junior_college_pay_recruiting() -> void:
 	var c := _hs().data
 	c.stage = CareerData.STAGE_JUCO
+	c.flags["overall_milestones"] = [40]  # paid in high school
+	var rec := c.recruiting_score
 	_set_overall(c, 55)
-	eq(Progression.overall_recruiting(c, t), 0.0, "junior college: none")
+	var got := Progression.overall_recruiting(c, t)
+	check(got > 0.0, "junior college: milestones missed in high school pay recruiting points (%d)" % roundi(got))
+	eq(c.recruiting_score - rec, got, "as recruiting points")
+	if OverallRating.display(c, t) >= 55:
+		eq(got, 25.0 + 50.0 + 50.0, "45, 50, 55 at the high school amounts; 40 isn't paid twice")
 
 
 func test_overall_milestone_in_a_game_shows_on_results() -> void:
@@ -356,20 +362,128 @@ func test_draft_units_in_scenarios_and_saves() -> void:
 func test_college_overall_milestones_pay_draft_points() -> void:
 	var c := _hs().data
 	c.stage = CareerData.STAGE_COLLEGE
-	eq(t.draft_overall_milestones, {60: 60.0, 65: 65.0, 70: 70.0, 75: 75.0}, "60/65/70/75 pay their own number")
+	c.flags["overall_milestones"] = [40, 45]  # paid in high school
 	c.draft_score = 500.0
 	var rec := c.recruiting_score
 	_set_overall(c, 60)
 	var shown := OverallRating.display(c, t)
 	check(shown >= 60, "college Overall reached 60 (%d)" % shown)
 	var want := 0.0
-	for k in [60, 65, 70, 75]:
+	for k in [50, 55, 60, 65, 70, 75]:  # 50 and 55 weren't reached in high school: they pay now
 		if shown >= k:
 			want += float(k)
-	eq(Progression.overall_recruiting(c, t), want, "Draft Points for every milestone reached (Overall %d)" % shown)
+	eq(Progression.overall_recruiting(c, t), want, "Draft Points = each milestone's number (Overall %d)" % shown)
 	eq(c.draft_score, 500.0 + want, "added to Draft Points")
 	eq(c.recruiting_score, rec, "not to recruiting")
 	check(str(c.flags.get("overall_recruit_note", "")).contains("Draft Points"), "Hub note says Draft Points")
 	eq(Progression.overall_recruiting(c, t), 0.0, "paid once")
+
+
+func test_pro_overall_milestones_pay_glory_points() -> void:
+	var c := _hs().data
 	c.stage = CareerData.STAGE_PRO
-	eq(Progression.overall_recruiting(c, t), 0.0, "pros: none")
+	c.flags["overall_milestones"] = [40, 45, 50, 55, 60]  # earlier stages
+	_set_overall(c, 75)
+	var shown := OverallRating.display(c, t)
+	check(shown >= 75, "pro Overall reached 75 (%d)" % shown)
+	var want := 0.0
+	var m := 65
+	while m <= shown and m <= 100:
+		want += float(m)
+		m += 5
+	eq(Progression.overall_recruiting(c, t), want, "Glory Points = each milestone's number (Overall %d)" % shown)
+	eq(c.glory_points, want, "kept as Glory Points")
+	var hof := HallOfFame.evaluate(c, t)
+	check((hof["lines"] as Array).any(func(l: Dictionary) -> bool:
+		return str(l["label"]) == "Overall milestones" and int(l["points"]) == roundi(want)), "the Hall of Fame counts them")
+	var back := CareerData.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	eq(back.glory_points, want, "saved")
+
+
+func test_a_maxed_pro_can_reach_overall_100() -> void:
+	var vals := {}
+	for k in OverallRating.weights(t):
+		vals[k] = 100.0
+	var best := OverallRating.rate(OverallRating.score(vals, 30, t), "pro", t)
+	check(OverallRating.shown(best) >= 100, "every attribute 100: Overall %.1f reaches the 100 milestone" % best)
+	check(best < OverallRating.ceiling("pro", t), "still under the ceiling")
+
+
+# --- Glory Points (pros) -----------------------------------------------------------------
+
+func test_pro_games_pay_glory_points() -> void:
+	var c := _hs().data
+	c.stage = CareerData.STAGE_PRO
+	var g := Progression.game_recruiting(c, t, [_k("fg", 45, true), _k("pat", 20, true)], "W", false, false)
+	eq(float(g["total"]), 4.0 + 1.0 + 5.0 + 3.0, "same per-game values as recruiting")
+	eq(float(Progression.game_recruiting(c, t, [], "W", true, false, "Divisional Round")["total"]), 5.0, "playoff win 5")
+	eq(float(Progression.game_recruiting(c, t, [], "W", true, false, "Conference Championship")["total"]), 10.0,
+		"conference championship 10")
+	eq(float(Progression.game_recruiting(c, t, [], "W", true, true, "Gridiron Championship")["total"]), 15.0,
+		"league championship 15")
+
+
+func test_contracts_pay_glory_points() -> void:
+	var c := _hs().data
+	c.stage = CareerData.STAGE_PRO
+	var lo := int(Progression.rules().get("contracts", {}).get("min_salary", 750000))
+	c.contract = {"salary": lo}
+	eq(Progression.contract_glory(c, t), 15.0, "minimum contract: 15 a year")
+	c.contract = {"salary": t.glory_contract_max_salary}
+	eq(Progression.contract_glory(c, t), 50.0, "max contract: 50 a year")
+	c.contract = {"salary": t.glory_contract_max_salary * 3}
+	eq(Progression.contract_glory(c, t), 50.0, "never more than 50")
+	c.contract = {}
+	eq(Progression.contract_glory(c, t), 0.0, "no contract, no Glory")
+
+
+func test_glory_in_a_pro_game_and_the_hall() -> void:
+	var m := _hs()
+	var c := m.data
+	c.stage = CareerData.STAGE_PRO
+	c.flags["overall_milestones"] = [40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
+	while m.is_bye():
+		c.week += 1
+	c.phase = CareerManager.PHASE_GAME
+	var rec := c.recruiting_score
+	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [_k("fg", 52, true), _k("pat", 20, true)]})
+	eq(c.glory_points, 5.0 + 1.0 + 5.0 + 3.0 + t.glory_award, "Glory Points from the game (a 50+ make: Kicker of the Week too)")
+	eq(float(c.last_week["glory"]), c.glory_points, "Results shows it")
+	eq(c.recruiting_score, rec, "no recruiting points as a pro")
+	var hof := HallOfFame.evaluate(c, t)
+	check((hof["lines"] as Array).any(func(l: Dictionary) -> bool: return str(l["label"]) == "Games"),
+		"the Hall of Fame lists Glory from games")
+
+
+func test_awards() -> void:
+	var c := _hs().data
+	c.stage = CareerData.STAGE_PRO
+	check(Progression.kicker_of_the_week(c, t, [_k("fg", 30, true), _k("fg", 35, true), _k("fg", 40, true)]),
+		"3 makes, no misses: Kicker of the Week")
+	check(Progression.kicker_of_the_week(c, t, [_k("fg", 52, true)]), "a 50+ make, no misses")
+	check(not Progression.kicker_of_the_week(c, t, [_k("fg", 52, true), _k("pat", 20, false)]), "a miss: no")
+	check(not Progression.kicker_of_the_week(c, t, [_k("fg", 30, true)]), "one short make: no")
+	c.season_stats = {"fg_att": 30, "fg_made": 29, "long": 54}
+	eq(Progression.season_awards(c, t), ["Pro Bowl", "All-Pro"], "97% on 30 with a 54: All-Pro and Pro Bowl")
+	c.season_stats = {"fg_att": 22, "fg_made": 20, "long": 47}
+	eq(Progression.season_awards(c, t), ["Pro Bowl"], "91% on 22: Pro Bowl")
+	c.season_stats = {"fg_att": 30, "fg_made": 25, "long": 55}
+	eq(Progression.season_awards(c, t), [], "83%: none")
+	c.stage = CareerData.STAGE_COLLEGE
+	c.season_stats = {"fg_att": 30, "fg_made": 29, "long": 54}
+	eq(Progression.season_awards(c, t), [], "college: no pro awards")
+
+
+func test_kicker_of_the_week_in_a_game() -> void:
+	var m := _hs()
+	var c := m.data
+	c.stage = CareerData.STAGE_PRO
+	c.flags["overall_milestones"] = [40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
+	while m.is_bye():
+		c.week += 1
+	c.phase = CareerManager.PHASE_GAME
+	m.finish_game({"outcome": "L", "us": 9, "them": 10, "kicks": [_k("fg", 30, true), _k("fg", 35, true),
+		_k("fg", 40, true)]})
+	eq(str(c.last_week.get("award", "")), "Kicker of the Week", "named")
+	eq(int(c.flags["awards"]["Kicker of the Week"]), 1, "counted")
+	eq(c.glory_points, 3.0 + 3.0 + 4.0 + 5.0 + t.glory_award, "kicks (30, 35, 40 yd), perfect game and the award")
