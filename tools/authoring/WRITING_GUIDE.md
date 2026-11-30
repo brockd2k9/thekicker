@@ -265,12 +265,17 @@ College scenarios are storylines from college life, not sequels to high school. 
 
 **The cast in college.** `{coach}` is the special teams coach, `{holder}` and `{backup}` are new people,
 and `{teacher}` is the academic advisor (all new each stage). `{parent}`, `{sibling}`, `{best_friend}`,
-`{love_interest}` and `{tyler}` carry over. `{coach}`'s relationship feeds the draft score, so a coach
+`{love_interest}` and `{tyler}` carry over. `{coach}`'s relationship feeds Draft Points, so a coach
 hit is a real cost here. Other people (a head coach, a scout, a roommate) are named in the text or left
 unnamed; never give them `{...}`.
 
 **What college choices can move.**
-- `"draft": n` (-10 to +6): draft points. College builds the draft score that decides the draft round.
+- `"draft": n` (-120 to +75; hard limit -150 to +90): Draft Points. College builds the Draft Points that
+  decide where the player goes: Unwanted below 550 (no pro team; the career ends), Undrafted Free Agent
+  550, 7th Round 1000, 6th 1150, 5th 1300, 4th 1500, 3rd 1700, 2nd 2000, 1st 2500. Never below 0, no
+  upper limit. +15 to +30 is a nice moment, +45 to +75 a strong one; one late round is 150. A gate
+  (`requires` min `draft`) is on the same scale. Files say `"draft_units": 2500`
+  (`tools/convert_draft_units.py`); without it the game reads the old 0-100 scale.
 - `"grades"`: GPA. Below 2.0 the player is academically ineligible and sits out games.
 - `"conduct": "good" / "bad" / "scandal"`: followers and reputation. Bad and scandal cost followers; a
   scandal also ends the player's brand deals. Every wrong-path choice has one.
@@ -279,9 +284,9 @@ unnamed; never give them `{...}`.
 - `requires` can also use `"followers_tier"` / `"max_followers_tier"` (local, hometown_hero, rising_star,
   campus_celebrity, verified, fan_favorite, household_name).
 
-**`"draft": true` versus `"draft": 3`.** Two different things share a name. On a *scenario*,
+**`"draft": true` versus `"draft": 45`.** Two different things share a name. On a *scenario*,
 `"draft": true` means "not written yet" (the graph files use it; never put it in an import). On a
-*choice*, `"draft": 3` means draft points. The importer rejects `"draft": true` on a choice and any
+*choice*, `"draft": 45` means Draft Points. The importer rejects `"draft": true` on a choice and any
 `"draft"` at scenario level.
 
 **Parties, drinking and peer pressure.** Most college players are under 21, and the game never shows the

@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 10: junior year (COL_080-083, 085, 088, 094-096, 099-102). Continues the family chain ({parent}'s Health Scare) and adds two wrong-path strikes (online_incident, rode_along).",
   "scenarios": [
     {
@@ -526,7 +527,7 @@
             "team": -3
           },
           "followers": 5,
-          "draft": -2,
+          "draft": -30,
           "conduct": "bad"
         }
       ]
@@ -856,7 +857,7 @@
           "rel": {
             "coach": -6
           },
-          "draft": -3,
+          "draft": -45,
           "conduct": "bad"
         }
       ]

@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 12: the 16 year-neutral scenes (COL_134-149), written to read correctly in any year and after any path. Strikes: ran_with_wrong_crowd, cash_camp, academic_shortcut.",
   "scenarios": [
     {
@@ -595,7 +596,7 @@
             "coach": -5
           },
           "grades": -0.1,
-          "draft": -2,
+          "draft": -30,
           "conduct": "bad"
         },
         {
@@ -728,7 +729,7 @@
           "rel": {
             "coach": -5
           },
-          "draft": -2,
+          "draft": -30,
           "conduct": "bad"
         },
         {
@@ -862,7 +863,7 @@
             "coach": -2
           },
           "grades": -0.05,
-          "draft": -1,
+          "draft": -15,
           "conduct": "bad"
         },
         {

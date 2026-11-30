@@ -22,13 +22,25 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNITS = 1000
 FACTOR = 10
+KEY = "recruiting"
+
+
+## The same conversion for another points metric (tools/convert_draft_units.py).
+def configure(key, units, factor):
+    global KEY, UNITS, FACTOR, NUM
+    KEY, UNITS, FACTOR = key, units, factor
+    NUM = re.compile(r'("%s"\s*:\s*)(-?\d+(?:\.\d+)?)' % key)
+
+
+def marker():
+    return KEY + "_units"
 
 
 def scale(x):
     n = 0
     if isinstance(x, dict):
         for k, v in x.items():
-            if k == "recruiting" and isinstance(v, (int, float)) and not isinstance(v, bool):
+            if k == KEY and isinstance(v, (int, float)) and not isinstance(v, bool):
                 nv = v * FACTOR
                 x[k] = int(round(nv)) if float(nv).is_integer() else nv
                 n += 1
@@ -64,7 +76,7 @@ def convert_text(raw):
     if nl < 0:
         return None
     indent = new[nl + 1:len(new) - len(new[nl + 1:].lstrip(" \t"))]
-    new = new[:nl + 1] + indent + '"recruiting_units": %d,\n' % UNITS + new[nl + 1:]
+    new = new[:nl + 1] + indent + '"%s": %d,\n' % (marker(), UNITS) + new[nl + 1:]
     return new, n
 
 
@@ -75,13 +87,13 @@ def main(argv):
         with open(path, encoding="utf-8") as f:
             raw = f.read()
         doc = json.loads(raw)
-        if not isinstance(doc, dict) or doc.get("recruiting_units") == UNITS:
+        if not isinstance(doc, dict) or doc.get(marker()) == UNITS:
             continue
         data_file = os.path.basename(os.path.dirname(path)) == "career"
         expected = json.loads(raw)
         n = scale(expected)
         if n == 0 and not data_file:
-            continue  # an authoring source with no recruiting values: nothing to change
+            continue  # an authoring source with no values for this metric: nothing to change
         todo += 1
         if check:
             print("needs converting:", os.path.relpath(path, ROOT))
@@ -89,7 +101,7 @@ def main(argv):
         res = convert_text(raw)
         got = json.loads(res[0]) if res else None
         if got is not None:
-            got.pop("recruiting_units", None)
+            got.pop(marker(), None)
         if res is None or got != expected or res[1] != n:
             print("ERROR: text conversion didn't match for", os.path.relpath(path, ROOT))
             return 1

@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 5: junior year. COL_089, 073, 072, 075, 079, 084, 087, 098, 091, 092, 097, 074, 076 (chains: The Captain's Vote -> The Captain's Burden, The Integrity Hearing, Meeting the Family, When the Alum Gets Cut, The Agent's Dinner).",
   "scenarios": [
     {
@@ -251,7 +252,7 @@
           "rel": {
             "coach": -6
           },
-          "draft": -4,
+          "draft": -60,
           "conduct": "bad"
         }
       ]
@@ -281,7 +282,7 @@
           "rel": {
             "coach": 2
           },
-          "draft": 1
+          "draft": 15
         },
         {
           "label": "Shade a few answers",
@@ -303,7 +304,7 @@
           "set_flags": {
             "shaded_questionnaire": true
           },
-          "draft": -1
+          "draft": -15
         },
         {
           "label": "Leave it for next year",
@@ -321,7 +322,7 @@
             "rested"
           ],
           "grades": 0.05,
-          "draft": -2
+          "draft": -30
         },
         {
           "label": "Add a page about what you stand for",
@@ -340,7 +341,7 @@
           "modifiers": [
             "confident"
           ],
-          "draft": 2,
+          "draft": 30,
           "requires": {
             "flags": [
               "recruiting_values_clear"
@@ -453,7 +454,7 @@
             "coach": 2
           },
           "grades": -0.1,
-          "draft": -1,
+          "draft": -15,
           "conduct": "good"
         },
         {
@@ -502,7 +503,7 @@
             "coach": -5
           },
           "grades": -0.2,
-          "draft": -3,
+          "draft": -45,
           "conduct": "bad"
         }
       ]
@@ -580,7 +581,7 @@
             "coach": -6,
             "team": -2
           },
-          "draft": -2,
+          "draft": -30,
           "conduct": "bad"
         }
       ]
@@ -659,7 +660,7 @@
           "rel": {
             "coach": -8
           },
-          "draft": -2,
+          "draft": -30,
           "conduct": "bad"
         },
         {
@@ -1055,7 +1056,7 @@
           "set_flags": {
             "secret_agent_deal": true
           },
-          "draft": -5,
+          "draft": -75,
           "conduct": "bad"
         }
       ]

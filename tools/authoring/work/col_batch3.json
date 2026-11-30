@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 3: sophomore scenes (COL_062, 037, 039, 042, 043, 045, 046, 047, 049, 052) and the wrong-path steps The Pattern (COL_017), The Final Warning (COL_086) and The Long Way Back (COL_078).",
   "scenarios": [
     {
@@ -212,7 +213,7 @@
             "coach": -6
           },
           "conduct": "bad",
-          "draft": -2
+          "draft": -30
         }
       ]
     },
@@ -329,7 +330,7 @@
             "team": -3
           },
           "conduct": "bad",
-          "draft": -2
+          "draft": -30
         }
       ]
     },
@@ -500,7 +501,7 @@
             "coach": -6
           },
           "conduct": "bad",
-          "draft": -2
+          "draft": -30
         }
       ]
     },
@@ -809,7 +810,7 @@
           "rel": {
             "coach": 3
           },
-          "draft": -2
+          "draft": -30
         },
         {
           "label": "Say it was different this time",
@@ -858,7 +859,7 @@
             "coach": -10
           },
           "conduct": "bad",
-          "draft": -5
+          "draft": -75
         }
       ]
     },
@@ -916,7 +917,7 @@
           "rel": {
             "coach": 4
           },
-          "draft": -3
+          "draft": -45
         },
         {
           "label": "Push back on the conditions",
@@ -967,7 +968,7 @@
             "team": -4
           },
           "conduct": "scandal",
-          "draft": -8
+          "draft": -120
         }
       ]
     },
@@ -1003,7 +1004,7 @@
             "team": 4
           },
           "conduct": "good",
-          "draft": 5
+          "draft": 75
         },
         {
           "label": "Do the minimum",
@@ -1045,7 +1046,7 @@
             "coach": -8
           },
           "conduct": "bad",
-          "draft": -2
+          "draft": -30
         }
       ]
     }

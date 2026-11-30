@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 1: the six tone-check scenes (COL_010, 038, 012, 036, 071, 018) plus seven freshman scenes (COL_001, 002, 003, 005, 006, 011, 013).",
   "scenarios": [
     {
@@ -71,7 +72,7 @@
             "coach": -4
           },
           "conduct": "bad",
-          "draft": -1
+          "draft": -15
         }
       ]
     },
@@ -149,7 +150,7 @@
             "team": 2
           },
           "conduct": "bad",
-          "draft": -2
+          "draft": -30
         }
       ]
     },
@@ -287,7 +288,7 @@
           "rel": {
             "coach": 6
           },
-          "draft": -1
+          "draft": -15
         },
         {
           "label": "Shrink your part in it",
@@ -337,7 +338,7 @@
             "coach": -8
           },
           "conduct": "bad",
-          "draft": -3
+          "draft": -45
         }
       ]
     },
@@ -396,7 +397,7 @@
             "coach": 4,
             "team": 2
           },
-          "draft": -2
+          "draft": -30
         },
         {
           "label": "Let the department answer",
@@ -447,7 +448,7 @@
             "team": -4
           },
           "conduct": "scandal",
-          "draft": -5
+          "draft": -75
         },
         {
           "label": "Blame the people around you",
@@ -499,7 +500,7 @@
             "team": -10
           },
           "conduct": "scandal",
-          "draft": -8
+          "draft": -120
         }
       ]
     },

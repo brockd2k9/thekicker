@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 9: the last freshman scenes (COL_034, 035), all nine sophomore drafts (COL_044, 051, 054, 060, 061, 066-069), then junior COL_070 (opened by COL_066) and COL_077.",
   "scenarios": [
     {
@@ -30,7 +31,7 @@
             "coach": -5,
             "team": -1
           },
-          "draft": -2,
+          "draft": -30,
           "conduct": "bad"
         },
         {
@@ -823,7 +824,7 @@
           "rel": {
             "coach": -5
           },
-          "draft": -2,
+          "draft": -30,
           "conduct": "bad"
         }
       ]
@@ -1058,7 +1059,7 @@
             "coach": -6,
             "team": -3
           },
-          "draft": -2,
+          "draft": -30,
           "conduct": "bad"
         },
         {

@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 8: freshman year (COL_008, 019, 022, 024-033). Opens The Advisor's Warning (hid_the_grade), {parent} Loses His Job (both COL_031 flags), and The Coach's Office (online_incident, academic_shortcut).",
   "scenarios": [
     {
@@ -700,7 +701,7 @@
             "coach": -4
           },
           "followers": 4,
-          "draft": -1,
+          "draft": -15,
           "conduct": "bad"
         },
         {
@@ -948,7 +949,7 @@
             "coach": -3
           },
           "grades": 0.05,
-          "draft": -2,
+          "draft": -30,
           "conduct": "bad"
         },
         {

@@ -51,13 +51,19 @@ METRICS = ["recruiting", "draft", "retention", "gpa", "age",
            "savings"]
 # Hard limits per choice (errors). Typical values are in the writing guide.
 STAT_RANGE = {"life": (-20, 15), "football": (-2, 5), "personality": (-4, 6)}
-PROGRESS_RANGE = {"recruiting": (-30, 150), "grades": (-0.2, 0.4), "draft": (-10, 6), "retention": (-6, 6)}
+PROGRESS_RANGE = {"recruiting": (-30, 150), "grades": (-0.2, 0.4), "draft": (-150, 90), "retention": (-6, 6)}
 # Recruiting points: 150 = one star, 750 = five stars (never below 0, no upper limit): +10 to +20 a nice
 # moment, +30 to +50 a strong one, +80 a big break, 150 a full star. A data file holding recruiting
 # values must say "recruiting_units": 1000 (tools/convert_recruiting_units.py), or the engine reads
 # it at the old 0-100 scale.
 RECRUITING_UNITS = 1000
 RECRUITING_BIG = 80
+# Draft points (college): no upper limit; tiers in data/career/progression.json "draft" - Unwanted
+# below 550, Undrafted Free Agent 550, 7th Round 1000, 6th 1150, 5th 1300, 4th 1500, 3rd 1700,
+# 2nd 2000, 1st 2500. A choice moves it -120..+75 (+15 to +30 a nice moment, +45 to +75 a strong
+# one). A data file holding draft values must say "draft_units": 2500
+# (tools/convert_draft_units.py), or the engine reads it at the old 0-100 scale.
+DRAFT_UNITS = 2500
 # Followers (scripts/career/followers.gd): "followers" is buzz (-20..20, scaled by stage),
 # "followers_exact" a raw count, "conduct" good / bad / scandal (a scandal ends brand deals),
 # "deal" a brand deal {id, name, kind, value, seasons}.
@@ -219,6 +225,9 @@ def check_requires(rep, sid, where, req, people, known_flags):
             elif k == "recruiting" and 0 < v <= 100:
                 rep.add(sid, "warning", f"{where}: recruiting {bound} {v} looks like the old 0-100 scale; "
                         "the scale is x10 now (25 became 250)")
+            elif k == "draft" and 0 < v < 100:
+                rep.add(sid, "warning", f"{where}: draft {bound} {v} looks like the old 0-100 scale; Draft Points "
+                        "run to 2500 now (Undrafted Free Agent 550, 7th Round 1000)")
     for f in flags_read(req):
         if f not in known_flags:
             rep.add(sid, "ERROR", f"{where}: requires flag '{f}' that nothing in the game sets (typo?)")
@@ -331,7 +340,7 @@ def main(argv=None):
         for k in e:
             if k == "draft":
                 rep.add(sid, "ERROR", "\"draft\" at scenario level marks an unwritten graph entry; leave it "
-                        "out (importing removes it). Draft points go on a choice: \"draft\": -3")
+                        "out (importing removes it). Draft Points go on a choice: \"draft\": -45")
             elif k not in SCENARIO_FIELDS:
                 rep.add(sid, "ERROR", f"unknown field '{k}'")
         if existing is not None:
@@ -424,6 +433,15 @@ def main(argv=None):
                 if target and docs[target].get("recruiting_units") != RECRUITING_UNITS:
                     rep.add(sid, "ERROR", f"{w}: {target} isn't on the new recruiting scale (150 = one star) yet; run "
                             "tools/convert_recruiting_units.py first")
+            dv = ch.get("draft")
+            if isinstance(dv, (int, float)) and not isinstance(dv, bool) and dv != 0:
+                if abs(dv) < 10:
+                    rep.add(sid, "warning", f"{w}: draft {dv:+} looks like the old 0-100 scale; draft points "
+                            "are x15 now (+1 became +15, -3 became -45)")
+                target = where_is.get(sid)
+                if target and docs[target].get("draft_units") != DRAFT_UNITS:
+                    rep.add(sid, "ERROR", f"{w}: {target} isn't on the Draft Points scale yet; run "
+                            "tools/convert_draft_units.py first")
             if "skill_points" in ch:
                 sp = ch["skill_points"]
                 lo, hi = SKILL_POINTS_RANGE
@@ -496,7 +514,7 @@ def main(argv=None):
                     rep.add(sid, "ERROR", f"{w}: deal needs a number value and whole-number seasons")
             if isinstance(raw.get("draft"), bool):
                 rep.add(sid, "ERROR", f"{w}: \"draft\": {str(raw['draft']).lower()} on a choice - on a choice, "
-                        "\"draft\" is draft points (a number, e.g. -3); \"draft\": true only marks an "
+                        "\"draft\" is draft points (a number, e.g. -45); \"draft\": true only marks an "
                         "unwritten scenario in the graph files")
             strikes = [f for f, v in (ch.get("set_flags") or {}).items() if v is True and f in STRIKE_FLAGS | PRO_STRIKE_FLAGS]
             if strikes and ch.get("conduct") not in ("bad", "scandal"):

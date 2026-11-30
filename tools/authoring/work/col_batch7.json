@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 7: draft season (COL_107, 108, 109, 110, finale COL_150), pro-bound scenes reading the wrong-path flags (COL_105, 106, 129, 132), four pro scenes reading college flags (pro_folder_follows, pro_old_crowd, pro_rookie_symposium, pro_reporters_question), and a timing rewrite of COL_118 (now in-season).",
   "scenarios": [
     {
@@ -26,7 +27,7 @@
             "parent": 1
           },
           "followers": 3,
-          "draft": 2
+          "draft": 30
         },
         {
           "label": "Sign with the former kicker",
@@ -45,7 +46,7 @@
           "rel": {
             "parent": 3
           },
-          "draft": 1
+          "draft": 15
         },
         {
           "label": "Sign with the smooth talker",
@@ -66,7 +67,7 @@
           "rel": {
             "parent": -3
           },
-          "draft": -1
+          "draft": -15
         },
         {
           "label": "Interview them with your own list",
@@ -86,7 +87,7 @@
           "rel": {
             "parent": 4
           },
-          "draft": 2,
+          "draft": 30,
           "requires": {
             "flags": [
               "recruiting_values_clear"
@@ -121,7 +122,7 @@
           "set_flags": {
             "combine_ready": true
           },
-          "draft": 2,
+          "draft": 30,
           "conduct": "good"
         },
         {
@@ -144,7 +145,7 @@
           "set_flags": {
             "combine_ready": true
           },
-          "draft": 1
+          "draft": 15
         },
         {
           "label": "Sign for everything",
@@ -169,7 +170,7 @@
           "rel": {
             "coach": -5
           },
-          "draft": -4,
+          "draft": -60,
           "conduct": "bad"
         }
       ]
@@ -198,7 +199,7 @@
           "set_flags": {
             "pro_day_ready": true
           },
-          "draft": 3
+          "draft": 45
         },
         {
           "label": "Stop by for an hour",
@@ -218,7 +219,7 @@
           "set_flags": {
             "pro_day_ready": true
           },
-          "draft": 2
+          "draft": 30
         },
         {
           "label": "Stay until the end",
@@ -240,7 +241,7 @@
           "set_flags": {
             "partied_before_pro_day": true
           },
-          "draft": -4,
+          "draft": -60,
           "conduct": "bad"
         }
       ]
@@ -361,7 +362,7 @@
           "modifiers": [
             "focused"
           ],
-          "draft": 2
+          "draft": 30
         },
         {
           "label": "Call the people they called",
@@ -383,7 +384,7 @@
           "set_flags": {
             "scouts_red_flag": true
           },
-          "draft": -4,
+          "draft": -60,
           "conduct": "bad"
         },
         {
@@ -402,7 +403,7 @@
           "modifiers": [
             "confident"
           ],
-          "draft": 2,
+          "draft": 30,
           "requires": {
             "flags": [
               "doubled_down_recruiting_lie"
@@ -427,7 +428,7 @@
           "modifiers": [
             "confident"
           ],
-          "draft": 4,
+          "draft": 60,
           "requires": {
             "any_flags": [
               "corrected_recruiting_video",
@@ -463,7 +464,7 @@
           "set_flags": {
             "took_responsibility_scout": true
           },
-          "draft": 3
+          "draft": 45
         },
         {
           "label": "Explain the context",
@@ -484,7 +485,7 @@
           "set_flags": {
             "scouts_red_flag": true
           },
-          "draft": -3
+          "draft": -45
         },
         {
           "label": "Keep the answers short",
@@ -501,7 +502,7 @@
           "modifiers": [
             "focused"
           ],
-          "draft": -1
+          "draft": -15
         },
         {
           "label": "Show him the long way back",
@@ -524,7 +525,7 @@
           "set_flags": {
             "took_responsibility_scout": true
           },
-          "draft": 5,
+          "draft": 75,
           "requires": {
             "flags": [
               "rebuilt_reputation"
@@ -556,7 +557,7 @@
           "modifiers": [
             "confident"
           ],
-          "draft": 2
+          "draft": 30
         },
         {
           "label": "Turn it into a pitch",
@@ -590,7 +591,7 @@
           "modifiers": [
             "focused"
           ],
-          "draft": 1
+          "draft": 15
         },
         {
           "label": "Tell him your worst moment first",
@@ -608,7 +609,7 @@
           "modifiers": [
             "confident"
           ],
-          "draft": 3,
+          "draft": 45,
           "requires": {
             "flags": [
               "owned_mistake"
@@ -643,7 +644,7 @@
           "rel": {
             "coach": 5
           },
-          "draft": 2
+          "draft": 30
         },
         {
           "label": "Ask to leave out the low points",
@@ -663,7 +664,7 @@
           "rel": {
             "coach": -3
           },
-          "draft": 1
+          "draft": 15
         },
         {
           "label": "Let {coach} decide",
@@ -704,7 +705,7 @@
           "rel": {
             "coach": 6
           },
-          "draft": 2,
+          "draft": 30,
           "requires": {
             "flags": [
               "repaired_coach_trust"
@@ -742,7 +743,7 @@
             "coach": 3,
             "parent": 3
           },
-          "draft": 3,
+          "draft": 45,
           "requires": {
             "any_flags": [
               "combine_ready",
@@ -772,7 +773,7 @@
           "rel": {
             "parent": 5
           },
-          "draft": 1,
+          "draft": 15,
           "requires": {
             "flags": [
               "finished_degree_track"
@@ -800,7 +801,7 @@
           "rel": {
             "coach": 3
           },
-          "draft": 1
+          "draft": 15
         },
         {
           "label": "Say thank you first",

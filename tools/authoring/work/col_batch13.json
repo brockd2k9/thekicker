@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 13: four added wrong-path scenes (COL_151 Who's Driving?, COL_152 The Balcony Dare, COL_153 The Keys, COL_154 The Fast Lane), plus COL_036, 071, 017 and 086 re-imported unchanged except that their choices also clear the three new strikes (balcony_jump, street_race, gave_keys_back).",
   "scenarios": [
     {
@@ -55,7 +56,7 @@
             "coach": -8,
             "team": -2
           },
-          "draft": -5,
+          "draft": -75,
           "conduct": "scandal"
         },
         {
@@ -145,7 +146,7 @@
             "coach": -6
           },
           "followers": 3,
-          "draft": -3,
+          "draft": -45,
           "conduct": "scandal"
         }
       ]
@@ -200,7 +201,7 @@
             "coach": -8,
             "team": -2
           },
-          "draft": -5,
+          "draft": -75,
           "conduct": "scandal"
         },
         {
@@ -293,7 +294,7 @@
             "coach": -8,
             "team": -2
           },
-          "draft": -5,
+          "draft": -75,
           "conduct": "scandal"
         }
       ]
@@ -320,7 +321,7 @@
           "modifiers": [
             "drained"
           ],
-          "draft": -1,
+          "draft": -15,
           "set_flags": {
             "missed_curfew": false,
             "hazing_participant": false,
@@ -368,7 +369,7 @@
           "modifiers": [
             "stressed"
           ],
-          "draft": -3,
+          "draft": -45,
           "conduct": "bad",
           "set_flags": {
             "missed_curfew": false,
@@ -425,7 +426,7 @@
           "modifiers": [
             "drained"
           ],
-          "draft": -2,
+          "draft": -30,
           "set_flags": {
             "missed_curfew": false,
             "hazing_participant": false,
@@ -475,7 +476,7 @@
           "modifiers": [
             "distracted"
           ],
-          "draft": -5,
+          "draft": -75,
           "conduct": "scandal",
           "set_flags": {
             "missed_curfew": false,
@@ -526,7 +527,7 @@
           "modifiers": [
             "stressed"
           ],
-          "draft": -8,
+          "draft": -120,
           "conduct": "scandal",
           "set_flags": {
             "missed_curfew": false,
@@ -584,7 +585,7 @@
           "modifiers": [
             "drained"
           ],
-          "draft": -2,
+          "draft": -30,
           "set_flags": {
             "missed_curfew": false,
             "hazing_participant": false,
@@ -632,7 +633,7 @@
           "modifiers": [
             "stressed"
           ],
-          "draft": -5,
+          "draft": -75,
           "conduct": "bad",
           "set_flags": {
             "missed_curfew": false,
@@ -690,7 +691,7 @@
           "modifiers": [
             "drained"
           ],
-          "draft": -3,
+          "draft": -45,
           "set_flags": {
             "missed_curfew": false,
             "hazing_participant": false,
@@ -738,7 +739,7 @@
           "modifiers": [
             "stressed"
           ],
-          "draft": -8,
+          "draft": -120,
           "conduct": "scandal",
           "set_flags": {
             "missed_curfew": false,

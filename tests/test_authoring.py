@@ -208,7 +208,7 @@ class CollegeImportTests(unittest.TestCase):
     def test_new_choice_fields_are_checked(self):
         bad = {"scenarios": [{"id": "COL_010", "title": "x", "category": "social", "text": "A party.", "draft": True,
                               "choices": [
-            _choice(conduct="awful", followers=30, draft=-11),
+            _choice(conduct="awful", followers=30, draft=-160),
             _choice(deal={"id": "d", "name": "D", "kind": "cash", "value": 1}, draft=True),
             _choice(set_flags={"missed_curfew": True}, requires={"followers_tier": "nobody"}, lock_text="x")]}]}
         with tempfile.TemporaryDirectory() as d:
@@ -217,7 +217,7 @@ class CollegeImportTests(unittest.TestCase):
                 json.dump(bad, f)
             code, out = run(path, "--dry-run")
         self.assertEqual(code, 1, out)
-        for msg in ["conduct 'awful'", "followers 30", "draft -11 is outside -10", "deal kind 'cash'",
+        for msg in ["conduct 'awful'", "followers 30", "draft -160 is outside -150", "deal kind 'cash'",
                     "on a choice, \"draft\" is draft points", "\"draft\" at scenario level",
                     "followers_tier 'nobody'", "sets wrong-path strike 'missed_curfew'"]:
             self.assertIn(msg, out)
@@ -460,6 +460,53 @@ class RecruitingUnitsTests(unittest.TestCase):
         self.assertIn("looks like the old 0-100 scale", out)
         self.assertIn("recruiting 200 is outside -30 to 150", out)
         self.assertIn("recruiting min 25 looks like the old 0-100 scale", out)
+
+
+class DraftUnitsTests(unittest.TestCase):
+    """Draft Points x15 (Undrafted Free Agent 550 ... 1st Round 2500, no upper limit)."""
+
+    def test_every_scenario_file_is_converted(self):
+        import subprocess
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "convert_draft_units.py"), "--check"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        for f in sorted(os.listdir(os.path.join(ROOT, "data", "career"))):
+            if f.startswith("scenarios_") and f.endswith(".json"):
+                doc = json.load(open(os.path.join(ROOT, "data", "career", f)))
+                self.assertEqual(doc.get("draft_units"), 2500, f)
+
+    def test_text_conversion_scales_numbers_not_the_unwritten_flag(self):
+        import subprocess
+        code = ("import sys, json; sys.path.insert(0, %r); import convert_draft_units as c; "
+                "raw = '{\\n\\t\"scenarios\": [{\"draft\": true, \"choices\": [{\"draft\": 3}, {\"draft\": -2}], "
+                "\"requires\": {\"min\": {\"draft\": 40}}}]\\n}\\n'; "
+                "new, n = c.convert_text(raw); print(n); print(new)") % os.path.join(ROOT, "tools")
+        r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        n, new = r.stdout.split("\n", 1)
+        doc = json.loads(new)
+        self.assertEqual(int(n), 3)
+        self.assertEqual(doc["draft_units"], 2500)
+        s = doc["scenarios"][0]
+        self.assertIs(s["draft"], True)
+        self.assertEqual([c["draft"] for c in s["choices"]], [45, -30])
+        self.assertEqual(s["requires"]["min"]["draft"], 600)
+
+    def test_importer_flags_old_scale_values(self):
+        col = json.load(open(os.path.join(ROOT, "data", "career", "scenarios_college.json")))["scenarios"]
+        sid = next(s["id"] for s in col if not s.get("draft"))
+        doc = {"scenarios": [{"id": sid, "title": "x", "category": "school", "text": "A test.",
+                              "choices": [_choice(draft=3, stats={"life": {"fun": 2}}),
+                                          _choice(draft=200),
+                                          _choice(requires={"min": {"draft": 40}}, lock_text="ready")]}]}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "x.json")
+            with open(path, "w") as f:
+                json.dump(doc, f)
+            code, out = run(path, "--dry-run")
+        self.assertIn("draft +3 looks like the old 0-100 scale", out)
+        self.assertIn("draft 200 is outside -150 to 90", out)
+        self.assertIn("draft min 40 looks like the old 0-100 scale", out)
 
 
 class EpilogueTests(unittest.TestCase):

@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 2: freshman COL_004, 007, 009, 014, 015, 016, 020, 021, 023; sophomore chain steps COL_048, 064, 040, 041.",
   "scenarios": [
     {
@@ -388,7 +389,7 @@
             "coach": -5
           },
           "conduct": "bad",
-          "draft": -1
+          "draft": -15
         }
       ]
     },
@@ -556,7 +557,7 @@
             "coach": -4
           },
           "conduct": "bad",
-          "draft": -2
+          "draft": -30
         }
       ]
     },
@@ -981,7 +982,7 @@
             "coach": -3
           },
           "conduct": "bad",
-          "draft": -1
+          "draft": -15
         }
       ]
     },

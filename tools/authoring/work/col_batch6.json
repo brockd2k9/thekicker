@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 6: senior year. COL_104, 111, 112, 114, 115, 116, 117, 119, 120, 122, 125, 131, 133 (chains: The Captain's Last Speech, The Backup's Moment, What Comes After).",
   "scenarios": [
     {
@@ -932,7 +933,7 @@
           "rel": {
             "coach": -5
           },
-          "draft": -3,
+          "draft": -45,
           "conduct": "bad"
         }
       ]

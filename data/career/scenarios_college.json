@@ -1,4 +1,5 @@
 {
+	"draft_units": 2500,
 	"recruiting_units": 1000,
 	"_doc": "College and junior college scenarios. Field reference: the _doc in scenarios_hs.json.",
 	"scenarios": [
@@ -172,7 +173,7 @@
 						"id": "col_nil_followup",
 						"weeks": 2
 					},
-					"draft": 1
+					"draft": 15
 				},
 				{
 					"label": "Negotiate with the athletic department's help",
@@ -501,7 +502,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 1
+					"draft": 15
 				},
 				{
 					"label": "Crack jokes the whole time",
@@ -518,7 +519,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"draft": 1
+					"draft": 15
 				},
 				{
 					"label": "Keep it short",
@@ -559,7 +560,7 @@
 							"fan_favorite"
 						]
 					},
-					"draft": 2
+					"draft": 30
 				}
 			]
 		},
@@ -686,7 +687,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"draft": 2
+					"draft": 30
 				},
 				{
 					"label": "Split the summer",
@@ -750,7 +751,7 @@
 					"set_flags": {
 						"scouts_power": true
 					},
-					"draft": 5
+					"draft": 75
 				},
 				{
 					"label": "Show your consistency",
@@ -771,7 +772,7 @@
 					"set_flags": {
 						"scouts_accuracy": true
 					},
-					"draft": 5
+					"draft": 75
 				},
 				{
 					"label": "Talk shop with the scouts after",
@@ -791,7 +792,7 @@
 					"set_flags": {
 						"scouts_interview": true
 					},
-					"draft": 4
+					"draft": 60
 				}
 			]
 		},
@@ -835,7 +836,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"draft": 3
+					"draft": 45
 				},
 				{
 					"label": "Learn everything from the starter",
@@ -854,7 +855,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"draft": 1
+					"draft": 15
 				},
 				{
 					"label": "Ask coach exactly what he needs",
@@ -868,7 +869,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 1
+					"draft": 15
 				}
 			]
 		},
@@ -887,7 +888,7 @@
 			},
 			"requires": {
 				"min": {
-					"draft": 40
+					"draft": 425
 				}
 			},
 			"gate": "Story beat",
@@ -911,7 +912,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"draft": 5
+					"draft": 75
 				},
 				{
 					"label": "Prepare for team interviews",
@@ -925,7 +926,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 3
+					"draft": 45
 				},
 				{
 					"label": "Stay focused on this season",
@@ -943,7 +944,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"draft": 1
+					"draft": 15
 				}
 			]
 		},
@@ -2014,7 +2015,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -1,
+					"draft": -15,
 					"conduct": "bad",
 					"set_flags": {
 						"missed_curfew": true
@@ -2561,7 +2562,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -1,
+					"draft": -15,
 					"conduct": "bad",
 					"set_flags": {
 						"snuck_out_road": true
@@ -2790,7 +2791,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"draft": -2,
+					"draft": -30,
 					"set_flags": {
 						"missed_curfew": false,
 						"hazing_participant": false,
@@ -2838,7 +2839,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -5,
+					"draft": -75,
 					"conduct": "bad",
 					"set_flags": {
 						"missed_curfew": false,
@@ -3139,7 +3140,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"took_improper_benefit": true
@@ -4144,7 +4145,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -1,
+					"draft": -15,
 					"followers": 4,
 					"conduct": "bad",
 					"set_flags": {
@@ -4465,7 +4466,7 @@
 						"stressed"
 					],
 					"grades": 0.05,
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"academic_shortcut": true
@@ -4563,7 +4564,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"skipped_conditioning": true
@@ -4826,7 +4827,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"draft": -1,
+					"draft": -15,
 					"set_flags": {
 						"missed_curfew": false,
 						"hazing_participant": false,
@@ -4874,7 +4875,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -3,
+					"draft": -45,
 					"conduct": "bad",
 					"set_flags": {
 						"missed_curfew": false,
@@ -5103,7 +5104,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"shared_prescription": true
@@ -5201,7 +5202,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"party_trouble": true
@@ -5310,7 +5311,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"draft": -1,
+					"draft": -15,
 					"conduct": "bad",
 					"rel": {
 						"team": 3,
@@ -5610,7 +5611,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"draft": -2,
+					"draft": -30,
 					"skill_points": 1,
 					"conduct": "bad",
 					"set_flags": {
@@ -5978,7 +5979,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"portal_tampering": true
@@ -6412,7 +6413,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -3,
+					"draft": -45,
 					"conduct": "bad",
 					"set_flags": {
 						"took_unapproved_supplement": true
@@ -6997,7 +6998,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"draft": -4,
+					"draft": -60,
 					"conduct": "scandal",
 					"set_flags": {
 						"took_improper_benefit": true
@@ -7175,7 +7176,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"rivalry_prank": true
@@ -7673,7 +7674,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"party_trouble": true
@@ -8221,7 +8222,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"stayed_out_late": true
@@ -8546,7 +8547,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"draft": -2,
+					"draft": -30,
 					"set_flags": {
 						"missed_curfew": false,
 						"hazing_participant": false,
@@ -8596,7 +8597,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"draft": -5,
+					"draft": -75,
 					"conduct": "scandal",
 					"set_flags": {
 						"missed_curfew": false,
@@ -8647,7 +8648,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -8,
+					"draft": -120,
 					"conduct": "scandal",
 					"set_flags": {
 						"missed_curfew": false,
@@ -8765,7 +8766,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"draft": -4,
+					"draft": -60,
 					"conduct": "bad",
 					"set_flags": {
 						"took_improper_benefit": true
@@ -9072,7 +9073,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"draft": 1,
+					"draft": 15,
 					"rel": {
 						"coach": 2
 					}
@@ -9093,7 +9094,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"draft": -1,
+					"draft": -15,
 					"set_flags": {
 						"shaded_questionnaire": true
 					}
@@ -9113,7 +9114,7 @@
 						"rested"
 					],
 					"grades": 0.05,
-					"draft": -2
+					"draft": -30
 				},
 				{
 					"label": "Add a page about what you stand for",
@@ -9137,7 +9138,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 2
+					"draft": 30
 				}
 			]
 		},
@@ -9221,7 +9222,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -5,
+					"draft": -75,
 					"conduct": "bad",
 					"set_flags": {
 						"secret_agent_deal": true
@@ -9325,7 +9326,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"sabotaged_transfer": true
@@ -9430,7 +9431,7 @@
 					"modifiers": [
 						"tired"
 					],
-					"draft": 5,
+					"draft": 75,
 					"conduct": "good",
 					"set_flags": {
 						"rebuilt_reputation": true,
@@ -9475,7 +9476,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"rel": {
 						"coach": -8
@@ -10072,7 +10073,7 @@
 						"drained"
 					],
 					"grades": -0.1,
-					"draft": -1,
+					"draft": -15,
 					"conduct": "good",
 					"set_flags": {
 						"accepted_sanction": true
@@ -10122,7 +10123,7 @@
 						"stressed"
 					],
 					"grades": -0.2,
-					"draft": -3,
+					"draft": -45,
 					"conduct": "bad",
 					"rel": {
 						"teacher": -4,
@@ -10346,7 +10347,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"draft": -3,
+					"draft": -45,
 					"set_flags": {
 						"missed_curfew": false,
 						"hazing_participant": false,
@@ -10394,7 +10395,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -8,
+					"draft": -120,
 					"conduct": "scandal",
 					"set_flags": {
 						"missed_curfew": false,
@@ -10516,7 +10517,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"stayed_out_late": true
@@ -10610,7 +10611,7 @@
 					"modifiers": [
 						"spotlight"
 					],
-					"draft": -2,
+					"draft": -30,
 					"followers": 5,
 					"conduct": "bad",
 					"set_flags": {
@@ -11648,7 +11649,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"hosted_recruit_badly": true
@@ -11846,7 +11847,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -3,
+					"draft": -45,
 					"conduct": "bad",
 					"set_flags": {
 						"rode_along": true
@@ -12341,7 +12342,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"draft": 2
+					"draft": 30
 				},
 				{
 					"label": "Call the people they called",
@@ -12359,7 +12360,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -4,
+					"draft": -60,
 					"conduct": "bad",
 					"set_flags": {
 						"scouts_red_flag": true
@@ -12386,7 +12387,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 2
+					"draft": 30
 				},
 				{
 					"label": "Point them to the people who saw you change",
@@ -12411,7 +12412,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 4
+					"draft": 60
 				}
 			]
 		},
@@ -12482,7 +12483,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"draft": 3,
+					"draft": 45,
 					"set_flags": {
 						"took_responsibility_scout": true
 					}
@@ -12502,7 +12503,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -3,
+					"draft": -45,
 					"set_flags": {
 						"scouts_red_flag": true
 					}
@@ -12521,7 +12522,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"draft": -1
+					"draft": -15
 				},
 				{
 					"label": "Show him the long way back",
@@ -12547,7 +12548,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 5,
+					"draft": 75,
 					"set_flags": {
 						"took_responsibility_scout": true
 					}
@@ -12602,7 +12603,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 2,
+					"draft": 30,
 					"followers": 3,
 					"rel": {
 						"parent": 1
@@ -12619,7 +12620,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"draft": 1,
+					"draft": 15,
 					"skill_points": 2,
 					"rel": {
 						"parent": 3
@@ -12640,7 +12641,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"draft": -1,
+					"draft": -15,
 					"rel": {
 						"parent": -3
 					}
@@ -12665,7 +12666,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"draft": 2,
+					"draft": 30,
 					"rel": {
 						"parent": 4
 					}
@@ -12721,7 +12722,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"draft": 2,
+					"draft": 30,
 					"conduct": "good",
 					"set_flags": {
 						"combine_ready": true
@@ -12742,7 +12743,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"draft": 1,
+					"draft": 15,
 					"skill_points": 2,
 					"set_flags": {
 						"combine_ready": true
@@ -12764,7 +12765,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -4,
+					"draft": -60,
 					"conduct": "bad",
 					"set_flags": {
 						"took_unapproved_supplement": true
@@ -12816,7 +12817,7 @@
 					"modifiers": [
 						"fresh_legs"
 					],
-					"draft": 3,
+					"draft": 45,
 					"set_flags": {
 						"pro_day_ready": true
 					}
@@ -12834,7 +12835,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"draft": 2,
+					"draft": 30,
 					"set_flags": {
 						"pro_day_ready": true
 					}
@@ -12855,7 +12856,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -4,
+					"draft": -60,
 					"conduct": "bad",
 					"set_flags": {
 						"partied_before_pro_day": true
@@ -13298,7 +13299,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -3,
+					"draft": -45,
 					"conduct": "bad",
 					"set_flags": {
 						"rivalry_prank": true
@@ -14691,7 +14692,7 @@
 					"modifiers": [
 						"late_night"
 					],
-					"draft": -3,
+					"draft": -45,
 					"conduct": "bad",
 					"set_flags": {
 						"senior_trip_trouble": true
@@ -15072,7 +15073,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 2
+					"draft": 30
 				},
 				{
 					"label": "Turn it into a pitch",
@@ -15103,7 +15104,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"draft": 1
+					"draft": 15
 				},
 				{
 					"label": "Tell him your worst moment first",
@@ -15126,7 +15127,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 3
+					"draft": 45
 				}
 			]
 		},
@@ -15172,7 +15173,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": 1,
+					"draft": 15,
 					"followers": -2
 				},
 				{
@@ -15206,7 +15207,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -3,
+					"draft": -45,
 					"followers": -5,
 					"conduct": "bad",
 					"set_flags": {
@@ -15239,7 +15240,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"draft": 1,
+					"draft": 15,
 					"followers": -1,
 					"rel": {
 						"coach": 3
@@ -15375,7 +15376,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 2,
+					"draft": 30,
 					"set_flags": {
 						"asked_for_honesty": true
 					},
@@ -15397,7 +15398,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": 1,
+					"draft": 15,
 					"rel": {
 						"coach": -3
 					}
@@ -15438,7 +15439,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 2,
+					"draft": 30,
 					"set_flags": {
 						"asked_for_honesty": true
 					},
@@ -16231,7 +16232,7 @@
 						"late_night"
 					],
 					"grades": -0.1,
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"ran_with_wrong_crowd": true
@@ -16397,7 +16398,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -2,
+					"draft": -30,
 					"conduct": "bad",
 					"set_flags": {
 						"cash_camp": true
@@ -16561,7 +16562,7 @@
 						"stressed"
 					],
 					"grades": -0.05,
-					"draft": -1,
+					"draft": -15,
 					"conduct": "bad",
 					"set_flags": {
 						"academic_shortcut": true
@@ -16933,7 +16934,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"draft": 3,
+					"draft": 45,
 					"set_flags": {
 						"ready_for_pros": true
 					},
@@ -16962,7 +16963,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"draft": 1,
+					"draft": 15,
 					"set_flags": {
 						"life_after_football": true
 					},
@@ -16981,7 +16982,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"draft": 1,
+					"draft": 15,
 					"skill_points": 2,
 					"set_flags": {
 						"still_proving_it": true
@@ -17081,7 +17082,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -5,
+					"draft": -75,
 					"conduct": "scandal",
 					"set_flags": {
 						"rode_along": true
@@ -17193,7 +17194,7 @@
 					"modifiers": [
 						"sore"
 					],
-					"draft": -3,
+					"draft": -45,
 					"followers": 3,
 					"conduct": "scandal",
 					"set_flags": {
@@ -17271,7 +17272,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"draft": -5,
+					"draft": -75,
 					"conduct": "scandal",
 					"set_flags": {
 						"gave_keys_back": true
@@ -17384,7 +17385,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"draft": -5,
+					"draft": -75,
 					"conduct": "scandal",
 					"set_flags": {
 						"street_race": true

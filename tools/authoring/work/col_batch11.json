@@ -1,4 +1,5 @@
 {
+  "draft_units": 2500,
   "_about": "College batch 11: COL_103 and the seven remaining senior scenes (113, 121, 123, 124, 126, 127, 130). Locked choices read the wrong-path flags (rebuilt_reputation, character_concerns, last_chance, online_incident), came_clean_tape (COL_121) and went_home_for_dad (COL_121).",
   "scenarios": [
     {
@@ -170,7 +171,7 @@
             "coach": -6,
             "team": -2
           },
-          "draft": -3,
+          "draft": -45,
           "conduct": "bad"
         },
         {
@@ -723,7 +724,7 @@
             "stressed"
           ],
           "followers": -2,
-          "draft": 1
+          "draft": 15
         },
         {
           "label": "Let the media staff handle it",
@@ -765,7 +766,7 @@
             "coach": -4
           },
           "followers": -5,
-          "draft": -3,
+          "draft": -45,
           "conduct": "bad"
         },
         {
@@ -788,7 +789,7 @@
             "coach": 3
           },
           "followers": -1,
-          "draft": 1,
+          "draft": 15,
           "requires": {
             "any_flags": [
               "handled_old_post",
