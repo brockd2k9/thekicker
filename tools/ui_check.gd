@@ -33,7 +33,7 @@ const ALL := ["main", "career_menu", "tutorial", "new", "new_web", "name_chooser
 	"scenario_result", "scenario_major", "scenario_toast", "hub_choices", "outlook", "game", "coach_ask", "warmup", "warmup_result", "kickoff", "kickoff_result", "onside",
 	"kick_fg", "kick_fg_result", "game_field", "game_field_kick",
 	"hud", "hud_result", "results", "stats", "achievements", "settings", "career_stats", "people", "debug",
-	"challenge", "season", "recruiting", "recruiting_board", "recruiting_board_senior", "college_choice", "hub_college", "draft",
+	"challenge", "season", "recruiting", "recruiting_board", "recruiting_board_senior", "college_choice", "hub_college", "draft", "draft_unwanted",
 	"hub_pro", "records", "records_league_career", "records_college", "records_hs", "records_scope_picker",
 	"records_scope_league", "records_scope_conference", "records_scope_division", "records_scope_team",
 	"records_scope_hs_team", "records_team_picker", "records_cat_picker", "results_records", "kicking_season", "kicking_hs", "kicking_total",
@@ -248,6 +248,13 @@ func _capture_all() -> void:
 	await _shot("standings_college", Screens.CAREER_STANDINGS)
 	_advance(func() -> bool: return c.phase == CareerManager.PHASE_DRAFT)
 	await _shot("draft", Screens.CAREER_DRAFT)
+	if _want("draft_unwanted"):
+		# The same draft day as Unwanted (career ends), then back to the real result.
+		var real: Dictionary = c.draft_result.duplicate(true)
+		c.draft_result = {"kind": "unwanted", "round": 0, "team": real.get("team", ""),
+			"team_name": real.get("team_name", "")}
+		await _shot("draft_unwanted", Screens.CAREER_DRAFT)
+		c.draft_result = real
 	_advance(func() -> bool: return c.stage == CareerData.STAGE_PRO and c.week >= 3 \
 		and c.phase == CareerManager.PHASE_WEEK_START)
 	await _shot("hub_pro", Screens.CAREER_HUB)
@@ -624,6 +631,10 @@ func _advance(done: Callable) -> void:
 				if str(c.draft_result.get("kind", "")) == "drafted":
 					_m.sign_drafted()
 				else:
+					# This tool needs the pro screens: an Unwanted player (career over)
+					# gets the camp invite instead.
+					if str(c.draft_result.get("kind", "")) == "unwanted":
+						c.draft_result["kind"] = "camp"
 					_m.take_tryout()
 			CareerManager.PHASE_CONTRACT:
 				_m.contract_continue()
