@@ -654,10 +654,11 @@ offer goes to its most interested school without one, so a school without an off
 an offering school of its tier; schools at offer-level interest (50+) that are still waiting (one
 new offer per tier a season, none as a freshman) say "could offer after the season". The screen lists
 every four-year college (FBS / FCS / D2 tabs, `CareerRecords.all_schools`), most interested first.
-**Recruiting points move after every game** (`Progression.credit_recruiting`): the season formula
-(`recruiting_gain` without the coach's recommendation) times the share of the regular season played,
-so a bad game can lower them; the season end adds the rest (coach, followers, postseason), and the
-season total is what it was before. The Results screen shows each game's change.
+**Recruiting points after each game** are that game's own points only (`Progression.game_recruiting`:
+kicks, misses, a perfect game, the result, records broken); Results lists them and they add up to the
+number shown. Benched weeks move nothing. The season formula (FG%, longest kick, record, leg, range)
+is paid once at season end, with the coach's word, followers and the postseason, each shown on the
+Recruiting Update screen.
 **Recruiting points: 0 and up, no cap** (the x10 scale; 150 = one star, 750 = five stars;
 college tiers start offering at Small 755, Mid 980, Top 1260 in `progression.json`). Draft points and
 pro standing stay 0-100. A scenario file marked `"recruiting_units": 1000` is read as written; an

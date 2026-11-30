@@ -648,19 +648,9 @@ func _bench_game() -> void:
 	if suspended:
 		data.last_week["suspended"] = {"reason": str(data.suspension.get("reason", "")),
 			"left": Reputation.served(data), "team": team}
-	_recruiting_week()
 	_tag_postseason()
 	_week_practice()
 	data.phase = PHASE_RESULTS
-
-
-## A postseason game's Results: which round, and was it the final.
-## Recruiting points move after every regular-season game (Progression),
-## shown on the Results screen.
-func _recruiting_week() -> void:
-	if is_postseason() or not (data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]):
-		return
-	data.last_week["recruiting"] = snappedf(Progression.credit_recruiting(data, tuning), 0.01)
 
 
 ## Recruiting points straight from the game you kicked in (Progression.game_recruiting):
@@ -746,7 +736,6 @@ func finish_game(summary: Dictionary) -> void:
 		"us": summary.get("us", 0), "them": summary.get("them", 0),
 		"outcome": outcome, "kicks": summary.get("kicks", []), "warmups": summary.get("warmups", []),
 		"line": line, "changes": applied, "trust": trust, "bench": bench_info, "ot": summary.get("ot", {})}
-	_recruiting_week()
 	if not sat:
 		_game_recruiting(summary.get("kicks", []), outcome)
 	var ov := Progression.overall_recruiting(data, tuning)
@@ -1014,11 +1003,15 @@ func end_season() -> void:
 	data.history.append(h)
 	match data.stage:
 		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
-			# The season's games already moved the points (Progression.credit_recruiting);
-			# the rest comes now: the coach's recommendation, followers, the postseason.
-			var gain := Progression.recruiting_gain(data, tuning) \
-				+ float(fans["progress"]) * CareerData.RECRUITING_SCALE \
-				+ Postseason.progress_bonus(data)
+			# Each game already paid its own points (Progression.game_recruiting).
+			# Now the season, once: the season formula (FG%, long, record, leg,
+			# range), the coach's word, followers and the postseason. (A save from
+			# before this change may have credited part of the formula during the
+			# season: "_recruit_credit", subtracted once.)
+			var formula := Progression.recruiting_gain(data, tuning) - Progression.coach_rec(data, tuning)
+			var followers := float(fans["progress"]) * CareerData.RECRUITING_SCALE
+			var post := Postseason.progress_bonus(data)
+			var gain := formula + Progression.coach_rec(data, tuning) + followers + post
 			var rest := gain - float(data.flags.get("_recruit_credit", 0.0))
 			data.flags["_recruit_credit"] = 0.0
 			data.recruiting_score = maxf(data.recruiting_score + rest, 0.0)
@@ -1027,6 +1020,9 @@ func end_season() -> void:
 			for off in upd["new"]:
 				_event({"event": "offer", "type": off["type"], "tier": off["tier"]})
 			upd["gain"] = gain
+			upd["season_formula"] = formula
+			upd["followers"] = followers
+			upd["postseason"] = post
 			upd["final"] = _stage_done()
 			upd["coach_rec"] = Progression.coach_rec(data, tuning)
 			if _stage_done() and data.stage == CareerData.STAGE_HIGH_SCHOOL:
