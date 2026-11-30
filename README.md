@@ -275,8 +275,8 @@ Skills screen), with **Restore Purchases** (required on iOS).
 
 **Why these prices:** players earn about 70 SP a season in high school and college and about 55 in the
 pros (game lines since the skill point retune; `tools/career_sim_baseline.md`), an attribute point costs
-9-12 SP at 40-50 and 22-30 SP from 80 up, perks 18-90 SP. So $4.99 buys most of a season's grind: about
-5 attribute points in high school and 2 at 90+, never a requirement. (Before the retune, 50 SP was about
+9-12 SP at 40-50, 22 at 80 and 44-75 from 90 up, perks 18-90 SP. So $4.99 buys most of a season's grind: about
+5 attribute points in high school and 1 at 90+, never a requirement. (Before the retune, 50 SP was about
 one season.) Bigger packs give more per dollar on standard store price points.
 
 **Bought skill points** go to the open career, else the last-played one (`GameState.store_grant_skill_points`;
@@ -621,6 +621,12 @@ Playable from freshman year to retirement: high school -> recruiting (offers by 
 GPA-gated) -> college (or walk-on tryout / junior college) -> draft (or training camp /
 open free-agent tryouts) -> pro contracts (re-sign, release, Retire; no age cap: older free agents get fewer tryouts) ->
 career summary. A long run of poor seasons and failed tryouts ends a career early.
+**Kicks Only** (a switch on the New Career screen, saved as `CareerData.kicks_only`, shown on the
+slot card): no off-field scenarios (weekly, bye, offseason or closing scenes) and no Game Day
+Outlook; Play Week goes straight to the game, which skips ahead to each kick (warmups count as
+"loose", a coach call or ask is kicked right away). Recruiting, the draft, tryouts, contracts and the
+Hub (Skills, Stats...) work as in a full career. Rules: `CareerManager._pick_scenarios`,
+`_after_scenarios`, `_next_epilogue`; `career_game.gd` `_kicks_only()`. Tests: `tests/test_kicks_only.gd`.
 A short tutorial runs the first time Career Mode opens (text: `data/career/tutorial.json`;
 "seen" flag: `career_tutorial_seen` in Settings; replay: "How Career Mode Works").
 Career milestones feed My Stats (CAREER section) and the career achievements.
@@ -923,7 +929,7 @@ month the game is in. It stacks with wind and the game-day effects.
 | Piece | Where |
 |---|---|
 | Team location | `State` and `Roof` (`outdoor` / `dome` / `retractable`; blank = outdoor) columns in `data/teams/source/*.csv`. The import report lists teams missing a state; they play with no weather |
-| When and where (tune here) | `data/weather_zones.json`: state -> climate zone (plus city overrides: Buffalo is `COLD_NORTH`), each zone's monthly chance of rain / light / medium / heavy snow, temperature (average and spread), first snow date, the week -> date calendar per level, roofs |
+| When and where (tune here) | `data/weather_zones.json`: state -> climate zone (plus city overrides: Buffalo is `COLD_NORTH`; city temperature floors: Miami never drops below 45°F), each zone's monthly chance of rain / light / medium / heavy snow, temperature (average and spread), first snow date, the week -> date calendar per level, roofs |
 | What it does to a kick (tune here) | `tuning/weather_tuning.tres` (`WeatherTuning`): cold (none from 50°F, -10% max distance at 10°F, crooked swipes punished below 32°F), rain / snow distance, aim noise and slip chance, the -20% cap, slips, and every visual number |
 | Code | `scripts/weather/weather_roll.gd` (calendar, seeded roll, roofs, text), `weather_effects.gd` (the kick math), `weather_visuals.gd` (particles, snow on the field, breath); `KickProfile` applies it |
 

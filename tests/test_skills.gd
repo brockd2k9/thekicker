@@ -145,7 +145,15 @@ func test_touchback_check() -> void:
 func test_upgrade_costs_and_purchase() -> void:
 	for lvl in [30, 50, 70, 90]:
 		eq(SkillPoints.cost_at(lvl, t), int(ceilf(t.sp_cost_base + t.sp_cost_scale
-			* pow(lvl / 100.0, t.sp_cost_exponent))), "cost at %d" % lvl)
+			* pow(lvl / 100.0, t.sp_cost_exponent)
+			+ t.sp_cost_top_step * maxf(lvl - t.sp_cost_top_from + 1.0, 0.0))), "cost at %d" % lvl)
+	var t2 := CareerTuning.new()
+	t2.sp_cost_top_from = 85.0
+	t2.sp_cost_top_step = 0.0
+	var flat := SkillPoints.cost_at(95, t2)
+	t2.sp_cost_top_step = 2.0
+	eq(SkillPoints.cost_at(95, t2), flat + 22, "the top: +2 per level from 85 (11 levels at 95)")
+	eq(SkillPoints.cost_at(84, t2), SkillPoints.cost_at(84, CareerTuning.new()), "below the top: unchanged")
 	eq(SkillPoints.cost_at(50), SkillPoints.cost_at(50, t), "no tuning given: the game's")
 	check(SkillPoints.cost_at(90, t) > SkillPoints.cost_at(70, t) and SkillPoints.cost_at(70, t) > SkillPoints.cost_at(30, t),
 		"cost rises with the level")

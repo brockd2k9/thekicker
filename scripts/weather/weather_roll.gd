@@ -173,9 +173,20 @@ static func for_week(c: CareerData, e: Dictionary, t: CareerTuning) -> Dictionar
 	return roll(c.weather_seed, c.season, int(e.get("week", c.week)), location(host), sday, night)
 
 
-## Where a team plays its home games: {key (its id), zone, roof}.
+## Where a team plays its home games: {key (its id), zone, roof, temp_floor}.
 static func location(team: Dictionary) -> Dictionary:
-	return {"key": str(team.get("id", team.get("name", ""))), "zone": zone_for(team), "roof": roof_for(team)}
+	return {"key": str(team.get("id", team.get("name", ""))), "zone": zone_for(team), "roof": roof_for(team),
+		"temp_floor": temp_floor_for(team)}
+
+
+## The coldest game-time temperature a team's city can roll (data
+## "temp_floors", "ST|City" -> °F), or -INF when it has none.
+static func temp_floor_for(team: Dictionary) -> float:
+	var t := _located(team)
+	var key := "%s|%s" % [str(t.get("state", "")).strip_edges().to_upper(),
+		str(t.get("city", t.get("town", ""))).strip_edges()]
+	var floors: Dictionary = data().get("temp_floors", {})
+	return float(floors[key]) if floors.has(key) else -INF
 
 
 ## The weather for one game. seed: the career's weather_seed; where: the home
@@ -228,6 +239,9 @@ static func roll(seed: int, season: int, week: int, where: Dictionary, sday: int
 	elif type == RAIN and temp < rain_min:
 		temp = rain_min + slack * 6.0
 	out["type"] = type
+	# A city that never gets that cold (Miami): its floor. Rain stays rain;
+	# snow can't happen in a zone warm enough to need a floor.
+	temp = maxf(temp, float(where.get("temp_floor", -INF)))
 	out["temp_f"] = roundi(temp)
 	# 3. Roofs. A dome never has weather; a retractable roof closes for rain,
 	# snow or cold, and the game is played indoors.
