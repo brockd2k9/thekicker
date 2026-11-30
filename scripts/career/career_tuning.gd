@@ -83,19 +83,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## as this many yards per 1.0 (so -0.05 = -2 yd).
 @export var legacy_power_mult_yards: float = 40.0
 
-@export_group("Weather")
-## Late in the season (from this fraction of the weeks on) a game can be cold
-## or snowy. Rolled when the week starts; shown on the Game Day Outlook.
-@export_range(0.0, 1.0) var late_season_from: float = 0.6
-@export_range(0.0, 1.0) var cold_chance: float = 0.25
-@export_range(0.0, 1.0) var snow_chance: float = 0.1
-## Cold: the ball doesn't carry. Yards lost (rolled per game, whole yards).
-@export var cold_range_min: int = 1
-@export var cold_range_max: int = 2
-## Snow: yards lost, plus aim error (degrees) from slick footing.
-@export var snow_range_min: int = 2
-@export var snow_range_max: int = 3
-@export var snow_spread: float = 0.25
+## Weather (where, when and what it does): data/weather_zones.json and
+## tuning/weather_tuning.tres (WeatherRoll, WeatherEffects).
 
 @export_group("Aging")
 ## From this age on, football attributes decline at the end of every season

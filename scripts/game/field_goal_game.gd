@@ -74,6 +74,8 @@ var _hook := 0.0
 var _fg_flight_t := 0.0
 ## The last field goal's crooked-swipe penalty (0 = straight), for Career nerves.
 var last_shot_penalty := 0.0
+## The last field goal's plant foot slipped (weather), for the result line.
+var last_shot_slipped := false
 ## Career: the nerves line for the debug overlay ("" = none).
 var nerves_debug := ""
 
@@ -319,6 +321,9 @@ func _try_kick(swipe: Swipe) -> void:
 	aim_marker.visible = false
 	hud.set_window(0.0, false)
 	hud.set_hint("")
+	last_shot_slipped = shot.slipped != 0
+	if last_shot_slipped:
+		hud.flash_hint("Plant foot slipped!")
 	if tuning.show_debug_readout:
 		hud.show_shot_info("Power %d%%  Aim %+.1f°  Wobble %+.1f°  Crooked %d%% (-%d%%)" % [
 			roundi(shot.power * 100.0), shot.final_aim_deg, shot.wobble_deg,

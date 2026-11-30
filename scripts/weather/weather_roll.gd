@@ -249,6 +249,14 @@ static func roll(seed: int, season: int, week: int, where: Dictionary, sday: int
 	return out
 
 
+## The debug override as a game's weather ({} when off).
+static func forced_weather() -> Dictionary:
+	if forced.is_empty():
+		return {}
+	return {"type": str(forced.get("type", CLEAR)), "temp_f": int(forced.get("temp_f", 60)),
+		"zone": "debug", "roof": "outdoor", "forced": true}
+
+
 ## True when weather can't touch this game (a dome, a closed roof, no location).
 static func indoors(w: Dictionary) -> bool:
 	return str(w.get("roof", "")) in ["dome", "closed"]

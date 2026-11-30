@@ -29,3 +29,11 @@ var straightness_penalty_mult: float = 1.0
 ## CareerGameMode.kickoff_rules_for() sets max_carry so that also lands here.)
 var kickoff_range_yd: float = 0.0
 var kickoff_mult: float = 1.0
+## Weather (Career: rain, snow; WeatherEffects): chance per kick that the
+## plant foot slips, and what a slip does: up to slip_aim_deg of aim to a
+## random side, a hook / slice in flight (m/s^2) and a share of power lost.
+## 0 = never (Practice, Challenge, clear days).
+var slip_chance: float = 0.0
+var slip_aim_deg: float = 0.0
+var slip_hook_accel: float = 0.0
+var slip_power_loss: float = 0.0

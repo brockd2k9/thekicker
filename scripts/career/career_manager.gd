@@ -374,6 +374,9 @@ func begin_week() -> void:
 		var wind := rng.randf_range(0.0, wind_max) * (1.0 if rng.randf() < 0.5 else -1.0)
 		e["weather"] = {"wind": roundf(wind), "gusty": rng.randf() < tuning.game_gust_chance}
 		e["weather"].merge(WeatherRoll.for_week(data, e, tuning), true)
+		if WeatherRoll.indoors(e["weather"]):  # a dome or a closed roof: no wind either
+			e["weather"]["wind"] = 0.0
+			e["weather"]["gusty"] = false
 		_injury_roll()
 		if Reputation.suspended(data):
 			data.notice = "SUSPENDED: you sit out this week's game%s. %d game%s left." % [

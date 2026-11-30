@@ -256,3 +256,116 @@ func test_simulated_seasons() -> void:
 	check(clear >= 0.70 and clear <= 0.82, "most games are clear (%.1f%%)" % (clear * 100.0))
 	var heavy := float(all["HEAVY_SNOW"]) / float(all["n"])
 	check(heavy > 0.0 and heavy < 0.01, "heavy snow is rare (%.2f%%)" % (heavy * 100.0))
+
+
+# --- effects -----------------------------------------------------------------------
+
+func _w(type: String, temp: int, roof := "outdoor") -> Dictionary:
+	return {"type": type, "temp_f": temp, "zone": "COLD_NORTH", "roof": roof}
+
+
+func test_cold_costs_distance_steadily() -> void:
+	var wt := WeatherTuning.new()
+	eq(WeatherEffects.cold_loss(70.0, wt), 0.0, "warm: nothing")
+	eq(WeatherEffects.cold_loss(50.0, wt), 0.0, "50°F: nothing")
+	eq(WeatherEffects.cold_loss(30.0, wt), 0.05, "30°F: halfway, -5%")
+	eq(WeatherEffects.cold_loss(10.0, wt), 0.10, "10°F: -10%")
+	eq(WeatherEffects.cold_loss(-15.0, wt), 0.10, "colder: still -10% (max)")
+	var prev := 0.0
+	for f in range(50, 9, -5):
+		var l := WeatherEffects.cold_loss(float(f), wt)
+		check(l >= prev, "more loss as it gets colder (%d°F)" % f)
+		prev = l
+	eq(WeatherEffects.straightness_add(33.0, wt), 0.0, "above freezing: crooked swipes as usual")
+	check(WeatherEffects.straightness_add(31.0, wt) > 0.0, "below freezing: punished more")
+	eq(WeatherEffects.straightness_add(0.0, wt), wt.freezing_straightness_max, "the most at 10°F and below")
+
+
+func test_weather_effects_by_type() -> void:
+	var wt := WeatherTuning.new()
+	var clear := WeatherEffects.compute(_w("CLEAR", 60), wt)
+	check(not bool(clear["any"]), "a mild clear day does nothing")
+	var rain := WeatherEffects.compute(_w("RAIN", 60), wt)
+	eq(rain["distance_loss"], 0.03, "rain -3%")
+	check(float(rain["aim_noise_deg"]) > 0.0 and float(rain["slip_chance"]) > 0.0, "rain: aim noise and slips")
+	eq(WeatherEffects.compute(_w("LIGHT_SNOW", 60), wt)["distance_loss"], 0.03, "light snow -3%")
+	eq(WeatherEffects.compute(_w("MEDIUM_SNOW", 60), wt)["distance_loss"], 0.07, "snow -7%")
+	var heavy := WeatherEffects.compute(_w("HEAVY_SNOW", 60), wt)
+	eq(heavy["distance_loss"], 0.12, "heavy snow -12%")
+	check(float(heavy["slip_chance"]) > float(rain["slip_chance"]), "heavy snow slips more than rain")
+	check(float(heavy["aim_noise_deg"]) > float(rain["aim_noise_deg"]), "heavy snow: the most aim noise")
+	# Cold + heavy snow: -10% + -12% capped at -20%.
+	eq(WeatherEffects.compute(_w("HEAVY_SNOW", 5), wt)["distance_loss"], 0.20, "capped at -20%")
+	# Indoors / no location: nothing, however bad it is outside.
+	check(not bool(WeatherEffects.compute(_w("HEAVY_SNOW", 5, "dome"), wt)["any"]), "dome")
+	check(not bool(WeatherEffects.compute(_w("HEAVY_SNOW", 5, "closed"), wt)["any"]), "closed roof")
+	var nowhere := _w("RAIN", 5)
+	nowhere["zone"] = ""
+	check(not bool(WeatherEffects.compute(nowhere, wt)["any"]), "no location")
+	# The perk keeps a share.
+	eq(WeatherEffects.compute(_w("MEDIUM_SNOW", 60), wt, 0.25)["distance_loss"], 0.0175, "Cold Weather Kicker keeps 25%")
+
+
+func _profile_career() -> CareerData:
+	var c := CareerData.create("Weather Kick", t)
+	c.created = 1794983149
+	c.range_physics = true
+	c.team = Progression.team_from(TeamDatabase.team("green_bay_blizzard"), CareerData.STAGE_PRO)
+	c.set_stat("power", 70.0)
+	c.week = 1
+	c.schedule = [{"week": 1, "type": "regular", "opponent": {"strength": 50}, "weather": {"wind": 0.0}}]
+	return c
+
+
+func test_profile_uses_weather_range() -> void:
+	var c := _profile_career()
+	var base := KickProfile.build(c, t, {"weather": _w("CLEAR", 60)})
+	var heavy := KickProfile.build(c, t, {"weather": _w("HEAVY_SNOW", 18)})
+	var loss := float(WeatherEffects.compute(_w("HEAVY_SNOW", 18))["distance_loss"])
+	eq(snappedf(heavy.fg_range, 0.01), snappedf(base.fg_range * (1.0 - loss), 0.01), "range shrinks by the weather loss")
+	check(heavy.kickoff_range < base.kickoff_range, "kickoffs too")
+	check(heavy.power_mult < base.power_mult, "the ball launches slower")
+	eq(heavy.reach_yards(), heavy.max_range_yards(), "a full flick reaches exactly the weather range")
+	check(heavy.straightness_penalty_mult > base.straightness_penalty_mult, "below freezing: crooked swipes cost more")
+	var m := heavy.to_kick_modifiers()
+	check(m.slip_chance > 0.0 and m.slip_hook_accel > 0.0, "slips reach the kick")
+	eq(base.to_kick_modifiers().slip_chance, 0.0, "no slips on a clear day")
+	# The coach's "are you good?" check reads today's range: a kick at the clear
+	# day's max range is past the snowy day's.
+	var d := float(base.max_range_yards())
+	eq(CoachAsk.band(d, base.fg_range, false, t), CoachAsk.NEAR, "clear: at max range")
+	check(CoachAsk.band(d, heavy.fg_range, false, t) != CoachAsk.NEAR, "heavy snow: the same kick is past it")
+	eq(CoachAsk.band(float(heavy.max_range_yards()) + 1.0, heavy.fg_range, false, t), CoachAsk.OUTSIDE,
+		"heavy snow: a yard past the snowy range is 'outside'")
+	# The game uses the week's weather (the schedule), the same numbers.
+	c.schedule[0]["weather"] = _w("HEAVY_SNOW", 18)
+	eq(KickProfile.build(c, t).fg_range, heavy.fg_range, "this week's weather from the schedule")
+	var mgr := CareerManager.new(c, t)
+	eq(mgr.profile().fg_range, heavy.fg_range, "CareerManager.profile")
+
+
+func test_slip_pushes_the_kick_sideways() -> void:
+	var kc := KickController.new()
+	var kt := KickTuning.new()
+	var swipe := Swipe.new()
+	swipe.screen_height = 1280.0
+	swipe.start = Vector2(360, 1100)
+	swipe.end = Vector2(360, 500)
+	swipe.points = PackedVector2Array([swipe.start, Vector2(360, 800), swipe.end])
+	swipe.duration = 0.15
+	swipe.flick_speed_px = 4000.0
+	var mods := KickModifiers.new()
+	mods.slip_chance = 1.0
+	mods.slip_aim_deg = 3.0
+	mods.slip_hook_accel = 0.8
+	mods.slip_power_loss = 0.05
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var slipped := kc.build_shot(swipe, kt, mods, 0.0, rng)
+	var clean := kc.build_shot(swipe, kt, KickModifiers.new(), 0.0, rng)
+	check(slipped.slipped != 0, "slipped")
+	check(absf(slipped.final_aim_deg - clean.final_aim_deg) >= 1.5, "aim pushed to one side")
+	eq(signf(slipped.hook_accel), float(slipped.slipped), "the hook curls the same way")
+	check(slipped.power < clean.power, "and costs a little power")
+	eq(clean.slipped, 0, "no slip without weather")
+	kc.free()
