@@ -78,6 +78,12 @@ func go_back() -> void:
 	Screens.go(Screens.CAREER)
 
 
+static func weather_label() -> String:
+	if WeatherRoll.forced.is_empty():
+		return "Weather: real (rolled)"
+	return "Weather: " + WeatherRoll.text(WeatherRoll.forced_weather())
+
+
 static func stadium_label() -> String:
 	return "Stadium: " + (stadium_id if stadium_id != "" else "original")
 
@@ -135,6 +141,27 @@ func _fill_list() -> void:
 	_list.add_child(st_b)
 	_list.add_child(CareerUi.toggle_row("Night", stadium_night, func(on: bool) -> void:
 		stadium_night = on))
+
+	_list.add_child(UiKit.section("WEATHER (forces every career game this session)"))
+	var kinds: Array = [""]
+	kinds.append_array(WeatherRoll.TYPES)
+	var wx_b := UiKit.button(weather_label(), func() -> void: pass)
+	wx_b.pressed.connect(func() -> void:
+		var cur := str(WeatherRoll.forced.get("type", ""))
+		var nxt := str(kinds[(kinds.find(cur) + 1) % kinds.size()])
+		if nxt == "":
+			WeatherRoll.forced = {}
+		else:
+			WeatherRoll.forced = {"type": nxt, "temp_f": int(WeatherRoll.forced.get("temp_f", 30))}
+		wx_b.text = weather_label()
+		_refresh())
+	_list.add_child(wx_b)
+	_list.add_child(CareerUi.slider_row("Temperature °F (when forced)", float(WeatherRoll.forced.get("temp_f", 30)),
+		func(x: float) -> void:
+			if not WeatherRoll.forced.is_empty():
+				WeatherRoll.forced["temp_f"] = int(x)
+			wx_b.text = weather_label()
+			_refresh(), -10.0, 100.0, 1.0))
 
 	_list.add_child(UiKit.section("TRAITS (on = unlocked)"))
 	for t in CareerContent.traits():

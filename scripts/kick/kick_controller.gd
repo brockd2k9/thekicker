@@ -23,6 +23,8 @@ class Shot:
 	var crooked: float = 0.0
 	var penalty: float = 0.0
 	var hook_accel: float = 0.0
+	## The plant foot slipped (weather): side -1 / +1, 0 = no slip.
+	var slipped: int = 0
 
 
 ## Returns "" if the swipe can be a kick, otherwise a short hint for the player.
@@ -76,6 +78,13 @@ func build_shot(swipe: Swipe, tuning: KickTuning, mods: KickModifiers,
 	var spread := 0.0
 	if spread_sd > 0.0:
 		spread = rng.randfn(0.0, spread_sd)
+	# Weather: a slipped plant foot pushes the kick to one side (hook / slice).
+	# Rolled only when slips are possible, so clear days use the old sequence.
+	if mods.slip_chance > 0.0 and rng.randf() < mods.slip_chance:
+		shot.slipped = -1 if rng.randf() < 0.5 else 1
+		curl += shot.slipped * mods.slip_aim_deg * rng.randf_range(0.5, 1.0)
+		shot.hook_accel += shot.slipped * mods.slip_hook_accel
+		shot.power *= 1.0 - mods.slip_power_loss
 	shot.final_aim_deg = shot.swipe_aim_deg + wobble_deg + spread + curl
 
 	var speed := lerpf(tuning.min_launch_speed, tuning.max_launch_speed * mods.power_mult, shot.power)

@@ -82,6 +82,8 @@ func _start_kick() -> void:
 	_game = FIELD_GOAL.instantiate()
 	_game.mode = DailyMode.new(_sc)
 	_game.modifiers = DailyScenario.modifiers(_sc)
+	# The day's weather on screen (rain / snow, overcast, a frozen field).
+	_game.set_look({"weather": DailyScenario.sky(_sc), "game_progress": 0.7})
 	add_child(_game)
 	_overlay = PlayOverlay.new()
 	_overlay.quit_text = "Leave Challenge"

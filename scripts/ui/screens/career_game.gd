@@ -95,9 +95,11 @@ func _ready() -> void:
 	_kt = kt if kt is KickTuning else KickTuning.new()
 	sim = career.new_game_sim(_kt)
 	_trust_view = KickTrust.view(career.data)
-	_fg_range = career.profile().fg_range
+	var prof := career.profile()
+	_fg_range = prof.fg_range
 	bug.setup(career.data.team, career.entry().get("opponent", {}), sim.home,
 		int(career.data.player.get("number", 0)))
+	bug.set_weather(prof.weather)
 	var gp := Progression.game_params(career.data, career.tuning)
 	field.setup(career.data.team, career.entry().get("opponent", {}), sim.home, sim.quarter_seconds(),
 		_fg_range, float(gp.get("fg_max", 50)), int(gp.get("kickoff_spot", career.tuning.kickoff_spot_yards)),
@@ -440,7 +442,11 @@ func _open_kick_scene(mode: KickMode, prof: KickProfile, e: Dictionary) -> void:
 	_kick_scene.modifiers = prof.to_kick_modifiers()
 	if not prof.nerves.is_empty():
 		_kick_scene.nerves_debug = KickNerves.debug_text(prof.nerves, career.tuning)
-	_kick_scene.set_look(career.kick_look())
+	var look := career.kick_look()
+	# Weather: rain / snow, the light, and snow building up as the game goes on.
+	look["weather"] = prof.weather
+	look["game_progress"] = clampf(float(e.get("elapsed", sim.elapsed)) / maxf(4.0 * career.tuning.quarter_minutes * 60.0, 1.0), 0.0, 1.0)
+	_kick_scene.set_look(look)
 	_layer.visible = false
 	_kick_made = false
 	GameState.kick_resolved.connect(_on_kick_resolved)

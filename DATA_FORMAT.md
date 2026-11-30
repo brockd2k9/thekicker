@@ -54,7 +54,8 @@ are kept on the team under `extra`, so nothing you send is lost.
 
 | CSV column | JSON field | Used by the game |
 |---|---|---|
-| `City` (or `Market`), `State`, `County`, `Region` | `city`, `state`, `county`, `region` | City: team records ("town"), hometown. Others: shown/kept. |
+| `City` (or `Market`), `State`, `County`, `Region` | `city`, `state`, `county`, `region` | City: team records ("town"), hometown. **State** (2-letter code): the climate zone for Career weather at this team's home games (`data/weather_zones.json`); a team without one plays with no weather (the validator warns, the import report lists it). County, region: shown/kept. |
+| `Roof` (or `Roof Type`, `Stadium Roof`) | `roof` | `outdoor` (blank = outdoor), `dome` (never any weather) or `retractable` (closed for rain, snow or cold; see `roof` in `data/weather_zones.json`). Loose spellings work: `Indoor` = dome, `Retractable Roof` = retractable. |
 | `League` | `league` | Kept (`Kicker Professional Football League`). |
 | `Mascot` | `mascot` | Kept (as `mascot_figure` on the record; the game calls the nickname "mascot"). |
 | `Stadium`, `Capacity` (or `Stadium Capacity`) | `stadium.name`, `stadium.capacity` | Kept for game-day presentation. A town repeated at the start of the name is removed on import (see "Import report"). |

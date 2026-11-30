@@ -7,6 +7,8 @@ extends Node
 ##   off=bloom,fog  on=bloom   switch single features
 ##   yards=35  wind=8  night=1  tier=pro_3  kind=fg|kickoff  hud=0  wait=1.5 (seconds)
 ##   cam=x,y,z,pitch_deg       a free camera instead of the kicker's view (look down the field)
+##   weather=HEAVY_SNOW temp=18 progress=0.8   Career weather (WeatherRoll type, °F,
+##                             0..1 through the game for snow on the field)
 
 const FIELD_GOAL := preload("res://scenes/field_goal.tscn")
 
@@ -51,7 +53,12 @@ func _ready() -> void:
 	scene.mode = mode
 	var st := StadiumSpec.preset(str(args.get("tier", "")))
 	st.night = str(args.get("night", "0")) == "1"
-	scene.set_look({"stadium": st})
+	var look := {"stadium": st}
+	if args.has("weather"):
+		look["weather"] = {"type": str(args["weather"]).to_upper(), "temp_f": int(args.get("temp", 30)),
+			"zone": "shot", "roof": "outdoor"}
+		look["game_progress"] = float(args.get("progress", 0.8))
+	scene.set_look(look)
 	add_child(scene)
 	scene.hud.visible = str(args.get("hud", "1")) == "1"
 	if args.has("cam"):

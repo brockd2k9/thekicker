@@ -11,6 +11,7 @@ signal score_changed(side: String)  # "away" / "home"
 signal clock_changed
 signal possession_changed
 signal stats_changed
+signal weather_changed
 
 ## {abbr, color, color2} for each side. Away is the top row (TV order).
 var away: Dictionary = {"abbr": "AWY", "color": Color.DIM_GRAY, "color2": Color.GRAY}
@@ -28,6 +29,8 @@ var we_are_home: bool = true
 var number: int = 0
 ## Your kicking this game: {fg_made, fg_att, pat_made, pat_att, long, points}.
 var stats: Dictionary = empty_stats()
+## The game's weather (WeatherRoll; {} = none shown).
+var weather: Dictionary = {}
 
 
 static func empty_stats() -> Dictionary:
@@ -56,6 +59,25 @@ func side_of(who: String) -> String:
 	if who != "us" and who != "them":
 		return ""
 	return "home" if (who == "us") == we_are_home else "away"
+
+
+func set_weather(w: Dictionary) -> void:
+	if w != weather:
+		weather = w.duplicate()
+		weather_changed.emit()
+
+
+## The score bug's weather: [icon name, "18°F"] (["", ""] = nothing to show).
+func weather_badge() -> Array:
+	if weather.is_empty() or not weather.has("type"):
+		return ["", ""]
+	if WeatherRoll.indoors(weather):
+		return ["stadium", "DOME" if str(weather.get("roof", "")) == "dome" else "ROOF"]
+	var icon := "snow" if str(weather["type"]) in WeatherRoll.SNOW else ("rain" if str(weather["type"]) == WeatherRoll.RAIN
+		else ("moon" if bool(weather.get("night", false)) else "sun"))
+	if str(weather.get("zone", "")) == "":
+		return [icon, ""]
+	return [icon, "%d°F" % int(weather.get("temp_f", 0))]
 
 
 func set_score(us_score: int, them_score: int) -> void:

@@ -31,6 +31,19 @@ var longest_career_seasons: int = 0
 ## e.g. "Pro, 6 seasons (Metro Monarchs)".
 var best_career_rank: int = 0
 var best_career_text: String = ""
+## Field goals by condition (any mode with weather: Career, Daily Challenge):
+## attempts / makes in rain, in snow (light, medium or heavy), below freezing
+## (under 32°F), and the longest made field goal in snow (yards).
+var rain_att: int = 0
+var rain_made: int = 0
+var snow_att: int = 0
+var snow_made: int = 0
+var freezing_att: int = 0
+var freezing_made: int = 0
+var longest_snow_make_yards: int = 0
+## The weather keys (saved, from_dict / to_dict).
+const WEATHER_KEYS := ["rain_att", "rain_made", "snow_att", "snow_made", "freezing_att", "freezing_made",
+	"longest_snow_make_yards"]
 
 
 func _init() -> void:
@@ -57,9 +70,12 @@ func reset() -> void:
 	longest_career_seasons = 0
 	best_career_rank = 0
 	best_career_text = ""
+	for k in WEATHER_KEYS:
+		set(k, 0)
 
 
 func record_kick(r: KickReport) -> void:
+	_record_weather(r)
 	attempts += 1
 	if r.mode == &"career":
 		career_attempts += 1
@@ -77,6 +93,24 @@ func record_kick(r: KickReport) -> void:
 		longest_miss_streak = maxi(longest_miss_streak, current_miss_streak)
 		var key := String(r.miss_type)
 		misses_by_type[key] = int(misses_by_type.get(key, 0)) + 1
+
+
+## Field goals in rain, snow and below freezing (nothing without weather).
+func _record_weather(r: KickReport) -> void:
+	if not r.field_goal or r.weather_type == "":
+		return
+	var made := 1 if r.made else 0
+	if r.weather_type == WeatherRoll.RAIN:
+		rain_att += 1
+		rain_made += made
+	elif r.weather_type in WeatherRoll.SNOW:
+		snow_att += 1
+		snow_made += made
+		if r.made:
+			longest_snow_make_yards = maxi(longest_snow_make_yards, r.distance_yards)
+	if r.temp_f < 32:
+		freezing_att += 1
+		freezing_made += made
 
 
 ## summary: see ChallengeRules.summary().
@@ -132,6 +166,13 @@ func to_dict() -> Dictionary:
 		"longest_career_seasons": longest_career_seasons,
 		"best_career_rank": best_career_rank,
 		"best_career_text": best_career_text,
+		"rain_att": rain_att,
+		"rain_made": rain_made,
+		"snow_att": snow_att,
+		"snow_made": snow_made,
+		"freezing_att": freezing_att,
+		"freezing_made": freezing_made,
+		"longest_snow_make_yards": longest_snow_make_yards,
 	}
 
 
@@ -157,3 +198,5 @@ func from_dict(d: Dictionary) -> void:
 	longest_career_seasons = int(d.get("longest_career_seasons", 0))
 	best_career_rank = int(d.get("best_career_rank", 0))
 	best_career_text = str(d.get("best_career_text", ""))
+	for k in WEATHER_KEYS:  # saves from before weather: 0
+		set(k, int(d.get(k, 0)))

@@ -1,9 +1,9 @@
 {
-	"_doc": "Progression rules (tables). Scalar weights for the score formulas are in tuning/career_tuning.tres ('Recruiting', 'Draft', 'Pro Contracts'). College tiers: min_recruiting (recruiting points: 0 and up, no cap) / min_gpa to get an offer from that tier; offer type by margin over min_recruiting (full scholarship >= full_margin, partial >= 0, preferred walk-on >= walk_on_margin). Tier also sets team strength, exposure (multiplies draft score gains), longest field goal attempts and extra pressure. Draft rounds by draft score; undrafted with score >= udfa_min gets a camp invite (tryout), below it an open free-agent tryout. Tryouts are field goal series in the kick scene: make at least 'need' of 'distances'.",
+	"_doc": "Progression rules (tables). Scalar weights for the score formulas are in tuning/career_tuning.tres ('Recruiting', 'Draft', 'Pro Contracts'). College tiers: min_recruiting is only the fallback for a school missing from data/recruiting/school_bars.json (each school has its own bar there); min_gpa to get an offer from that tier; offer type by margin over min_recruiting (full scholarship >= full_margin, partial >= 0, preferred walk-on >= walk_on_margin). Tier also sets team strength, exposure (multiplies draft score gains), longest field goal attempts and extra pressure. Draft rounds by draft score; undrafted with score >= udfa_min gets a camp invite (tryout), below it an open free-agent tryout. Tryouts are field goal series in the kick scene: make at least 'need' of 'distances'.",
 	"college_tiers": {
 		"top": {
 			"name": "Top program",
-			"min_recruiting": 1260,
+			"min_recruiting": 900,
 			"min_gpa": 2.8,
 			"exposure": 1.3,
 			"fg_max_yards": 55,
@@ -16,7 +16,7 @@
 		},
 		"mid": {
 			"name": "Mid-major",
-			"min_recruiting": 980,
+			"min_recruiting": 650,
 			"min_gpa": 2.5,
 			"exposure": 1.0,
 			"fg_max_yards": 52,
@@ -29,7 +29,7 @@
 		},
 		"small": {
 			"name": "Small school",
-			"min_recruiting": 755,
+			"min_recruiting": 350,
 			"min_gpa": 2.2,
 			"exposure": 0.7,
 			"fg_max_yards": 50,
@@ -54,13 +54,24 @@
 		"max_new_by_season": [
 			0,
 			0,
-			1,
-			2,
-			3
+			30,
+			30,
+			30
 		],
-		"per_tier": 1,
+		"per_tier": 30,
+		"max_offers": 30,
+		"max_offers_from": 350,
+		"max_offers_at": 1750,
+		"_max_offers_doc": "How many offers you can hold depends on your recruiting points: none at max_offers_from or below, rising evenly to max_offers at max_offers_at (Progression.offer_limit). Offers come after each season from sophomore year on (max_new_by_season; freshman 0).",
+		"need_kicker_pct": 40,
+		"offer_chance": {
+			"walk_on": 0.25,
+			"partial": 0.4,
+			"full": 0.6
+		},
+		"_chance_doc": "A school can offer once you reach its own bar (data/recruiting/school_bars.json; walk-on from walk_on_margin below it). Even then it isn't automatic: only need_kicker_pct percent of schools need a kicker in a given year, and a school that does offers with offer_chance for the offer type it would make. Schools are tried most interested first; max_new_by_season and per_tier cap how many offers arrive.",
 		"rescind_margin": -210,
-		"juco_max_new": 4
+		"juco_max_new": 30
 	},
 	"draft": {
 		"rounds": [

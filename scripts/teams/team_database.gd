@@ -30,6 +30,12 @@ const DEFAULT_STRENGTH := 50.0
 const DERIVED_MIN := 35.0
 const DERIVED_MAX := 80.0
 const REQUIRED := ["id", "name", "nickname", "abbr", "division", "conference", "colors"]
+## Stadium roofs (weather: a dome never has any, a retractable roof closes in
+## bad weather). A team without "roof" plays outdoors.
+const ROOFS := ["outdoor", "dome", "retractable"]
+const ROOF_DEFAULT := "outdoor"
+## The climate zone of each state (weather): validate() checks states against it.
+const WEATHER_ZONES := "res://data/weather_zones.json"
 
 var _raw: Dictionary = {}       # level -> Array of data entries
 var _leagues: Dictionary = {}
@@ -197,6 +203,8 @@ func _record(e: Dictionary, level: String, derived: Dictionary) -> Dictionary:
 	var div := division_info(level, str(e.get("division", "")))
 	r["tier"] = str(div.get("tier", "")) if level == "college" else ""
 	r["placeholder"] = bool(e.get("placeholder", false))
+	r["state"] = str(e.get("state", "")).strip_edges().to_upper()
+	r["roof"] = str(e.get("roof", ROOF_DEFAULT)) if str(e.get("roof", "")) != "" else ROOF_DEFAULT
 	return r
 
 
@@ -245,6 +253,7 @@ func validate() -> Dictionary:
 	var warnings := PackedStringArray()
 	var seen_ids := {}
 	var names := {}
+	var zone_states: Dictionary = _json(WEATHER_ZONES).get("states", {})
 	for lv in LEVELS:
 		var abbr_conf := {}
 		var abbr_level := {}
@@ -313,6 +322,15 @@ func validate() -> Dictionary:
 					warnings.append("%s: stadium name repeats a word ('%s')" % [who, sn])
 			if bool(e.get("placeholder", false)):
 				warnings.append("%s: placeholder team (replace with real data)" % who)
+			# Location (weather): the state picks the climate zone.
+			var state := str(e.get("state", "")).strip_edges().to_upper()
+			if state == "":
+				warnings.append("%s: no state, so no weather at home games (add a State column)" % who)
+			elif not zone_states.is_empty() and not zone_states.has(state):
+				errors.append("%s: state '%s' has no climate zone (data/weather_zones.json \"states\")" % [who, state])
+			var roof := str(e.get("roof", ""))
+			if roof != "" and not (roof in ROOFS):
+				errors.append("%s: roof '%s' must be outdoor, dome or retractable" % [who, roof])
 	# Rivals must be real teams; every level and division needs teams to play.
 	for lv in LEVELS:
 		for e in _raw.get(lv, []):

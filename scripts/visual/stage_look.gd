@@ -30,6 +30,10 @@ const SUN_NIGHT := Vector3(0.22, 0.86, 0.46)
 
 ## Set before the scene enters the tree (field_goal_game.gd set_look()).
 var night := false
+## This game's weather (WeatherRoll; {} = fair). Rain and snow grey the sky
+## and dim the light (overcast); snow brings fog (visual only: the uprights
+## fade a little). Numbers: WeatherTuning "Visuals".
+var weather: Dictionary = {}
 
 var _q: VisualQuality
 
@@ -47,6 +51,55 @@ func _ready() -> void:
 		return
 	_light(sun)
 	we.environment = _environment(we.environment)
+	_weather(we.environment, sun)
+
+
+# --- weather ----------------------------------------------------------------------
+
+## 0..1 how hard it's raining / snowing (0 = fair, a dome or a closed roof).
+static func weather_intensity(w: Dictionary, t: WeatherTuning) -> float:
+	if w.is_empty() or WeatherRoll.indoors(w):
+		return 0.0
+	return float(t.for_type(str(w.get("type", WeatherRoll.CLEAR)))["intensity"])
+
+
+func _weather(env: Environment, sun: DirectionalLight3D) -> void:
+	var t := WeatherTuning.get_default()
+	var k := weather_intensity(weather, t)
+	if k <= 0.0:
+		return
+	# Overcast: the sun (or the lights' key) dims, the sky closes over.
+	var dim := t.overcast_dim * (0.5 + 0.5 * k)
+	sun.light_energy *= 1.0 - dim
+	sun.shadow_opacity *= 1.0 - 0.6 * dim
+	if env.sky != null and env.sky.sky_material is ShaderMaterial:
+		var mat := env.sky.sky_material as ShaderMaterial
+		mat.set_shader_parameter("cloud_cover", lerpf(0.75, 1.0, k))
+		mat.set_shader_parameter("sun_amount", 0.0)
+		if not night:
+			var grey := Color(0.55, 0.58, 0.62).lerp(Color(0.78, 0.8, 0.83), k * 0.5)
+			mat.set_shader_parameter("top_color", Color(0.36, 0.4, 0.46).lerp(grey, 0.3))
+			mat.set_shader_parameter("horizon_color", grey)
+			mat.set_shader_parameter("haze_color", grey.lightened(0.1))
+			mat.set_shader_parameter("cloud_color", Color(0.72, 0.74, 0.78))
+			mat.set_shader_parameter("cloud_shade", Color(0.42, 0.45, 0.5))
+		else:
+			mat.set_shader_parameter("stars", 0.0)
+	env.ambient_light_energy *= 1.0 - 0.4 * dim
+	# Snow (and hard rain) closes in: fog the far end of the field.
+	if not _q.enabled(VisualQuality.WEATHER):
+		return
+	var snow := str(weather.get("type", "")) in WeatherRoll.SNOW
+	var density := t.heavy_snow_fog_density * k * k * (1.0 if snow else 0.45)
+	if density <= 0.0005:
+		return
+	env.fog_enabled = true
+	var fc := t.snow_fog_color if snow else Color(0.55, 0.58, 0.62)
+	env.fog_light_color = fc.darkened(0.75) if night else fc
+	env.fog_light_energy = 1.0
+	env.fog_density = maxf(env.fog_density, density)
+	env.fog_sun_scatter = 0.0
+	env.fog_sky_affect = 0.6 * k
 
 
 # --- the key light and its shadows ----------------------------------------------

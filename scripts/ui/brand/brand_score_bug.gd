@@ -23,6 +23,8 @@ var state: ScoreBugState
 var _content: VBoxContainer
 var _clock: Label
 var _live: ColorRect
+var _wx_icon: TextureRect
+var _wx_temp: Label
 var _line: Label
 var _line_panel: PanelContainer
 var _rows := {}  # side -> {panel, abbr, score, poss}
@@ -39,7 +41,8 @@ func _ready() -> void:
 func bind(s: ScoreBugState) -> void:
 	if state != null:
 		for pair in [[state.score_changed, _on_score], [state.clock_changed, _on_clock],
-				[state.possession_changed, _on_possession], [state.stats_changed, _on_stats]]:
+				[state.possession_changed, _on_possession], [state.stats_changed, _on_stats],
+				[state.weather_changed, _on_weather]]:
 			if (pair[0] as Signal).is_connected(pair[1]):
 				(pair[0] as Signal).disconnect(pair[1])
 	state = s
@@ -47,6 +50,7 @@ func bind(s: ScoreBugState) -> void:
 	state.clock_changed.connect(_on_clock)
 	state.possession_changed.connect(_on_possession)
 	state.stats_changed.connect(_on_stats)
+	state.weather_changed.connect(_on_weather)
 	if is_node_ready():
 		_refresh_all()
 
@@ -77,6 +81,16 @@ func _build() -> void:
 	th.add_child(_live)
 	_clock = BrandTheme.label("1ST 15:00", "Eyebrow", Brand.WHITE)
 	th.add_child(_clock)
+	# The game's weather, right side of the tab: icon + temperature.
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	th.add_child(gap)
+	_wx_icon = BrandIcons.rect("sun", Brand.WHITE, 22)
+	_wx_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	th.add_child(_wx_icon)
+	_wx_temp = BrandTheme.label("", "Eyebrow", Brand.WHITE)
+	th.add_child(_wx_temp)
 	for side in ["away", "home"]:
 		_content.add_child(_row(side))
 	# Your line: white on red.
@@ -143,6 +157,7 @@ func _refresh_all() -> void:
 		(r["score"] as Label).text = str(state.away_score if side == "away" else state.home_score)
 	_on_clock()
 	_on_possession()
+	_on_weather()
 	_line.text = "#%d  %s" % [state.number, state.stats_text()]
 
 
@@ -167,3 +182,12 @@ func _on_possession() -> void:
 func _on_stats() -> void:
 	_line.text = "#%d  %s" % [state.number, state.stats_text()]
 	BrandMotion.flash(_line_panel)
+
+
+func _on_weather() -> void:
+	var b := state.weather_badge()
+	_wx_icon.visible = str(b[0]) != ""
+	if _wx_icon.visible:
+		_wx_icon.texture = BrandIcons.texture(str(b[0]), Brand.WHITE, 22)
+	_wx_temp.text = str(b[1])
+	_wx_temp.visible = str(b[1]) != ""

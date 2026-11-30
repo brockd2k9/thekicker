@@ -217,3 +217,18 @@ other teams with the same nickname: evidence the word is a real nickname.
 | college_d2.csv:150 | Idaho Falls Technical University | Idaho Falls | Idaho Rockets | Rockets | Monroe Valley University, Granite Community College |
 | college_d2.csv:156 | Grand Junction Mountain University | Grand Junction | Grand Sailors | Sailors | Jonesboro Prairie University |
 | college_d2.csv:160 | Carson City Technical University | Carson City | Carson Trailblazers | Trailblazers | Bangor Polytechnic University, Erie Valley University |
+
+## Teams missing a location (6)
+
+Weather needs the home team's State (a 2-letter code, climate zone in data/weather_zones.json).
+A team without one plays with no weather. Roof left blank = outdoor (listed only when the
+State is missing too). Add the columns to the team's CSV and run the importer again.
+
+| Level | Id | School | City | Missing |
+|---|---|---|---|---|
+| college | riverbend_cc | Riverbend Community College | Riverbend | state |
+| college | high_plains_cc | High Plains Community College | High Plains | state |
+| college | gulf_coast_cc | Gulf Coast Community College | Gulf Shore | state |
+| college | mesa_cc | Mesa Community College | Mesa Verde | state |
+| college | lakeland_cc | Lakeland Community College | Lakeland | state |
+| college | granite_cc | Granite Community College | Granite Bay | state |
