@@ -253,21 +253,22 @@ season's length, so a 17-game pro season earns more than a 10-game high school o
 
 **Pro rate:** pro tryout kicks (camp, free agent) are never longer than your range - 1
 (`tryout_clamp_to_range`, as kick challenges do), `free_agent_attempts` 2 -> 4,
-`career_end_poor_streak` 3 -> 4. After the Draft Points rework (x15, Unwanted ends the career),
-`draft_base` 165 -> 185 and `draft_record` 6 -> 3: since per-school recruiting the simulator's
-kickers often join Top-tier schools whose teams are far weaker than their conference (0-12 to
-3-9 seasons), and the team's record was sending a third of careers to Unwanted.
+`career_end_poor_streak` 3 -> 4. After the Draft Points rework (x15, Unwanted ends the career)
+and the college strength fix (college teams 45-75 within a division, so they win a normal share),
+`draft_base` 165 -> 125 (`draft_record` 6). While college teams still lost nearly every game, a
+stopgap 185 / 3 kept the pro rate up; with normal college records it drafted over half of all
+careers.
 
 **Hidden limits:** the Skills and Stats screens don't show the stage caps or the Overall's
 ceiling; a capped attribute says "Maxed out for now."
 
-**Simulator (careers=20, seeds 1 and 2, current main):**
+**Simulator (careers=20, seeds 1 and 2, after the college strength fix):**
 
 | Target | Result |
 |---|---|
-| Pro 60-70% | 61% / 62% |
-| Drafted 25-35% | 34% / 38% (at the top of the band) |
-| Unwanted | 26% / 24% |
+| Pro 60-70% | about 62% (base 120: 59-62%, base 130: 63-66%) |
+| Drafted 25-35% | about 34% (base 120: 30-33%, base 130: 33-42%) |
+| Unwanted | about 26% |
 | FG range end of HS / college (48-50 / 52-55) | 49.5 / 52.9 |
 | 70 yd under 2% | 0% (a kicker who makes 90%: 0%, was 29% before the steeper top) |
 | Range kept at 36 by maintaining (4-5 yd) | +5.0 yd averaged over pro incomes 45-60 (single runs +3 to +6) |
@@ -277,11 +278,11 @@ Net SP per season (misses taken off, the floor applied), by that season's FG%:
 
 | Season FG% | High school | College | Pro |
 |---|---|---|---|
-| under 65% | 50 | 38 | 42 |
-| 65-75% | 72 | 54 | 70 |
-| 75-85% | 87 | 66 | 93 |
-| 85%+ | 107 | 76 | 111 |
-| all seasons | 72 | 49 | 54 |
+| under 65% | 50 | 54 | 44 |
+| 65-75% | 70 | 76 | 70 |
+| 75-85% | 88 | 90 | 86 |
+| 85%+ | 101 | 104 | 94 |
+| all seasons | 72 | 70 | 56 |
 | before the redesign (all) | 44 | 45 | 40 |
 
 By spending style (high school / college / pro): balanced 72 / 48 / 50, power-first 75 / 50 / 54,
@@ -298,10 +299,9 @@ choices pay about 25 a season whatever happens, and the floor stops debt.
 (high school 44 -> 68, college 34 -> 46, pro 39 -> 49) and FG% improves in 88% / 77% / 73% of cases
 (+20 / +13 / +7 points on average).
 
-**Known issue (recruiting data):** college SP is low (about 49 a season against 72 in high school)
-because the simulator's college teams win under 2 games a season (see "Pro rate"). Sent to the
-recruiting session; when Top-tier offers come from competitive teams, college income should return
-to about 70 and the draft change above may be undone.
+**College teams (fixed):** before the college strength fix, the simulator's college teams won
+under 2 games a season and college SP was about 49. With strengths 45-75 within a division they win
+about 4.7 games (40%) and college SP is back to about 70 a season.
 
 ## Skill points, range and kick trust (Step 2)
 
