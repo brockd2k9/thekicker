@@ -749,6 +749,12 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var sp_cost_base: float = 2.0
 @export var sp_cost_scale: float = 28.0
 @export_range(1.0, 5.0) var sp_cost_exponent: float = 1.6
+## The top of the curve is steeper: from level sp_cost_top_from up, each
+## point costs sp_cost_top_step more per level past it
+## (+ sp_cost_top_step * (L - sp_cost_top_from + 1)), so an elite kicker's last
+## points stay dear and 70 yd stays rare. 0 = off.
+@export var sp_cost_top_from: float = 85.0
+@export var sp_cost_top_step: float = 0.0
 ## Perk prices: data/career/perks.json "cost" times this, rounded up (Perks.cost).
 @export var perk_cost_mult: float = 1.5
 ## Saves from before skill points (version < 4) start with this many per

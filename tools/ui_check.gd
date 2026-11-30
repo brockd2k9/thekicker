@@ -1135,6 +1135,16 @@ func _check_no_daily(id: String, root: Node) -> void:
 			_add(id, "Daily Challenge shown inside a career: %s" % _short_path(n))
 
 
+## Inside a popup (BrandUi.modal's "Modal" root)?
+func _in_modal(n: Node) -> bool:
+	var p: Node = n
+	while p != null:
+		if str(p.name) == "Modal":
+			return true
+		p = p.get_parent()
+	return false
+
+
 func _check_score_bug(id: String, root: Node) -> void:
 	for bug in _all(root):
 		if not (bug is Scoreboard or bug is BrandScoreBug) or not (bug as Control).is_visible_in_tree():
@@ -1156,6 +1166,10 @@ func _check_score_bug(id: String, root: Node) -> void:
 				continue
 			var hud_bit := (c is Label and (c as Label).text.strip_edges() != "") or c is ProgressBar
 			if not (hud_bit or c is BaseButton):
+				continue
+			# A popup (BrandUi.modal: scrim + opaque card) is drawn over the screen,
+			# so a score bug underneath it isn't overlapping the popup's text.
+			if _in_modal(c) and not _in_modal(bug):
 				continue
 			if br.intersects(c.get_global_rect()):
 				_add(id, "score bug overlaps %s %s %s" % [c.get_class(), _short_path(c), _text_of(c)])

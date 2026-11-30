@@ -89,12 +89,14 @@ static func from_choice(c: CareerData, n: float, t: CareerTuning, capped := true
 
 
 ## Cost (SP) to raise an attribute from `level` to level + 1 (CareerTuning:
-## ceil(sp_cost_base + sp_cost_scale * (L/100)^sp_cost_exponent)). t = null:
+## ceil(sp_cost_base + sp_cost_scale * (L/100)^sp_cost_exponent + the top's
+## steeper part)). t = null:
 ## the game's tuning.
 static func cost_at(level: float, t: CareerTuning = null) -> int:
 	var g := t if t != null else CareerTuning.get_default()
 	var l := clampf(floorf(level), 0.0, 100.0)
-	return maxi(int(ceilf(g.sp_cost_base + g.sp_cost_scale * pow(l / 100.0, g.sp_cost_exponent))), 1)
+	var top := g.sp_cost_top_step * maxf(l - g.sp_cost_top_from + 1.0, 0.0)
+	return maxi(int(ceilf(g.sp_cost_base + g.sp_cost_scale * pow(l / 100.0, g.sp_cost_exponent) + top)), 1)
 
 
 ## Cost of the next point of `stat` for this career (0 = maxed).
