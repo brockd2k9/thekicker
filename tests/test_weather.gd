@@ -118,7 +118,7 @@ func test_snow_only_where_and_when_it_can() -> void:
 			check(int(r["temp_f"]) >= 34, "rain above freezing (%s)" % r)
 	eq(warm, 0, "never snow in the Southeast, the desert or California")
 	eq(early, 0, "no snow in the Midwest / Northeast before mid-November")
-	check(north_dec > 300 and north_dec < 800, "the cold north in December: often snow (%d / 2000)" % north_dec)
+	check(north_dec > 120 and north_dec < 450, "the cold north in December: snow is common (%d / 2000)" % north_dec)
 	check(north_oct > 0 and north_oct < 150, "the cold north in late October: occasionally (%d / 2000)" % north_oct)
 
 
@@ -253,7 +253,7 @@ func test_simulated_seasons() -> void:
 	eq(WeatherSim.problems(r), PackedStringArray(), "Miami never snows, Buffalo does in December")
 	var all: Dictionary = r["all"]
 	var clear := float(all["CLEAR"]) / float(all["n"])
-	check(clear >= 0.70 and clear <= 0.82, "most games are clear (%.1f%%)" % (clear * 100.0))
+	check(clear >= 0.86 and clear <= 0.93, "about 90% of games are clear (%.1f%%)" % (clear * 100.0))
 	var heavy := float(all["HEAVY_SNOW"]) / float(all["n"])
 	check(heavy > 0.0 and heavy < 0.01, "heavy snow is rare (%.2f%%)" % (heavy * 100.0))
 

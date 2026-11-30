@@ -960,7 +960,7 @@ month the game is in. It stacks with wind and the game-day effects.
 * **Check the climate**: `godot --headless --path . res://tools/weather_sim.tscn -- seasons=10000`
   prints weather by zone and month and spotlight teams (Miami never snows,
   Buffalo does in December); exit code 1 if those fail. Last run:
-  `docs/weather_sim_report.md` (78.7% of games clear). Screenshots:
+  `docs/weather_sim_report.md` (89.3% of games clear). Screenshots:
   `tools/visual_shot.tscn -- weather=HEAVY_SNOW temp=18 progress=0.8`.
 
 ## Sound
