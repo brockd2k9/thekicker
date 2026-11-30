@@ -1,0 +1,427 @@
+Division,School,"City, State",Team Name,Prestige,Recruiting Offer Threshold
+D2,Altoona Riverside University,"Altoona, PA",Altoona Bluejays,24.0,350
+D2,Asheboro Valley University,"Asheboro, NC",Asheboro Bulldogs,24.0,352
+D2,Bozeman Prairie University,"Bozeman, MT",Bozeman Dukes,24.0,354
+D2,Cleveland Prairie University,"Cleveland, TN",Cleveland Lions,24.0,355
+D2,Hot Springs Technical University,"Hot Springs, AR",Hot Timberhawks,24.0,357
+D2,Lewiston State University,"Lewiston, ME",Lewiston Rivercats,24.0,359
+D2,Mesa Mountain University,"Mesa, AZ",Mesa Lions,24.0,361
+D2,Farmington Polytechnic University,"Farmington, NM",Farmington Panthers,25.0,363
+D2,Goldsboro Riverside University,"Goldsboro, NC",Goldsboro Pilots,25.0,365
+D2,Riverside Coastal University,"Riverside, CA",Riverside Stallions,25.0,366
+D2,Santa Rosa Polytechnic University,"Santa Rosa, CA",Santa Gators,25.0,368
+D2,Akron Polytechnic University,"Akron, OH",Akron Pioneers,26.0,370
+D2,Cumberland Regional University,"Cumberland, MD",Cumberland Grizzlies,26.0,372
+D2,El Paso Technical University,"El Paso, TX",El Storm,26.0,374
+D2,Fort Myers Riverside University,"Fort Myers, FL",Fort Aviators,26.0,376
+D2,Jefferson City Prairie University,"Jefferson City, MO",Jefferson Rangers,26.0,377
+D2,Johnstown Prairie University,"Johnstown, PA",Johnstown Hounds,26.0,379
+D2,Killeen Prairie University,"Killeen, TX",Killeen Bobcats,26.0,381
+D2,Midland State University,"Midland, TX",Midland Pilots,26.0,383
+D2,Rochester Coastal University,"Rochester, MN",Rochester Voyagers,26.0,385
+D2,Rutland Regional University,"Rutland, VT",Rutland Ironclads,26.0,386
+D2,Santa Cruz Riverside University,"Santa Cruz, CA",Santa Dragons,26.0,388
+D2,Tempe Riverside University,"Tempe, AZ",Tempe Spartans,26.0,390
+D2,Bakersfield Mountain University,"Bakersfield, CA",Bakersfield Wolves,27.0,392
+D2,Carson City Technical University,"Carson City, NV",Carson Trailblazers,27.0,394
+D2,Danville Regional University,"Danville, VA",Danville Bears,27.0,396
+D2,Portsmouth Mountain University,"Portsmouth, NH",Portsmouth Pioneers,27.0,397
+D2,Reading Mountain University,"Reading, PA",Reading Cavaliers,27.0,399
+D2,Rockford Valley University,"Rockford, IL",Rockford Copperheads,27.0,401
+D2,Roswell Regional University,"Roswell, NM",Roswell Hawks,27.0,403
+D2,Tupelo Prairie University,"Tupelo, MS",Tupelo Wolves,27.0,405
+D2,Utica Mountain University,"Utica, NY",Utica Roughnecks,27.0,407
+D2,Greenville Mountain University,"Greenville, SC",Greenville Panthers,28.0,408
+D2,Hickory Regional University,"Hickory, NC",Hickory Knights,28.0,410
+D2,Texarkana Heritage University,"Texarkana, AR",Texarkana Ironclads,28.0,412
+D2,Waterbury Polytechnic University,"Waterbury, CT",Waterbury Copperheads,28.0,414
+D2,Fayetteville Prairie University,"Fayetteville, NC",Fayetteville Raiders,29.0,416
+D2,Gadsden Regional University,"Gadsden, AL",Gadsden Wildcats,29.0,417
+D2,Hampton Polytechnic University,"Hampton, VA",Hampton Lumberjacks,29.0,419
+D2,Joplin Mountain University,"Joplin, MO",Joplin Hounds,29.0,421
+D2,Tyler Technical University,"Tyler, TX",Tyler Bulldogs,29.0,423
+D2,Wichita Falls Valley University,"Wichita Falls, TX",Wichita Lumberjacks,29.0,425
+D2,Yakima Regional University,"Yakima, WA",Yakima Hurricanes,29.0,427
+D2,Manhattan Valley University,"Manhattan, KS",Manhattan Mustangs,30.0,428
+D2,Pine Bluff Riverside University,"Pine Bluff, AR",Pine Blazers,30.0,430
+D2,Yuma State University,"Yuma, AZ",Yuma Tigers,30.0,432
+D2,Aiken Heritage University,"Aiken, SC",Aiken Sharks,31.0,434
+D2,Bridgeport Coastal University,"Bridgeport, CT",Bridgeport Foundrymen,31.0,436
+D2,Florence State University,"Florence, AL",Florence Guardians,31.0,438
+D2,Meridian Mountain University,"Meridian, MS",Meridian Gators,31.0,439
+D2,Muncie Mountain University,"Muncie, IN",Muncie Ridgebacks,31.0,441
+D2,New Bedford Valley University,"New Bedford, MA",New Redtails,31.0,443
+D2,Sarasota Prairie University,"Sarasota, FL",Sarasota Brawlers,31.0,445
+D2,Wenatchee Polytechnic University,"Wenatchee, WA",Wenatchee Rebels,31.0,447
+D2,Wheeling Coastal University,"Wheeling, WV",Wheeling Miners,31.0,448
+D2,Gulfport Technical University,"Gulfport, MS",Gulfport Coyotes,32.0,450
+D2,Quincy State University,"Quincy, IL",Quincy Falcons,32.0,452
+D2,Springfield Regional University,"Springfield, MA",Springfield Highlanders,32.0,454
+D2,York Polytechnic University,"York, PA",York Mustangs,32.0,456
+D2,Bowling Green Heritage University,"Bowling Green, KY",Bowling Chargers,33.0,458
+D2,Flagstaff Heritage University,"Flagstaff, AZ",Flagstaff Wildcats,33.0,459
+D2,Hagerstown Valley University,"Hagerstown, MD",Hagerstown Firehawks,33.0,461
+D2,Kennewick State University,"Kennewick, WA",Kennewick Aviators,33.0,463
+D2,Lafayette Prairie University,"Lafayette, IN",Lafayette Stormbreakers,33.0,465
+D2,Lewiston Heritage University,"Lewiston, ID",Lewiston Cranes,33.0,467
+D2,Pueblo Polytechnic University,"Pueblo, CO",Pueblo Forge,33.0,469
+D2,Sioux City Technical University,"Sioux City, IA",Sioux Foxes,33.0,470
+D2,St. Cloud Heritage University,"St. Cloud, MN",St. Grizzlies,33.0,472
+D2,Casper Valley University,"Casper, WY",Casper Badgers,34.0,474
+D2,Chico Regional University,"Chico, CA",Chico Guardians,34.0,476
+D2,Lafayette State University,"Lafayette, LA",Lafayette Beacons,34.0,478
+D2,Longview Heritage University,"Longview, TX",Longview Knights,34.0,479
+D2,Oxnard Prairie University,"Oxnard, CA",Oxnard Coyotes,34.0,481
+D2,Provo Prairie University,"Provo, UT",Provo Timberhawks,34.0,483
+D2,Bellingham Valley University,"Bellingham, WA",Bellingham Ravens,35.0,485
+D2,Biloxi Heritage University,"Biloxi, MS",Biloxi Stallions,35.0,487
+D2,Danbury Technical University,"Danbury, CT",Danbury Stormbreakers,35.0,489
+D2,Dothan Valley University,"Dothan, AL",Dothan Storm,35.0,490
+D2,Hattiesburg Riverside University,"Hattiesburg, MS",Hattiesburg Owls,35.0,492
+D2,Kalamazoo Coastal University,"Kalamazoo, MI",Kalamazoo Mariners,36.0,494
+D2,Newport News State University,"Newport News, VA",Newport Cyclones,36.0,496
+D2,Winchester Heritage University,"Winchester, VA",Winchester Thunderbirds,36.0,498
+D2,Amarillo Polytechnic University,"Amarillo, TX",Amarillo Comets,37.0,500
+D2,Morgantown Technical University,"Morgantown, WV",Morgantown Rangers,37.0,501
+D2,Ocala State University,"Ocala, FL",Ocala Hurricanes,37.0,503
+D2,Peoria Regional University,"Peoria, IL",Peoria Wolverines,37.0,505
+D2,Reno Heritage University,"Reno, NV",Reno Rivercats,37.0,507
+D2,Roanoke Valley University,"Roanoke, VA",Roanoke Foxes,37.0,509
+D2,Sumter Technical University,"Sumter, SC",Sumter Bobcats,37.0,511
+D2,Canton Regional University,"Canton, OH",Canton Rivercats,38.0,512
+D2,Jamestown Coastal University,"Jamestown, NY",Jamestown Rattlers,38.0,514
+D2,Kingman Coastal University,"Kingman, AZ",Kingman Chargers,38.0,516
+D2,Odessa Mountain University,"Odessa, TX",Odessa Raiders,38.0,518
+D2,Redding Valley University,"Redding, CA",Redding Braves,38.0,520
+D2,San Angelo Riverside University,"San Angelo, TX",San Mountaineers,38.0,521
+D2,Waycross College,"Waycross, GA",Foxes,38.0,523
+D2,Alexandria Polytechnic University,"Alexandria, LA",Alexandria Badgers,39.0,525
+D2,Ames Prairie University,"Ames, IA",Ames Sentinels,39.0,527
+D2,Dubuque Mountain University,"Dubuque, IA",Dubuque Bison,39.0,529
+D2,Jonesboro Prairie University,"Jonesboro, AR",Jonesboro Sailors,39.0,531
+D2,Medford Riverside University,"Medford, OR",Medford Captains,39.0,532
+D2,Modesto State University,"Modesto, CA",Modesto Owls,39.0,534
+D2,Tucson Prairie University,"Tucson, AZ",Tucson Titans,39.0,536
+D2,Cheyenne Regional University,"Cheyenne, WY",Cheyenne Beacons,40.0,538
+D2,Gaffney Riverside University,"Gaffney, SC",Gaffney Tigers,40.0,540
+D2,Lakeland Mountain University,"Lakeland, FL",Lakeland Rebels,40.0,542
+D2,Bangor Polytechnic University,"Bangor, ME",Bangor Trailblazers,41.0,543
+D2,Conway Coastal University,"Conway, AR",Conway Crows,41.0,545
+D2,Cookeville Technical University,"Cookeville, TN",Cookeville Titans,41.0,547
+D2,Duluth Technical University,"Duluth, MN",Duluth Firehawks,41.0,549
+D2,Grand Junction Mountain University,"Grand Junction, CO",Grand Sailors,41.0,551
+D2,Morristown Coastal University,"Morristown, TN",Morristown Spartans,41.0,552
+D2,Poughkeepsie Heritage University,"Poughkeepsie, NY",Poughkeepsie Mariners,41.0,554
+D2,Tallahassee Regional University,"Tallahassee, FL",Tallahassee Bulls,41.0,556
+D2,Wilkes-Barre Heritage University,"Wilkes-Barre, PA",Wilkes-Barre Voyagers,41.0,558
+D2,Lowell Prairie University,"Lowell, MA",Lowell Ridgebacks,42.0,560
+D2,Norwalk State University,"Norwalk, CT",Norwalk Wolverines,42.0,562
+D2,St. Joseph Riverside University,"St. Joseph, MO",St. Miners,42.0,563
+D2,Temple Coastal University,"Temple, TX",Temple Sharks,42.0,565
+D2,Butte Coastal University,"Butte, MT",Butte Bucks,43.0,567
+D2,Gainesville Polytechnic University,"Gainesville, FL",Gainesville Ravens,43.0,569
+D2,Idaho Falls Technical University,"Idaho Falls, ID",Idaho Rockets,43.0,571
+D2,Salina Regional University,"Salina, KS",Salina Warriors,43.0,573
+D2,Schenectady Riverside University,"Schenectady, NY",Schenectady Falcons,43.0,574
+D2,Waterloo Riverside University,"Waterloo, IA",Waterloo Rattlers,43.0,576
+D2,Bend Mountain University,"Bend, OR",Bend Brawlers,44.0,578
+D2,Burlington Valley University,"Burlington, VT",Burlington Timberhawks,44.0,580
+D2,Erie Valley University,"Erie, PA",Erie Trailblazers,44.0,582
+D2,Logan Riverside University,"Logan, UT",Logan Crows,44.0,583
+D2,Pocatello Coastal University,"Pocatello, ID",Pocatello Ironclads,44.0,585
+D2,Rapid City Heritage University,"Rapid City, SD",Rapid Bears,44.0,587
+D2,Scranton Technical University,"Scranton, PA",Scranton Sentinels,44.0,589
+D2,Topeka State University,"Topeka, KS",Topeka Bluejays,44.0,591
+D2,Anderson State University,"Anderson, SC",Anderson Hawks,45.0,593
+D2,Durango State University,"Durango, CO",Durango Blazers,45.0,594
+D2,Elmira Prairie University,"Elmira, NY",Elmira Bison,45.0,596
+D2,Flint Heritage University,"Flint, MI",Flint Highlanders,45.0,598
+D2,Florence Coastal University,"Florence, SC",Florence Mountaineers,45.0,600
+D2,Las Cruces Valley University,"Las Cruces, NM",Las Eagles,45.0,602
+D2,Rocky Mount Mountain University,"Rocky Mount, NC",Rocky Comets,45.0,604
+D2,Saginaw Technical University,"Saginaw, MI",Saginaw Redtails,45.0,605
+D2,Tuscaloosa Polytechnic University,"Tuscaloosa, AL",Tuscaloosa Braves,45.0,607
+D2,Albany Coastal University,"Albany, GA",Albany Captains,46.0,609
+D2,Eugene Heritage University,"Eugene, OR",Eugene Bulls,46.0,611
+D2,Gastonia Polytechnic University,"Gastonia, NC",Gastonia Eagles,46.0,613
+D2,Hays Polytechnic University,"Hays, KS",Hays Cavaliers,46.0,614
+D2,Lancaster State University,"Lancaster, PA",Lancaster Warriors,46.0,616
+D2,Lubbock Regional University,"Lubbock, TX",Lubbock Cyclones,46.0,618
+D2,Natchez Mountain University,"Natchez, MS",Natchez Forge,46.0,620
+D2,Bossier City Regional University,"Bossier City, LA",Bossier Cranes,47.0,622
+D2,Columbus Coastal University,"Columbus, MS",Columbus Dragons,47.0,624
+D2,Pensacola Valley University,"Pensacola, FL",Pensacola Vipers,47.0,625
+D2,Pittsfield Riverside University,"Pittsfield, MA",Pittsfield Outriders,47.0,627
+D2,Salem Technical University,"Salem, OR",Salem Vipers,47.0,629
+D2,Cape Girardeau Coastal University,"Cape Girardeau, MO",Cape Thunderbirds,48.0,631
+D2,Decatur Polytechnic University,"Decatur, IL",Decatur Roughnecks,48.0,633
+D2,Kokomo Riverside University,"Kokomo, IN",Kokomo Foundrymen,48.0,635
+D2,Lima State University,"Lima, OH",Lima Outriders,48.0,636
+D2,Monroe Valley University,"Monroe, LA",Monroe Rockets,48.0,638
+D2,Valdosta Technical University,"Valdosta, GA",Valdosta Dukes,48.0,640
+FBS,Annapolis Naval University,"Annapolis, MD",Admirals,55.0,900
+FBS,Colorado University,"Boulder, CO",Alpine Foxes,55.0,906
+FBS,Birmingham University,"Birmingham, AL",Vulcanites,56.0,912
+FBS,Central Florida University,"Orlando, FL",Orbiters,56.0,919
+FBS,Logan Valley University Pacific,"Logan, UT",Cache Valley Snowcats,56.0,925
+FBS,Appalachian Mountain University,"Boone, NC",Ridge Runners,57.0,931
+FBS,Colorado Springs University,"Colorado Springs, CO",Skyhawks,57.0,937
+FBS,Huntsville State University,"Huntsville, TX",Rangers,57.0,943
+FBS,Oklahoma Agricultural University,"Stillwater, OK",Oil Drillers,57.0,950
+FBS,Waco University,"Waco, TX",Brazos Bats,57.0,956
+FBS,West Lafayette Polytechnic,"West Lafayette, IN",Railcats,57.0,962
+FBS,Durham University,"Durham, NC",Blue Stags,58.0,968
+FBS,Louisiana University,"Baton Rouge, LA",Bayou Kings,58.0,974
+FBS,Memphis University,"Memphis, TN",River Kings,58.0,981
+FBS,Missouri University,"Columbia, MO",Showmen,58.0,987
+FBS,Nebraska Plains University,"Lincoln, NE",Bison,58.0,993
+FBS,Pioneer Valley University,"Amherst, MA",Summit Moose,58.0,999
+FBS,Tennessee University,"Knoxville, TN",Thunderbolts,58.0,1005
+FBS,Central Michigan North University,"Mount Pleasant, MI",Lumberjacks,59.0,1012
+FBS,Marshall State University,"Huntington, WV",Mountain Chargers,59.0,1018
+FBS,San Jose Polytechnic,"San Jose, CA",Voltage,59.0,1024
+FBS,Western Michigan North University,"Kalamazoo, MI",Kalamazoo Lakehawks,59.0,1030
+FBS,Evergreen University,"Seattle, WA",Cascades,60.0,1036
+FBS,Murfreesboro University,"Murfreesboro, TN",Firestorm,60.0,1043
+FBS,Nashville Tech,"Nashville, TN",Music City Coilbreakers,60.0,1049
+FBS,Alabama Coastal University,"Mobile, AL",Corsairs,61.0,1055
+FBS,Arizona University,"Tucson, AZ",Scorpions,61.0,1061
+FBS,Toledo Metropolitan University,"Toledo, OH",Guardians,61.0,1068
+FBS,Arkansas Delta University,"Jonesboro, AR",Delta Hounds,62.0,1074
+FBS,Las Cruces State University,"Las Cruces, NM",Scorch,62.0,1080
+FBS,Madison University,"Harrisonburg, VA",Highlanders,62.0,1086
+FBS,Miami Valley University,"Oxford, OH",Redhawks,62.0,1092
+FBS,Oregon Cascade University,"Eugene, OR",Thunderbirds,62.0,1099
+FBS,Reno State University,"Reno, NV",Silverbacks,62.0,1105
+FBS,Alabama University,"Tuscaloosa, AL",Ironbacks,63.0,1111
+FBS,Athens State University,"Athens, OH",Hillcats,63.0,1117
+FBS,Kennesaw Valley University,"Kennesaw, GA",Talonmen,63.0,1123
+FBS,Kent Valley University,"Kent, OH",Golden Stags,63.0,1130
+FBS,Mississippi University,"Oxford, MS",Magnolias,63.0,1136
+FBS,Tulsa University,"Tulsa, OK",Roughnecks,63.0,1142
+FBS,New Jersey University,"New Brunswick, NJ",Redtails,64.0,1148
+FBS,New Orleans University,"New Orleans, LA",Herons,64.0,1154
+FBS,Chesapeake University,"College Park, MD",Blue Crabs,65.0,1161
+FBS,Michigan Great Lakes University,"Ann Arbor, MI",Timberwolves,65.0,1167
+FBS,Troy Valley University,"Troy, AL",Trojan Wardens,65.0,1173
+FBS,Jacksonville Valley University,"Jacksonville, AL",Jacksonville Ridgecats,66.0,1179
+FBS,Las Vegas University,"Las Vegas, NV",Outlaws,66.0,1185
+FBS,Muncie University,"Muncie, IN",Riveters,67.0,1192
+FBS,Oklahoma University,"Norman, OK",Prairie Bison,67.0,1198
+FBS,Pennsylvania Keystone University,"State College, PA",Forge,67.0,1204
+FBS,Carolina Coastal University,"Conway, SC",Sandlancers,68.0,1210
+FBS,Iowa River University,"Iowa City, IA",Riverhawks,68.0,1216
+FBS,Utah University,"Salt Lake City, UT",Summit,68.0,1223
+FBS,Dallas Methodist University,"Dallas, TX",Mustangs,69.0,1229
+FBS,Miami International University,"Miami, FL",Cyclones,69.0,1235
+FBS,Minnesota North University,"Minneapolis, MN",Northstars,69.0,1241
+FBS,Monroe University,"Monroe, LA",Delta Gulls,69.0,1247
+FBS,South Bend University,"South Bend, IN",Golden Dome Wardens,69.0,1254
+FBS,Army National University,"West Point, NY",Cadet Guard,70.0,1260
+FBS,Pullman University,"Pullman, WA",Crimson Hawks,70.0,1266
+FBS,Northwestern Lake University,"Evanston, IL",Navigators,71.0,1272
+FBS,Rice Metropolitan University,"Houston, TX",Nightjars,71.0,1278
+FBS,San Marcos University,"San Marcos, TX",Rattlers,71.0,1285
+FBS,Arkansas University,"Fayetteville, AR",Ozark Outriders,72.0,1291
+FBS,Carolina Piedmont University,"Chapel Hill, NC",Aviators,72.0,1297
+FBS,Kansas State College,"Manhattan, KS",Night Owls,72.0,1303
+FBS,Kentucky Western University,"Bowling Green, KY",Caverns,72.0,1309
+FBS,Starkville State University,"Starkville, MS",Delta Forge,72.0,1316
+FBS,Eastern Michigan North University,"Ypsilanti, MI",Ypsi Flight,73.0,1322
+FBS,Greenfield State University,"Bowling Green, OH",Firebrands,73.0,1328
+FBS,Miami Atlantic University,"Miami, FL",Barracudas,73.0,1334
+FBS,San Antonio University,"San Antonio, TX",Mission Coyotes,73.0,1341
+FBS,Charlottesville University,"Charlottesville, VA",Foxhounds,74.0,1347
+FBS,Georgia Metro University,"Atlanta, GA",Firebirds,74.0,1353
+FBS,Clemson State University,"Clemson, SC",Copperheads,75.0,1359
+FBS,Houston University,"Houston, TX",Comets,75.0,1365
+FBS,Atlantic Coast University,"Boca Raton, FL",Stingrays,76.0,1372
+FBS,Kansas University,"Lawrence, KS",Prairie Kings,76.0,1378
+FBS,Louisville Commonwealth,"Louisville, KY",Stallions,76.0,1384
+FBS,Pittsburgh Metropolitan,"Pittsburgh, PA",Ironclads,76.0,1390
+FBS,Texas University,"Austin, TX",Armadillos,76.0,1396
+FBS,Atlanta Polytechnic University,"Atlanta, GA",Ironbirds,77.0,1403
+FBS,Charlotte University,"Charlotte, NC",Goldrush,77.0,1409
+FBS,Connecticut State University,"Storrs, CT",Nutmeg Owls,77.0,1415
+FBS,Greenville Coastal University,"Greenville, NC",Marauders,77.0,1421
+FBS,Illinois Prairie University,"Champaign, IL",Prairie Foxes,77.0,1427
+FBS,South Carolina University,"Columbia, SC",Fire Ants,77.0,1434
+FBS,Syracuse Metropolitan,"Syracuse, NY",Storm,77.0,1440
+FBS,Texas Agricultural University,"College Station, TX",Stampede,77.0,1446
+FBS,Boston Commonwealth,"Chestnut Hill, MA",Harriers,78.0,1452
+FBS,Carolina State University,"Raleigh, NC",Oak City Fireline,78.0,1458
+FBS,Indiana Valley University,"Bloomington, IN",Lanterns,78.0,1465
+FBS,Southern California University,"Los Angeles, CA",Gold Miners,78.0,1471
+FBS,Wyoming State University,"Laramie, WY",Bighorns,78.0,1477
+FBS,Georgia University,"Athens, GA",Firehawks,79.0,1483
+FBS,Los Angeles Pacific University,"Los Angeles, CA",Waves,79.0,1489
+FBS,South Florida University,"Tampa, FL",Gulf Current,79.0,1496
+FBS,Virginia Polytechnic,"Blacksburg, VA",Warhawks,79.0,1502
+FBS,El Paso University,"El Paso, TX",Borderhawks,80.0,1508
+FBS,Louisiana Polytechnic,"Ruston, LA",Ironworks,80.0,1514
+FBS,San Diego University,"San Diego, CA",Breakers,80.0,1520
+FBS,Northern Illinois North University,"DeKalb, IL",Iron Wolves,82.0,1527
+FBS,Philadelphia Metropolitan University,"Philadelphia, PA",Founders,82.0,1533
+FBS,Ruston Polytechnic,"Ruston, LA",Bayou Hounds,82.0,1539
+FBS,Sacramento Valley University,"Sacramento, CA",Gold Rush,82.0,1545
+FBS,West Virginia College,"Morgantown, WV",Coal Barons,82.0,1551
+FBS,Corvallis State University,"Corvallis, OR",Timber Barons,83.0,1558
+FBS,Dominion University,"Norfolk, VA",Tidewater Captains,83.0,1564
+FBS,Fort Collins University,"Fort Collins, CO",Alpine Stags,83.0,1570
+FBS,North Texas University,"Denton, TX",Bighorn Brigade,83.0,1576
+FBS,Southern Georgia University,"Statesboro, GA",Talon Guard,83.0,1582
+FBS,Texas Polytechnic,"Lubbock, TX",Dust Devils,83.0,1589
+FBS,Fresno Valley University Pacific,"Fresno, CA",Fresno Coyotes,84.0,1595
+FBS,Honolulu University,"Honolulu, HI",Island Kings,84.0,1601
+FBS,Idaho Falls University,"Idaho Falls, ID",Raptors,84.0,1607
+FBS,Lynchburg University,"Lynchburg, VA",Hillkeepers,84.0,1614
+FBS,Pacific Bay University,"Berkeley, CA",Golden Pioneers,84.0,1620
+FBS,Stanford Valley University,"Stanford, CA",Redwoods,84.0,1626
+FBS,Arizona State College,"Tempe, AZ",Heatwave,85.0,1632
+FBS,Buffalo Metropolitan University,"Buffalo, NY",Blizzard,85.0,1638
+FBS,Florida Peninsula University,"Tallahassee, FL",Renegades,85.0,1645
+FBS,Provo University,"Provo, UT",Pioneers,85.0,1651
+FBS,Akron State University,"Akron, OH",Thunderhawks,86.0,1657
+FBS,Fort Worth University,"Fort Worth, TX",Outriders,86.0,1663
+FBS,Wisconsin North University,"Madison, WI",Badger Foundry,86.0,1669
+FBS,Lansing State University,"East Lansing, MI",Ironmen,87.0,1676
+FBS,Wakefield University,"Winston-Salem, NC",Phoenix,87.0,1682
+FBS,Auburn State University,"Auburn, AL",Warhorses,88.0,1688
+FBS,Albuquerque University,"Albuquerque, NM",Roadrunners,89.0,1694
+FBS,Boise Valley University Pacific,"Boise, ID",Boise Sawtooths,89.0,1700
+FBS,Cincinnati University,"Cincinnati, OH",Riverforge,89.0,1707
+FBS,Montana Front Range University,"Bozeman, MT",Graniters,89.0,1713
+FBS,Nevada Desert University,"Henderson, NV",Scorchers,89.0,1719
+FBS,Florida University,"Gainesville, FL",Marshals,90.0,1725
+FBS,Iowa Agricultural University,"Ames, IA",Threshers,90.0,1731
+FBS,Kentucky University,"Lexington, KY",Thoroughbreds,90.0,1738
+FBS,Ohio Commonwealth University,"Columbus, OH",Sentinels,90.0,1744
+FBS,Southern Mississippi University,"Hattiesburg, MS",Golden Gears,90.0,1750
+FCS,Carlisle Military University,"Carlisle, PA",Cumberland Command,35.0,650
+FCS,Cross Timbers University,"Carrollton, GA",Timber Prowlers,35.0,652
+FCS,Geneva Valley University,"Beaver Falls, PA",Beaver Falls Forge,35.0,654
+FCS,Lehigh Valley University,"Bethlehem, PA",Steelmen,35.0,656
+FCS,Lorman University,"Lorman, MS",Mississippi Delta Watch,35.0,658
+FCS,Thibodaux University,"Thibodaux, LA",Lafourche Swampcats,35.0,659
+FCS,Cayuga University,"Ithaca, NY",Blue Lanterns,36.0,661
+FCS,Ouachita Valley University,"Alexandria, LA",Delta Kings,36.0,663
+FCS,Coconino University,"Flagstaff, AZ",High Country,37.0,665
+FCS,Inland Empire University,"Cheney, WA",Red Talons,37.0,667
+FCS,Jackson Valley University,"Jackson, TN",West Tennessee Rangers,37.0,669
+FCS,New Orleans Metropolitan University,"Metairie, LA",Crescent City Krewe,37.0,671
+FCS,Spartanburg University,"Spartanburg, SC",Ironhounds,37.0,673
+FCS,Tennessee River University,"Chattanooga, TN",River Pilots,37.0,675
+FCS,Richmond County University,"Staten Island, NY",Harbor Wolves,38.0,676
+FCS,Worcester Technical University,"Worcester, MA",Worcester Machinists,38.0,678
+FCS,Huntsville Alabama University,"Huntsville, AL",Rocket City Pioneers,39.0,680
+FCS,Baltimore Harbor University,"Frederick, MD",Chesapeake Harbor Watch,40.0,682
+FCS,Pennyrile University,"Hopkinsville, KY",Mammoth City Marauders,40.0,684
+FCS,Southern Illinois Tech,"Carbondale, IL",Embercats,40.0,686
+FCS,Norfolk Metropolitan University,"Chesapeake, VA",Tidewater Privateers,41.0,688
+FCS,Brandywine University,"Newark, DE",Peregrines,42.0,690
+FCS,Cape Fear University,"Buies Creek, NC",Trailhawks,42.0,692
+FCS,Davidson Valley University,"Davidson, NC",Piedmont Wildcats,42.0,693
+FCS,Treasure Valley University,"Nampa, ID",Copper Kings,42.0,695
+FCS,Baltimore County University,"Towson, MD",Towson Nightwatch,43.0,697
+FCS,Bayou Coast University,"Houma, LA",Red Stick Rougarou,43.0,699
+FCS,Central Iowa University,"Des Moines, IA",Prairie Nightwatch,43.0,701
+FCS,Granite Coast University,"Durham, NH",Frostwolves,43.0,703
+FCS,Lake Charles University,"Lake Charles, LA",Calcasieu Storm,43.0,705
+FCS,Ozark State University,"Springfield, MO",Grizzly Guard,43.0,707
+FCS,Snake River University,"Twin Falls, ID",Snake River Talons,43.0,709
+FCS,Davis Agricultural University,"Davis, CA",Golden Chargers,45.0,710
+FCS,Evansville University,"Evansville, IN",Ohio River Pilots,45.0,712
+FCS,Nacogdoches University,"Nacogdoches, TX",Piney Woods Outlaws,45.0,714
+FCS,Blue Ridge University,"Asheville, NC",Appalachian Summit,46.0,716
+FCS,Florence Valley University,"Florence, AL",Shoals Rivercats,46.0,718
+FCS,Indianapolis Metropolitan University,"Indianapolis, IN",Circle City Mechanics,46.0,720
+FCS,Northfield Military University,"Northfield, VT",Green Mountain Guard,46.0,722
+FCS,Charleston Illinois University,"Charleston, IL",Blue Storm,47.0,724
+FCS,Cookeville University,"Cookeville, TN",Cumberland Thunder,47.0,726
+FCS,Alabama Ridge University,"Anniston, AL",Iron Founders,48.0,727
+FCS,Charleston Harbor University,"Charleston, SC",Palmetto Fleet,48.0,729
+FCS,Chesapeake State University,"Salisbury, MD",Eastern Shore Admiralty,48.0,731
+FCS,Delta Bluff University,"Pine Bluff, AR",Arkansas River Runners,48.0,733
+FCS,Greensboro Metropolitan University,"Greensboro, NC",Gate City Founders,48.0,735
+FCS,Owensboro University,"Owensboro, KY",Bluegrass Ironmen,48.0,737
+FCS,Williamsburg University,"Williamsburg, VA",Tidewatch,48.0,739
+FCS,Front Range University,"Greeley, CO",Range Runners,49.0,741
+FCS,Richmond Kentucky University,"Richmond, KY",Bluegrass Mustangs,49.0,743
+FCS,Stephenville State University,"Stephenville, TX",Longhorn Raiders,49.0,744
+FCS,Brazos Prairie University,"Prairie View, TX",Prairie View Phantoms,50.0,746
+FCS,Golden Isles University,"Brunswick, GA",Coastal Marshals,50.0,748
+FCS,Brooklyn Metropolitan University,"Brooklyn, NY",Borough Knights,51.0,750
+FCS,Eastern Carolina University,"Wilson, NC",Oak City Watch,51.0,752
+FCS,Wasatch Valley University,"Ogden, UT",Summit Rangers,51.0,754
+FCS,Birmingham Metropolitan University,"Hoover, AL",Vulcan Forge,52.0,756
+FCS,Long Island Coastal University,"Stony Brook, NY",Shoremen,52.0,758
+FCS,San Diego Metropolitan University,"Chula Vista, CA",Pacific Orcas,52.0,760
+FCS,Dakota Prairie University,"Brookings, SD",Dakota Prairie Brawlers,53.0,761
+FCS,Dover University,"Dover, DE",First State Falcons,53.0,763
+FCS,Abbeville University,"Abbeville, LA",Vermilion Bayoucats,54.0,765
+FCS,Abilene University,"Abilene, TX",Westward Riders,54.0,767
+FCS,Appalachian Valley University,"Johnson City, TN",Highland Guard,54.0,769
+FCS,Bannock State University,"Pocatello, ID",Mountain Forge,54.0,771
+FCS,Bayou Pines University,"Grambling, LA",Grambling Goldrush,54.0,773
+FCS,Beaumont University,"Beaumont, TX",Golden Triangle Roughnecks,54.0,775
+FCS,Bluegrass Valley University,"Morehead, KY",Bluegrass Renegades,54.0,777
+FCS,Cape Girardeau University,"Cape Girardeau, MO",Mississippi Rivals,54.0,779
+FCS,Cedar City University,"Cedar City, UT",Red Peaks,54.0,780
+FCS,Cedar Valley University,"Cedar Falls, IA",Foundry Wolves,54.0,782
+FCS,Central Illinois University,"Normal, IL",Red Comets,54.0,784
+FCS,Charles River University,"Cambridge, MA",Scholars,54.0,786
+FCS,Chestertown University,"Chestertown, MD",Sea Kings,54.0,788
+FCS,Clarksville University,"Clarksville, TN",Rivet Kings,54.0,790
+FCS,Conway University,"Conway, AR",Arkansas Thunder,54.0,792
+FCS,Cullowhee Mountain University,"Cullowhee, NC",Ramparts,54.0,794
+FCS,Cumberland Ridge University,"Williamsburg, KY",Cumberland Trailblazers,54.0,796
+FCS,Dayton Valley University,"Dayton, OH",Gem City Aviators,54.0,797
+FCS,Daytona Coastal University,"Fort Pierce, FL",Coastal Loggerheads,54.0,799
+FCS,Daytona University,"Daytona Beach, FL",Atlantic Coast Surge,54.0,801
+FCS,Easton University,"Easton, PA",Lehigh Firebirds,54.0,803
+FCS,Elm City University,"New Haven, CT",Elm City Wardens,54.0,805
+FCS,Emmitsburg University,"Emmitsburg, MD",Catoctin Ridgebacks,54.0,807
+FCS,Fargo State University,"Fargo, ND",Frosthawks,54.0,809
+FCS,Hammond University,"Hammond, LA",Tangipahoa Trackers,54.0,811
+FCS,Hanover University,"Hanover, NH",Granite Mountain Rams,54.0,813
+FCS,Hudson Capital University,"Albany, NY",Capital Forge,54.0,814
+FCS,Jackson Metropolitan University,"Jackson, MS",Magnolia Marauders,54.0,816
+FCS,Jacksonville Metropolitan University,"Jacksonville, FL",Sun Bears,54.0,818
+FCS,Lafayette Metropolitan University,"Lafayette, LA",Cajun Cavaliers,54.0,820
+FCS,Lewisburg University,"Lewisburg, PA",Armored,54.0,822
+FCS,Lexington Military University,"Lexington, VA",Vanguard,54.0,824
+FCS,Loretto University,"Loretto, PA",Laurel Mountain Stags,54.0,826
+FCS,Macon Heritage University,"Macon, GA",Torchbearers,54.0,828
+FCS,Main Line University,"Villanova, PA",Griffon Guard,54.0,830
+FCS,Milwaukee University,"Milwaukee, WI",Lakefront Foundry,54.0,831
+FCS,Missoula Mountain University,"Missoula, MT",Timber Raiders,54.0,833
+FCS,Mobile Bay University,"Daphne, AL",Mobile Bay Buccaneers,54.0,835
+FCS,Montana Capital University,"Helena, MT",Glacier Guard,54.0,837
+FCS,Montgomery University,"Montgomery, AL",Capitol Wardens,54.0,839
+FCS,Murray Valley University,"Murray, KY",Bluegrass Outlaws,54.0,841
+FCS,Narragansett University,"Kingston, RI",Tide Runners,54.0,843
+FCS,New Britain University,"New Britain, CT",Hardware City Anvils,54.0,845
+FCS,Northern Pines University,"Orono, ME",Pine Wardens,54.0,847
+FCS,Orangeburg University,"Orangeburg, SC",Edisto River Rattlers,54.0,848
+FCS,Paducah University,"Paducah, KY",Four Rivers Aces,54.0,850
+FCS,Porter County University,"Valparaiso, IN",Lakefront Beacons,54.0,852
+FCS,Portland Valley University,"Portland, OR",Cascaders,54.0,854
+FCS,Princeton Valley University,"Princeton, NJ",Briarhawks,54.0,856
+FCS,Providence Metropolitan University,"Providence, RI",Providence Mariners,54.0,858
+FCS,Red River University,"Grand Forks, ND",Northwind,54.0,860
+FCS,Red Rock University,"Prescott, AZ",Canyon Wolves,54.0,862
+FCS,Richmond Heritage University,"Richmond, VA",Dominion Foxes,54.0,864
+FCS,San Luis Coast University,"San Luis Obispo, CA",Pacific Breakers,54.0,865
+FCS,Smithfield University,"Smithfield, RI",Narragansett Aviators,54.0,867
+FCS,Sound Shore University,"Fairfield, CT",Sounders,54.0,869
+FCS,St. George University,"St. George, UT",Sun Runners,54.0,871
+FCS,Summit City University,"Fort Wayne, IN",Summit City Rivet Kings,54.0,873
+FCS,Teaneck University,"Teaneck, NJ",Garden State Comets,54.0,875
+FCS,Texarkana University,"Texarkana, TX",Twin City Tides,54.0,877
+FCS,Triad Piedmont University,"Elon, NC",Piedmont Vipers,54.0,879
+FCS,Triangle Metropolitan University,"Cary, NC",Bull City Blaze,54.0,881
+FCS,Twin Cities University,"St. Paul, MN",Twin Cities Voyageurs,54.0,882
+FCS,Upstate Carolina University,"Greenville, SC",Foxfire,54.0,884
+FCS,Vermillion Plains University,"Vermillion, SD",Stormriders,54.0,886
+FCS,Western Prairie University,"Macomb, IL",Rivetmen,54.0,888
+FCS,Youngstown Metropolitan University,"Youngstown, OH",Furnace Kings,54.0,890
