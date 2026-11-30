@@ -12,7 +12,7 @@ extends Node
 ## of COLLEGE_SAMPLE colleges, for a full schedule: the regular season plus
 ## every postseason week (as if every team made a deep run), so late-season
 ## months are well covered. Exit code 1 if Miami ever gets snow or Buffalo
-## never does in December.
+## never does in December, or if Miami ever freezes.
 
 const COLLEGE_SAMPLE := 40
 ## Regular weeks (games + bye) and postseason games per level.
@@ -164,6 +164,7 @@ static func report(r: Dictionary, seasons: int) -> String:
 	var p := problems(r)
 	out.append("\n## Checks\n")
 	out.append("- Miami snow games: %d" % _snow(r["teams"].get("miami_sharks", {}), []))
+	out.append("- Miami games below 32°F: %d" % _freezing(r["teams"].get("miami_sharks", {})))
 	out.append("- Buffalo December snow games: %d" % _snow(r["teams"].get("buffalo_bisons", {}), [12]))
 	for zone in ["SOUTHEAST_GULF", "SOUTHWEST_DESERT", "CALIFORNIA"]:
 		out.append("- %s snow games: %d" % [zone, _snow(r["zones"].get(zone, {}), [])])
@@ -182,11 +183,21 @@ static func _snow(table: Dictionary, months: Array) -> int:
 	return n
 
 
+## Games below 32°F in a {month: counts} table.
+static func _freezing(table: Dictionary) -> int:
+	var n := 0
+	for m in table:
+		n += int(table[m]["freezing"])
+	return n
+
+
 ## What's wrong with a simulation (empty = fine).
 static func problems(r: Dictionary) -> PackedStringArray:
 	var p := PackedStringArray()
 	if _snow(r["teams"].get("miami_sharks", {}), []) > 0:
 		p.append("Miami got snow")
+	if _freezing(r["teams"].get("miami_sharks", {})) > 0:
+		p.append("Miami froze")
 	if _snow(r["teams"].get("buffalo_bisons", {}), [12]) == 0:
 		p.append("Buffalo never got snow in December")
 	for zone in ["SOUTHEAST_GULF", "SOUTHWEST_DESERT", "CALIFORNIA"]:

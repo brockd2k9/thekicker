@@ -924,7 +924,7 @@ month the game is in. It stacks with wind and the game-day effects.
 | Piece | Where |
 |---|---|
 | Team location | `State` and `Roof` (`outdoor` / `dome` / `retractable`; blank = outdoor) columns in `data/teams/source/*.csv`. The import report lists teams missing a state; they play with no weather |
-| When and where (tune here) | `data/weather_zones.json`: state -> climate zone (plus city overrides: Buffalo is `COLD_NORTH`), each zone's monthly chance of rain / light / medium / heavy snow, temperature (average and spread), first snow date, the week -> date calendar per level, roofs |
+| When and where (tune here) | `data/weather_zones.json`: state -> climate zone (plus city overrides: Buffalo is `COLD_NORTH`; city temperature floors: Miami never drops below 45°F), each zone's monthly chance of rain / light / medium / heavy snow, temperature (average and spread), first snow date, the week -> date calendar per level, roofs |
 | What it does to a kick (tune here) | `tuning/weather_tuning.tres` (`WeatherTuning`): cold (none from 50°F, -10% max distance at 10°F, crooked swipes punished below 32°F), rain / snow distance, aim noise and slip chance, the -20% cap, slips, and every visual number |
 | Code | `scripts/weather/weather_roll.gd` (calendar, seeded roll, roofs, text), `weather_effects.gd` (the kick math), `weather_visuals.gd` (particles, snow on the field, breath); `KickProfile` applies it |
 

@@ -1,5 +1,5 @@
 {
- "_doc": "Career Mode weather (scripts/weather/weather_roll.gd). Tune here, no code changes needed. states: 2-letter state -> climate zone. cities: 'ST|City' -> zone, for a city that doesn't match its state. zones.<ZONE>.months.<month 1-12>: chance per game of each weather type (CLEAR = whatever is left), temp_f / temp_sd = game-time temperature (deg F) average and spread (normal). snow_from: 'MM-DD', no snow before this date in the season ('' = never snow in this zone). calendar: the date of a career week (regular week N = start + (N-1) * 7 days; postseason games follow, see weather_roll.gd date_for). roof: dome games never have weather; a retractable roof closes for anything but CLEAR or below close_below_f. Effects on the kick: tuning/weather_tuning.tres.",
+ "_doc": "Career Mode weather (scripts/weather/weather_roll.gd). Tune here, no code changes needed. states: 2-letter state -> climate zone. cities: 'ST|City' -> zone, for a city that doesn't match its state. zones.<ZONE>.months.<month 1-12>: chance per game of each weather type (CLEAR = whatever is left), temp_f / temp_sd = game-time temperature (deg F) average and spread (normal). snow_from: 'MM-DD', no snow before this date in the season ('' = never snow in this zone). calendar: the date of a career week (regular week N = start + (N-1) * 7 days; postseason games follow, see weather_roll.gd date_for). roof: dome games never have weather; a retractable roof closes for anything but CLEAR or below close_below_f. Effects on the kick: tuning/weather_tuning.tres. temp_floors: 'ST|City' -> the coldest game-time temperature (deg F) a city can roll (Miami never freezes); applied after the zone's roll.",
  "types": [
   "CLEAR",
   "RAIN",
@@ -95,6 +95,9 @@
  },
  "cities": {
   "NY|Buffalo": "COLD_NORTH"
+ },
+ "temp_floors": {
+  "FL|Miami": 45
  },
  "zones": {
   "COLD_NORTH": {
