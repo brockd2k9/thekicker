@@ -172,6 +172,16 @@
 | Jan | 40000 |  78.1 |  20.9 |   1.0 |   0.0 |   0.0 |   44 |   2.1 |
 | Feb | 10000 |  80.9 |  18.5 |   0.6 |   0.0 |   0.0 |   48 |   0.8 |
 
+## Wind by weather type
+
+| weather | games | over 15 mph % | over 20 mph % | over 35 mph % | strongest |
+|---|---|---|---|---|---|
+| CLEAR | 15008918 | 6.2 | 2.0 | 0.000 | 30 |
+| RAIN | 1517588 | 15.7 | 5.8 | 0.000 | 35 |
+| LIGHT_SNOW | 172052 | 11.3 | 5.0 | 0.000 | 35 |
+| MEDIUM_SNOW | 78101 | 28.7 | 9.1 | 0.000 | 35 |
+| HEAVY_SNOW | 23341 | 51.5 | 35.1 | 3.213 | 55 |
+
 ## Checks
 
 - Miami snow games: 0
@@ -182,4 +192,4 @@
 - CALIFORNIA snow games: 0
 - overall clear: 89.3%
 RESULT: OK
-(16800000 games in 258.4 s)
+(16800000 games in 373.0 s)

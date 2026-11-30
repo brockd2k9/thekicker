@@ -20,7 +20,8 @@ static func compute(w: Dictionary, tune: WeatherTuning = null, keep: float = 1.0
 	var t := tune if tune != null else WeatherTuning.get_default()
 	var out := {"cold_loss": 0.0, "weather_loss": 0.0, "distance_loss": 0.0, "aim_noise_deg": 0.0,
 		"slip_chance": 0.0, "straightness_add": 0.0, "type": str(w.get("type", WeatherRoll.CLEAR)),
-		"temp_f": int(w.get("temp_f", 60)), "any": false}
+		"temp_f": int(w.get("temp_f", 60)), "any": false, "wet_wind_extra": 0.0,
+		"wet_wind_from_mph": t.wet_wind_from_mph}
 	if w.is_empty() or not w.has("type") or WeatherRoll.indoors(w) or str(w.get("zone", "")) == "":
 		return out
 	var temp := float(w.get("temp_f", 60))
@@ -31,6 +32,10 @@ static func compute(w: Dictionary, tune: WeatherTuning = null, keep: float = 1.0
 	out["aim_noise_deg"] = float(fx["aim_noise_deg"]) * keep
 	out["slip_chance"] = float(fx["slip_chance"]) * keep
 	out["straightness_add"] = straightness_add(temp, t) * keep
+	# Rain / snow: strong wind pushes the wet ball harder still (not softened by
+	# the perk: it's the wind).
+	if str(w["type"]) != WeatherRoll.CLEAR:
+		out["wet_wind_extra"] = t.wet_wind_extra
 	out["any"] = float(out["distance_loss"]) > 0.0 or float(out["aim_noise_deg"]) > 0.0 \
 		or float(out["slip_chance"]) > 0.0 or float(out["straightness_add"]) > 0.0
 	return out

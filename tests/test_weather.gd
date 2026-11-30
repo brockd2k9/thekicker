@@ -533,3 +533,81 @@ func test_miami_never_freezes() -> void:
 		eq(WeatherRoll.roll(s, 2, 9, miami, _sday("01-10"), false)["type"],
 			WeatherRoll.roll(s, 2, 9, _loc("SOUTHEAST_GULF", "outdoor", "miami_sharks"), _sday("01-10"), false)["type"],
 			"the floor only lifts the temperature")
+
+
+# --- wind --------------------------------------------------------------------------
+
+func test_wind_push_curve() -> void:
+	var kt := KickTuning.new()
+	eq(Wind.push_mph(0.0, kt), 0.0, "calm: no push")
+	eq(Wind.push_mph(10.0, kt), 10.0 * kt.wind_push_scale, "a breeze: straight scale")
+	eq(Wind.push_mph(-10.0, kt), -10.0 * kt.wind_push_scale, "signed")
+	var per_mph_low := Wind.push_mph(15.0, kt) - Wind.push_mph(14.0, kt)
+	var per_mph_high := Wind.push_mph(25.0, kt) - Wind.push_mph(24.0, kt)
+	check(per_mph_high > per_mph_low * 1.5, "above 15 mph each mph pushes much harder (%.2f vs %.2f)" % [per_mph_high, per_mph_low])
+	var prev := 0.0
+	for m in range(1, 70):
+		var p := Wind.push_mph(float(m), kt)
+		check(p > prev, "more wind always pushes more (%d mph)" % m)
+		prev = p
+	check(Wind.push_mph(200.0, kt) <= kt.wind_push_ceiling_mph, "never past the ceiling")
+	# Rain / snow: more above 20 mph, nothing extra below it.
+	var wet := KickModifiers.new()
+	wet.wet_wind_extra = 0.5
+	wet.wet_wind_from_mph = 20.0
+	eq(Wind.push_mph(18.0, kt, wet), Wind.push_mph(18.0, kt), "wet below 20 mph: the same")
+	check(Wind.push_mph(30.0, kt, wet) > Wind.push_mph(30.0, kt) + 3.0, "wet at 30 mph: pushes harder")
+	# A 55 mph blizzard on a weak kicker still leaves a perfect 30-yarder makeable:
+	# the push stays under the ceiling (about 18-19 degrees of aim, max 20).
+	wet.wind_mult = 1.3
+	check(Wind.push_mph(55.0 + 22.0, kt, wet) <= kt.wind_push_ceiling_mph, "gale + gust: capped")
+
+
+func test_wind_roll_by_weather() -> void:
+	var counts := {}
+	var over_35 := {}
+	var top := {}
+	for type in WeatherRoll.TYPES:
+		var n15 := 0
+		over_35[type] = 0
+		top[type] = 0.0
+		for i in 5000:
+			var mph := WeatherRoll.roll_wind(type, float(i % 100) / 100.0 + 0.005, fmod(i * 0.61803398875, 1.0))
+			if mph > 15.0:
+				n15 += 1
+			if mph > 35.0:
+				over_35[type] += 1
+			top[type] = maxf(top[type], mph)
+		counts[type] = n15
+	for type in WeatherRoll.TYPES:
+		if type != WeatherRoll.HEAVY_SNOW:
+			eq(over_35[type], 0, type + ": never over 35 mph")
+	check(int(over_35[WeatherRoll.HEAVY_SNOW]) > 0, "heavy snow can blow past 35")
+	check(float(over_35[WeatherRoll.HEAVY_SNOW]) / 5000.0 < 0.05, "even then it's rare (%d / 5000)" % over_35[WeatherRoll.HEAVY_SNOW])
+	check(float(top[WeatherRoll.HEAVY_SNOW]) <= 55.0 and float(top[WeatherRoll.HEAVY_SNOW]) >= 50.0, "up to 55 mph (%s)" % top[WeatherRoll.HEAVY_SNOW])
+	check(int(counts[WeatherRoll.CLEAR]) < int(counts[WeatherRoll.HEAVY_SNOW]), "storms are windier than clear days")
+	# Seeded with the rest of the weather; a dome has none.
+	var a := WeatherRoll.roll(9, 2, 14, _loc("COLD_NORTH"), _sday("12-20"), false)
+	eq(WeatherRoll.roll(9, 2, 14, _loc("COLD_NORTH"), _sday("12-20"), false)["wind"], a["wind"], "same seed, same wind")
+	for s in 100:
+		eq(WeatherRoll.roll(s, 1, 1, _loc("COLD_NORTH", "dome"), _sday("01-05"), false)["wind"], 0.0, "dome: no wind")
+
+
+func test_strong_wind_outlook_and_line() -> void:
+	var c := _profile_career()
+	var w := _w("RAIN", 50)
+	w["wind"] = 26.0
+	var p := KickProfile.build(c, t, {"weather": w})
+	check(_has_line(p, "Strong wind, 26 mph", "wet ball"), "Outlook warns: %s" % [p.outlook])
+	check(p.to_kick_modifiers().wet_wind_extra > 0.0, "rain: the wet-ball wind extra reaches the kick")
+	w["type"] = "CLEAR"
+	eq(KickProfile.build(c, t, {"weather": w}).to_kick_modifiers().wet_wind_extra, 0.0, "clear: no extra")
+	w["wind"] = 8.0
+	check(not _has_line(KickProfile.build(c, t, {"weather": w}), "wind", ""), "a breeze: no warning")
+
+
+func _has_line(p: KickProfile, label: String, detail: String) -> bool:
+	for l in p.outlook:
+		if str(l["label"]).contains(label) and str(l["detail"]).contains(detail):
+			return true
+	return false

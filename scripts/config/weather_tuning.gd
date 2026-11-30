@@ -55,6 +55,13 @@ const PATH := "res://tuning/weather_tuning.tres"
 ## get brutal, never impossible.
 @export_range(0.0, 0.6) var max_total_distance_loss: float = 0.20
 
+@export_group("Wind")
+## Rain and snow: each mph of wind above wet_wind_from_mph pushes the ball
+## (1 + wet_wind_extra) times harder, on top of KickTuning's strong-wind
+## curve (a wet, heavy ball in a gale).
+@export var wet_wind_from_mph: float = 20.0
+@export var wet_wind_extra: float = 0.5
+
 @export_group("Slip")
 ## A slip pushes the kick sideways (random side): this many degrees of aim
 ## (times 0.5-1.0) plus a hook / slice in flight (m/s^2), and costs power.

@@ -1,5 +1,5 @@
 {
- "_doc": "Career Mode weather (scripts/weather/weather_roll.gd). Tune here, no code changes needed. states: 2-letter state -> climate zone. cities: 'ST|City' -> zone, for a city that doesn't match its state. zones.<ZONE>.months.<month 1-12>: chance per game of each weather type (CLEAR = whatever is left), temp_f / temp_sd = game-time temperature (deg F) average and spread (normal). snow_from: 'MM-DD', no snow before this date in the season ('' = never snow in this zone). calendar: the date of a career week (regular week N = start + (N-1) * 7 days; postseason games follow, see weather_roll.gd date_for). roof: dome games never have weather; a retractable roof closes for anything but CLEAR or below close_below_f. Effects on the kick: tuning/weather_tuning.tres. temp_floors: 'ST|City' -> the coldest game-time temperature (deg F) a city can roll (Miami never freezes); applied after the zone's roll.",
+ "_doc": "Career Mode weather (scripts/weather/weather_roll.gd). Tune here, no code changes needed. states: 2-letter state -> climate zone. cities: 'ST|City' -> zone, for a city that doesn't match its state. zones.<ZONE>.months.<month 1-12>: chance per game of each weather type (CLEAR = whatever is left), temp_f / temp_sd = game-time temperature (deg F) average and spread (normal). snow_from: 'MM-DD', no snow before this date in the season ('' = never snow in this zone). calendar: the date of a career week (regular week N = start + (N-1) * 7 days; postseason games follow, see weather_roll.gd date_for). roof: dome games never have weather; a retractable roof closes for anything but CLEAR or below close_below_f. Effects on the kick: tuning/weather_tuning.tres. temp_floors: 'ST|City' -> the coldest game-time temperature (deg F) a city can roll (Miami never freezes); applied after the zone's roll. wind: game crosswind (mph) by weather type: calm = chance of no wind; p50 / p90 / p99 = the speed half / 90% / 99% of windy games stay under; max = the strongest it can ever be (only HEAVY_SNOW goes past 35); gust_chance (+ 1% per mph) = a gusty game. Domes and closed roofs: no wind.",
  "types": [
   "CLEAR",
   "RAIN",
@@ -98,6 +98,48 @@
  },
  "temp_floors": {
   "FL|Miami": 45
+ },
+ "wind": {
+  "CLEAR": {
+   "calm": 0.25,
+   "p50": 7,
+   "p90": 14,
+   "p99": 22,
+   "max": 30,
+   "gust_chance": 0.25
+  },
+  "RAIN": {
+   "calm": 0.1,
+   "p50": 9,
+   "p90": 17,
+   "p99": 26,
+   "max": 35,
+   "gust_chance": 0.35
+  },
+  "LIGHT_SNOW": {
+   "calm": 0.1,
+   "p50": 8,
+   "p90": 16,
+   "p99": 25,
+   "max": 35,
+   "gust_chance": 0.3
+  },
+  "MEDIUM_SNOW": {
+   "calm": 0.05,
+   "p50": 11,
+   "p90": 20,
+   "p99": 30,
+   "max": 35,
+   "gust_chance": 0.4
+  },
+  "HEAVY_SNOW": {
+   "calm": 0.0,
+   "p50": 16,
+   "p90": 28,
+   "p99": 38,
+   "max": 55,
+   "gust_chance": 0.5
+  }
  },
  "zones": {
   "COLD_NORTH": {

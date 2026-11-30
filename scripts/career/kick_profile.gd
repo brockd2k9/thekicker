@@ -74,6 +74,9 @@ var slip_chance: float = 0.0
 var slip_aim_deg: float = 0.0
 var slip_hook_accel: float = 0.0
 var slip_power_loss: float = 0.0
+## Rain / snow: strong wind pushes harder (KickModifiers.wet_wind_*).
+var wet_wind_from_mph: float = 20.0
+var wet_wind_extra: float = 0.0
 
 
 ## data: the career. ctx (optional): "weather" (a WeatherRoll dict) to use
@@ -167,6 +170,8 @@ static func build(data: CareerData, tuning: CareerTuning, ctx: Dictionary = {}) 
 	p.weather = ctx.get("weather", WeatherRoll.forced_weather() if not WeatherRoll.forced.is_empty()
 		else week_weather(data))
 	p.weather_fx = WeatherEffects.compute(p.weather, wt, Perks.weather_keep(data))
+	p.wet_wind_extra = float(p.weather_fx["wet_wind_extra"])
+	p.wet_wind_from_mph = float(p.weather_fx["wet_wind_from_mph"])
 	if bool(p.weather_fx["any"]):
 		var bw := Perks.bad_weather_fx(data)
 		p._apply(bw)
@@ -180,6 +185,17 @@ static func build(data: CareerData, tuning: CareerTuning, ctx: Dictionary = {}) 
 		p.outlook.append({"label": WeatherRoll.text(p.weather), "detail": detail,
 			"note": WeatherEffects.cold_note(float(p.weather_fx["temp_f"]), wt), "good": false,
 			"source": "weather"})
+
+	# 5a'. Strong wind: the push grows fast above KickTuning.strong_wind_from_mph
+	# (and faster still for a wet ball). Shown so the player knows to aim off.
+	var mph := absf(float(p.weather.get("wind", 0.0)))
+	var kt := KickRange.kick_tuning()
+	if mph >= kt.strong_wind_from_mph and not WeatherRoll.indoors(p.weather):
+		var wet := p.wet_wind_extra > 0.0 and mph > p.wet_wind_from_mph
+		p.outlook.append({"label": "%s wind, %d mph" % ["Gale-force" if mph >= 35.0 else "Strong", roundi(mph)],
+			"detail": "The ball drifts %s%s: aim well off the posts" % [
+				"a long way" if mph >= 25.0 else "hard", ", the wet ball even more" if wet else ""],
+			"note": "", "good": false, "source": "weather"})
 
 	# 5b. The people around you (coach, holder, Tyler Brooks); nothing at neutral.
 	for line in Relationships.profile_lines(data, t):
@@ -255,6 +271,8 @@ func to_kick_modifiers() -> KickModifiers:
 	m.slip_aim_deg = slip_aim_deg
 	m.slip_hook_accel = slip_hook_accel
 	m.slip_power_loss = slip_power_loss
+	m.wet_wind_extra = wet_wind_extra
+	m.wet_wind_from_mph = wet_wind_from_mph
 	m.kickoff_range_yd = kickoff_range
 	m.kickoff_mult = kickoff_range / KickoffRules.new().max_carry_yards
 	return m

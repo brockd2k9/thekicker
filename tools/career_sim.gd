@@ -498,7 +498,11 @@ func _make_chance(c: CareerData, yards: int, pressure: float, stage: String, pro
 		return 0.02  # past your range: a full flick falls short
 	var narrow: float = {"college": 0.03, "juco": 0.03, "pro": 0.06, "free_agent": 0.06}.get(stage, 0.0)
 	var long_pen := maxf(float(yards) - (range - 6.0), 0.0) * 0.03
-	var wind := absf(wind_mph) * WIND_MAKE_COST * (prof.wind_mult if prof != null else 1.0)
+	# The wind's real push (Wind.push_mph: harder above 15 mph, harder still for
+	# a wet ball, capped), in mph-equivalent, at the old cost per mph.
+	var mods := prof.to_kick_modifiers() if prof != null else null
+	var wind := absf(Wind.push_mph(wind_mph, _kt if _kt != null else KickRange.kick_tuning(), mods)) \
+		* WIND_MAKE_COST / maxf((_kt if _kt != null else KickRange.kick_tuning()).wind_push_scale, 0.001)
 	var p := 0.97 - (yards - 20) * 0.011 * (1.6 - acc) - pressure * 0.12 * (1.3 - res) - narrow - long_pen - wind
 	return clampf(p, 0.15, 0.98)
 

@@ -377,7 +377,7 @@ func _contact_vibration(shot: KickController.Shot) -> void:
 ## push the longer the ball has been up, plus a crooked swipe's hook / slice.
 ## Career's wind_mult (Toughness) still applies first.
 func _ball_wind_accel() -> Vector3:
-	var a := wind.acceleration(tuning) * modifiers.wind_mult
+	var a := wind.acceleration(tuning, modifiers)
 	if _tee or not difficulty.enabled:
 		return a
 	var grow := difficulty.wind_strength_multiplier * (1.0 + difficulty.hang_time_wind_growth * _fg_flight_t)
@@ -692,7 +692,7 @@ func _kick_off_tee(swipe: Swipe) -> void:
 	if tuning.show_debug_readout:
 		hud.show_shot_info("Power %d%%  Aim %+.1f°  Wobble %+.1f°  Carry %d yd" % [
 			roundi(power * 100.0), aim, wobble, roundi(carry_yd)])
-	ball.launch(v, tuning.gravity, wind.acceleration(tuning) * modifiers.wind_mult,
+	ball.launch(v, tuning.gravity, wind.acceleration(tuning, modifiers),
 		tuning.flight_speed_scale, -INF, tuning.ball_spin_speed)
 	trail.start(ball)
 	var dir := KickLaunch.direction(aim, 0.0)

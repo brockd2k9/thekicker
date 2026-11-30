@@ -483,7 +483,9 @@ func _push_call(kind: String, yards: int = 0, over: Dictionary = {}) -> void:
 		e["pressure"] = p["pressure"]
 		e["label"] = p["label"]
 		e["wind"] = _kick_wind()
-		e["gust"] = _rng.randf_range(2.0, 7.0) if _gusty and absf(e["wind"]) > 0.5 else 0.0
+		# Gusts grow with the wind: 2-7 mph on a breezy day, far more in a gale.
+		e["gust"] = roundf(_rng.randf_range(2.0, 7.0) * (1.0 + absf(e["wind"]) / 25.0)) \
+			if _gusty and absf(e["wind"]) > 0.5 else 0.0
 	else:
 		e["pressure"] = 0.0
 		e["label"] = kind.to_upper()

@@ -261,6 +261,11 @@ static func modifiers(sc: Dictionary) -> KickModifiers:
 	m.power_mult = float(sc.get("power_mult", 1.0))
 	m.accuracy_spread_deg = float(sc.get("spread_deg", 0.0))
 	m.window_mult = float(sc.get("window_mult", 1.0))
+	# Rain / snow days: strong wind pushes the wet ball harder (as in Career).
+	if str(sky(sc)["type"]) != "CLEAR":
+		var wt := WeatherTuning.get_default()
+		m.wet_wind_extra = wt.wet_wind_extra
+		m.wet_wind_from_mph = wt.wet_wind_from_mph
 	return m
 
 

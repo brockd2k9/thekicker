@@ -14,6 +14,9 @@ extends RefCounted
 ##   outside  {type, temp_f} when a roof is closed (what it's doing outside)
 ##   month, day   the game's calendar date
 ##   night    a night game (colder)
+##   wind     signed crosswind (mph, + = toward the kicker's right) and
+##   gusty    gusts on top (data "wind": by weather type; only heavy snow
+##            can go past 35 mph, up to 55; domes / closed roofs: 0)
 ##
 ## The roll is seeded from the career's weather_seed + season + week + the
 ## home team, never from a live random number: a reload, a replay or a second
@@ -200,6 +203,8 @@ static func roll(seed: int, season: int, week: int, where: Dictionary, sday: int
 		out["temp_f"] = int(forced.get("temp_f", 60))
 		out["zone"] = str(forced.get("zone", "debug"))
 		out["roof"] = "outdoor"
+		out["wind"] = float(forced.get("wind", 0.0))
+		out["gusty"] = absf(float(out["wind"])) >= 10.0
 		out["forced"] = true
 		return out
 	var d := data()
@@ -243,6 +248,12 @@ static func roll(seed: int, season: int, week: int, where: Dictionary, sday: int
 	# snow can't happen in a zone warm enough to need a floor.
 	temp = maxf(temp, float(where.get("temp_floor", -INF)))
 	out["temp_f"] = roundi(temp)
+	# 3. The wind (drawn after the sky and temperature, so those never change).
+	var wind := roll_wind(type, rng.randf(), rng.randf())
+	var side := -1.0 if rng.randf() < 0.5 else 1.0
+	var wrow: Dictionary = d.get("wind", {}).get(type, {})
+	out["wind"] = wind * side
+	out["gusty"] = wind >= 1.0 and rng.randf() < float(wrow.get("gust_chance", 0.3)) + wind * 0.01
 	# 3. Roofs. A dome never has weather; a retractable roof closes for rain,
 	# snow or cold, and the game is played indoors.
 	var roof: Dictionary = d.get("roof", {})
@@ -260,6 +271,9 @@ static func roll(seed: int, season: int, week: int, where: Dictionary, sday: int
 				out["temp_f"] = indoor
 			else:
 				out["roof"] = "open"
+	if indoors(out):  # a dome or a closed roof: no wind either
+		out["wind"] = 0.0
+		out["gusty"] = false
 	return out
 
 
@@ -268,7 +282,25 @@ static func forced_weather() -> Dictionary:
 	if forced.is_empty():
 		return {}
 	return {"type": str(forced.get("type", CLEAR)), "temp_f": int(forced.get("temp_f", 60)),
-		"zone": "debug", "roof": "outdoor", "forced": true}
+		"zone": "debug", "roof": "outdoor", "forced": true, "wind": float(forced.get("wind", 0.0)),
+		"gusty": absf(float(forced.get("wind", 0.0))) >= 10.0}
+
+
+## Wind speed (mph, unsigned) for a weather type: u_calm against the type's
+## calm chance, then u along its spread (p50 / p90 / p99 / max, straight
+## lines between them). Whole mph.
+static func roll_wind(type: String, u_calm: float, u: float) -> float:
+	var w: Dictionary = data().get("wind", {}).get(type, {})
+	if w.is_empty() or u_calm < float(w.get("calm", 0.2)):
+		return 0.0
+	var pts := [[0.0, 2.0], [0.5, float(w.get("p50", 7))], [0.9, float(w.get("p90", 14))],
+		[0.99, float(w.get("p99", 22))], [1.0, float(w.get("max", 30))]]
+	for i in range(1, pts.size()):
+		if u <= float(pts[i][0]):
+			var a: Array = pts[i - 1]
+			var b: Array = pts[i]
+			return roundf(lerpf(float(a[1]), float(b[1]), (u - float(a[0])) / (float(b[0]) - float(a[0]))))
+	return roundf(float(pts[-1][1]))
 
 
 ## True when weather can't touch this game (a dome, a closed roof, no location).
@@ -337,7 +369,16 @@ static func game_line(c: CareerData, e: Dictionary, t: CareerTuning) -> String:
 	var city := str(host.get("city", host.get("town", "")))
 	var where := ("@ " if not home else "") + (city if city != "" else str(host.get("name", "")))
 	var sky := text(for_entry(c, e, t))
+	var w := for_entry(c, e, t)
+	var mph := roundi(absf(float(w.get("wind", 0.0))))
+	if sky != "" and mph >= int(strong_wind_mph()):
+		sky += ", %d mph wind" % mph
 	return where if sky == "" else "%s  —  %s" % [where, sky]
+
+
+## Wind this strong or more is worth a mention (KickTuning strong_wind_from_mph).
+static func strong_wind_mph() -> float:
+	return KickRange.kick_tuning().strong_wind_from_mph
 
 
 ## "Dec 14".
