@@ -351,3 +351,25 @@ func test_draft_units_in_scenarios_and_saves() -> void:
 	eq(float(d["draft_result"]["character"]), -300.0, "character x15")
 	eq(float(d["history"][0]["draft"]), 600.0, "college history x15")
 	eq(float(d["history"][1]["recruiting"]), 300.0, "high school untouched")
+
+
+func test_college_overall_milestones_pay_draft_points() -> void:
+	var c := _hs().data
+	c.stage = CareerData.STAGE_COLLEGE
+	eq(t.draft_overall_milestones, {60: 60.0, 65: 65.0, 70: 70.0, 75: 75.0}, "60/65/70/75 pay their own number")
+	c.draft_score = 500.0
+	var rec := c.recruiting_score
+	_set_overall(c, 60)
+	var shown := OverallRating.display(c, t)
+	check(shown >= 60, "college Overall reached 60 (%d)" % shown)
+	var want := 0.0
+	for k in [60, 65, 70, 75]:
+		if shown >= k:
+			want += float(k)
+	eq(Progression.overall_recruiting(c, t), want, "Draft Points for every milestone reached (Overall %d)" % shown)
+	eq(c.draft_score, 500.0 + want, "added to Draft Points")
+	eq(c.recruiting_score, rec, "not to recruiting")
+	check(str(c.flags.get("overall_recruit_note", "")).contains("Draft Points"), "Hub note says Draft Points")
+	eq(Progression.overall_recruiting(c, t), 0.0, "paid once")
+	c.stage = CareerData.STAGE_PRO
+	eq(Progression.overall_recruiting(c, t), 0.0, "pros: none")
