@@ -223,13 +223,7 @@ func _scale_recruiting(formula: float, game: float, choices: float, milestones: 
 	if pc != null:
 		pc.set("recruiting_per_win", float(pc.get("recruiting_per_win")) * formula)
 		pc.set("recruiting_title", float(pc.get("recruiting_title")) * formula)
-	for k in ["rec_xp", "rec_miss", "rec_perfect_game", "rec_win", "rec_playoff_win", "rec_title_win",
-			"rec_record", "rec_clutch_fg"]:
-		t.set(k, float(t.get(k)) * game)
-	var bands := PackedFloat32Array()
-	for v in t.rec_fg_by_band:
-		bands.append(v * game)
-	t.rec_fg_by_band = bands
+	t.rec_hs_scale *= game  # per-game points (not the pros' Glory Points)
 	t.scenario_recruiting_scale *= choices
 	var ms := {}
 	for k in t.rec_overall_milestones:

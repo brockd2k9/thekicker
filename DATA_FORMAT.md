@@ -59,7 +59,7 @@ are kept on the team under `extra`, so nothing you send is lost.
 | `League` | `league` | Kept (`Kicker Professional Football League`). |
 | `Mascot` | `mascot` | Kept (as `mascot_figure` on the record; the game calls the nickname "mascot"). |
 | `Stadium`, `Capacity` (or `Stadium Capacity`) | `stadium.name`, `stadium.capacity` | Kept for game-day presentation. A town repeated at the start of the name is removed on import (see "Import report"). |
-| `Prestige` | `ratings.prestige` | 0-100. Sets the team's sim **strength** when `Strength` is blank: spread 35-80 within its division, or over the level's `strength_range` in `leagues.json` (pro: 55-75). |
+| `Prestige` | `ratings.prestige` | 0-100. Sets the team's sim **strength** when `Strength` is blank: spread 35-80 within its division, or over the level's `strength_range` in `leagues.json` (college: 45-75, pro: 55-75). |
 | `Crowd Noise`, `Draft Rating`, `Fan Base` | `ratings.crowd_noise`, `.draft_rating`, `.fan_base` | 0-100. Kept (reserved for game day, the draft and pro fans). |
 | `Recruiting Points`, `Minimum Player OVR`, `Minimum GPA` | `recruiting.points`, `.min_ovr`, `.min_gpa` | Kept per school (reserved: offers currently use the tier thresholds in `progression.json`). |
 | `National Championships`, `Conference Championships`, `Bowl Wins` | `history.*` | Kept. |

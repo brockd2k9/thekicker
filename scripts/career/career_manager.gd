@@ -148,11 +148,12 @@ func _records(final: bool) -> Array:
 			data.last_week["glory_parts"] = gp
 	# Each record you break is worth recruiting points (high school / junior college).
 	if broken > 0 and data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]:
-		var d := Progression.add_recruiting(data, broken * tuning.rec_record)
+		var rec := broken * tuning.rec_record * tuning.rec_hs_scale
+		var d := Progression.add_recruiting(data, rec)
 		if not final and data.phase == PHASE_RESULTS:
 			data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + d, 0.01)
 			var parts: Array = data.last_week.get("recruiting_parts", [])
-			parts.append(["Records broken (%d)" % broken, broken * tuning.rec_record])
+			parts.append(["Records broken (%d)" % broken, rec])
 			data.last_week["recruiting_parts"] = parts
 	return events
 

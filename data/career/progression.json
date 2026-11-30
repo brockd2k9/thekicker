@@ -3,7 +3,7 @@
 	"college_tiers": {
 		"top": {
 			"name": "Top program",
-			"min_recruiting": 900,
+			"min_recruiting": 630,
 			"min_gpa": 2.8,
 			"exposure": 1.3,
 			"fg_max_yards": 55,
@@ -16,7 +16,7 @@
 		},
 		"mid": {
 			"name": "Mid-major",
-			"min_recruiting": 650,
+			"min_recruiting": 455,
 			"min_gpa": 2.5,
 			"exposure": 1.0,
 			"fg_max_yards": 52,
@@ -29,7 +29,7 @@
 		},
 		"small": {
 			"name": "Small school",
-			"min_recruiting": 350,
+			"min_recruiting": 245,
 			"min_gpa": 2.2,
 			"exposure": 0.7,
 			"fg_max_yards": 50,
@@ -48,8 +48,8 @@
 		"pressure_bonus": 0.0
 	},
 	"offers": {
-		"full_margin": 170,
-		"walk_on_margin": -110,
+		"full_margin": 119,
+		"walk_on_margin": -77,
 		"_offers_doc": "New offers after each high school season (index = season in stage, 1-based: freshman 0, sophomore 1, junior 2, senior 3). Each tier you qualify for adds up to per_tier schools. Offers whose tier you later fall below by more than rescind_margin (or whose GPA minimum you drop below) are withdrawn.",
 		"max_new_by_season": [
 			0,
@@ -60,8 +60,8 @@
 		],
 		"per_tier": 30,
 		"max_offers": 30,
-		"max_offers_from": 350,
-		"max_offers_at": 1750,
+		"max_offers_from": 245,
+		"max_offers_at": 1225,
 		"_max_offers_doc": "How many offers you can hold depends on your recruiting points: none at max_offers_from or below, rising evenly to max_offers at max_offers_at (Progression.offer_limit). Offers come after each season from sophomore year on (max_new_by_season; freshman 0).",
 		"need_kicker_pct": 40,
 		"offer_chance": {
@@ -70,7 +70,7 @@
 			"full": 0.6
 		},
 		"_chance_doc": "A school can offer once you reach its own bar (data/recruiting/school_bars.json; walk-on from walk_on_margin below it). Even then it isn't automatic: only need_kicker_pct percent of schools need a kicker in a given year, and a school that does offers with offer_chance for the offer type it would make. Schools are tried most interested first; max_new_by_season and per_tier cap how many offers arrive.",
-		"rescind_margin": -210,
+		"rescind_margin": -147,
 		"juco_max_new": 30
 	},
 	"draft": {

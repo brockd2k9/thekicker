@@ -146,7 +146,9 @@ func test_interested_schools_sorted() -> void:
 	var listed := CareerRecords.interested_schools(c)
 	check(not listed.is_empty(), "some schools interested at 550 points")
 	for i in range(1, listed.size()):
-		check(float(listed[i - 1]["interest"]) >= float(listed[i]["interest"]), "sorted by interest")
+		# The sort rounds interest to 0.01 (near-ties go to the school that offered, then by name).
+		check(snappedf(float(listed[i - 1]["interest"]), 0.01) >= snappedf(float(listed[i]["interest"]), 0.01),
+			"sorted by interest")
 	for e in listed:
 		check(float(e["interest"]) >= CareerRecords.LIST_MIN_INTEREST or not e["offer"].is_empty(),
 			"only real interest is listed")
