@@ -195,8 +195,8 @@ static func on_stage_change(c: CareerData, t: CareerTuning, old_stage: String) -
 	c.flags.erase("overall_rerate")
 	if b <= a:
 		return  # the shown number doesn't move: nothing to tell
-	c.flags["overall_rerate"] = "%s scale: Overall %d -> %d (ceiling %d)." % [
-		{"college": "College", "pro": "Pro"}.get(after, after.capitalize()), a, b, roundi(ceiling(after, t))]
+	c.flags["overall_rerate"] = "%s scale: Overall %d -> %d." % [
+		{"college": "College", "pro": "Pro"}.get(after, after.capitalize()), a, b]
 
 
 ## "Overall 47 / 55" style ceiling text for a scale.

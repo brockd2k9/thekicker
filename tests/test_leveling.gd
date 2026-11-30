@@ -46,7 +46,11 @@ func test_upgrades_stop_at_the_stage_caps() -> void:
 	for s in Leveling.STATS:
 		check(c.stat(s) <= Leveling.attribute_cap(c.stage), "%s capped" % s)
 	eq(SkillPoints.cost(c, "power", t), 0, "nothing to buy at the cap")
-	check(Leveling.cap_reason(c, "power") != "", "the Skills screen says why")
+	var why := Leveling.cap_reason(c, "power")
+	check(why != "", "the Skills screen says it's maxed")
+	var re := RegEx.create_from_string("[0-9]")
+	check(re.search(why) == null and not ("high school" in why.to_lower()) and not ("limit" in why.to_lower()),
+		"but never shows the hidden limit (%s)" % why)
 	eq(SkillPoints.cost_of_next(c, "power", 5, t), 0, "+5 refused at the cap")
 	# One attribute alone stops at the per-attribute cap.
 	var d := _career()

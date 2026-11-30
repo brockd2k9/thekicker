@@ -208,7 +208,7 @@ func test_stage_change_rerates_once_with_a_notice() -> void:
 	OverallRating.on_stage_change(c, t, CareerData.STAGE_HIGH_SCHOOL)
 	var after := OverallRating.display(c, t)
 	check(after > before, "college re-rates up (%d -> %d)" % [before, after])
-	eq(str(c.flags.get("overall_rerate", "")), "College scale: Overall %d -> %d (ceiling 80)." % [before, after], "notice")
+	eq(str(c.flags.get("overall_rerate", "")), "College scale: Overall %d -> %d." % [before, after], "notice (the ceiling stays hidden)")
 	c.flags.erase("overall_rerate")
 	c.stage = CareerData.STAGE_JUCO
 	OverallRating.on_stage_change(c, t, CareerData.STAGE_COLLEGE)
