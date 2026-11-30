@@ -95,6 +95,10 @@ func _ready() -> void:
 	ScenarioEngine.impact_guess = str(args.get("impact", "")) == "guess"
 	Followers.effects_off = str(args.get("fans", "1")) == "0"
 	Followers.sim_choice_buzz = float(args.get("tag", 0.0))
+	# weather=clear: every game clear and mild (WeatherRoll's debug override),
+	# to see what the weather costs (before / after comparisons).
+	if str(args.get("weather", "")) == "clear":
+		WeatherRoll.forced = {"type": WeatherRoll.CLEAR, "temp_f": 65}
 	# rep=0: character reputation and suspensions have no effect.
 	Reputation.off = str(args.get("rep", "1")) == "0"
 	# practice=normal (default) / light / hard / sensible (hard when rested,
