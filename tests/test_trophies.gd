@@ -321,7 +321,9 @@ func _pro_legend() -> CareerManager:
 			"stats": {"fg_made": 30, "fg_att": 34, "game_winners": 2, "long": 58, "games": 17}})
 	for i in 25:
 		c.kick_log.append({"kind": "fg", "stage": CareerData.STAGE_PRO, "made": 1, "yd": 52})
-	c.glory_points = 70.0 + 75.0 + 80.0 + 85.0
+	# A 12-season legend's Glory Points: games, contracts, awards, milestones.
+	Progression.add_glory(c, 3000.0, "Games")
+	Progression.add_glory(c, 70.0 + 75.0 + 80.0 + 85.0, "Overall milestones")
 	c.season = 21
 	return CareerManager.new(c, t)
 
