@@ -52,24 +52,23 @@ func _attributes(list: VBoxContainer) -> void:
 		list.add_child(UiKit.label("From age %d your attributes decline a little every season. "
 			% t.aging_start_age + "You'll be able to preserve them here (Maintenance).", 22, UiKit.WARN))
 	list.add_child(UiKit.section("ATTRIBUTES"))
-	# Attribute average and this stage's limit (Leveling / tuning/leveling.tres).
-	list.add_child(UiKit.stat_row("Attribute average", "%d  /  %d %s limit" % [roundi(Leveling.overall(c)),
-		roundi(Leveling.overall_cap(c.stage)), Leveling.stage_word(c.stage)], UiKit.ACCENT))
+	# Attribute average (the stage caps stay hidden: Leveling / tuning/leveling.tres).
+	list.add_child(UiKit.stat_row("Attribute average", "%d" % roundi(Leveling.overall(c)), UiKit.ACCENT))
 	for s in STATS:
 		list.add_child(_card(s))
 		var lost := Fatigue.lost(c, s)
 		if lost > 0.0:
 			list.add_child(UiKit.label("%d point%s lost to exhaustion: upgrade to win %s back." % [roundi(lost),
 				"" if roundi(lost) == 1 else "s", "it" if roundi(lost) == 1 else "them"], 22, UiKit.WARN))
-	list.add_child(UiKit.label("Earn skill points by making kicks (long, clutch and game-winning ones "
-		+ "earn more), practicing every week, training in the offseason, good seasons, and choices "
+	list.add_child(UiKit.label("Earn skill points in games (longer makes earn more; misses cost points), "
+		+ "by winning, practicing every week, training in the offseason, good seasons, and choices "
 		+ "that work on your game. Each point costs more as an attribute climbs.", 22, UiKit.MUTED))
 	if StoreManager.is_available() and StoreManager.skill_point_store_enabled():
 		list.add_child(UiKit.button("Get Skill Points (Store)", StoreScreen.open.bind(Screens.CAREER_SKILLS),
 			UiKit.SECONDARY, "skill"))
 
 
-## The Overall (OverallRating) and this stage's ceiling, at the top of the tab.
+## The Overall (OverallRating), at the top of the tab (its ceiling isn't shown).
 func _overall_card() -> PanelContainer:
 	var c := career.data
 	var t := career.tuning
@@ -86,8 +85,8 @@ func _overall_card() -> PanelContainer:
 	num.autowrap_mode = TextServer.AUTOWRAP_OFF
 	h.add_child(num)
 	v.add_child(h)
-	v.add_child(UiKit.label("%s. Upgrades below show how each point moves it." % _cap(OverallRating.ceiling_text(c, t)),
-		22, UiKit.MUTED))
+	# (The stage's ceiling stays hidden.)
+	v.add_child(UiKit.label("Upgrades below show how each point moves it.", 22, UiKit.MUTED))
 	return parts[0]
 
 
