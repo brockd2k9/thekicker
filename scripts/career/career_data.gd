@@ -48,10 +48,10 @@ const STAT_NAMES := {
 
 # --- identity --------------------------------------------------------------------
 var slot: int = 0
-## Kicks Only (picked on New Career): no off-field scenarios (weekly, bye,
-## offseason, closing scenes), no Game Day Outlook, and the bench skips
-## straight to your kicks. Recruiting, the draft and contracts still happen.
-var kicks_only: bool = false
+## Kicks Only, this week's game only (Hub "Kicks Only" or the Game Day
+## Outlook's): no off-field scenarios this week (from the Hub), no Outlook, and
+## the bench skips straight to your kicks. Cleared at the end of the week.
+var kicks_only_week: bool = false
 ## Unix time (UTC seconds).
 var created: int = 0
 var updated: int = 0
@@ -437,7 +437,7 @@ func to_dict() -> Dictionary:
 	return {
 		"career_version": VERSION,
 		"slot": slot,
-		"kicks_only": kicks_only,
+		"kicks_only_week": kicks_only_week,
 		"created": created,
 		"updated": updated,
 		"player": player.duplicate(true),
@@ -528,7 +528,7 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> CareerData:
 	var c := CareerData.new()
 	c.slot = int(d.get("slot", 0))
-	c.kicks_only = bool(d.get("kicks_only", false))
+	c.kicks_only_week = bool(d.get("kicks_only_week", false))
 	c.created = int(d.get("created", 0))
 	c.updated = int(d.get("updated", 0))
 	var pl := _dict(d, "player")
