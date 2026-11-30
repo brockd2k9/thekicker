@@ -37,7 +37,8 @@ const ALL := ["main", "career_menu", "tutorial", "new", "new_web", "name_chooser
 	"hub_pro", "records", "records_league_career", "records_college", "records_hs", "records_scope_picker",
 	"records_scope_league", "records_scope_conference", "records_scope_division", "records_scope_team",
 	"records_scope_hs_team", "records_team_picker", "records_cat_picker", "results_records", "kicking_season", "kicking_hs", "kicking_total",
-	"kicking_total_sections", "kicking_season_sections", "kicking_season_misc", "contract", "hall_of_fame", "retired", "pause", "toast", "gallery",
+	"kicking_total_sections", "kicking_season_sections", "kicking_season_misc", "contract", "hall_of_fame", "retired", "trophies", "trophies_pro", "trophy_detail", "trophy_locked",
+	"trophy_toast", "pause", "toast", "gallery",
 	"standings", "schedule", "schedule_other", "divisions", "pick_team", "standings_picture", "standings_final",
 	"standings_bracket", "standings_pro", "schedule_pro", "divisions_pro", "standings_college",
 	"daily", "daily_popup", "daily_intro", "daily_kick", "daily_result", "daily_done", "daily_miss", "daily_missed",
@@ -298,6 +299,44 @@ func _capture_all() -> void:
 	if c.phase == CareerManager.PHASE_HALL:
 		_m.finish_hall_of_fame()
 	await _shot("retired", Screens.CAREER_RETIRED)
+	await _trophy_shots()
+
+
+## Trophy Room (after retirement, so every shelf can hold something): a few
+## trophies (debug grants: repeats for the badges), the shelves scrolled to
+## the pros, a won trophy's detail panel, a locked one's, and the unlock banner.
+func _trophy_shots() -> void:
+	var c := _m.data
+	for id in ["hs_state_champs", "hs_state_champs", "hs_state_champs", "hs_all_region", "hs_hall_of_honor",
+			"col_bowl_champs", "col_all_american", "pro_league_champs", "pro_league_champs", "pro_game_ball",
+			"pro_game_ball", "legacy_jersey_hs"]:
+		Trophies.debug_grant(c, id)
+	await _shot("trophies", Screens.CAREER_TROPHIES)
+	if _want("trophies_pro"):
+		await _open(Screens.CAREER_TROPHIES)
+		await _scroll_down(1300)
+		await _capture("trophies_pro")
+	if _want("trophy_detail"):
+		await _open(Screens.CAREER_TROPHIES)
+		get_tree().current_scene._open_detail("hs_state_champs")
+		await _wait(0.6)
+		await _capture("trophy_detail")
+	if _want("trophy_locked"):
+		await _open(Screens.CAREER_TROPHIES)
+		get_tree().current_scene._open_detail("col_golden_boot")
+		await _wait(0.6)
+		await _capture("trophy_locked")
+	if _want("trophy_toast"):
+		await _open(Screens.CAREER_TROPHIES)
+		var t := 0.0
+		while Toast.pending() > 0 and t < 30.0:  # toasts already queued (achievements) go first
+			await _wait(0.5)
+			t += 0.5
+		Toast.visible = true
+		GameState.report_trophies([Trophies.debug_grant(c, "hs_state_champs")])
+		await _wait(0.9)
+		await _capture("trophy_toast")
+		Toast.visible = false
 
 
 ## The Hub's player card with long values (a big follower count, a long
@@ -1062,7 +1101,7 @@ func _capture(id: String) -> void:
 	if id.begins_with("hub") and scene.scene_file_path == Screens.CAREER_HUB:
 		_check_hub(id, scene)
 	var toast_root := Toast.get_child(0) if Toast.get_child_count() > 0 else null
-	if id == "toast" and toast_root != null:
+	if id.ends_with("toast") and toast_root != null:
 		_check(id, toast_root)
 
 

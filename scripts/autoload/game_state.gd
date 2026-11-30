@@ -23,6 +23,9 @@ signal run_finished(summary: Dictionary)
 signal career_event(e: Dictionary)
 signal stats_changed
 signal achievement_unlocked(def: Dictionary)
+## A Career Mode trophy was earned (Trophies event: {id, name, count, repeat,
+## record}); the Toast shows the unlock banner.
+signal trophy_earned(e: Dictionary)
 signal settings_changed
 
 var attempts: int = 0
@@ -84,6 +87,14 @@ func report_career_event(e: Dictionary) -> void:
 	career_event.emit(e)
 	_announce(achievements.check_career(e, stats))
 	save_game()
+
+
+## Career trophies just earned (CareerManager): one banner each. The trophies
+## themselves live in the career save (CareerData.trophies), not here.
+func report_trophies(events: Array) -> void:
+	for e in events:
+		if e is Dictionary:
+			trophy_earned.emit(e)
 
 
 ## Kick modes that don't count: the Thumb Drill and the real-swipe sample tool
