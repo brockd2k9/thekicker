@@ -15,6 +15,9 @@ extends RefCounted
 ##   Fame       up to hof_fame_max by the best followers tier reached
 ##   Character  hof_per_suspension a suspension, hof_concerns for character
 ##              concerns at retirement, hof_dismissed if ever dismissed
+##   Milestones the Glory Points from pro Overall milestones (CareerData.glory_points)
+##
+## The total is the career's Glory Points (shown as such).
 ##
 ## Tiers by score: first_ballot (hof_first_ballot+), inducted (hof_inducted+),
 ## finalist (hof_finalist+), ring_of_honor (hof_ring_of_honor+: by the club you
@@ -91,6 +94,9 @@ static func evaluate(c: CareerData, t: CareerTuning) -> Dictionary:
 		character += t.hof_dismissed
 		why.append("dismissed")
 	lines.append(_line("Character", ", ".join(why) if not why.is_empty() else "clean record", character))
+	# Pro Overall milestones (Progression.overall_recruiting): Glory Points.
+	lines.append(_line("Overall milestones", "pro milestones reached" if c.glory_points > 0.0 else "none as a pro",
+		c.glory_points))
 	var score := 0.0
 	for l in lines:
 		score += float(l["points"])

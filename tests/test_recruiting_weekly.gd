@@ -270,11 +270,17 @@ func test_overall_milestones_pay_once() -> void:
 	eq(Progression.overall_recruiting(c, t), 0.0, "all reachable ones paid")
 
 
-func test_overall_milestones_high_school_only() -> void:
+func test_overall_milestones_junior_college_pay_recruiting() -> void:
 	var c := _hs().data
 	c.stage = CareerData.STAGE_JUCO
+	c.flags["overall_milestones"] = [40]  # paid in high school
+	var rec := c.recruiting_score
 	_set_overall(c, 55)
-	eq(Progression.overall_recruiting(c, t), 0.0, "junior college: none")
+	var got := Progression.overall_recruiting(c, t)
+	check(got > 0.0, "junior college: milestones missed in high school pay recruiting points (%d)" % roundi(got))
+	eq(c.recruiting_score - rec, got, "as recruiting points")
+	if OverallRating.display(c, t) >= 55:
+		eq(got, 25.0 + 50.0 + 50.0, "45, 50, 55 at the high school amounts; 40 isn't paid twice")
 
 
 func test_overall_milestone_in_a_game_shows_on_results() -> void:
@@ -356,20 +362,39 @@ func test_draft_units_in_scenarios_and_saves() -> void:
 func test_college_overall_milestones_pay_draft_points() -> void:
 	var c := _hs().data
 	c.stage = CareerData.STAGE_COLLEGE
-	eq(t.draft_overall_milestones, {60: 60.0, 65: 65.0, 70: 70.0, 75: 75.0}, "60/65/70/75 pay their own number")
+	c.flags["overall_milestones"] = [40, 45]  # paid in high school
 	c.draft_score = 500.0
 	var rec := c.recruiting_score
 	_set_overall(c, 60)
 	var shown := OverallRating.display(c, t)
 	check(shown >= 60, "college Overall reached 60 (%d)" % shown)
 	var want := 0.0
-	for k in [60, 65, 70, 75]:
+	for k in [50, 55, 60, 65, 70, 75]:  # 50 and 55 weren't reached in high school: they pay now
 		if shown >= k:
 			want += float(k)
-	eq(Progression.overall_recruiting(c, t), want, "Draft Points for every milestone reached (Overall %d)" % shown)
+	eq(Progression.overall_recruiting(c, t), want, "Draft Points = each milestone's number (Overall %d)" % shown)
 	eq(c.draft_score, 500.0 + want, "added to Draft Points")
 	eq(c.recruiting_score, rec, "not to recruiting")
 	check(str(c.flags.get("overall_recruit_note", "")).contains("Draft Points"), "Hub note says Draft Points")
 	eq(Progression.overall_recruiting(c, t), 0.0, "paid once")
+
+
+func test_pro_overall_milestones_pay_glory_points() -> void:
+	var c := _hs().data
 	c.stage = CareerData.STAGE_PRO
-	eq(Progression.overall_recruiting(c, t), 0.0, "pros: none")
+	c.flags["overall_milestones"] = [40, 45, 50, 55, 60]  # earlier stages
+	_set_overall(c, 75)
+	var shown := OverallRating.display(c, t)
+	check(shown >= 75, "pro Overall reached 75 (%d)" % shown)
+	var want := 0.0
+	var m := 65
+	while m <= shown and m <= 100:
+		want += float(m)
+		m += 5
+	eq(Progression.overall_recruiting(c, t), want, "Glory Points = each milestone's number (Overall %d)" % shown)
+	eq(c.glory_points, want, "kept as Glory Points")
+	var hof := HallOfFame.evaluate(c, t)
+	check((hof["lines"] as Array).any(func(l: Dictionary) -> bool:
+		return str(l["label"]) == "Overall milestones" and int(l["points"]) == roundi(want)), "the Hall of Fame counts them")
+	var back := CareerData.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	eq(back.glory_points, want, "saved")

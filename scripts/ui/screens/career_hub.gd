@@ -34,7 +34,8 @@ func _build(col: VBoxContainer) -> void:
 	# High school Overall milestones paid recruiting points (Progression.overall_recruiting).
 	Progression.overall_recruiting(c, career.tuning)
 	if str(c.flags.get("overall_recruit_note", "")) != "":
-		list.add_child(BrandUi.banner("info", "Draft Points" if c.stage == CareerData.STAGE_COLLEGE else "Recruiting",
+		list.add_child(BrandUi.banner("info", {"draft": "Draft Points", "glory": "Glory Points"}.get(
+			Progression.milestone_currency(c.stage), "Recruiting"),
 			str(c.flags["overall_recruit_note"])))
 		c.flags.erase("overall_recruit_note")
 		career.save()

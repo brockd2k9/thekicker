@@ -138,6 +138,9 @@ var injury: Dictionary = {"weeks_left": 0, "severity": 0.0}
 # --- progression ------------------------------------------------------------------
 var recruiting_score: float = 0.0  ## 0 and up, no cap
 var draft_score: float = 0.0
+## Glory Points: pro Overall milestones (Progression.overall_recruiting); the
+## Hall of Fame vote counts them with the rest of the career (HallOfFame).
+var glory_points: float = 0.0
 ## Offers waiting for a decision (recruiting / signing).
 var offers: Array = []
 ## team_id, years_left, salary, retention.
@@ -467,6 +470,7 @@ func to_dict() -> Dictionary:
 		"injury": injury.duplicate(),
 		"recruiting_score": recruiting_score,
 		"draft_score": draft_score,
+		"glory_points": glory_points,
 		"offers": offers.duplicate(true),
 		"contract": contract.duplicate(true),
 		"poor_streak": poor_streak,
@@ -579,6 +583,7 @@ static func from_dict(d: Dictionary) -> CareerData:
 		"severity": clampf(float(inj.get("severity", 0.0)), 0.0, 1.0)}
 	c.recruiting_score = float(d.get("recruiting_score", 0.0))
 	c.draft_score = float(d.get("draft_score", 0.0))
+	c.glory_points = float(d.get("glory_points", 0.0))
 	c.offers = _array(d, "offers")
 	c.contract = _dict(d, "contract")
 	c.poor_streak = maxi(int(d.get("poor_streak", 0)), 0)

@@ -18,7 +18,7 @@ func _build(col: VBoxContainer) -> void:
 	var name_l := UiKit.label(HallOfFame.tier_text(hof).to_upper(), 46, UiKit.TEXT, UiTokens.FONT_DISPLAY)
 	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hv.add_child(name_l)
-	hv.add_child(UiKit.label("Score %d  ·  %s" % [int(hof.get("score", 0)), _next_line(int(hof.get("score", 0)), t)],
+	hv.add_child(UiKit.label("Glory Points %d  ·  %s" % [int(hof.get("score", 0)), _next_line(int(hof.get("score", 0)), t)],
 		26, UiKit.MUTED))
 	col.add_child(hero[0])
 	var list := UiKit.scroll_list(col)
