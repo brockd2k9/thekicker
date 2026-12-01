@@ -16,6 +16,8 @@ extends PanelContainer
 
 var _num: Label
 var _row: HBoxContainer
+## The Glory Cash coin beside the number (a Glory Cash tile only).
+var _coin: TextureRect
 
 
 func _ready() -> void:
@@ -32,11 +34,18 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", Brand.SPACE_2)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(row)
-	# A Glory Cash tile: the coin beside the number (the caption stays one line).
+	# A Glory Cash tile: the coin beside the number (the caption stays one line),
+	# sized with the number (_fit). Balances from 10,000 up read 12.3K / 1.2M,
+	# so the tile never squeezes them; the full amount is on Skills and Stats.
 	if BrandIcons.mentions_glory_cash(caption):
-		var coin := BrandIcons.rect(BrandIcons.GLORY_CASH, Brand.WHITE, 48)
-		coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(coin)
+		_coin = TextureRect.new()
+		_coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(_coin)
+		number_format = "%k"
+		_size_coin(int(Brand.TYPE["Display"][1]))
 	_num = BrandTheme.label(BrandMotion.number_text(value, number_format), "Display")
 	row.add_child(_num)
 	_row = row
@@ -59,13 +68,31 @@ func _fit() -> void:
 		return
 	var final_text := BrandMotion.number_text(value, number_format)
 	var font := _num.get_theme_font("font")
-	var room := size.x - Brand.PAD_X * 2 - (_row.get_combined_minimum_size().x - _num.get_combined_minimum_size().x)
+	var others := _row.get_combined_minimum_size().x - _num.get_combined_minimum_size().x
+	if _coin != null:
+		others -= _coin.custom_minimum_size.x  # the coin is sized with the number below
+	var room := size.x - Brand.PAD_X * 2 - others
 	var px := int(Brand.TYPE["Display"][1])
 	var floor_px := int(Brand.TYPE["Heading"][1])
-	while px > floor_px and font.get_string_size(final_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+	while px > floor_px and font.get_string_size(final_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x \
+			+ _coin_px(px) > room:
 		px -= 4
+	_size_coin(px)
 	_num.add_theme_font_size_override("font_size", px)
 	_num.custom_minimum_size.x = font.get_string_size(final_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+
+
+## The coin's width (with its gap) beside a number of `px` (0 without a coin).
+func _coin_px(px: int) -> float:
+	return 0.0 if _coin == null else roundf(px * 0.55) + Brand.SPACE_2
+
+
+func _size_coin(px: int) -> void:
+	if _coin == null:
+		return
+	var c := roundi(px * 0.55)
+	_coin.texture = BrandIcons.texture(BrandIcons.GLORY_CASH, Brand.WHITE, c)
+	_coin.custom_minimum_size = Vector2(c, c)
 
 
 ## Sets the number (counting up from the old one).
