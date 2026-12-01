@@ -255,20 +255,21 @@ season's length, so a 17-game pro season earns more than a 10-game high school o
 (`tryout_clamp_to_range`, as kick challenges do), `free_agent_attempts` 2 -> 4,
 `career_end_poor_streak` 3 -> 4. After the Draft Points rework (x15, Unwanted ends the career)
 and the college strength fix (college teams 45-75 within a division, so they win a normal share),
-`draft_base` 165 -> 125 (`draft_record` 6). While college teams still lost nearly every game, a
-stopgap 185 / 3 kept the pro rate up; with normal college records it drafted over half of all
-careers.
+`draft_base` 155 (`draft_record` 6), set after the recruiting retune (offer bars x0.7, so fewer
+kickers reach high-exposure Top programs). While college teams still lost nearly every game a
+stopgap 185 / 3 kept the pro rate up; after the strength fix 125 fit briefly, then the recruiting
+retune moved it back up to 165 and then 155.
 
 **Hidden limits:** the Skills and Stats screens don't show the stage caps or the Overall's
 ceiling; a capped attribute says "Maxed out for now."
 
-**Simulator (careers=20, seeds 1 and 2, after the college strength fix):**
+**Simulator (careers=20, seeds 1 and 2, after the college strength fix and the recruiting retune, draft_base 155):**
 
 | Target | Result |
 |---|---|
-| Pro 60-70% | about 62% (base 120: 59-62%, base 130: 63-66%) |
-| Drafted 25-35% | about 34% (base 120: 30-33%, base 130: 33-42%) |
-| Unwanted | about 26% |
+| Pro 60-70% | 68% / 63% |
+| Drafted 25-35% | 37% / 33% (35% on average, the top of the band) |
+| Unwanted | 22% / 26% |
 | FG range end of HS / college (48-50 / 52-55) | 49.5 / 52.9 |
 | 70 yd under 2% | 0% (a kicker who makes 90%: 0%, was 29% before the steeper top) |
 | Range kept at 36 by maintaining (4-5 yd) | +5.0 yd averaged over pro incomes 45-60 (single runs +3 to +6) |
