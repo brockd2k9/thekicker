@@ -142,7 +142,7 @@
 		{
 			"id": "col_nil_offer",
 			"title": "Endorsement Offer",
-			"text": "Gridiron Grub, a local burger spot, wants you in a TV spot for a few hundred dollars.",
+			"text": "Gridiron Grub, a local burger spot, wants you in a TV spot, paid in Glory Cash.",
 			"category": "money",
 			"stages": [
 				"college",
@@ -3373,8 +3373,8 @@
 					}
 				},
 				{
-					"label": "Use the savings",
-					"result": "You dip into the savings you started with your first paycheck in high school. It covers the week, and you start a new rule: never below a hundred dollars.",
+					"label": "Use what you put aside",
+					"result": "You dip into the Glory Cash you've been putting aside since high school. It covers the week, and you start a new rule: always keep a little in reserve.",
 					"requires": {
 						"flags": [
 							"saved_first_paycheck"
@@ -17045,7 +17045,7 @@
 			"choices": [
 				{
 					"label": "Find another way home",
-					"result": "You say you'll find your own ride, then call a car for yourself and two freshmen who were about to get in. It costs you twenty dollars and some teasing. On Monday, one freshman's mother emails {coach} to say thank you.",
+					"result": "You say you'll find your own ride, then call a car for yourself and two freshmen who were about to get in. It costs you the fare and some teasing. On Monday, one freshman's mother emails {coach} to say thank you.",
 					"stats": {
 						"life": {
 							"energy": -2,
@@ -17118,7 +17118,7 @@
 			"id": "COL_152",
 			"title": "The Balcony Dare",
 			"category": "social",
-			"text": "Spring trip, a hotel by the beach. A friend leans over the third-floor balcony rail, points at the pool below and offers you a hundred dollars to jump. Somebody already has a phone out.",
+			"text": "Spring trip, a hotel by the beach. A friend leans over the third-floor balcony rail, points at the pool below and bets you won't jump. Somebody already has a phone out.",
 			"stages": [
 				"college"
 			],

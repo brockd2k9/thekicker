@@ -156,8 +156,8 @@
 			"cooldown": 30,
 			"choices": [
 				{
-					"label": "Push for top dollar",
-					"result": "Top dollar, and nothing less. The talks get tense, the general manager stops smiling, and it takes a month to reach a number you can both live with.",
+					"label": "Push for top pay",
+					"result": "Top pay, and nothing less. The talks get tense, the general manager stops smiling, and it takes a month to reach a number you can both live with.",
 					"stats": {
 						"personality": {
 							"charisma": 1,
@@ -2292,7 +2292,7 @@
 			"choices": [
 				{
 					"label": "Repay it and cooperate",
-					"result": "Every dollar repaid, with interest and a fine, and a long meeting where you answer every question honestly. The money hurts for years; the honesty is the only thing that saves your name.",
+					"result": "Every bit of it repaid, with interest and a fine, and a long meeting where you answer every question honestly. The money hurts for years; the honesty is the only thing that saves your name.",
 					"stats": {
 						"life": {
 							"fun": -3
@@ -7761,7 +7761,7 @@
 			"choices": [
 				{
 					"label": "Call a lawyer before practice",
-					"result": "You make the calls in the parking lot. By Friday the accounts are frozen, a forensic accountant is on it, and you know the number: four of every ten dollars you've earned.",
+					"result": "You make the calls in the parking lot. By Friday the accounts are frozen, a forensic accountant is on it, and you know the number: four of every ten Glory Cash you've earned.",
 					"stats": {
 						"life": {
 							"energy": -3,
@@ -15616,7 +15616,7 @@
 			"choices": [
 				{
 					"label": "Name every card",
-					"result": "Every card he names, you knew: one was your holder, one ate your lunch for a season, one still owes you twenty dollars. The rookies gather around, and the stories run past curfew.",
+					"result": "Every card he names, you knew: one was your holder, one ate your lunch for a season, one still owes you a steak dinner. The rookies gather around, and the stories run past curfew.",
 					"stats": {
 						"life": {
 							"fun": 2
@@ -18191,7 +18191,7 @@
 			"id": "PRO_170",
 			"title": "The Office Pool",
 			"category": "team",
-			"text": "The locker room runs a pool on the college basketball tournament: twenty dollars a sheet, a whiteboard of brackets by the cold tub, and a lot of loud trash talk between the linemen.",
+			"text": "The locker room runs a pool on the college basketball tournament: a few Glory Cash a sheet, a whiteboard of brackets by the cold tub, and a lot of loud trash talk between the linemen.",
 			"stages": [
 				"pro"
 			],
@@ -18202,7 +18202,7 @@
 			"authoring": {
 				"chain": "Betting",
 				"group": "Across eras (state-driven)",
-				"premise": "The locker room runs a pool on the college basketball tournament: twenty dollars a sheet and a lot of trash talk.",
+				"premise": "The locker room runs a pool on the college basketball tournament: a few Glory Cash a sheet and a lot of trash talk.",
 				"people": [
 					"team"
 				],
@@ -21548,7 +21548,7 @@
 			"id": "PRO_203",
 			"title": "The Charity Kick",
 			"category": "media",
-			"text": "The club's charity day: kids in oversized jerseys, a dozen cameras, and a field goal for every dollar raised. The organizers have put a microphone on you without asking.",
+			"text": "The club's charity day: kids in oversized jerseys, a dozen cameras, and a donation for every field goal you make. The organizers have put a microphone on you without asking.",
 			"stages": [
 				"pro"
 			],
@@ -21557,7 +21557,7 @@
 			"authoring": {
 				"chain": "Repeat",
 				"group": "Across eras (state-driven)",
-				"premise": "The club's charity day: kids, cameras and a field goal for every dollar raised.",
+				"premise": "The club's charity day: kids, cameras and a donation for every field goal you make.",
 				"people": [
 					"team"
 				],
@@ -24424,7 +24424,7 @@
 				},
 				{
 					"label": "Confront your partner",
-					"result": "You drive to your partner's house and confront them on the porch. They cry and apologize and promise to pay it back, and you never see a cent of it.",
+					"result": "You drive to your partner's house and confront them on the porch. They cry and apologize and promise to pay it back, and you never see any of it again.",
 					"stats": {
 						"football": {
 							"toughness": 2
@@ -42058,7 +42058,7 @@
 			"choices": [
 				{
 					"label": "Be worth the money",
-					"result": "Worth every dollar, at every practice. If they rebuild without you, it won't be because you got slow or soft.",
+					"result": "Worth every bit of your contract, at every practice. If they rebuild without you, it won't be because you got slow or soft.",
 					"stats": {
 						"life": {
 							"energy": -2
