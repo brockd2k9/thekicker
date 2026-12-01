@@ -17,9 +17,11 @@ const MY_STUFF := "mine"
 const TABS := [[Lifestyle.VEHICLES, "Transportation"], [Lifestyle.HOMES, "Homes"],
 	[Lifestyle.ADDONS, "Add-ons"], [Lifestyle.INVESTMENTS, "Investments"],
 	[Lifestyle.STAFF, "Training & Support"], [MY_STUFF, "My Stuff"]]
-## The picture banner's height on an item card, and the small one on My Stuff.
-const IMAGE_HEIGHT := 120
-const THUMB := 72
+## The picture's height on an item card (a 4:3 picture: about 320 x 240,
+## centered), the placeholder's (no picture yet), and My Stuff's thumbnail.
+const IMAGE_HEIGHT := 240
+const PLACEHOLDER_HEIGHT := 120
+const THUMB := 96
 
 
 func _build(col: VBoxContainer) -> void:
@@ -113,7 +115,7 @@ func _card(d: Dictionary, state: String) -> PanelContainer:
 	var panel: PanelContainer = parts[0]
 	panel.name = "Item_" + id
 	var v: VBoxContainer = parts[1]
-	v.add_child(picture(d, Vector2(0, IMAGE_HEIGHT), locked))
+	v.add_child(picture(d, Vector2(0, IMAGE_HEIGHT if has_picture(d) else PLACEHOLDER_HEIGHT), locked))
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -151,14 +153,19 @@ func _card(d: Dictionary, state: String) -> PanelContainer:
 	return panel
 
 
+static func has_picture(d: Dictionary) -> bool:
+	var path := str(d.get("image", ""))
+	return path != "" and ResourceLoader.exists(path)
+
+
 ## The item's picture (size: 0 width = the card's full width), or a clean
 ## placeholder: the category icon and the name (just the icon when
 ## with_name is false, beside a name already shown).
 static func picture(d: Dictionary, size: Vector2, dim := false, with_name := true) -> Control:
-	var path := str(d.get("image", ""))
-	if path != "" and ResourceLoader.exists(path):
+	if has_picture(d):
 		var r := TextureRect.new()
-		r.texture = load(path)
+		r.name = "Picture"
+		r.texture = load(str(d["image"]))
 		r.custom_minimum_size = size
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
