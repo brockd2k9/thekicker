@@ -1,7 +1,8 @@
 extends CareerScreen
 ## Career Hub: where every week starts and every quit comes back to.
-## The player card (who, team and record, season kicking, then recruiting /
-## GPA / followers chips), this week's game, Glory Points, Overall and Glory Cash (tap: Skills),
+## Glory Points, Glory Cash and the Overall at the top, then the player card
+## (who, team and record, season kicking, then recruiting / GPA / followers
+## chips), this week's game,
 ## the four stat groups, traits, recent results,
 ## and one big button that does the next thing (Play Week / Continue Week /
 ## Game Day / Restart Game / Results / Season Summary ...).
@@ -17,6 +18,11 @@ func _build(col: VBoxContainer) -> void:
 	var t := career.tuning
 	# Everything scrolls; only the action row stays put (thumb reach).
 	var list := BrandUi.scroll_list(col)
+	# Overall milestones pay Glory Points (Progression.overall_recruiting) before
+	# the tiles show the total; the banner saying so comes further down.
+	Progression.overall_recruiting(c, career.tuning)
+	# Glory Points, Glory Cash and the Overall: the top of the screen.
+	list.add_child(_range_tiles())
 	list.add_child(_header())
 
 	# Benched / thin ice / suspended: the first thing you see (never a surprise).
@@ -31,8 +37,7 @@ func _build(col: VBoxContainer) -> void:
 	if c.notice != "":
 		list.add_child(BrandUi.banner("info", "Update", c.notice))
 		c.notice = ""
-	# Overall milestones paid Glory Points (Progression.overall_recruiting).
-	Progression.overall_recruiting(c, career.tuning)
+	# Overall milestones paid Glory Points (paid above, before the tiles).
 	if str(c.flags.get("overall_recruit_note", "")) != "":
 		list.add_child(BrandUi.banner("info", "Glory Points", str(c.flags["overall_recruit_note"])))
 		c.flags.erase("overall_recruit_note")
@@ -43,7 +48,6 @@ func _build(col: VBoxContainer) -> void:
 		c.flags.erase("overall_rerate")
 		career.save()
 
-	list.add_child(_range_tiles())
 	if c.is_injured():
 		list.add_child(BrandUi.banner("warning", "Injured", "%d week(s) left." % int(c.injury["weeks_left"])))
 	var grid := GridContainer.new()
@@ -147,8 +151,8 @@ func _header() -> Control:
 	return card
 
 
-## Glory Points (the key number: the career's one points total), the Overall
-## and Glory Cash. Both currencies get their emblem beside the number and read
+## The top row: Glory Points (the key number: the career's one points total),
+## Glory Cash and the Overall. Both currencies get their emblem beside the number and read
 ## 12.3K / 1.2M from 10,000 up (BrandStatTile). (FG and kickoff range: the
 ## range strip on Skills and Stats, and the Game Day Outlook.)
 func _range_tiles() -> HBoxContainer:
@@ -157,8 +161,8 @@ func _range_tiles() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Brand.SPACE_3)
 	var tiles: Array = [_tile("Glory Points", c.glory_points, "", "", true),
-		_tile("Overall", float(OverallRating.display(c, t)), "", ""),
-		_tile("Glory Cash", float(c.glory_cash), "", "")]
+		_tile("Glory Cash", float(c.glory_cash), "", ""),
+		_tile("Overall", float(OverallRating.display(c, t)), "", "")]
 	# Sized for big totals from the start (the widest the currencies ever read:
 	# 9,999 then 88.8K / 888K / 8.8M), all three the same: the row never shifts
 	# as the totals grow.
