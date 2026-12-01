@@ -68,6 +68,23 @@ static func team_name(t: Dictionary) -> String:
 	return "%s %s" % [t.get("town", t.get("name", "")), t.get("mascot", "")]
 
 
+## The opponent's record and conference from this season's league:
+## {"record": "4-1", "conference": "Great Lakes Conference"}; "" when the
+## league doesn't know them (no league, or a team from outside it). (Hub,
+## Game Day.)
+static func opponent_info(c: CareerData, opp: Dictionary) -> Dictionary:
+	var out := {"record": "", "conference": ""}
+	var lg := c.league
+	if not League.valid(lg, c.stage) or int(lg.get("season", 0)) != c.season:
+		return out
+	var i := League.index_of(lg, str(opp.get("id", "")))
+	if i < 0 or i == League.player_index(c):
+		return out
+	out["record"] = League.record_text(League.standings(lg)[i])
+	out["conference"] = League.conference_name(lg, League.conf_of(lg, i))
+	return out
+
+
 ## "Top-program interest" etc. from the recruiting score and the tier minimums.
 static func recruit_word(c: CareerData) -> String:
 	for tier_id in Progression.TIERS:

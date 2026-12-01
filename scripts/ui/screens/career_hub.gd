@@ -421,17 +421,7 @@ func _next_card() -> BrandCard:
 ## {"record": "4-1", "conference": "Great Lakes Conference"}; "" when the
 ## league doesn't know them (no league, or a team from outside it).
 func _opponent_info(opp: Dictionary) -> Dictionary:
-	var out := {"record": "", "conference": ""}
-	var c := career.data
-	var lg := c.league
-	if not League.valid(lg, c.stage) or int(lg.get("season", 0)) != c.season:
-		return out
-	var i := League.index_of(lg, str(opp.get("id", "")))
-	if i < 0 or i == League.player_index(c):
-		return out
-	out["record"] = League.record_text(League.standings(lg)[i])
-	out["conference"] = League.conference_name(lg, League.conf_of(lg, i))
-	return out
+	return CareerScreen.opponent_info(career.data, opp)
 
 
 ## The player's status chips (they wrap on narrow screens; a long one wraps
