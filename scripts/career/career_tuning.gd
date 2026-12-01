@@ -473,6 +473,13 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## Points for each sideline warmup you take (pure or loose; not a skipped
 ## one), as is, at every stage.
 @export var rec_warmup: float = 1.0
+## Every stage: a game's points (Progression.game_recruiting, before awards)
+## are multiplied in a rivalry game (your team's or the opponent's "rival" in
+## the team data), a playoff game, or the championship game. Only the biggest
+## one applies (a playoff game against your rival is x3, not x6).
+@export var mult_rivalry: float = 2.0
+@export var mult_playoff: float = 3.0
+@export var mult_championship: float = 5.0
 ## High school only: recruiting points the first time your shown Overall
 ## reaches each value (Progression.overall_recruiting), once per career.
 @export var rec_overall_milestones: Dictionary = {40: 9.0, 45: 9.0, 50: 18.0, 55: 18.0}
@@ -490,7 +497,10 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## league championship as the championship). glory_playoff_win,
 ## glory_conference_title and glory_league_title are no longer used per game. A contract pays each pro season from glory_contract_min
 ## (the minimum salary) to glory_contract_max (glory_contract_max_salary or more).
-## Individual awards pay glory_award each (no awards exist yet).
+## Individual awards pay glory_award each, at every stage, in that stage's
+## points: Kicker of the Week, Pro Bowl, All-Pro, the Game Ball and the season
+## honors in the Trophy Room (All-Region, All-State, All-Conference,
+## All-American, Golden Boot, All-Star, First-Team All-Pro, Kicker of the Year).
 @export var glory_playoff_win: float = 5.0
 @export var glory_conference_title: float = 10.0
 @export var glory_league_title: float = 15.0

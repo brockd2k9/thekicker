@@ -141,19 +141,8 @@ func _records(final: bool) -> Array:
 	# Each record you break pays rec_record (scaled, like every game value) in
 	# this stage's currency: recruiting, Draft or Glory Points.
 	var rec := broken * Progression.rec_pay(tuning, tuning.rec_record)
-	if broken > 0 and Progression.game_currency(data.stage) != "":
-		var d := rec
-		match Progression.game_currency(data.stage):
-			"recruiting":
-				d = Progression.add_recruiting(data, rec)
-			"draft":
-				var before := data.draft_score
-				data.draft_score = maxf(data.draft_score + rec, 0.0)
-				d = data.draft_score - before
-			"glory":
-				Progression.add_glory(data, rec, "Records")
-		if not final and data.phase == PHASE_RESULTS:
-			_add_week_points(d, [["Records broken (%d)" % broken, rec]])
+	if broken > 0:
+		_pay_points(rec, "Records broken (%d)" % broken, "Records", not final and data.phase == PHASE_RESULTS)
 	return events
 
 
@@ -166,6 +155,12 @@ func _event(e: Dictionary) -> void:
 func _trophies(events: Array) -> void:
 	if events.is_empty():
 		return
+	# Individual awards (Game Ball, season honors): glory_award points each, in
+	# this stage's currency.
+	for e in events:
+		if e is Dictionary and Progression.is_individual_award(str(e.get("id", ""))):
+			# The Game Ball comes with the game (finish_game): on its Results.
+			_pay_points(tuning.glory_award, str(e.get("name", "Award")), "Awards", data.phase == PHASE_GAME)
 	trophies_earned.emit(events)
 	if data.slot != 0:
 		GameState.report_trophies(events)
@@ -679,7 +674,8 @@ func _bench_game() -> void:
 ## and shown on the Results screen with the week's change.
 func _game_recruiting(kicks: Array, outcome: String, warmups: Array = []) -> void:
 	var g := Progression.game_recruiting(data, tuning, kicks, outcome, is_postseason(),
-		bool(entry().get("final", false)), str(entry().get("round_name", "")), warmups)
+		bool(entry().get("final", false)), str(entry().get("round_name", "")), warmups,
+		Progression.is_rivalry(data.team, entry().get("opponent", {})))
 	var parts: Array = g["parts"]
 	var total := float(g["total"])
 	if parts.is_empty():
@@ -703,6 +699,27 @@ func _game_recruiting(kicks: Array, outcome: String, warmups: Array = []) -> voi
 		_add_week_points(data.draft_score - before, parts)
 		return
 	_add_week_points(Progression.add_recruiting(data, total), parts)
+
+
+## Pays points in this stage's currency (recruiting, Draft or Glory Points;
+## glory_source names the Hall of Fame source) and, with show, lists them
+## with the game's on the Results screen. Returns the change made.
+func _pay_points(v: float, label: String, glory_source: String, show: bool) -> float:
+	var d := v
+	match Progression.game_currency(data.stage):
+		"recruiting":
+			d = Progression.add_recruiting(data, v)
+		"draft":
+			var before := data.draft_score
+			data.draft_score = maxf(data.draft_score + v, 0.0)
+			d = data.draft_score - before
+		"glory":
+			Progression.add_glory(data, v, glory_source)
+		_:
+			return 0.0
+	if show:
+		_add_week_points(d, [[label, v]])
+	return d
 
 
 ## This game's points on the Results screen, in this stage's currency

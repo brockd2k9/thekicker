@@ -72,7 +72,7 @@ static func recruiting_gain(c: CareerData, t: CareerTuning) -> float:
 ## / the championship game (pros: round_name "Conference Championship" is a
 ## playoff win, the league final the championship).
 static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcome: String,
-		postseason: bool, final: bool, round_name := "", warmups: Array = []) -> Dictionary:
+		postseason: bool, final: bool, round_name := "", warmups: Array = [], rivalry := false) -> Dictionary:
 	var out := {"total": 0.0, "parts": []}
 	if game_currency(c.stage) == "":
 		return out
@@ -119,9 +119,51 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 	var total := 0.0
 	for p in parts:
 		total += float(p[1])
+	# The game's multiplier (the biggest one): its extra points as one more line.
+	var mult := game_multiplier(t, postseason, final, rivalry)
+	if not parts.is_empty() and mult[1] > 1.0:
+		var extra := total * (float(mult[1]) - 1.0)
+		parts.append(["%s x%d" % [mult[0], roundi(float(mult[1]))], extra])
+		total += extra
 	out["total"] = total
 	out["parts"] = parts
 	return out
+
+
+## [label, multiplier] for a game: the championship game, a playoff game or a
+## rivalry game (CareerTuning mult_*; only the biggest), else ["", 1.0].
+static func game_multiplier(t: CareerTuning, postseason: bool, final: bool, rivalry: bool) -> Array:
+	if final:
+		return ["Championship game", t.mult_championship]
+	if postseason:
+		return ["Playoff game", t.mult_playoff]
+	if rivalry:
+		return ["Rivalry game", t.mult_rivalry]
+	return ["", 1.0]
+
+
+## A rivalry game: either team names the other as its rival in the team data.
+static func is_rivalry(us: Dictionary, them: Dictionary) -> bool:
+	var a := str(us.get("id", ""))
+	var b := str(them.get("id", ""))
+	if a == "" or b == "":
+		return false
+	return _rival_id(a) == b or _rival_id(b) == a
+
+
+static func _rival_id(id: String) -> String:
+	var rv: Variant = TeamDatabase.team(id).get("rival", {})
+	return str((rv as Dictionary).get("id", "")) if rv is Dictionary else ""
+
+
+## Individual awards (Trophy Room ids) that pay glory_award points.
+static func is_individual_award(id: String) -> bool:
+	if id == Trophies.GAME_BALL:
+		return true
+	for stage in Trophies.HONORS:
+		if id in Trophies.HONORS[stage]:
+			return true
+	return false
 
 
 ## Which points a game pays at this stage: "recruiting", "draft", "glory" or "".
