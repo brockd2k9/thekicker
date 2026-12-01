@@ -54,14 +54,14 @@ func _texts(lines: Array) -> Array:
 
 func test_item_data_is_complete() -> void:
 	eq(Lifestyle.problems().size(), 0, "no data problems: %s" % ", ".join(Lifestyle.problems()))
-	eq(Lifestyle.items().size(), 40, "every item from the design")
+	eq(Lifestyle.items().size(), 41, "every item from the design, plus the Truck")
 	var counts := {}
 	for d in Lifestyle.items():
 		counts[d["category"]] = int(counts.get(d["category"], 0)) + 1
 		eq(str(d["image"]), "res://assets/shop/items/%s.png" % d["id"], "%s: image path" % d["id"])
 		for k in ["price", "upkeep_per_season", "income_per_season", "cost_per_season", "min_ovr"]:
 			check(d.has(k), "%s has %s" % [d["id"], k])
-	eq(counts, {"transportation": 17, "homes": 6, "addons": 3, "investments": 11, "staff": 3}, "per category")
+	eq(counts, {"transportation": 18, "homes": 6, "addons": 3, "investments": 11, "staff": 3}, "per category")
 	eq(Lifestyle.item("speedboat")["requires"], "lake_house", "the speedboat docks at the Lake House")
 	eq(Lifestyle.item("yacht")["requires"], "lake_house", "so does the yacht")
 	eq(Lifestyle.item("home_gym")["requires"], "addon_home", "add-ons need a home with a slot")
@@ -181,6 +181,18 @@ func test_trade_in() -> void:
 	check(not Lifestyle.owns(c, "used_golf_cart"), "the used one is gone")
 	check(not c.flags.has("owns_used_golf_cart"), "its flag too")
 	eq(Lifestyle.trade_in_value(c, "atv", t), 0, "no used ATV, no trade-in")
+
+
+func test_truck_trades_in_the_used_truck() -> void:
+	var c := _career(CareerData.STAGE_COLLEGE)
+	c.glory_cash = 1000
+	check(Lifestyle.buy(c, "used_truck", t), "used truck")
+	var used := int(Lifestyle.item("used_truck")["price"])
+	eq(Lifestyle.net_price(c, "truck", t), int(Lifestyle.item("truck")["price"]) - roundi(used * 0.5), "net of the trade-in")
+	check(Lifestyle.buy(c, "truck", t), "new truck")
+	check(not Lifestyle.owns(c, "used_truck"), "the used truck is traded in")
+	eq(Lifestyle.commute_tier(c), 2, "a better commute")
+	eq(Lifestyle.lock_reason(_career(), "truck", t), "College", "not in high school")
 
 
 func test_sell_back_rates() -> void:

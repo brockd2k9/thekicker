@@ -159,6 +159,26 @@
    "trade_in": "used_atv"
   },
   {
+   "id": "truck",
+   "name": "Truck",
+   "category": "transportation",
+   "stage": "college",
+   "min_ovr": 0,
+   "price": 250,
+   "upkeep_per_season": 9,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "commute": 2,
+    "reputation": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/truck.png",
+   "pitch": "A new pickup: a better commute, the hometown still likes it, and it never breaks down.",
+   "catch": "No risk. Just more upkeep than the old one.",
+   "trade_in": "used_truck"
+  },
+  {
    "id": "lifted_truck",
    "name": "Lifted Truck",
    "category": "transportation",
