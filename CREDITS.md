@@ -24,6 +24,10 @@ The icon path data is in `scripts/ui/brand/brand_icons.gd`; the license text is
 
 ## Backgrounds and UI art
 
+The Glory Cash coin (`assets/ui/glory_cash.png`) is the game's own art, supplied by the
+project owner. It is drawn as a full-color icon (`BrandIcons.RASTER`) wherever the
+currency is shown.
+
 Panels, badges and UI shapes are original and drawn in code
 (`scripts/ui/brand/`, `scripts/ui/ui_kit.gd`). No third-party images, logos or team marks are used. Team names and colors in
 `data/career/world.json` are fictional. The score bug's network, "GRIDCAST", is fictional

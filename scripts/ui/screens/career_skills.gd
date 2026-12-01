@@ -65,7 +65,7 @@ func _attributes(list: VBoxContainer) -> void:
 		+ "that work on your game. Each point costs more as an attribute climbs.", 22, UiKit.MUTED))
 	if StoreManager.is_available() and StoreManager.glory_cash_store_enabled():
 		list.add_child(UiKit.button("Get Glory Cash (Store)", StoreScreen.open.bind(Screens.CAREER_SKILLS),
-			UiKit.SECONDARY, "skill"))
+			UiKit.SECONDARY, "glory_cash"))
 
 
 ## The Overall (OverallRating), at the top of the tab (its ceiling isn't shown).

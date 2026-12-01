@@ -138,7 +138,7 @@ static func _day_cell(cell: Dictionary) -> PanelContainer:
 	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(top)
 	var icon := TextureRect.new()
-	var name := "check" if state == "done" else ("trophy" if prize else ("play" if state == "today" else "lock"))
+	var name := "check" if state == "done" else ("glory_cash" if prize else ("play" if state == "today" else "lock"))
 	icon.texture = BrandIcons.texture(name, Brand.GREY_DIM if state == "next" and not prize else Brand.WHITE, 28)
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	icon.custom_minimum_size = Vector2(28, 28)

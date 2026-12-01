@@ -440,7 +440,7 @@ static func range_strip(c: CareerData, t: CareerTuning, on_tap := Callable(), sh
 	_range_tile(h, "KICKOFF", "%d yd" % floori(ko + 0.001), "power", UiKit.TEXT,
 		"touchback" if KickRange.touchback_possible(ko, params, t) else "")
 	if show_gc:
-		_range_tile(h, "GLORY CASH", str(c.glory_cash), "skill",
+		_range_tile(h, "GLORY CASH", str(c.glory_cash), "glory_cash",
 			UiKit.GOOD if c.glory_cash > 0 else UiKit.MUTED, "SKILLS  ›" if on_tap.is_valid() else "")
 	return p
 

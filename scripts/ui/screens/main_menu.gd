@@ -22,7 +22,7 @@ func _build(col: VBoxContainer) -> void:
 		["Settings", Screens.SETTINGS, "settings"],
 	]
 	if StoreManager.is_available():  # hidden on Steam / builds without a store
-		items.insert(items.size() - 1, ["Store", Screens.STORE, "skill"])
+		items.insert(items.size() - 1, ["Store", Screens.STORE, "glory_cash"])
 	if OS.is_debug_build():
 		items.append(["UI Gallery", Screens.UI_GALLERY, "settings"])  # the design system, for review
 	var buttons := VBoxContainer.new()

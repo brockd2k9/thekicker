@@ -154,7 +154,7 @@ func _challenge_end() -> void:
 	f.add_theme_constant_override("v_separation", 6)
 	var gc := int(out.get("glory_cash", 0))
 	if gc != 0:
-		f.add_child(UiKit.chip("%+d Glory Cash" % gc, UiKit.ACCENT if gc > 0 else UiKit.BAD, false, "skill", 22))
+		f.add_child(UiKit.chip("%+d Glory Cash" % gc, UiKit.ACCENT if gc > 0 else UiKit.BAD, false, "glory_cash", 22))
 	var fans := int(out.get("followers", 0))
 	if fans != 0:
 		f.add_child(UiKit.chip(Followers.change_text(fans), UiKit.group_color("personality") if fans > 0 else UiKit.BAD,
