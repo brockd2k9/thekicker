@@ -20,7 +20,7 @@ func _build(col: VBoxContainer) -> void:
 		+ "Kickoff range: how far a full kickoff carries. Both grow with Power; rest and health add a "
 		+ "few yards on game day.", 22, UiKit.MUTED))
 	list.add_child(UiKit.stat_row("Glory Cash", "%d to spend  ·  %d earned this season" % [c.glory_cash, c.gc_season],
-		UiKit.ACCENT, "skill"))
+		UiKit.ACCENT, "glory_cash"))
 	_followers(list)
 	for g in CareerData.GROUP_KEYS:
 		list.add_child(UiKit.section(str(CareerData.GROUP_NAMES[g]), UiKit.group_color(g)))

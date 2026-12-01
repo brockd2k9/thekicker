@@ -78,7 +78,18 @@ func _fill() -> void:
 func _card(p: Dictionary) -> Control:
 	var parts := UiKit.card()
 	var v: VBoxContainer = parts[1]
-	v.add_child(UiKit.label(str(p["title"]).to_upper(), 36, UiKit.TEXT, UiTokens.FONT_DISPLAY))
+	var title := UiKit.label(str(p["title"]).to_upper(), 36, UiKit.TEXT, UiTokens.FONT_DISPLAY)
+	if int(p["glory_cash"]) > 0:
+		# Glory Cash packs: the coin beside the name.
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 16)
+		head.add_child(UiIcons.rect("glory_cash", Color.WHITE, 72))
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		head.add_child(title)
+		v.add_child(head)
+	else:
+		v.add_child(title)
 	if str(p["value_text"]) != "":
 		v.add_child(UiKit.chip(str(p["value_text"]).to_upper(), UiKit.ACCENT, true, "star", 22))
 	var d := UiKit.label(str(p["description"]), 24, UiKit.MUTED)
@@ -86,7 +97,7 @@ func _card(p: Dictionary) -> Control:
 	if p["owned"]:
 		v.add_child(UiKit.chip("OWNED", UiKit.GOOD, false, "check", 24))
 	else:
-		v.add_child(UiKit.primary("Buy  ·  %s" % p["price_text"], _buy.bind(str(p["id"])), "skill" if int(p["glory_cash"]) > 0 else "check"))
+		v.add_child(UiKit.primary("Buy  ·  %s" % p["price_text"], _buy.bind(str(p["id"])), "glory_cash" if int(p["glory_cash"]) > 0 else "check"))
 	return parts[0]
 
 

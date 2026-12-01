@@ -70,11 +70,18 @@ const PATHS := {
 	"cup": "M298-120v-60h152v-148q-54-11-96-46.5T296-463q-74-8-125-60t-51-125v-104h164v-88h392v88h164v104q0 73-51 125t-125 60q-16 53-58 88.5T510-328v148h152v60H298Zm-14-406v-166H180v44q0 45 29.5 78.5T284-526Zm392 0q45-10 74.5-43.5T780-648v-44H676v166Z",
 }
 
+## Full-color picture icons: drawn as they are (the color is ignored), scaled
+## to `px`. The Glory Cash coin marks the currency everywhere it's shown.
+const RASTER := {"glory_cash": "res://assets/ui/glory_cash.png"}
+
 static var _cache := {}
 
 
-## The icon `name` drawn at `px` pixels in `color` (cached).
+## The icon `name` drawn at `px` pixels in `color` (cached). A RASTER icon
+## keeps its own colors.
 static func texture(name: String, color: Color, px: int = 40) -> Texture2D:
+	if RASTER.has(name):
+		return _raster(name, px)
 	var key := "%s|%s|%d" % [name, color.to_html(), px]
 	if _cache.has(key):
 		return _cache[key]
@@ -100,4 +107,22 @@ static func rect(name: String, color: Color, px: int = 40) -> TextureRect:
 
 
 static func names() -> Array:
-	return PATHS.keys()
+	return PATHS.keys() + RASTER.keys()
+
+
+static func has(name: String) -> bool:
+	return PATHS.has(name) or RASTER.has(name)
+
+
+static func _raster(name: String, px: int) -> Texture2D:
+	var key := "%s|raster|%d" % [name, px]
+	if _cache.has(key):
+		return _cache[key]
+	var src: Texture2D = load(RASTER[name])
+	if src == null:
+		return texture("info", Brand.WHITE, px)
+	var img := src.get_image()
+	img.resize(px, px, Image.INTERPOLATE_LANCZOS)
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex

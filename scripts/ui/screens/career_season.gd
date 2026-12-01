@@ -76,7 +76,7 @@ func _aging_rows(list: VBoxContainer) -> void:
 	var c := career.data
 	var t := career.tuning
 	list.add_child(UiKit.stat_row("Glory Cash this season", "%d earned  ·  %d to spend" % [c.gc_season, c.glory_cash],
-		UiKit.ACCENT, "skill"))
+		UiKit.ACCENT, "glory_cash"))
 	var fg := int(c.social.get("season_gain", 0))
 	list.add_child(UiKit.stat_row("Followers this season", "%s%s  ·  %s total" % ["+" if fg >= 0 else "-",
 		Followers.short(absi(fg)), Followers.short(c.followers)], UiKit.group_color("personality"), "social"))

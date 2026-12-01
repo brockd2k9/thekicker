@@ -36,14 +36,14 @@ const CATEGORIES := {
 
 
 static func has(id: String) -> bool:
-	return MAP.has(id) or BrandIcons.PATHS.has(id)
+	return MAP.has(id) or BrandIcons.has(id)
 
 
 ## The BrandIcons name for a game icon name (unknown names: a star).
 static func brand_name(id: String) -> String:
 	if MAP.has(id):
 		return MAP[id]
-	return id if BrandIcons.PATHS.has(id) else "star"
+	return id if BrandIcons.has(id) else "star"
 
 
 static func texture(id: String, color: Color = Brand.WHITE, size: int = 48) -> Texture2D:

@@ -136,7 +136,7 @@ func _build(col: VBoxContainer) -> void:
 				list.add_child(UiKit.stat_row(str(r["text"]), str(r["value"]), UiKit.GOOD if r["good"] else UiKit.BAD))
 		list.add_child(UiKit.stat_row(str(gc["head"]) if str(gc["head"]) != "" else "Glory Cash",
 			"%d to spend" % c.glory_cash, UiKit.GOOD if int(gc["total"]) > 0 else
-			(UiKit.BAD if int(gc["total"]) < 0 else UiKit.MUTED), "skill"))
+			(UiKit.BAD if int(gc["total"]) < 0 else UiKit.MUTED), "glory_cash"))
 		if c.glory_cash > 0:
 			list.add_child(UiKit.button("Spend in Skills", Screens.go.bind(Screens.CAREER_SKILLS),
 				UiKit.SECONDARY, "skill"))

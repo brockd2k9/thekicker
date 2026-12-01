@@ -148,6 +148,7 @@ func _success_card(gc: int, delivered: Dictionary) -> void:
 	row.add_theme_constant_override("separation", Brand.SPACE_3)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(BrandIcons.rect("glory_cash", Color.WHITE, 96))
 	var big := BrandTheme.label("+0", "Hero", Brand.RED_HOT)
 	row.add_child(big)
 	var cap := VBoxContainer.new()
