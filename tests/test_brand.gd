@@ -130,3 +130,26 @@ func test_glory_cash_tile_uses_compact_numbers() -> void:
 	tile.queue_free()
 	await tree.process_frame
 	end()
+
+
+## The Hub's Glory Points tile (the key number): the Glory Points emblem beside
+## the number and the same room for big totals as Glory Cash (12.3K / 123K).
+func test_glory_points_tile_uses_emblem_and_compact_numbers() -> void:
+	begin()
+	var tree := Engine.get_main_loop() as SceneTree
+	var host := tree.root.get_child(tree.root.get_child_count() - 1)  # the test runner
+	var got := []
+	for v in [1234.0, 12345.0, 123456.0]:
+		var tile: BrandStatTile = load("res://scenes/ui/brand/stat_tile.tscn").instantiate()
+		tile.caption = "Glory Points"
+		tile.value = v
+		tile.highlight = true
+		tile.count_up = false
+		host.add_child(tile)
+		await tree.process_frame
+		check(tile._coin != null and tile._currency == BrandIcons.GLORY_POINTS, "the Glory Points emblem (%d)" % v)
+		got.append(tile._num.text if tile._num != null else "")
+		tile.queue_free()
+	await tree.process_frame
+	eq(got, ["1,234", "12.3K", "123K"], "commas to 9,999, then compact")
+	end()

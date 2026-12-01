@@ -16,6 +16,7 @@ extends PanelContainer
 
 var _num: Label
 var _row: HBoxContainer
+var _cap: Label
 ## The Glory Cash coin beside the number (a Glory Cash tile only).
 var _coin: TextureRect
 var _currency := ""  ## BrandIcons.currency_icon of the caption ("" = no coin)
@@ -29,8 +30,9 @@ func _ready() -> void:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(v)
 	var cap := BrandTheme.label(caption, "Eyebrow")
-	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # one line when _fit can shrink it
 	v.add_child(cap)
+	_cap = cap
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Brand.SPACE_2)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -68,6 +70,7 @@ func _ready() -> void:
 func _fit() -> void:
 	if _num == null:
 		return
+	_fit_caption()
 	var final_text := BrandMotion.number_text(value, number_format)
 	var font := _num.get_theme_font("font")
 	var others := _row.get_combined_minimum_size().x - _num.get_combined_minimum_size().x
@@ -82,6 +85,22 @@ func _fit() -> void:
 	_size_coin(px)
 	_num.add_theme_font_size_override("font_size", px)
 	_num.custom_minimum_size.x = font.get_string_size(final_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+
+
+## A long caption ("GLORY POINTS" on a third-width tile) stays on one line:
+## its text shrinks a little (down to 3/4 of Eyebrow size) so the tile keeps
+## the same height as its neighbours. Only past that does it wrap.
+func _fit_caption() -> void:
+	var font := _cap.get_theme_font("font")
+	var text := _cap.text.to_upper() if _cap.uppercase else _cap.text
+	var room := size.x - Brand.PAD_X * 2
+	var px := int(Brand.TYPE["Eyebrow"][1])
+	var floor_px := roundi(px * 0.75)
+	while px > floor_px and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		px -= 1
+	var fits := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= room
+	_cap.add_theme_font_size_override("font_size", px)
+	_cap.autowrap_mode = TextServer.AUTOWRAP_OFF if fits else TextServer.AUTOWRAP_WORD_SMART
 
 
 ## The coin's width (with its gap) beside a number of `px` (0 without a coin).

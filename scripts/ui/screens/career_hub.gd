@@ -1,7 +1,7 @@
 extends CareerScreen
 ## Career Hub: where every week starts and every quit comes back to.
 ## The player card (who, team and record, season kicking, then recruiting /
-## GPA / followers chips), this week's game, FG range, Overall and Glory Cash (tap: Skills),
+## GPA / followers chips), this week's game, Glory Points, Overall and Glory Cash (tap: Skills),
 ## the four stat groups, traits, recent results,
 ## and one big button that does the next thing (Play Week / Continue Week /
 ## Game Day / Restart Game / Results / Season Summary ...).
@@ -147,14 +147,16 @@ func _header() -> Control:
 	return card
 
 
-## FG range (the key number), the Overall and Glory Cash. (Kickoff range:
-## the Stats screen's range strip.)
+## Glory Points (the key number: the career's one points total), the Overall
+## and Glory Cash. Both currencies get their emblem beside the number and read
+## 12.3K / 1.2M from 10,000 up (BrandStatTile). (FG and kickoff range: the
+## range strip on Skills and Stats, and the Game Day Outlook.)
 func _range_tiles() -> HBoxContainer:
 	var c := career.data
 	var t := career.tuning
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Brand.SPACE_3)
-	row.add_child(_tile("FG range", floorf(KickRange.fg_range(c, t) + 0.001), "yd", "", true))
+	row.add_child(_tile("Glory Points", c.glory_points, "", "", true))
 	row.add_child(_tile("Overall", float(OverallRating.display(c, t)), "", ""))
 	row.add_child(_tile("Glory Cash", float(c.glory_cash), "", ""))
 	return row
