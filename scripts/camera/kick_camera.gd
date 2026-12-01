@@ -11,6 +11,8 @@ extends Camera3D
 @export var look_down_deg: float = 12.0
 
 var _spot := Vector3.ZERO
+## home_offset turned to face the line of the kick (yaw at reset_to()).
+var _offset := Vector3.ZERO
 var _home_look := Vector3.ZERO
 var _target: Node3D
 var _strength := 0.0
@@ -22,17 +24,24 @@ var _shake := 0.0
 
 func _ready() -> void:
 	keep_aspect = Camera3D.KEEP_WIDTH
+	_offset = home_offset
 
 
-## Snap back to the home framing for a kick of `distance_m`.
-func reset_to(spot: Vector3, distance_m: float) -> void:
+## Snap back to the home framing for a kick of `distance_m` (downfield).
+## yaw_deg (+ = right): the line from the ball to the middle of the posts, for
+## a ball spotted off the middle (BallSpot): the camera stands behind the ball
+## on that line, the way a kicker lines up.
+func reset_to(spot: Vector3, distance_m: float, yaw_deg: float = 0.0) -> void:
 	_spot = spot
 	_target = null
 	_strength = 0.0
 	_shake = 0.0
-	var drop := tan(deg_to_rad(look_down_deg)) * (distance_m + home_offset.z)
-	_home_look = spot + Vector3(0.0, home_offset.y - drop, -distance_m)
-	_pos = spot + home_offset
+	var turn := Basis(Vector3.UP, -deg_to_rad(yaw_deg))
+	var along := distance_m / maxf(cos(deg_to_rad(yaw_deg)), 0.1)
+	_offset = turn * home_offset
+	var drop := tan(deg_to_rad(look_down_deg)) * (along + home_offset.z)
+	_home_look = spot + turn * Vector3(0.0, home_offset.y - drop, -along)
+	_pos = spot + _offset
 	_look = _home_look
 	_apply()
 
@@ -48,7 +57,7 @@ func shake(amount: float) -> void:
 
 
 func _process(delta: float) -> void:
-	var want_pos := _spot + home_offset
+	var want_pos := _spot + _offset
 	var want_look := _home_look
 	if _target != null and _strength > 0.0:
 		var tp := _target.global_position

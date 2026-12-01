@@ -25,9 +25,8 @@ extends RefCounted
 ##   crowd_level  0-1, how loud the crowd is: a hook for crowd sound later
 ##                (FieldBuilder.crowd_level(); nothing plays it yet)
 
-const HASH_HS := 8.13  # high school: field split in thirds (53'4" apart)
-const HASH_COLLEGE := 6.1  # college: 40 ft apart
-const HASH_PRO := 2.82  # pro: 18'6" apart, in line with the uprights
+## Hash marks per level: BallSpotConfig (res://tuning/ball_spot.tres), the
+## same numbers the ball is spotted with (BallSpot).
 const LIGHTS := ["poles", "towers", "ring"]
 const SCOREBOARDS := ["none", "small", "board", "video"]
 
@@ -45,6 +44,9 @@ var empty_seats := 0.08
 var scoreboard := "none"
 var night := false
 var hash_x := 3.12
+## The level whose hash marks these are (BallSpotConfig.LEVELS; "" = the
+## original practice field).
+var level := ""
 var crowd_level := 0.8
 ## The home crowd's colors [primary, secondary] (empty: the default blue and
 ## orange) and the end zone color (alpha 0: the default navy).
@@ -64,7 +66,8 @@ static func preset(id: String) -> StadiumSpec:
 			s.lights = "poles"
 			s.empty_seats = 0.55
 			s.scoreboard = "small"
-			s.hash_x = HASH_HS
+			s.hash_x = BallSpotConfig.get_default().hash_offset_high_school_m
+			s.level = BallSpotConfig.LEVEL_HIGH_SCHOOL
 			s.crowd_level = 0.3
 		"hs_2":  # a wall, one deck and a press box
 			s.set_shape([18.0], 1.8, 120.0)
@@ -72,7 +75,8 @@ static func preset(id: String) -> StadiumSpec:
 			s.lights = "poles"
 			s.empty_seats = 0.35
 			s.scoreboard = "small"
-			s.hash_x = HASH_HS
+			s.hash_x = BallSpotConfig.get_default().hash_offset_high_school_m
+			s.level = BallSpotConfig.LEVEL_HIGH_SCHOOL
 			s.crowd_level = 0.45
 		"hs_3":  # two small decks and a scoreboard
 			s.set_shape([20.0, 12.0], 2.2, 150.0)
@@ -80,28 +84,32 @@ static func preset(id: String) -> StadiumSpec:
 			s.lights = "towers"
 			s.empty_seats = 0.2
 			s.scoreboard = "board"
-			s.hash_x = HASH_HS
+			s.hash_x = BallSpotConfig.get_default().hash_offset_high_school_m
+			s.level = BallSpotConfig.LEVEL_HIGH_SCHOOL
 			s.crowd_level = 0.55
 		"juco":  # bleachers
 			s.set_shape([14.0], 1.2, 100.0, true)
 			s.lights = "poles"
 			s.empty_seats = 0.5
 			s.scoreboard = "small"
-			s.hash_x = HASH_COLLEGE
+			s.hash_x = BallSpotConfig.get_default().hash_offset_college_m
+			s.level = BallSpotConfig.LEVEL_COLLEGE
 			s.crowd_level = 0.35
 		"college_small":  # one deck
 			s.set_shape([26.0], 2.4, 150.0)
 			s.press_box = true
 			s.empty_seats = 0.3
 			s.scoreboard = "board"
-			s.hash_x = HASH_COLLEGE
+			s.hash_x = BallSpotConfig.get_default().hash_offset_college_m
+			s.level = BallSpotConfig.LEVEL_COLLEGE
 			s.crowd_level = 0.55
 		"college_mid":  # two decks and a board
 			s.set_shape([34.0, 20.0], 2.6, 180.0)
 			s.suite_band = true
 			s.empty_seats = 0.15
 			s.scoreboard = "board"
-			s.hash_x = HASH_COLLEGE
+			s.hash_x = BallSpotConfig.get_default().hash_offset_college_m
+			s.level = BallSpotConfig.LEVEL_COLLEGE
 			s.crowd_level = 0.7
 		"college_top":  # a three-deck bowl and a video board
 			s.set_shape([46.0, 30.0, 18.0], 2.6, 220.0)
@@ -110,7 +118,8 @@ static func preset(id: String) -> StadiumSpec:
 			s.wings = true
 			s.empty_seats = 0.04
 			s.scoreboard = "video"
-			s.hash_x = HASH_COLLEGE
+			s.hash_x = BallSpotConfig.get_default().hash_offset_college_m
+			s.level = BallSpotConfig.LEVEL_COLLEGE
 			s.crowd_level = 0.95
 		"pro_1":
 			s.set_shape([40.0, 24.0], 2.6, 190.0)
@@ -118,7 +127,8 @@ static func preset(id: String) -> StadiumSpec:
 			s.roof_rim = true
 			s.empty_seats = 0.12
 			s.scoreboard = "video"
-			s.hash_x = HASH_PRO
+			s.hash_x = BallSpotConfig.get_default().hash_offset_pro_m
+			s.level = BallSpotConfig.LEVEL_PRO
 			s.crowd_level = 0.75
 		"pro_2":
 			s.set_shape([46.0, 30.0], 2.6, 210.0)
@@ -127,7 +137,8 @@ static func preset(id: String) -> StadiumSpec:
 			s.wings = true
 			s.empty_seats = 0.06
 			s.scoreboard = "video"
-			s.hash_x = HASH_PRO
+			s.hash_x = BallSpotConfig.get_default().hash_offset_pro_m
+			s.level = BallSpotConfig.LEVEL_PRO
 			s.crowd_level = 0.85
 		"pro_3":
 			s.set_shape([50.0, 32.0, 20.0], 2.8, 230.0)
@@ -137,7 +148,8 @@ static func preset(id: String) -> StadiumSpec:
 			s.lights = "ring"
 			s.empty_seats = 0.02
 			s.scoreboard = "video"
-			s.hash_x = HASH_PRO
+			s.hash_x = BallSpotConfig.get_default().hash_offset_pro_m
+			s.level = BallSpotConfig.LEVEL_PRO
 			s.crowd_level = 1.0
 		_:
 			s.tier = "default"

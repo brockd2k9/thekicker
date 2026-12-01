@@ -6,6 +6,7 @@ extends Node
 ##   preset=classic|low|high   (classic: the scene as it was before the visual upgrade)
 ##   off=bloom,fog  on=bloom   switch single features
 ##   yards=35  wind=8  night=1  tier=pro_3  kind=fg|kickoff  hud=0  wait=1.5 (seconds)
+##   hold=1                    Kicks Only's "tap when ready" wait before the snap
 ##   cam=x,y,z,pitch_deg       a free camera instead of the kicker's view (look down the field)
 ##   weather=HEAVY_SNOW temp=18 progress=0.8   Career weather (WeatherRoll type, °F,
 ##                             0..1 through the game for snow on the field)
@@ -51,6 +52,7 @@ func _ready() -> void:
 		mode.type = KickSituation.KickType.KICKOFF
 	var scene := FIELD_GOAL.instantiate()
 	scene.mode = mode
+	scene.hold_until_tap = str(args.get("hold", "0")) == "1"
 	var st := StadiumSpec.preset(str(args.get("tier", "")))
 	st.night = str(args.get("night", "0")) == "1"
 	var look := {"stadium": st}

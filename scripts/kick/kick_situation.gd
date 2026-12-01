@@ -37,6 +37,15 @@ var wind_along_mph: float = 0.0
 var along_preset: bool = false
 var pressure: float = 0.0
 var label: String = ""
+## Place kicks: where the ball is spotted across the field (a BallSpot spec:
+## null / "CENTER", "LEFT_HASH", "RIGHT_HASH", {"offset_ft"} / {"offset_m"}).
+## null = the middle. The kick scene resolves it against the field's hash marks
+## into spot_x (m, + = the kicker's right) and spot_label ("Left Hash").
+var spot: Variant = null
+var spot_x: float = 0.0
+var spot_label: String = ""
+## The field's hash marks' distance from the middle (m), set with spot_x.
+var hash_m: float = 0.0
 
 
 func distance_m() -> float:

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BallSpotConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/config/ball_spot_config.gd" id="1_bs"]
+
+[resource]
+script = ExtResource("1_bs")
+hash_offset_high_school_m = 8.128
+hash_offset_college_m = 6.096
+hash_offset_pro_m = 2.819
+weight_center = 0.35
+weight_between = 0.4
+weight_hash = 0.25
+between_min_frac = 0.15
+between_max_frac = 0.85
+sim_make_cost_per_yard = 0.01
+stats_hash_frac = 0.5
