@@ -210,7 +210,7 @@ func _tiles() -> void:
 	row.add_theme_constant_override("separation", Brand.SPACE_3)
 	v.add_child(row)
 	row.add_child(_make(TILE, {"caption": "FG range", "value": 52.0, "unit": "yd", "highlight": true}))
-	row.add_child(_make(TILE, {"caption": "Skill pts", "value": 24.0, "delta": "+6 this week"}))
+	row.add_child(_make(TILE, {"caption": "Glory Cash", "value": 24.0, "delta": "+6 this week"}))
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", Brand.SPACE_3)
 	v.add_child(row2)
