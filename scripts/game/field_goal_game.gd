@@ -78,6 +78,14 @@ var last_shot_penalty := 0.0
 var last_shot_slipped := false
 ## Career: the nerves line for the debug overlay ("" = none).
 var nerves_debug := ""
+## Set before the scene enters the tree: each kick waits on the field ("TAP
+## WHEN READY", distance and wind showing) until the player taps, then the
+## usual snap / get-set delay runs. Career Kicks Only games use it, since they
+## skip the coach's call popup that otherwise gives a moment to look.
+var hold_until_tap := false
+## Waiting for that tap (phase SETUP).
+var _waiting_ready := false
+signal _ready_tapped
 ## This game's weather and how far into the game we are (set_look "weather",
 ## "game_progress"): rain / snow, snow on the field, breath (WeatherVisuals).
 var weather: Dictionary = {}
@@ -298,6 +306,8 @@ func _start_attempt() -> void:
 	hud.set_window(1.0, false)
 	hud.set_hint("Get set...")
 
+	if not await _wait_until_ready(my_id):
+		return
 	await get_tree().create_timer(tuning.snap_delay).timeout
 	if my_id != _attempt_id:
 		return
@@ -487,7 +497,26 @@ func _play_slow_mo(my_id: int) -> void:
 
 # --- signals --------------------------------------------------------------------
 
+## hold_until_tap: waits for the player's tap ("TAP WHEN READY"). Returns false
+## if this attempt was replaced meanwhile.
+func _wait_until_ready(my_id: int) -> bool:
+	if not hold_until_tap:
+		return true
+	_waiting_ready = true
+	hud.set_hint("TAP WHEN READY")
+	await _ready_tapped
+	if my_id != _attempt_id:
+		return false
+	hud.set_hint("Get set...")
+	return true
+
+
 func _on_pressed(pos: Vector2) -> void:
+	if _waiting_ready and phase == Phase.SETUP:
+		_waiting_ready = false
+		_swallow_release = true
+		_ready_tapped.emit()
+		return
 	if phase == Phase.RESULT and _can_continue:
 		_swallow_release = true
 		_start_attempt()
@@ -694,6 +723,8 @@ func _start_tee_attempt(my_id: int) -> void:
 	hud.hide_result()
 	hud.set_window(1.0, false)
 	hud.set_hint("Get set...")
+	if not await _wait_until_ready(my_id):
+		return
 	await get_tree().create_timer(tuning.kickoff_setup_time).timeout
 	if my_id != _attempt_id:
 		return

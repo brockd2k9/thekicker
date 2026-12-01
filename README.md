@@ -664,7 +664,9 @@ career summary. A long run of poor seasons and failed tryouts ends a career earl
 **Kicks Only, game by game:** the Hub's "Kicks Only: Skip to My Kicks" button (game weeks,
 above Play Week) plays that week with no off-field scenarios and no Game Day Outlook, straight into
 the game; the Game Day Outlook has the same button above Play Game. Either way the game skips ahead
-to each kick (warmups count as "loose", a coach call or ask is kicked right away). Only that week:
+to each kick (warmups count as "loose", a coach call or ask is kicked right away), and each kick
+holds on the field with "TAP WHEN READY" (distance, wind and pressure showing) until you tap,
+then snaps as usual (`field_goal_game.gd` `hold_until_tap`). Only that week:
 `CareerData.kicks_only_week`, cleared by `end_week` (queued story scenes wait for the next full
 week). Rules: `CareerManager.begin_week(kicks_only)`, `start_game(kicks_only)`, `_pick_scenarios`,
 `_after_scenarios`; `career_game.gd` `_kicks_only()`. Tests: `tests/test_kicks_only.gd`.
