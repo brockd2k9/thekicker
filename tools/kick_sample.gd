@@ -9,7 +9,9 @@ extends Node
 ##
 ## Options: n=40 (kicks per cell), seed=1, stages=college,pro, qualities=60,75,90,
 ##   skills=steady,average,sloppy, dist=20,25,30,35,40,45,50,55, extras=1 (the
-##   average swipe also in a slump, and in a 10 mph crosswind), out=<file.md>.
+##   average swipe also in a slump, and in a 10 mph crosswind), out=<file.md>,
+##   spot=CENTER (or LEFT_HASH / RIGHT_HASH: every kick from that hash of the
+##   stage's field; BallSpot), stages may include hs (high school).
 ##
 ## Kickers: the simulator's quality copies (_quality_copy: Accuracy and
 ## Resilience set so the stand-in's expected game FG% is 60 / 75 / 90%), a
@@ -52,6 +54,10 @@ var _t := CareerTuning.get_default()
 var _report: KickReport
 var _lines := PackedStringArray()
 var _rows: Array = []
+## spot=: the BallSpot spec every kick uses (null = the middle).
+var _spot: Variant = null
+## Each stage's stadium (its hash marks).
+const STAGE_STADIUM := {"hs": "hs_2", "college": "college_mid", "pro": "pro_2"}
 
 
 class SampleMode:
@@ -59,6 +65,7 @@ class SampleMode:
 	var yards := 30
 	var wind_mph := 0.0
 	var pressure := 0.4
+	var spot: Variant = null
 
 	func id() -> StringName:
 		return &"kick_sample"
@@ -69,6 +76,7 @@ class SampleMode:
 		s.wind_mph = wind_mph
 		s.pressure = pressure
 		s.label = "Sample"
+		s.spot = spot
 		wind.set_conditions(rng, tuning, wind_mph, 0.0)
 		return s
 
@@ -82,6 +90,8 @@ func _ready() -> void:
 	_n = int(args.get("n", 40))
 	_debug = int(args.get("debug", 0))
 	_rng.seed = int(args.get("seed", 1))
+	var spot_arg := str(args.get("spot", "CENTER")).to_upper()
+	_spot = null if spot_arg == "CENTER" else spot_arg
 	_sim = SIM.new()
 	GameState.kick_resolved.connect(func(r: KickReport) -> void: _report = r)
 	var stages := str(args.get("stages", "college,pro")).split(",")
@@ -113,9 +123,11 @@ func _ready() -> void:
 func _kicker(stage: String, q: float) -> Variant:
 	var c := CareerData.create("Sample Kicker", _t)
 	c.slot = 0
-	c.age = 25 if stage == "pro" else 20
-	c.stage = CareerData.STAGE_PRO if stage == "pro" else CareerData.STAGE_COLLEGE
-	var pool := CareerContent.pro_clubs() if stage == "pro" else CareerContent.colleges()
+	c.age = 25 if stage == "pro" else (17 if stage == "hs" else 20)
+	c.stage = CareerData.STAGE_PRO if stage == "pro" else \
+		(CareerData.STAGE_HIGH_SCHOOL if stage == "hs" else CareerData.STAGE_COLLEGE)
+	var pool := CareerContent.pro_clubs() if stage == "pro" else \
+		(CareerContent.high_schools() if stage == "hs" else CareerContent.colleges())
 	c.team = Progression.team_from(pool[0], c.stage)
 	c.set_stat("power", 70.0)
 	return _sim._quality_copy(c, _t, q)
@@ -127,17 +139,20 @@ func _cell(k: CareerData, stage: String, q: float, skill: String, cond: String, 
 	if cond == "slump":
 		kk.nerves = {"slump": true, "clean_run": 0}
 	var prof := KickProfile.build(kk, _t)
-	var stand := float(_sim._make_chance(kk, yards, 0.4, stage, prof, wind))
+	var st := StadiumSpec.preset(STAGE_STADIUM.get(stage, "college_mid"))
+	var spot_x := BallSpot.resolve(_spot, st.hash_x)
+	var stand := float(_sim._make_chance(kk, yards, 0.4, kk.stage, prof, wind, spot_x))
 	if yards > prof.fg_range:
 		return
 	var mode := SampleMode.new()
 	mode.yards = yards
 	mode.wind_mph = wind
+	mode.spot = _spot
 	var gp := Progression.game_params(kk, _t)
 	var game: Node = FIELD_GOAL.instantiate()
 	game.mode = mode
 	game.modifiers = prof.to_kick_modifiers()
-	game.set_look({"posts": str(gp["posts"]), "width": float(gp["width"])})
+	game.set_look({"posts": str(gp["posts"]), "width": float(gp["width"]), "stadium": st})
 	add_child(game)
 	var sk: Dictionary = SKILLS[skill]
 	# Wind: where an unaimed straight kick drifts to (a few calibration kicks),
@@ -236,7 +251,8 @@ func _write(path: String, ms: int) -> void:
 	L.append("# Real-swipe check: the real kick scene vs the simulator's stand-in")
 	L.append("")
 	L.append("%d kicks per cell, %d cells, %.0f s. Real = made in the real scene with scripted swipes; " % [
-		_n, _rows.size(), ms / 1000.0] + "stand-in = tools/career_sim.gd _make_chance for the same kicker.")
+		_n, _rows.size(), ms / 1000.0] + "stand-in = tools/career_sim.gd _make_chance for the same kicker. " +
+		"Ball spot: %s." % ("middle" if _spot == null else str(_spot)))
 	L.append("")
 	# Summary: by stage, quality and skill (calm), averaged over distances in range.
 	L.append("## By kicker quality and swipe skill (calm, all distances in range)")

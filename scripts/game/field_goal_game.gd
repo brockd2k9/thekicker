@@ -91,6 +91,10 @@ signal _ready_tapped
 var weather: Dictionary = {}
 var game_progress := 0.0
 var weather_visuals: WeatherVisuals
+## Place kicks: the line from the ball's spot to the middle of the posts
+## (degrees, + = right; BallSpot). A straight swipe goes along it; 0 in the
+## middle of the field and for tee kicks.
+var _base_yaw := 0.0
 
 @onready var field: FieldBuilder = $Field
 @onready var ball: Ball = $Ball
@@ -191,7 +195,7 @@ func _process(delta: float) -> void:
 	hud.set_live_wind(wind.mph, tuning.max_wind_mph + tuning.max_gust_mph, wind.along_mph)
 
 	if phase != Phase.FLIGHT and phase != Phase.RESULT:
-		aim_marker.set_aim(pressure.wobble_deg(), situation.distance_m())
+		aim_marker.set_aim(pressure.wobble_deg(), situation.distance_m(), situation.spot_x, _base_yaw)
 	if _tee:
 		if _kick_t >= 0.0 and field.kickoff != null:
 			_kick_t += delta
@@ -270,6 +274,7 @@ func _start_attempt() -> void:
 	_hook = 0.0
 	_fg_flight_t = 0.0
 	last_shot_penalty = 0.0
+	_base_yaw = 0.0
 	# Field goals on windy days also get a headwind or tailwind.
 	if situation.along_preset:
 		wind.set_along(situation.wind_along_mph)
@@ -285,13 +290,14 @@ func _start_attempt() -> void:
 	if _tee:
 		_start_tee_attempt(my_id)
 		return
+	_place_ball()
 	field.set_distance(situation.distance_m())
 	_play_t = 0.0
 	field.reset_play(RushPlan.roll(_rng, field.dl_x_positions()))
 	ball.reset(field.hold_spot())
 	snap.set_ready(ball, field.snap_spot())
 	trail.clear()
-	cam.reset_to(field.hold_spot(), situation.distance_m())
+	cam.reset_to(field.hold_spot(), situation.distance_m(), _base_yaw)
 	pressure.setup(situation.pressure, tuning, modifiers)
 	aim_marker.visible = GameState.settings.aim_assist
 
@@ -328,6 +334,36 @@ func _start_attempt() -> void:
 	hud.set_hint("SWIPE UP TO KICK!")
 
 
+## Spot the ball across the field (BallSpot): the situation's spot (Career
+## calls, Daily / Challenge scenarios; none = the middle), or the debug
+## override for field goals, resolved against this field's hash marks. The
+## ball, holder and both lines move; the posts stay in the middle.
+func _place_ball() -> void:
+	var hash_m := field.hash_x()
+	var spec: Variant = situation.spot
+	if BallSpot.debug_force != null and situation.kick_type == KickSituation.KickType.FIELD_GOAL:
+		spec = BallSpot.debug_force
+		if spec is String and spec == "ROLL":
+			spec = BallSpot.spec_m(BallSpot.roll_fg(_rng.randi(), hash_m))
+	situation.hash_m = hash_m
+	situation.spot_x = BallSpot.resolve(spec, hash_m)
+	situation.spot_label = BallSpot.label(situation.spot_x, hash_m)
+	field.set_spot(situation.spot_x)
+	_base_yaw = BallSpot.aim_yaw_deg(situation.spot_x, situation.distance_m())
+
+
+## A place kick's launch velocity from the kicker's frame (straight = -Z) to
+## the field: off the middle of the field, straight is along the line to the
+## middle of the posts (_base_yaw).
+func kick_velocity(v: Vector3) -> Vector3:
+	return Basis(Vector3.UP, -deg_to_rad(_base_yaw)) * v
+
+
+## The line from the ball's spot to the middle of the posts (degrees, + = right).
+func base_yaw_deg() -> float:
+	return _base_yaw
+
+
 func _try_kick(swipe: Swipe) -> void:
 	if _net:
 		_kick_into_net(swipe)
@@ -358,6 +394,7 @@ func _try_kick(swipe: Swipe) -> void:
 			roundi(shot.power * 100.0), shot.final_aim_deg, shot.wobble_deg,
 			roundi(shot.crooked * 100.0), roundi(shot.penalty * 100.0)])
 
+	shot.velocity = kick_velocity(shot.velocity)
 	_ball_prev = ball.global_position
 	ball.launch(shot.velocity, tuning.gravity, _ball_wind_accel(),
 		tuning.flight_speed_scale, -situation.distance_m(), tuning.ball_spin_speed)
@@ -391,7 +428,9 @@ func _ball_wind_accel() -> Vector3:
 	if _tee or not difficulty.enabled:
 		return a
 	var grow := difficulty.wind_strength_multiplier * (1.0 + difficulty.hang_time_wind_growth * _fg_flight_t)
-	return Vector3(a.x * grow + _hook, 0.0, a.z * grow * difficulty.head_tail_effect)
+	# The hook / slice pushes square to the line of the kick (turned by _base_yaw).
+	var b := deg_to_rad(_base_yaw)
+	return Vector3(a.x * grow + _hook * cos(b), 0.0, a.z * grow * difficulty.head_tail_effect + _hook * sin(b))
 
 
 func _kick_blocked() -> void:
@@ -427,6 +466,8 @@ func _resolve(outcome: KickResult.Outcome, note: String = "") -> void:
 		Sfx.play(&"miss")
 
 	var detail := "%d yards" % situation.distance_yards
+	if absf(situation.spot_x) >= BallSpot.SNAP_M:
+		detail += "  -  " + situation.spot_label
 	if GameState.streak > 1:
 		detail += "  -  %d in a row" % GameState.streak
 	if _margin != "":

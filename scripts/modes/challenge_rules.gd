@@ -22,6 +22,11 @@ const GUST_CHANCE := 0.5
 const GUST_PER_KICK := 1.5
 ## Pressure 0..1: +PRESSURE_PER_KICK per kick (max reached on kick 13).
 const PRESSURE_PER_KICK := 0.083
+## Ball spot per kick (index = kick number - 1), a BallSpot spec each:
+## "CENTER", "LEFT_HASH", "RIGHT_HASH" or {"offset_ft": -10.0}. Kicks past the
+## end of the list (or null entries) are spotted in the middle. Empty: every
+## kick from the middle, as before.
+const SPOTS: Array = []
 
 var kicks: int = 0
 var makes: int = 0
@@ -58,6 +63,7 @@ func next_situation(rng: RandomNumberGenerator, tuning: KickTuning, wind: Wind) 
 
 	s.pressure = clampf(n * PRESSURE_PER_KICK, 0.0, 1.0)
 	s.label = "CHALLENGE  -  KICK %d" % (n + 1)
+	s.spot = spot_for(n)
 	return s
 
 
@@ -97,3 +103,9 @@ func summary() -> Dictionary:
 		"longest_make": longest_make,
 		"total_yards": total_yards,
 	}
+
+
+## The spot spec for kick n (0-based) from SPOTS (null = the middle).
+## spots: the table to read (tests pass their own).
+static func spot_for(n: int, spots: Array = SPOTS) -> Variant:
+	return spots[n] if n >= 0 and n < spots.size() else null

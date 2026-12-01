@@ -30,6 +30,7 @@ func _ready() -> void:
 	_streak = CareerDebugScreen.miss_streak
 	_game = FIELD_GOAL.instantiate()
 	_game.mode = _mode
+	BallSpot.debug_force = CareerDebugScreen.spot_spec()
 	_apply_profile()  # before the scene enters the tree: kick 1 uses it
 	var st := CareerDebugScreen.preview_stadium()
 	if st != null:
@@ -53,6 +54,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	BallSpot.debug_force = null
 	if GameState.kick_resolved.is_connected(_on_kick_resolved):
 		GameState.kick_resolved.disconnect(_on_kick_resolved)
 

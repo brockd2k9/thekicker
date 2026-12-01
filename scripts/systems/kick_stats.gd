@@ -41,6 +41,17 @@ var snow_made: int = 0
 var freezing_att: int = 0
 var freezing_made: int = 0
 var longest_snow_make_yards: int = 0
+## Field goals by where the ball was spotted (BallSpot.bucket): left hash,
+## middle, right hash.
+var left_hash_att: int = 0
+var left_hash_made: int = 0
+var middle_att: int = 0
+var middle_made: int = 0
+var right_hash_att: int = 0
+var right_hash_made: int = 0
+## The spot keys (saved, from_dict / to_dict).
+const SPOT_KEYS := ["left_hash_att", "left_hash_made", "middle_att", "middle_made", "right_hash_att",
+	"right_hash_made"]
 ## The weather keys (saved, from_dict / to_dict).
 const WEATHER_KEYS := ["rain_att", "rain_made", "snow_att", "snow_made", "freezing_att", "freezing_made",
 	"longest_snow_make_yards"]
@@ -70,12 +81,13 @@ func reset() -> void:
 	longest_career_seasons = 0
 	best_career_rank = 0
 	best_career_text = ""
-	for k in WEATHER_KEYS:
+	for k in WEATHER_KEYS + SPOT_KEYS:
 		set(k, 0)
 
 
 func record_kick(r: KickReport) -> void:
 	_record_weather(r)
+	_record_spot(r)
 	attempts += 1
 	if r.mode == &"career":
 		career_attempts += 1
@@ -111,6 +123,16 @@ func _record_weather(r: KickReport) -> void:
 	if r.temp_f < 32:
 		freezing_att += 1
 		freezing_made += made
+
+
+## Field goals by spot (Left Hash / Middle / Right Hash).
+func _record_spot(r: KickReport) -> void:
+	if not r.field_goal:
+		return
+	var key := {&"left": "left_hash", &"right": "right_hash"}.get(r.spot, "middle") as String
+	set(key + "_att", int(get(key + "_att")) + 1)
+	if r.made:
+		set(key + "_made", int(get(key + "_made")) + 1)
 
 
 ## summary: see ChallengeRules.summary().
@@ -173,6 +195,12 @@ func to_dict() -> Dictionary:
 		"freezing_att": freezing_att,
 		"freezing_made": freezing_made,
 		"longest_snow_make_yards": longest_snow_make_yards,
+		"left_hash_att": left_hash_att,
+		"left_hash_made": left_hash_made,
+		"middle_att": middle_att,
+		"middle_made": middle_made,
+		"right_hash_att": right_hash_att,
+		"right_hash_made": right_hash_made,
 	}
 
 
@@ -198,5 +226,5 @@ func from_dict(d: Dictionary) -> void:
 	longest_career_seasons = int(d.get("longest_career_seasons", 0))
 	best_career_rank = int(d.get("best_career_rank", 0))
 	best_career_text = str(d.get("best_career_text", ""))
-	for k in WEATHER_KEYS:  # saves from before weather: 0
+	for k in WEATHER_KEYS + SPOT_KEYS:  # saves from before weather / spots: 0
 		set(k, int(d.get(k, 0)))
