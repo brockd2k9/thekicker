@@ -28,7 +28,8 @@ extends Node
 ##   (AdManager.after_career_game).
 ## Kicks Only games (CareerData.kicks_only_week): the play-by-play always runs
 ## "To My Kick", warmups are taken as "loose" (no bonus, no cold leg), and a
-## coach call or ask goes straight to the kick (an ask is answered "yes").
+## coach call or ask goes straight to the kick (an ask is answered "yes"),
+## which waits on the field for "tap when ready" (hold_until_tap).
 ## Score bug: one ScoreBugState, set from every sim event, drives the
 ## BrandScoreBug (scenes/ui/brand/score_bug.tscn) on this bench screen and the
 ## compact one over the kick scene, so both always show the same score and clock.
@@ -447,6 +448,8 @@ func _open_kick_scene(mode: KickMode, prof: KickProfile, e: Dictionary) -> void:
 	look["weather"] = prof.weather
 	look["game_progress"] = clampf(float(e.get("elapsed", sim.elapsed)) / maxf(4.0 * career.tuning.quarter_minutes * 60.0, 1.0), 0.0, 1.0)
 	_kick_scene.set_look(look)
+	# Kicks Only: no call popup, so each kick waits for "tap when ready".
+	_kick_scene.hold_until_tap = _kicks_only() and not (mode is WarmupMode)
 	_layer.visible = false
 	_kick_made = false
 	GameState.kick_resolved.connect(_on_kick_resolved)
