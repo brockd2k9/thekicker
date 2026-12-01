@@ -43,5 +43,5 @@ maintain_cost_mult = 0.28
 free_agent_attempts = 4
 career_end_poor_streak = 4
 tryout_clamp_to_range = true
-draft_base = 165.0
+draft_base = 155.0
 draft_record = 6.0
