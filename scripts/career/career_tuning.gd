@@ -510,13 +510,14 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## record * (wins - losses) + leg * ((Power + Accuracy) / 2 - draft_leg_from)),
 ## plus choices ("draft" in the data) and trait bonuses.
 @export var draft_season_weights: PackedFloat32Array = PackedFloat32Array([0.4, 0.6, 0.9, 1.1])
-## (draft_base 165, draft_record 6. 185 / 3 was a stopgap while college teams
+## (draft_base 155, draft_record 6. 185 / 3 was a stopgap while college teams
 ## lost nearly every game. After the college strength fix (45-75 within a
 ## division) 125 put pro at about 62% / drafted 34% with the old recruiting
 ## values; the recruiting retune (offer bars x0.7, most careers at 2-3 stars)
-## sends fewer kickers to high-exposure Top programs, and 165 gives pro 64%,
-## drafted 36% with both.)
-@export var draft_base: float = 165.0
+## sends fewer kickers to high-exposure Top programs, and 165 gave pro 64%,
+## drafted 36% with both. 155 after the story session's senior-year gates
+## moved drafted to 38%.)
+@export var draft_base: float = 155.0
 @export var draft_fg_pct: float = 5.25
 @export var draft_long: float = 7.5
 @export var draft_record: float = 6.0
