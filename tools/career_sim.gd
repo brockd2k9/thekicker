@@ -658,6 +658,9 @@ func _spend(c: CareerData, t: CareerTuning, out: Dictionary) -> void:
 ## first car / home / investment came, and returns the Glory Cash to keep back
 ## from attributes (saving for the next item).
 func _shop(c: CareerData, t: CareerTuning, out: Dictionary) -> int:
+	# Always keep the next season-end's bills (upkeep + staff) in hand.
+	var tot0 := Lifestyle.season_totals(c, t)
+	var reserve := int(tot0["upkeep"]) + int(tot0["staff"])
 	for guard in 10:
 		var next := ""
 		for id in LIFESTYLE_WISHLIST:
@@ -670,16 +673,16 @@ func _shop(c: CareerData, t: CareerTuning, out: Dictionary) -> int:
 				next = id
 				break
 		if next == "":
-			return 0
+			break
 		var tot := Lifestyle.season_totals(c, t)
 		var bills := int(tot["upkeep"]) + int(tot["staff"])
 		var d := Lifestyle.item(next)
 		var price := Lifestyle.net_price(c, next, t)
 		var after := int(d.get("upkeep_per_season", 0)) + int(d.get("cost_per_season", 0))
 		if c.glory_cash < price + bills + after:
-			return roundi(LIFESTYLE_SAVE * (price + bills + after))
+			return maxi(roundi(LIFESTYLE_SAVE * (price + bills + after)), bills)
 		if not Lifestyle.buy(c, next, t):
-			return 0
+			break
 		out["spent"]["lifestyle"] += price
 		var cat := str(d.get("category", ""))
 		var key := str({Lifestyle.VEHICLES: "first_car", Lifestyle.HOMES: "first_home",
@@ -689,7 +692,8 @@ func _shop(c: CareerData, t: CareerTuning, out: Dictionary) -> int:
 		if key != "" and not out.has(key):
 			out[key] = {"stage": "college" if c.stage == CareerData.STAGE_JUCO else c.stage, "age": c.age,
 				"season": c.season, "pro_season": c.pro_seasons() + (1 if c.stage == CareerData.STAGE_PRO else 0)}
-	return 0
+	var tot1 := Lifestyle.season_totals(c, t)
+	return maxi(reserve, int(tot1["upkeep"]) + int(tot1["staff"]))
 
 
 ## Stand-in make chance. prof (optional): this game's KickProfile, so the
