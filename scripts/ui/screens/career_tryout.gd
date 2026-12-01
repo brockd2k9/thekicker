@@ -152,9 +152,9 @@ func _challenge_end() -> void:
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 8)
 	f.add_theme_constant_override("v_separation", 6)
-	var sp := int(out.get("skill_points", 0))
-	if sp != 0:
-		f.add_child(UiKit.chip("%+d Skill Points" % sp, UiKit.ACCENT if sp > 0 else UiKit.BAD, false, "skill", 22))
+	var gc := int(out.get("glory_cash", 0))
+	if gc != 0:
+		f.add_child(UiKit.chip("%+d Glory Cash" % gc, UiKit.ACCENT if gc > 0 else UiKit.BAD, false, "glory_cash", 22))
 	var fans := int(out.get("followers", 0))
 	if fans != 0:
 		f.add_child(UiKit.chip(Followers.change_text(fans), UiKit.group_color("personality") if fans > 0 else UiKit.BAD,

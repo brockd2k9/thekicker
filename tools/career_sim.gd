@@ -14,9 +14,12 @@ extends Node
 ## college, 50/50), sign when drafted, take every tryout, re-sign when offered, never
 ## retire voluntarily. Kicks use a simple make-chance model (stats, distance
 ## against the field goal range, pressure, narrower posts at higher stages)
-## standing in for real swipes. Skill points are spent every week by a simple
+## standing in for real swipes. Glory Cash is spent every week by a simple
 ## balanced policy (_spend: preserve attributes from age 30, then upgrade;
 ## Step 4 adds spending strategies and perks).
+##
+## Spending: spend=<style> (balanced, power-first, accuracy-first, perk-hunter,
+## lifestyle) makes every career spend that way; default: each style in turn.
 ##
 ## Recruiting pacing: barely=N (default 20, 0 = off) also plays N "random"
 ## careers that sit out sit=0.8 (80%) of their high school games (the backup
@@ -40,7 +43,7 @@ const STRATEGIES := {
 const FOCUSED := ["always-social", "always-train", "ambitious", "lean-charisma", "lean-ambition",
 	"lean-leadership", "lean-intelligence"]
 ## Progression values scenario choices carry count a little for every strategy.
-## Skill point spending styles (each career gets one, in turn; maintenance
+## Glory Cash spending styles (each career gets one, in turn; maintenance
 ## from 30 is on for half of each style). w: attribute weights (buy the lowest
 ## level for its weight); perks: perks this style saves up for as soon as
 ## their requirements are met (any = every perk, cheapest first); spare:
@@ -54,7 +57,23 @@ const SPEND := {
 		"perks": ["laser", "smooth_swing", "ice_in_the_veins"], "spare": 3.0},
 	"perk-hunter": {"w": {"power": 1.0, "accuracy": 1.0, "resilience": 1.0, "toughness": 1.0},
 		"perks": ["any"], "spare": 1.0},
+	# Lifestyle (the Glory Cash shop, Lifestyle): balanced attributes, but saves
+	# for the next sensible item on LIFESTYLE_WISHLIST and buys it when it can
+	# keep a season's bills in hand (_shop).
+	"lifestyle": {"w": {"power": 1.0, "accuracy": 1.0, "resilience": 1.0, "toughness": 1.0},
+		"perks": [], "spare": 2.0, "shop": true},
 }
+## The lifestyle style's shopping list, in order: the next item that is open
+## (not owned, not locked by stage / Overall / requirements) is the one it
+## saves for. Practical first (a coach, a car, a home, income), flex last.
+const LIFESTYLE_WISHLIST := ["kicking_coach", "used_car", "tiny_home", "nutritionist", "car_wash",
+	"luxury_suv", "starter_home", "gym", "sports_psychologist", "upper_class_home", "recovery_room",
+	"home_gym", "restaurant", "movie_theater", "car_dealership", "sports_bar", "pro_podcast_studio",
+	"kicking_camp", "charity_foundation", "lake_house", "mansion", "clothing_line", "motorsports_team",
+	"lambo", "yacht"]
+## Share of (the next item's price + a season's bills) the lifestyle style
+## keeps back from attribute upgrades while it saves.
+const LIFESTYLE_SAVE := 0.6
 const PROGRESS_WEIGHT := {"recruiting": 0.03, "draft": 0.02, "retention": 0.3, "grades": 3.0}
 
 var _kt: KickTuning
@@ -82,6 +101,9 @@ var _barely: Array = []
 ## bucket: {"hs": {"all": [made, att], "left": [..], "middle": [..], "right": [..]}}.
 var _fg_tally := {}
 var _sit_out_report := 0.8
+## spend=<style>: every career spends one way (a SPEND key), for comparisons
+## such as spend=lifestyle vs spend=balanced; "" = each style in turn.
+var _force_spend := ""
 
 
 func _ready() -> void:
@@ -93,6 +115,7 @@ func _ready() -> void:
 	var careers := int(args.get("careers", 40))
 	_rng.seed = int(args.get("seed", 1))
 	_fixed_make = float(args.get("make", 0.0))
+	_force_spend = str(args.get("spend", "")) if SPEND.has(str(args.get("spend", ""))) else ""
 	# bench=0: benching off (for before/after comparisons).
 	if str(args.get("bench", "1")) == "0":
 		CareerTuning.get_default().bench_max_per_season = 0
@@ -143,7 +166,7 @@ func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
 	var results := {}
 	# probe=1: only the aging probe (fast, for tuning Aging); income=N sets its
-	# skill points per season (default: the run's measured pro average, or 50).
+	# Glory Cash per season (default: the run's measured pro average, or 50).
 	if str(args.get("probe", "0")) == "1":
 		print(_aging_probe(float(args.get("income", 50))))
 		get_tree().quit()
@@ -169,11 +192,11 @@ func _ready() -> void:
 	var report := _report(results, careers, problems, Time.get_ticks_msec() - t0)
 	report += "\n".join(_fg_spot_section()) + "\n"
 	print("\n".join(_fg_spot_section()))
-	var pro_sp: Array = []
+	var pro_gc: Array = []
 	for st in results:
 		for r in results[st]:
-			pro_sp.append_array(r.get("sp_seasons", {}).get("pro", []))
-	report += _aging_probe(_avgf(pro_sp) if not pro_sp.is_empty() else 50.0)
+			pro_gc.append_array(r.get("gc_seasons", {}).get("pro", []))
+	report += _aging_probe(_avgf(pro_gc) if not pro_gc.is_empty() else 50.0)
 	print(report)
 	var f := FileAccess.open("user://career_sim_report.md", FileAccess.WRITE)
 	if f:
@@ -253,8 +276,9 @@ func _play_career(strat: String, n: int) -> Dictionary:
 	var out := {"hs_traits": [], "col_traits": [], "weeks": 0, "low_weeks": 0, "life_sum": {},
 		"life_hist": {}, "seen": {}, "reached": {"high_school": true}, "events": [],
 		"college_tier": "", "college_type": "", "draft": {},
-		"strat": strat, "spend": SPEND.keys()[n % SPEND.size()], "maint": (n / SPEND.size()) % 2 == 0,
-		"spent": {"attributes": 0, "perks": 0, "maintenance": 0}, "max_range": 0.0}
+		"strat": strat, "spend": _force_spend if _force_spend != "" else SPEND.keys()[n % SPEND.size()],
+		"maint": (n % 2 == 0) if _force_spend != "" else (n / SPEND.size()) % 2 == 0,
+		"spent": {"attributes": 0, "perks": 0, "maintenance": 0, "lifestyle": 0, "upkeep": 0}, "max_range": 0.0}
 	var guard := 0
 	while c.phase != CareerManager.PHASE_RETIRED and guard < 30000:
 		guard += 1
@@ -449,13 +473,13 @@ func _play_career(strat: String, n: int) -> Dictionary:
 	var aged := {}
 	var aging_seasons := 0
 	for h in c.history:
-		for k in h.get("sp_sources", {}):
-			src[k] = int(src.get(k, 0)) + int(h["sp_sources"][k])
+		for k in h.get("gc_sources", {}):
+			src[k] = int(src.get(k, 0)) + int(h["gc_sources"][k])
 		if int(h.get("age", 0)) >= m.tuning.aging_start_age:
 			aging_seasons += 1
 		for k in h.get("aged", {}):
 			aged[k] = float(aged.get(k, 0.0)) + float(h["aged"][k])
-	out["sp_src"] = src
+	out["gc_src"] = src
 	out["aged"] = aged
 	out["aging_seasons"] = aging_seasons
 	out["retire_reason"] = str(c.retirement.get("reason", "unfinished"))
@@ -473,22 +497,35 @@ func _play_career(strat: String, n: int) -> Dictionary:
 ## Stats at the end of high school and of college.
 func _snapshot(m: CareerManager, out: Dictionary) -> void:
 	var c := m.data
-	# Skill points earned this season (before the season bonus), by stage.
-	var sps: Dictionary = out.get("sp_seasons", {})
+	# Glory Cash earned this season (before the season bonus), by stage.
+	var sps: Dictionary = out.get("gc_seasons", {})
 	var st := "college" if c.stage == CareerData.STAGE_JUCO else c.stage
-	(sps.get_or_add(st, []) as Array).append(c.sp_season + SkillPoints.season_bonus(c, m.tuning))
-	out["sp_seasons"] = sps
-	# Every season: [stage, FG%, net SP (bonus included), FG attempts, SP from
+	(sps.get_or_add(st, []) as Array).append(c.gc_season + GloryCash.season_bonus(c, m.tuning))
+	out["gc_seasons"] = sps
+	# Every season: [stage, FG%, net GC (bonus included), FG attempts, GC from
 	# games (game lines incl. misses and the floor), floor].
-	var game_sp := 0
-	for k in [SkillPoints.SRC_FG, SkillPoints.SRC_PAT, SkillPoints.SRC_MISS, SkillPoints.SRC_OT, SkillPoints.SRC_GW,
-			SkillPoints.SRC_PERFECT, SkillPoints.SRC_WIN, SkillPoints.SRC_POST_WIN, SkillPoints.SRC_TITLE,
-			SkillPoints.SRC_RECORD, SkillPoints.SRC_FLOOR]:
-		game_sp += int(c.sp_sources.get(k, 0))
+	var game_gc := 0
+	for k in [GloryCash.SRC_FG, GloryCash.SRC_PAT, GloryCash.SRC_MISS, GloryCash.SRC_OT, GloryCash.SRC_GW,
+			GloryCash.SRC_PERFECT, GloryCash.SRC_WIN, GloryCash.SRC_POST_WIN, GloryCash.SRC_TITLE,
+			GloryCash.SRC_RECORD, GloryCash.SRC_FLOOR]:
+		game_gc += int(c.gc_sources.get(k, 0))
 	var fa := int(c.season_stats.get("fg_att", 0))
 	(out.get_or_add("season_rows", []) as Array).append([st if st != "free_agent" else "pro",
-		float(c.season_stats.get("fg_made", 0)) / maxf(fa, 1.0), c.sp_season + SkillPoints.season_bonus(c, m.tuning),
-		fa, game_sp, int(c.sp_sources.get(SkillPoints.SRC_FLOOR, 0))])
+		float(c.season_stats.get("fg_made", 0)) / maxf(fa, 1.0), c.gc_season + GloryCash.season_bonus(c, m.tuning),
+		fa, game_gc, int(c.gc_sources.get(GloryCash.SRC_FLOOR, 0))])
+	# Lifestyle: this season's Income & Expenses (settled entering the season
+	# summary) and what's owned.
+	var rep: Dictionary = Lifestyle.state(c)["report"]
+	if int(rep.get("season", -1)) == c.season:
+		for l in rep.get("lines", []):
+			var g := int(l.get("gc", 0))
+			if g < 0:
+				out["spent"]["upkeep"] += -g
+			elif str(l.get("text", "")).begins_with("Pro salary"):
+				out["ls_salary"] = int(out.get("ls_salary", 0)) + g
+			if str(l.get("text", "")).begins_with("Repossessed") or str(l.get("text", "")).begins_with("Let go"):
+				out["ls_repo"] = int(out.get("ls_repo", 0)) + 1
+	(out.get_or_add("ls_owned", []) as Array).append([st if st != "free_agent" else "pro", Lifestyle.owned_items(c).size()])
 	# Overall (OverallRating): best pro season (before that season's aging).
 	if c.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
 		out["pro_peak_ovr"] = maxf(float(out.get("pro_peak_ovr", 0.0)), OverallRating.value(c, m.tuning))
@@ -502,12 +539,12 @@ func _snapshot(m: CareerManager, out: Dictionary) -> void:
 	out[tag + "_traits"] = c.traits.duplicate()
 	out[tag + "_personality"] = c.personality.duplicate()
 	out[tag + "_football"] = c.football.duplicate()
-	# Attribute points bought with skill points vs everything else (scenario
+	# Attribute points bought with Glory Cash vs everything else (scenario
 	# choices' direct football changes), since the start.
 	var bought := 0.0
 	var total := 0.0
 	for k in CareerData.GROUP_KEYS[CareerData.FOOTBALL]:
-		bought += float(c.sp_upgrades.get(k, 0.0))
+		bought += float(c.gc_upgrades.get(k, 0.0))
 		total += c.stat(k) - m.tuning.start_football
 	out[tag + "_bought"] = bought
 	out[tag + "_direct"] = total - bought
@@ -584,9 +621,9 @@ func _spend(c: CareerData, t: CareerTuning, out: Dictionary) -> void:
 	# From age 30 (half the careers): preserve Power, Accuracy, Toughness, Resilience.
 	if out["maint"]:
 		for st in ["power", "accuracy", "toughness", "resilience"]:
-			var before := c.skill_points
+			var before := c.glory_cash
 			if Aging.maintain(c, st, t):
-				out["spent"]["maintenance"] += before - c.skill_points
+				out["spent"]["maintenance"] += before - c.glory_cash
 	# Perks: the style's own (save up for them once their requirements are met),
 	# then any other with `spare` x its cost in hand.
 	var saving := false
@@ -599,25 +636,69 @@ func _spend(c: CareerData, t: CareerTuning, out: Dictionary) -> void:
 		if Perks.owned(c, id) or not Perks.requirements_met(c, d):
 			continue
 		var cost := Perks.cost(d)
-		if mine or c.skill_points >= cost * float(style["spare"]):
+		if mine or c.glory_cash >= cost * float(style["spare"]):
 			if Perks.buy(c, id):
 				out["spent"]["perks"] += cost
 			elif mine:
 				saving = true
+	var keep := _shop(c, t, out) if bool(style.get("shop", false)) else 0
 	if not saving:
 		var w: Dictionary = style["w"]
 		for guard in 200:
 			var best := ""
 			for s in w:
-				if SkillPoints.affordable(c, s, t) and (best == "" or c.stat(s) / w[s] < c.stat(best) / w[best]):
+				if GloryCash.affordable(c, s, t) and (best == "" or c.stat(s) / w[s] < c.stat(best) / w[best]):
 					best = s
 			if best == "":
 				break
-			var cost := SkillPoints.cost(c, best, t)
-			if not SkillPoints.upgrade(c, best, t):
+			var cost := GloryCash.cost(c, best, t)
+			if c.glory_cash - cost < keep or not GloryCash.upgrade(c, best, t):
 				break
 			out["spent"]["attributes"] += cost
 	out["max_range"] = maxf(float(out["max_range"]), KickRange.fg_range(c, t))
+
+
+## The lifestyle style's shopping (LIFESTYLE_WISHLIST): buys the next open
+## item when it can still cover a season's bills afterwards, records when the
+## first car / home / investment came, and returns the Glory Cash to keep back
+## from attributes (saving for the next item).
+func _shop(c: CareerData, t: CareerTuning, out: Dictionary) -> int:
+	# Always keep the next season-end's bills (upkeep + staff) in hand.
+	var tot0 := Lifestyle.season_totals(c, t)
+	var reserve := int(tot0["upkeep"]) + int(tot0["staff"])
+	for guard in 10:
+		var next := ""
+		for id in LIFESTYLE_WISHLIST:
+			if not Lifestyle.owns(c, id) and not Lifestyle.locked(c, id, t):
+				# The daily driver doesn't stack: skip a car no better than the one owned.
+				var tier := int(Lifestyle.effects(Lifestyle.item(id)).get("commute", 0))
+				if tier > 0 and str(Lifestyle.item(id).get("category", "")) == Lifestyle.VEHICLES \
+						and tier <= Lifestyle.commute_tier(c):
+					continue
+				next = id
+				break
+		if next == "":
+			break
+		var tot := Lifestyle.season_totals(c, t)
+		var bills := int(tot["upkeep"]) + int(tot["staff"])
+		var d := Lifestyle.item(next)
+		var price := Lifestyle.net_price(c, next, t)
+		var after := int(d.get("upkeep_per_season", 0)) + int(d.get("cost_per_season", 0))
+		if c.glory_cash < price + bills + after:
+			return maxi(roundi(LIFESTYLE_SAVE * (price + bills + after)), bills)
+		if not Lifestyle.buy(c, next, t):
+			break
+		out["spent"]["lifestyle"] += price
+		var cat := str(d.get("category", ""))
+		var key := str({Lifestyle.VEHICLES: "first_car", Lifestyle.HOMES: "first_home",
+			Lifestyle.INVESTMENTS: "first_investment"}.get(cat, ""))
+		if key == "first_car" and int(Lifestyle.effects(d).get("commute", 0)) == 0:
+			key = ""
+		if key != "" and not out.has(key):
+			out[key] = {"stage": "college" if c.stage == CareerData.STAGE_JUCO else c.stage, "age": c.age,
+				"season": c.season, "pro_season": c.pro_seasons() + (1 if c.stage == CareerData.STAGE_PRO else 0)}
+	var tot1 := Lifestyle.season_totals(c, t)
+	return maxi(reserve, int(tot1["upkeep"]) + int(tot1["staff"]))
 
 
 ## Stand-in make chance. prof (optional): this game's KickProfile, so the
@@ -887,20 +968,20 @@ func _report(results: Dictionary, n: int, problems: PackedStringArray, ms: int) 
 			cells.append("%d -> %d" % [roundi(_mean(results[s], "hs_football", k)), roundi(_mean(rc, "col_football", k))])
 		L.append("| %s | %s |" % [s, " | ".join(cells)])
 	L.append("")
-	L.append("## Skill points and range")
+	L.append("## Glory Cash and range")
 	L.append("")
-	L.append("Skill points earned per season (mean, season bonus included), attribute points bought with")
-	L.append("skill points vs gained directly from scenario choices (4 attributes, summed, since the")
+	L.append("Glory Cash earned per season (mean, season bonus included), attribute points bought with")
+	L.append("Glory Cash vs gained directly from scenario choices (4 attributes, summed, since the")
 	L.append("start), and field goal range, at the end of high school / college.")
 	L.append("")
-	L.append("| Strategy | SP / season HS | SP / season college | SP / season pro | Bought HS / col | Direct HS / col | FG range HS / col |")
+	L.append("| Strategy | GC / season HS | GC / season college | GC / season pro | Bought HS / col | Direct HS / col | FG range HS / col |")
 	L.append("|---|---|---|---|---|---|---|")
 	for s in results:
 		var per := {}
 		for st in ["high_school", "college", "pro"]:
 			var xs: Array = []
 			for r in results[s]:
-				xs.append_array(r.get("sp_seasons", {}).get(st, []))
+				xs.append_array(r.get("gc_seasons", {}).get(st, []))
 			per[st] = ("%.0f" % _avgf(xs)) if not xs.is_empty() else "-"
 		var rc: Array = results[s].filter(func(r): return r.has("col_bought"))
 		var rh: Array = results[s].filter(func(r): return r.has("hs_bought"))
@@ -913,6 +994,7 @@ func _report(results: Dictionary, n: int, problems: PackedStringArray, ms: int) 
 	L.append_array(_income_sections(results, all))
 	L.append_array(_skill_sections(all, t))
 	L.append_array(_overall_section(all, t))
+	L.append_array(_lifestyle_section(all, t))
 	L.append_array(_followers_sections(results, all, t))
 	L.append_array(_challenge_sections())
 	L.append_array(_reputation_section(all))
@@ -1490,10 +1572,10 @@ func _fatigue_section(all: Array) -> PackedStringArray:
 	L.append("## Fatigue (practice: %s)" % _practice)
 	L.append("")
 	L.append("Weeks starting tired (Energy under 40): %s; exhausted (under 20): %s. Careers that lost attribute "
-		% [_pct(tired, w), _pct(ex, w)] + "points to exhaustion: %s (%.1f points per such career). Good habits skill points per season: %.2f." % [
+		% [_pct(tired, w), _pct(ex, w)] + "points to exhaustion: %s (%.1f points per such career). Good habits Glory Cash per season: %.2f." % [
 		_pct(all.filter(func(r): return float(r.get("fatigue_lost", 0.0)) > 0.0).size(), all.size()),
 		_avgf(all.filter(func(r): return float(r.get("fatigue_lost", 0.0)) > 0.0).map(func(r): return float(r["fatigue_lost"]))),
-		_avgf(all.map(func(r): return float(r.get("sp_src", {}).get(Fatigue.SP_HABITS, 0)) / maxf(float(r["seasons"]), 1.0)))])
+		_avgf(all.map(func(r): return float(r.get("gc_src", {}).get(Fatigue.GC_HABITS, 0)) / maxf(float(r["seasons"]), 1.0)))])
 	L.append("")
 	L.append("| Energy at the week's start | Share of weeks | New injuries per 11-week season |")
 	L.append("|---|---|---|")
@@ -1684,7 +1766,7 @@ func _reputation_section(all: Array) -> PackedStringArray:
 
 
 ## Step 4 sections: spending styles, the 70-yard leg, slumps by kicker quality,
-## the skill point economy, aging after 30 and perk usage.
+## the Glory Cash economy, aging after 30 and perk usage.
 ## Overall (OverallRating) at the end of high school, the end of college and
 ## the best pro season: by choice strategy and by spending style. Mean (p10-p90).
 func _overall_section(all: Array, t: CareerTuning) -> PackedStringArray:
@@ -1721,7 +1803,7 @@ func _skill_sections(all: Array, t: CareerTuning) -> PackedStringArray:
 		(by.get_or_add(str(r["spend"]), []) as Array).append(r)
 	var reached70 := func(rs: Array) -> int:
 		return rs.filter(func(r): return float(r["max_range"]) >= 70.0 - 0.01).size()
-	L.append("## Spending styles (each career spends its skill points one way)")
+	L.append("## Spending styles (each career spends its Glory Cash one way)")
 	L.append("")
 	L.append("| Style | Careers | Pro | Drafted | FG range HS / col | Best range (mean) | Perks owned | Reached 70 yd |")
 	L.append("|---|---|---|---|---|---|---|---|")
@@ -1786,19 +1868,19 @@ func _skill_sections(all: Array, t: CareerTuning) -> PackedStringArray:
 	L.append("")
 	var seasons_all := 0.0
 	var src := {}
-	var spent := {"attributes": 0.0, "perks": 0.0, "maintenance": 0.0}
+	var spent := {"attributes": 0.0, "perks": 0.0, "maintenance": 0.0, "lifestyle": 0.0, "upkeep": 0.0}
 	for r in all:
 		seasons_all += float(r["seasons"])
-		for k in r["sp_src"]:
-			src[k] = float(src.get(k, 0.0)) + float(r["sp_src"][k])
+		for k in r["gc_src"]:
+			src[k] = float(src.get(k, 0.0)) + float(r["gc_src"][k])
 		for k in spent:
 			spent[k] += float(r["spent"][k])
 	var earned := 0.0
 	for k in src:
 		earned += float(src[k])
-	L.append("## Skill point economy (all careers, per season played)")
+	L.append("## Glory Cash economy (all careers, per season played)")
 	L.append("")
-	L.append("| Earned from | SP / season | Share |")
+	L.append("| Earned from | GC / season | Share |")
 	L.append("|---|---|---|")
 	var keys := src.keys()
 	keys.sort_custom(func(a, b) -> bool: return float(src[a]) > float(src[b]))
@@ -1809,7 +1891,7 @@ func _skill_sections(all: Array, t: CareerTuning) -> PackedStringArray:
 	for k in spent:
 		spent_total += spent[k]
 	L.append("")
-	L.append("| Spent on | SP / season | Share |")
+	L.append("| Spent on | GC / season | Share |")
 	L.append("|---|---|---|")
 	for k in spent:
 		L.append("| %s | %.1f | %s |" % [k, spent[k] / maxf(seasons_all, 1.0), _pct(roundi(spent[k]), roundi(spent_total))])
@@ -1817,7 +1899,7 @@ func _skill_sections(all: Array, t: CareerTuning) -> PackedStringArray:
 	L.append("")
 	L.append("## Aging after 30 (careers that played a season at 30+)")
 	L.append("")
-	L.append("| Maintenance | Careers | Seasons at 30+ | Points lost per season: Power / Accuracy / Resilience / Toughness | Maintenance SP per season |")
+	L.append("| Maintenance | Careers | Seasons at 30+ | Points lost per season: Power / Accuracy / Resilience / Toughness | Maintenance GC per season |")
 	L.append("|---|---|---|---|---|")
 	for maint in [true, false]:
 		var rs := all.filter(func(r): return r["maint"] == maint and int(r["aging_seasons"]) > 0)
@@ -1852,14 +1934,14 @@ func _skill_sections(all: Array, t: CareerTuning) -> PackedStringArray:
 	return L
 
 
-# --- skill point income ------------------------------------------------------------------
+# --- Glory Cash income ------------------------------------------------------------------
 
 const STAGE_ROWS := ["high_school", "college", "pro"]
 const QUALITY := [[0.0, 0.65, "under 65%"], [0.65, 0.75, "65-75%"], [0.75, 0.85, "75-85%"], [0.85, 1.01, "85%+"]]
 
 
-## Mean net SP per season (bonus included) of the season rows matching f.
-static func _sp_mean(rows: Array, f: Callable, col := 2) -> String:
+## Mean net GC per season (bonus included) of the season rows matching f.
+static func _gc_mean(rows: Array, f: Callable, col := 2) -> String:
 	var xs := rows.filter(f)
 	if xs.is_empty():
 		return "-"
@@ -1871,7 +1953,7 @@ func _income_sections(results: Dictionary, all: Array) -> PackedStringArray:
 	var rows: Array = []
 	for r in all:
 		rows.append_array(r.get("season_rows", []))
-	L.append("## Skill point income per season (net: misses taken off, the floor at 0 applied)")
+	L.append("## Glory Cash income per season (net: misses taken off, the floor at 0 applied)")
 	L.append("")
 	L.append("Run with make=0.6 / 0.7 / 0.8 / 0.9 for fixed-quality kickers (every field goal and extra point at that rate).")
 	L.append("")
@@ -1880,11 +1962,11 @@ func _income_sections(results: Dictionary, all: Array) -> PackedStringArray:
 	for q in QUALITY:
 		var cells := PackedStringArray()
 		for st in STAGE_ROWS:
-			cells.append(_sp_mean(rows, func(r): return r[0] == st and int(r[3]) >= 4 and float(r[1]) >= q[0] and float(r[1]) < q[1]))
+			cells.append(_gc_mean(rows, func(r): return r[0] == st and int(r[3]) >= 4 and float(r[1]) >= q[0] and float(r[1]) < q[1]))
 		L.append("| %s | %s |" % [q[2], " | ".join(cells)])
 	var cells_all := PackedStringArray()
 	for st in STAGE_ROWS:
-		cells_all.append(_sp_mean(rows, func(r): return r[0] == st))
+		cells_all.append(_gc_mean(rows, func(r): return r[0] == st))
 	L.append("| **all seasons** | %s |" % " | ".join(cells_all))
 	L.append("")
 	L.append("| Spending style | High school | College | Pro |")
@@ -1896,23 +1978,23 @@ func _income_sections(results: Dictionary, all: Array) -> PackedStringArray:
 			for r in all:
 				if r["spend"] == sp:
 					xs.append_array((r.get("season_rows", []) as Array).filter(func(x): return x[0] == st))
-			cells.append(_sp_mean(xs, func(_x): return true))
+			cells.append(_gc_mean(xs, func(_x): return true))
 		L.append("| %s | %s |" % [sp, " | ".join(cells)])
 	L.append("")
 	L.append("Of which from games (game lines, misses, the floor): high school %s, college %s, pro %s. Floor gave back per season: %s / %s / %s." % [
-		_sp_mean(rows, func(r): return r[0] == "high_school", 4), _sp_mean(rows, func(r): return r[0] == "college", 4),
-		_sp_mean(rows, func(r): return r[0] == "pro", 4), _sp_mean(rows, func(r): return r[0] == "high_school", 5),
-		_sp_mean(rows, func(r): return r[0] == "college", 5), _sp_mean(rows, func(r): return r[0] == "pro", 5)])
+		_gc_mean(rows, func(r): return r[0] == "high_school", 4), _gc_mean(rows, func(r): return r[0] == "college", 4),
+		_gc_mean(rows, func(r): return r[0] == "pro", 4), _gc_mean(rows, func(r): return r[0] == "high_school", 5),
+		_gc_mean(rows, func(r): return r[0] == "college", 5), _gc_mean(rows, func(r): return r[0] == "pro", 5)])
 	L.append("")
 	# Slumps aren't a death spiral: the season after a poor one.
 	L.append("## After a poor season (FG% under 60%, 4+ attempts): the next season")
 	L.append("")
-	L.append("| Stage of the poor season | Poor seasons | SP that season | Next season: SP | Next season FG% change (mean) | Next season better |")
+	L.append("| Stage of the poor season | Poor seasons | GC that season | Next season: GC | Next season FG% change (mean) | Next season better |")
 	L.append("|---|---|---|---|---|---|")
 	for st in STAGE_ROWS:
 		var n := 0
-		var sp0 := 0.0
-		var sp1 := 0.0
+		var gc0 := 0.0
+		var gc1 := 0.0
 		var d := 0.0
 		var up := 0
 		for r in all:
@@ -1921,14 +2003,14 @@ func _income_sections(results: Dictionary, all: Array) -> PackedStringArray:
 				if sr[i][0] != st or int(sr[i][3]) < 4 or float(sr[i][1]) >= 0.6 or int(sr[i + 1][3]) < 4:
 					continue
 				n += 1
-				sp0 += float(sr[i][2])
-				sp1 += float(sr[i + 1][2])
+				gc0 += float(sr[i][2])
+				gc1 += float(sr[i + 1][2])
 				d += float(sr[i + 1][1]) - float(sr[i][1])
 				if float(sr[i + 1][1]) > float(sr[i][1]):
 					up += 1
 		if n == 0:
 			continue
-		L.append("| %s | %d | %.0f | %.0f | %+.1f pts | %s |" % [st, n, sp0 / n, sp1 / n, 100.0 * d / n, _pct(up, n)])
+		L.append("| %s | %d | %.0f | %.0f | %+.1f pts | %s |" % [st, n, gc0 / n, gc1 / n, 100.0 * d / n, _pct(up, n)])
 	L.append("")
 	L.append_array(_recruiting_pacing(results, all))
 	L.append_array(_college_records(all))
@@ -2068,10 +2150,10 @@ func _college_records(all: Array) -> PackedStringArray:
 
 # --- aging probe ------------------------------------------------------------------------
 
-## Two identical pros from age 30 to 37 on the same skill points per season:
+## Two identical pros from age 30 to 37 on the same Glory Cash per season:
 ## one preserves (Power, Accuracy, Toughness, Resilience, while it can afford
 ## it, then upgrades with the rest), one never preserves and spends everything
-## on upgrades (buying lost points back). Real Aging / SkillPoints code; no games.
+## on upgrades (buying lost points back). Real Aging / GloryCash code; no games.
 func _aging_probe(income: float) -> String:
 	var t := CareerTuning.get_default()
 	var start := {"power": 85.0, "accuracy": 85.0, "resilience": 70.0, "toughness": 75.0}
@@ -2086,7 +2168,7 @@ func _aging_probe(income: float) -> String:
 		var carry := 0.0
 		for season in range(t.aging_start_age, 38):
 			carry += income
-			c.skill_points += int(carry)
+			c.glory_cash += int(carry)
 			carry -= int(carry)
 			c.season = season
 			if keep:
@@ -2095,10 +2177,10 @@ func _aging_probe(income: float) -> String:
 			for guard in 400:
 				var best := ""
 				for st in start:
-					if SkillPoints.affordable(c, st, t) and (best == "" or c.stat(st) / (1.5 if st in ["power", "accuracy"] else 1.0)
+					if GloryCash.affordable(c, st, t) and (best == "" or c.stat(st) / (1.5 if st in ["power", "accuracy"] else 1.0)
 							< c.stat(best) / (1.5 if best in ["power", "accuracy"] else 1.0)):
 						best = st
-				if best == "" or not SkillPoints.upgrade(c, best, t):
+				if best == "" or not GloryCash.upgrade(c, best, t):
 					break
 			Aging.apply_season_end(c, t)
 			rows.append([c.age, c.stat("power"), KickRange.fg_range(c, t), c.stat("accuracy")])
@@ -2106,7 +2188,7 @@ func _aging_probe(income: float) -> String:
 		runs[keep] = rows
 	var L := PackedStringArray()
 	L.append("")
-	L.append("## Aging probe: preserving vs not (same pro, %.0f skill points a season)" % income)
+	L.append("## Aging probe: preserving vs not (same pro, %.0f Glory Cash a season)" % income)
 	L.append("")
 	L.append("Start at 30: Power 85, Accuracy 85, Resilience 70, Toughness 75. Values after each season's decline.")
 	L.append("")
@@ -2123,3 +2205,110 @@ func _aging_probe(income: float) -> String:
 ## A benched career that ended within a season of its last bench (not at the age cap).
 static func _ended_soon(r: Dictionary) -> bool:
 	return int(r["end_season"]) - int(r["bench_last_season"]) <= 1
+
+
+# --- the lifestyle shop ---------------------------------------------------------------
+
+static func _median(xs: Array) -> float:
+	if xs.is_empty():
+		return 0.0
+	var v := xs.duplicate()
+	v.sort()
+	return float(v[v.size() / 2])
+
+
+## The lifestyle spending style (Lifestyle shop): when the first car / home /
+## investment came, investment income by the end of a career, whether it
+## costs attributes against the upgrade-only styles, and whether a star could
+## buy the whole shop by mid-career.
+func _lifestyle_section(all: Array, t: CareerTuning) -> PackedStringArray:
+	var L := PackedStringArray()
+	var ls := all.filter(func(r): return r["spend"] == "lifestyle")
+	L.append("## Lifestyle shop (the \"lifestyle\" spending style: %d careers)" % ls.size())
+	L.append("")
+	L.append("Buys the next open item on its list (coach, car, home, income first; flex last) when it can still pay a season's bills, and keeps %d%% of (price + bills) back from upgrades while saving." % roundi(LIFESTYLE_SAVE * 100.0))
+	L.append("")
+	L.append("| First ... | Careers | High school | College | Pro | Age (median) | Pro season (median, if pro) |")
+	L.append("|---|---|---|---|---|---|---|")
+	for key in ["first_car", "first_home", "first_investment"]:
+		var rs := ls.filter(func(r): return r.has(key))
+		var by := {"high_school": 0, "college": 0, "pro": 0}
+		for r in rs:
+			var st := str(r[key]["stage"])
+			by[st if by.has(st) else "pro"] += 1
+		var pro_rs := rs.filter(func(r): return str(r[key]["stage"]) in ["pro", "free_agent"])
+		L.append("| %s | %d of %d | %s | %s | %s | %.0f | %s |" % [key.replace("first_", ""), rs.size(), ls.size(),
+			_pct(by["high_school"], rs.size()), _pct(by["college"], rs.size()), _pct(by["pro"], rs.size()),
+			_median(rs.map(func(r): return int(r[key]["age"]))),
+			("%.0f" % _median(pro_rs.map(func(r): return int(r[key]["pro_season"])))) if not pro_rs.is_empty() else "-"])
+	L.append("")
+	var inv := func(r: Dictionary) -> int: return int(r["gc_src"].get(Lifestyle.SRC_INVEST, 0))
+	var pros := ls.filter(func(r): return int(r["pro_seasons"]) > 0)
+	var stars := ls.filter(func(r): return int(r["pro_seasons"]) >= 6)
+	L.append("| Lifestyle careers | Careers | Investment GC by career end (mean / max) | Pro salary GC (mean) | Upkeep + staff GC (mean) | Bills unpaid (careers) |")
+	L.append("|---|---|---|---|---|---|")
+	for g in [["all", ls], ["pros", pros], ["stars (6+ pro seasons)", stars]]:
+		var rs: Array = g[1]
+		L.append("| %s | %d | %.0f / %d | %.0f | %.0f | %d |" % [g[0], rs.size(), _avgf(rs.map(inv)),
+			rs.map(inv).max() if not rs.is_empty() else 0, _avgf(rs.map(func(r): return int(r.get("ls_salary", 0)))),
+			_avgf(rs.map(func(r): return int(r["spent"]["upkeep"]))), rs.filter(func(r): return int(r.get("ls_repo", 0)) > 0).size()])
+	L.append("")
+	# Attributes: lifestyle vs the upgrade-only styles.
+	L.append("| Spending style | Careers | Attribute GC / season | Lifestyle GC / season | Points bought HS / col | Overall end HS / col / pro peak | Pro | Pro seasons (mean) |")
+	L.append("|---|---|---|---|---|---|---|---|")
+	var by_style := {}
+	for r in all:
+		(by_style.get_or_add(str(r["spend"]), []) as Array).append(r)
+	for s in by_style:
+		var rs: Array = by_style[s]
+		var seasons := 0.0
+		var a := 0.0
+		var l := 0.0
+		for r in rs:
+			seasons += float(r["seasons"])
+			a += float(r["spent"]["attributes"])
+			l += float(r["spent"]["lifestyle"]) + float(r["spent"]["upkeep"])
+		L.append("| %s | %d | %.1f | %.1f | %.0f / %.0f | %.1f / %.1f / %.1f | %s | %.1f |" % [s, rs.size(), a / maxf(seasons, 1.0),
+			l / maxf(seasons, 1.0), _avgf(rs.filter(func(r): return r.has("hs_bought")).map(func(r): return r["hs_bought"])),
+			_avgf(rs.filter(func(r): return r.has("col_bought")).map(func(r): return r["col_bought"])),
+			_avgf(rs.filter(func(r): return r.has("hs_ovr")).map(func(r): return r["hs_ovr"])),
+			_avgf(rs.filter(func(r): return r.has("col_ovr")).map(func(r): return r["col_ovr"])),
+			_avgf(rs.filter(func(r): return r.has("pro_peak_ovr")).map(func(r): return r["pro_peak_ovr"])),
+			_pct(rs.filter(func(r): return r["reached"].has("pro")).size(), rs.size()),
+			_avgf(rs.map(func(r): return int(r["pro_seasons"])))])
+	L.append("")
+	# Could a star buy the whole shop by mid-career? Everything's price (staff
+	# excluded) against all Glory Cash earned up to the middle pro season.
+	var total := 0
+	for d in Lifestyle.items():
+		total += int(d.get("price", 0))
+	var longs := all.filter(func(r): return int(r["pro_seasons"]) >= 6)
+	var can := 0
+	var earned_mid: Array = []
+	for r in longs:
+		var mid := int(r["pro_seasons"]) / 2
+		var sum := 0
+		var pro_n := 0
+		for row in r.get("season_rows", []):
+			sum += int(row[2])
+			if str(row[0]) == "pro":
+				pro_n += 1
+				if pro_n >= mid:
+					break
+		earned_mid.append(sum)
+		if sum >= total:
+			can += 1
+	L.append("Everything in the shop costs %d GC (staff excluded). Careers with 6+ pro seasons: %d; Glory Cash earned in all by the middle pro season: median %.0f, max %d. **%s**" % [
+		total, longs.size(), _median(earned_mid), earned_mid.max() if not earned_mid.is_empty() else 0,
+		("FLAG: %d of them could have bought everything by mid-career." % can) if can > 0
+		else "No star could afford everything by mid-career (even spending nothing on attributes)."])
+	var owned_mid: Array = []
+	for r in stars:
+		var rows: Array = (r.get("ls_owned", []) as Array).filter(func(x): return str(x[0]) == "pro")
+		if not rows.is_empty():
+			owned_mid.append(int(rows[mini(int(r["pro_seasons"]) / 2, rows.size() - 1)][1]))
+	if not owned_mid.is_empty():
+		L.append("Lifestyle stars owned %.0f items (median, max %d) of %d at mid-career." % [_median(owned_mid),
+			owned_mid.max(), Lifestyle.items().size()])
+	L.append("")
+	return L

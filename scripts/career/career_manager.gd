@@ -105,7 +105,7 @@ func _sanitize() -> void:
 		_start_season(true)
 	# Saves from before leagues: a league fitted around this season's schedule.
 	League.migrate(data, tuning)
-	# Saves from before the attribute caps: clamp to this stage, refund the SP.
+	# Saves from before the attribute caps: clamp to this stage, refund the GC.
 	Leveling.fix_old_save(data, tuning)
 	# Records checked against an older record book: re-checked against the new lists.
 	RecordBook.recheck(data)
@@ -620,7 +620,7 @@ func is_ineligible() -> bool:
 
 
 ## An academically ineligible week: the game is played without you.
-## Also a suspended game (Reputation): no kicks, no game skill points or
+## Also a suspended game (Reputation): no kicks, no game Glory Cash or
 ## followers, not a benched week, no slump (only practice counts).
 func _bench_game() -> void:
 	var suspended := Reputation.suspended(data)
@@ -658,12 +658,13 @@ func _bench_game() -> void:
 	var ot: Dictionary = sim.summary().get("ot", {})
 	entry()["result"] = {"us": sim.score_us, "them": sim.score_them, "outcome": outcome}
 	League.after_week(data, data.week)
-	data.recent_results.append({"week": data.week, "opponent": opp.get("name", ""), "us": sim.score_us,
+	data.recent_results.append({"week": data.week, "opponent": opp.get("name", ""),
+		"opponent_id": opp.get("id", ""), "us": sim.score_us,
 		"them": sim.score_them, "outcome": outcome, "line": why, "ot": ot})
 	while data.recent_results.size() > 5:
 		data.recent_results.pop_front()
 	data.last_week = {"type": "benched", "week": data.week, "opponent": opp.get("name", ""),
-		"mascot": opp.get("mascot", ""), "home": entry().get("home", true), "us": sim.score_us,
+		"opponent_id": opp.get("id", ""), "mascot": opp.get("mascot", ""), "home": entry().get("home", true), "us": sim.score_us,
 		"them": sim.score_them, "outcome": outcome, "kicks": [], "line": why,
 		"changes": applied, "ot": ot}
 	if suspended:
@@ -716,18 +717,18 @@ func finish_game(summary: Dictionary) -> void:
 	var changes := game_changes(summary)
 	var applied := CareerStats.apply(data, changes, tuning)
 	# Coach / Team from your kicks (the same steps the game screen showed),
-	# then skill points. Both read today's range and the pre-game window.
+	# then Glory Cash. Both read today's range and the pre-game window.
 	var range := profile().fg_range
 	var trust := KickTrust.apply_game(data, summary.get("kicks", []), range, tuning, summary.get("asks", []))
 	var sat := Bench.this_week(data)
-	# Sideline warmups: at most sp_warmup_max_per_game skill points a game day.
+	# Sideline warmups: at most gc_warmup_max_per_game Glory Cash a game day.
 	var warm_res: Dictionary = CareerContent.game_day().get("warmup", {}).get("results", {})
-	var warm_sp := 0
+	var warm_gc := 0
 	for w in summary.get("warmups", []):
-		warm_sp += int(warm_res.get(str(w), {}).get("skill_points", 0))
-	var warm_left := maxi(tuning.sp_warmup_max_per_season - int(data.sp_sources.get("Sideline warmup", 0)), 0)
+		warm_gc += int(warm_res.get(str(w), {}).get("glory_cash", 0))
+	var warm_left := maxi(tuning.gc_warmup_max_per_season - int(data.gc_sources.get("Sideline warmup", 0)), 0)
 	if not sat:
-		SkillPoints.earn(data, mini(mini(warm_sp, tuning.sp_warmup_max_per_game), warm_left), "Sideline warmup")
+		GloryCash.earn(data, mini(mini(warm_gc, tuning.gc_warmup_max_per_game), warm_left), "Sideline warmup")
 	# Followers: your kicks (the backup's don't count); a benched week costs some.
 	Followers.from_game(data, summary.get("kicks", []), range, rng, tuning)
 	if sat:
@@ -756,7 +757,8 @@ func finish_game(summary: Dictionary) -> void:
 	var line := _record_kicks(summary.get("kicks", []))
 	var e := entry()
 	e["result"] = {"us": summary.get("us", 0), "them": summary.get("them", 0), "outcome": outcome}
-	var result := {"week": data.week, "opponent": opp.get("name", ""), "us": summary.get("us", 0),
+	var result := {"week": data.week, "opponent": opp.get("name", ""), "opponent_id": opp.get("id", ""),
+		"us": summary.get("us", 0),
 		"them": summary.get("them", 0), "outcome": outcome, "line": line}
 	if summary.has("ot"):  # overtime (GameSim): rule, rounds, two_point
 		e["result"]["ot"] = summary["ot"]
@@ -767,7 +769,7 @@ func finish_game(summary: Dictionary) -> void:
 	while data.recent_results.size() > 5:
 		data.recent_results.pop_front()
 	data.last_week = {"type": "game", "week": data.week, "opponent": opp.get("name", ""),
-		"mascot": opp.get("mascot", ""), "home": e.get("home", true),
+		"opponent_id": opp.get("id", ""), "mascot": opp.get("mascot", ""), "home": e.get("home", true),
 		"us": summary.get("us", 0), "them": summary.get("them", 0),
 		"outcome": outcome, "kicks": summary.get("kicks", []), "warmups": summary.get("warmups", []),
 		"line": line, "changes": applied, "trust": trust, "bench": bench_info, "ot": summary.get("ot", {})}
@@ -785,15 +787,15 @@ func finish_game(summary: Dictionary) -> void:
 	data.game_checkpoint = {}
 	data.phase = PHASE_RESULTS
 	var new_records := _records(false)
-	# Game skill points (SkillPoints.game_lines), first on the Results list.
+	# Game Glory Cash (GloryCash.game_lines), first on the Results list.
 	# Benched weeks earn none (practice and choices still do); suspended and
 	# grades weeks never get here (_bench_game).
 	if not sat:
-		var n0 := data.sp_week.size()
-		SkillPoints.apply_lines(data, SkillPoints.game_lines(summary.get("kicks", []), {"outcome": outcome,
+		var n0 := data.gc_week.size()
+		GloryCash.apply_lines(data, GloryCash.game_lines(summary.get("kicks", []), {"outcome": outcome,
 			"postseason": str(e.get("postseason", "")) if is_postseason() else "",
 			"final": bool(e.get("final", false)), "records": new_records}, tuning))
-		data.sp_week = data.sp_week.slice(n0) + data.sp_week.slice(0, n0)
+		data.gc_week = data.gc_week.slice(n0) + data.gc_week.slice(0, n0)
 	save()
 	for k in summary.get("kicks", []):
 		if k.get("made", false) and not k.get("backup", false) and "GAME WINNER" in str(k.get("label", "")):
@@ -931,15 +933,17 @@ func _finish_bye() -> void:
 	data.phase = PHASE_RESULTS
 
 
-## This week's practice skill points (shown on the Results screen): the weekly
+## This week's practice Glory Cash (shown on the Results screen): the weekly
 ## practice (less when Energy is low) and a rival Tyler pushing you.
 func _week_practice() -> void:
 	var tired := data.stat("energy") < tuning.low_energy_threshold
 	var intensity := Fatigue.practice(data)
-	SkillPoints.earn_weekly(data, Fatigue.practice_sp(data, tuning),
+	GloryCash.earn_weekly(data, Fatigue.practice_gc(data, tuning),
 		"Practice" + (" (%s)" % intensity if intensity != "normal" else (" (tired)" if tired else "")), tuning)
-	SkillPoints.earn_weekly(data, Relationships.rival_sp(data, tuning),
+	GloryCash.earn_weekly(data, Relationships.rival_gc(data, tuning),
 		"%s pushing you" % Relationships.name_of(data, Relationships.TYLER), tuning)
+	# Lifestyle (Lifestyle): practice-week gains and the in-season risk events.
+	Lifestyle.week(data, tuning, rng, regular_weeks())
 
 
 # --- end of week / season -----------------------------------------------------------
@@ -959,13 +963,21 @@ func end_week() -> void:
 	var rel := Relationships.weekly_growth(data, tuning)
 	for k in rel:
 		growth[k] = float(growth.get(k, 0.0)) + float(rel[k])
+	# Lifestyle: the commute, the home, add-ons, life stats (Lifestyle).
+	var lw := data.last_week
+	var ls := Lifestyle.weekly_growth(data, tuning, str(lw.get("type", "")) in ["game", "benched"],
+		str(lw.get("type", "")) == "game" and not bool(lw.get("home", true)))
+	for k in ls:
+		growth[k] = float(growth.get(k, 0.0)) + float(ls[k])
 	CareerStats.apply(data, growth, tuning)
 	Relationships.end_week(data, tuning)
+	Lifestyle.weekly_people(data, tuning)
 	KickTrust.end_week(data)
 	KickNerves.end_week(data, tuning)
 	Bench.end_week(data, tuning)
 	CareerStats.apply(data, Followers.end_week(data, tuning), tuning)
-	data.sp_week.clear()
+	data.gc_week.clear()
+	Lifestyle.state(data)["week"] = []
 	data.trust_week = {}
 	data.kicks_only_week = false
 	if data.is_injured():
@@ -993,7 +1005,10 @@ func end_week() -> void:
 		# All-time records for the finished season and the career so far
 		# (shown on the season summary). A record only this check can set
 		# (season FG%) pays like one set in a game.
-		SkillPoints.apply_lines(data, SkillPoints.record_lines(_records(true), tuning))
+		GloryCash.apply_lines(data, GloryCash.record_lines(_records(true), tuning))
+		# The lifestyle season end: pro salary, investment income, upkeep and
+		# staff (the season summary's Income & Expenses), then its trophies.
+		_trophies(Lifestyle.season_end(data, tuning, rng))
 	# Trophies: region / conference champions once the regular season is over,
 	# titles and bowls after the game, season honors when the season ends.
 	_trophies(Trophies.check_season(data, data.phase == PHASE_SEASON_END))
@@ -1018,12 +1033,12 @@ func end_season() -> void:
 			if Aging.maintained(data, st):
 				preserved += 1
 	var aged := Aging.apply_season_end(data, tuning)
-	var bonus := SkillPoints.season_bonus(data, tuning)
-	SkillPoints.earn(data, bonus, "Season bonus")
-	data.sp_week.clear()
-	# Scenario choices' skill point awards start over (the offseason counts
+	var bonus := GloryCash.season_bonus(data, tuning)
+	GloryCash.earn(data, bonus, "Season bonus")
+	data.gc_week.clear()
+	# Scenario choices' Glory Cash awards start over (the offseason counts
 	# toward the season after it).
-	data.flags[SkillPoints.CHOICE_AWARDS] = 0
+	data.flags[GloryCash.CHOICE_AWARDS] = 0
 	# Followers: a good season's gain, then the small progress bonus below.
 	var fans := Followers.season_end(data, tuning)
 	data.social["week"] = []
@@ -1031,7 +1046,7 @@ func end_season() -> void:
 		"year": class_year(), "team": data.team.get("name", ""), "team_id": str(data.team.get("id", "")),
 		"age": data.age,
 		"record": data.record.duplicate(), "stats": data.season_stats.duplicate(),
-		"sp": data.sp_season, "sp_bonus": bonus, "aged": aged, "sp_sources": data.sp_sources.duplicate(),
+		"gc": data.gc_season, "gc_bonus": bonus, "aged": aged, "gc_sources": data.gc_sources.duplicate(),
 		"overall": snappedf(Leveling.overall(data), 0.1),  # attribute average
 		"rating": snappedf(OverallRating.value(data, tuning), 0.1),  # the Overall
 		"postseason": data.postseason.duplicate(true), "postseason_text": Postseason.summary_text(data.postseason),
@@ -1146,18 +1161,20 @@ func _start_next_season() -> void:
 		growth[k] = (tuning.start_life - data.stat(k)) * tuning.offseason_life_reset
 	CareerStats.apply(data, growth, tuning)
 	data.injury = {"weeks_left": 0, "severity": 0.0}
-	data.sp_season = 0
-	data.sp_sources = {}
-	SkillPoints.earn(data, tuning.sp_offseason, "Offseason training")
-	data.sp_week.clear()
-	data.notice = "Offseason training: +%d skill points. You have %d to spend in Skills." \
-		% [tuning.sp_offseason, data.skill_points]
+	data.gc_season = 0
+	data.gc_sources = {}
+	GloryCash.earn(data, tuning.gc_offseason, "Offseason training")
+	data.gc_week.clear()
+	data.notice = "Offseason training: +%d Glory Cash. You have %d to spend in Skills." \
+		% [tuning.gc_offseason, data.glory_cash]
 	data.season += 1
 	if data.age + 1 == tuning.aging_start_age:
 		data.notice += " Turning %d: from now on your attributes decline a little every season. " \
 			% tuning.aging_start_age + "Preserve them in Skills (Maintenance) before the season ends."
 	data.season_in_stage += 1
 	data.age += 1
+	# Lifestyle: offseason recovery and morale, offseason risks.
+	Lifestyle.offseason(data, tuning, rng)
 	_start_season(true)
 
 
@@ -1372,6 +1389,7 @@ func finish_tryout(made: int) -> void:
 				_enter_stage(CareerData.STAGE_PRO, Progression.team_from(team, CareerData.STAGE_PRO),
 					"Signed with the %s (%d year, %s)" % [team.get("name", ""), int(data.contract["years_left"]),
 					Progression.money(int(data.contract["salary"]))])
+				Lifestyle.on_signed(data, tuning)
 	else:
 		data.poor_streak += 1
 		var failed: Array = data.flags.get("failed_tryouts", [])
@@ -1410,6 +1428,7 @@ func sign_drafted() -> void:
 	_enter_stage(CareerData.STAGE_PRO, Progression.team_from(team, CareerData.STAGE_PRO),
 		"Drafted in round %d by the %s (%d years, %s)" % [int(d["round"]), team.get("name", ""),
 		int(data.contract["years_left"]), Progression.money(int(data.contract["salary"]))])
+	Lifestyle.on_signed(data, tuning)
 	save()
 
 
@@ -1542,6 +1561,7 @@ func contract_continue() -> void:
 			data.add_route("Re-signed with the %s (%d years, %s)" % [data.contract.get("team_name", ""),
 				int(off.get("years", 1)), Progression.money(int(off.get("salary", 0)))])
 			_begin_offseason()
+			Lifestyle.on_signed(data, tuning)
 		"released", "not_resigned":
 			data.flags["released"] = true
 			data.flags["last_exit"] = str(data.contract["status"])  # retirement-reason flags

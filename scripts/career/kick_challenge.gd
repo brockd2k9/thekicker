@@ -15,20 +15,20 @@ extends RefCounted
 ## the kicks (ScenarioEngine.apply_effects: the same fields as a choice).
 ## need counts field goals and kickoffs together. Distances are clamped to the
 ## field goal range - 1 (like the audition).
-## Challenge kicks earn no game skill points, never count in season stats and
+## Challenge kicks earn no game Glory Cash, never count in season stats and
 ## never change Coach / Team unless the scenario says so (rel in a block).
 ## Rewards: only what on_pass / on_fail say; a pass with no "followers" gets
-## the kind's default buzz; every kick made adds sp_perfect_challenge skill
-## points (source "Challenge") and buzz_perfect_challenge.
+## the kind's default buzz; every kick made adds gc_perfect_challenge Glory
+## Cash (source "Challenge") and buzz_perfect_challenge.
 ## Numbers: CareerTuning "Kick Challenges".
 
 const KINDS := ["showcase", "camp", "combine", "competition", "battle", "tryout"]
 const PRESSURES := ["low", "medium", "high"]
 const WINDS := ["calm", "breezy", "windy"]
 ## Fields a block (on_pass / on_fail) may hold: the choice effect fields.
-const BLOCK_FIELDS := ["result", "stats", "skill_points", "recruiting", "draft", "retention", "grades", "rel",
+const BLOCK_FIELDS := ["result", "stats", "glory_cash", "recruiting", "draft", "retention", "grades", "rel",
 	"modifiers", "set_flags", "follow_up", "followers", "followers_exact", "conduct", "deal", "suspend_weeks", "recast", "money"]
-const SP_SOURCE := "Challenge"
+const GC_SOURCE := "Challenge"
 
 
 static func of(ch: Dictionary) -> Dictionary:
@@ -113,8 +113,8 @@ static func finish(c: CareerData, tr: Dictionary, t: CareerTuning) -> Dictionary
 		"normal", false)
 	var perfect := kicks > 0 and n == kicks and kicks >= TryoutMode.total_kicks(tr)
 	if perfect:
-		SkillPoints.earn(c, t.sp_perfect_challenge, SP_SOURCE)
-		out["skill_points"] = int(out.get("skill_points", 0)) + t.sp_perfect_challenge
+		GloryCash.earn(c, t.gc_perfect_challenge, GC_SOURCE)
+		out["glory_cash"] = int(out.get("glory_cash", 0)) + t.gc_perfect_challenge
 		out["followers"] = int(out.get("followers", 0)) + Followers.gain(c, t.buzz_perfect_challenge, "Perfect challenge", t)
 	return {"passed": passed, "made": n, "kicks": kicks, "need": int(tr.get("need", 3)), "perfect": perfect,
 		"out": out}
@@ -159,7 +159,7 @@ static func summary(kc: Dictionary, range: float, t: CareerTuning) -> String:
 	return text
 
 
-## A block's rewards in a few words: "+6 Recruiting, +2 skill points, +40 followers".
+## A block's rewards in a few words: "+6 Recruiting, +2 Glory Cash, +40 followers".
 static func block_text(c: CareerData, block: Dictionary, t: CareerTuning, pass_default := 0.0) -> String:
 	var parts := PackedStringArray()
 	for k in ["recruiting", "draft", "retention"]:
@@ -168,9 +168,9 @@ static func block_text(c: CareerData, block: Dictionary, t: CareerTuning, pass_d
 				"retention": "Standing"}[k]])
 	if block.has("grades") and float(block["grades"]) != 0.0:
 		parts.append("%+.1f GPA" % float(block["grades"]))
-	var sp := roundi(float(block.get("skill_points", 0)) * t.sp_scenario_scale)
-	if sp != 0:
-		parts.append("%+d skill point%s" % [sp, "" if absi(sp) == 1 else "s"])
+	var gc := roundi(float(block.get("glory_cash", 0)) * t.gc_scenario_scale)
+	if gc != 0:
+		parts.append("%+d Glory Cash" % gc)
 	var b := block.duplicate()
 	if pass_default != 0.0 and not b.has("followers") and not b.has("followers_exact"):
 		b["followers"] = pass_default

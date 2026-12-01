@@ -4,9 +4,11 @@ extends RefCounted
 ## the end of every season, a little more every year:
 ##   decline = (aging_base + aging_per_year * (age - aging_start_age)) * rate
 ## Power and Toughness fade fastest, Accuracy slower, Resilience slowest
-## (experience). Perks can slow one attribute (Iron Leg: Power at half).
+## (experience). Perks can slow one attribute (Iron Leg: Power at half);
+## lifestyle items slow them a little (Lifestyle.aging_change: Lake House,
+## Home Gym, Nutritionist, Kicking Camp for Accuracy).
 ## On the Skills screen (Maintenance) you can preserve an attribute for the
-## season with skill points: decline * (cost of its next point) * maintain_cost_mult.
+## season with Glory Cash: decline * (cost of its next point) * maintain_cost_mult.
 ## Preserved attributes skip that season's decline. A careful player can hold
 ## a high level into the mid-30s, but the cost keeps climbing.
 
@@ -36,16 +38,16 @@ static func decline(c: CareerData, stat: String, t: CareerTuning) -> float:
 	if not active(c, t):
 		return 0.0
 	var d := (t.aging_base + t.aging_per_year * float(c.age - t.aging_start_age)) * rate(stat, t)
-	d *= maxf(1.0 + Perks.aging_change(c, stat), 0.0)
+	d *= maxf(1.0 + Perks.aging_change(c, stat) + Lifestyle.aging_change(c, stat, t), 0.0)
 	return snappedf(minf(d, c.stat(stat)), 0.1)
 
 
-## Skill points to preserve `stat` this season (0 = nothing to preserve).
+## Glory Cash to preserve `stat` this season (0 = nothing to preserve).
 static func maintain_cost(c: CareerData, stat: String, t: CareerTuning) -> int:
 	var d := decline(c, stat, t)
 	if d <= 0.0:
 		return 0
-	return int(ceilf(d * SkillPoints.cost_at(c.stat(stat), t) * t.maintain_cost_mult))
+	return int(ceilf(d * GloryCash.cost_at(c.stat(stat), t) * t.maintain_cost_mult))
 
 
 static func maintained(c: CareerData, stat: String) -> bool:
@@ -54,13 +56,13 @@ static func maintained(c: CareerData, stat: String) -> bool:
 
 static func can_maintain(c: CareerData, stat: String, t: CareerTuning) -> bool:
 	var cost := maintain_cost(c, stat, t)
-	return cost > 0 and not maintained(c, stat) and c.skill_points >= cost
+	return cost > 0 and not maintained(c, stat) and c.glory_cash >= cost
 
 
 static func maintain(c: CareerData, stat: String, t: CareerTuning) -> bool:
 	if not can_maintain(c, stat, t):
 		return false
-	c.skill_points -= maintain_cost(c, stat, t)
+	c.glory_cash -= maintain_cost(c, stat, t)
 	c.maintained[stat] = c.season
 	return true
 

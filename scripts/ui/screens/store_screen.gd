@@ -1,10 +1,10 @@
 class_name StoreScreen
 extends MenuScreen
-## Store: skill point packs and "Remove Forced Ads", plus Restore Purchases
+## Store: Glory Cash packs and "Remove Forced Ads", plus Restore Purchases
 ## (required on iOS). Everything goes through the StoreManager autoload;
 ## products, prices and pack sizes are in MonetizationConfig.STORE_PRODUCTS.
 ## Open it with StoreScreen.open(from): Back returns there.
-## Purchases are optional and say so: skill points are earned by playing too,
+## Purchases are optional and say so: Glory Cash is earned by playing too,
 ## and nothing in the story needs them. No links to outside payment (Apple
 ## requires its own In-App Purchase for digital goods).
 
@@ -52,18 +52,18 @@ func _fill() -> void:
 	if StoreManager.is_test_store():
 		_list.add_child(BrandUi.banner("info", "Test store",
 			"Debug build: purchases are free and only for testing. No payment is taken."))
-	var sp_items: Array = []
+	var gc_items: Array = []
 	var other: Array = []
 	for p in StoreManager.products():
-		(sp_items if int(p["skill_points"]) > 0 else other).append(p)
-	if not sp_items.is_empty():
-		_list.add_child(UiKit.section("SKILL POINTS"))
-		_list.add_child(UiKit.label("Skill points upgrade your attributes and buy perks. You earn them by "
+		(gc_items if int(p["glory_cash"]) > 0 else other).append(p)
+	if not gc_items.is_empty():
+		_list.add_child(UiKit.section("GLORY CASH"))
+		_list.add_child(UiKit.label("Glory Cash upgrades your attributes and buys perks. You earn it by "
 			+ "playing too (about 45 a season); the story never needs bought ones.", 24, UiKit.MUTED))
-		var to := StoreManager.skill_points_target()
-		_list.add_child(UiKit.label("Bought skill points go to: %s" % to if to != ""
-			else "No career yet: bought skill points wait and go to your next career.", 24, UiKit.TEXT))
-		for p in sp_items:
+		var to := StoreManager.glory_cash_target()
+		_list.add_child(UiKit.label("Bought Glory Cash goes to: %s" % to if to != ""
+			else "No career yet: bought Glory Cash waits and goes to your next career.", 24, UiKit.TEXT))
+		for p in gc_items:
 			_list.add_child(_card(p))
 	for p in other:
 		_list.add_child(UiKit.section("ADS"))
@@ -78,7 +78,18 @@ func _fill() -> void:
 func _card(p: Dictionary) -> Control:
 	var parts := UiKit.card()
 	var v: VBoxContainer = parts[1]
-	v.add_child(UiKit.label(str(p["title"]).to_upper(), 36, UiKit.TEXT, UiTokens.FONT_DISPLAY))
+	var title := UiKit.label(str(p["title"]).to_upper(), 36, UiKit.TEXT, UiTokens.FONT_DISPLAY)
+	if int(p["glory_cash"]) > 0:
+		# Glory Cash packs: the coin beside the name.
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 16)
+		head.add_child(UiIcons.rect("glory_cash", Color.WHITE, 72))
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		head.add_child(title)
+		v.add_child(head)
+	else:
+		v.add_child(title)
 	if str(p["value_text"]) != "":
 		v.add_child(UiKit.chip(str(p["value_text"]).to_upper(), UiKit.ACCENT, true, "star", 22))
 	var d := UiKit.label(str(p["description"]), 24, UiKit.MUTED)
@@ -86,7 +97,7 @@ func _card(p: Dictionary) -> Control:
 	if p["owned"]:
 		v.add_child(UiKit.chip("OWNED", UiKit.GOOD, false, "check", 24))
 	else:
-		v.add_child(UiKit.primary("Buy  ·  %s" % p["price_text"], _buy.bind(str(p["id"])), "skill" if int(p["skill_points"]) > 0 else "check"))
+		v.add_child(UiKit.primary("Buy  ·  %s" % p["price_text"], _buy.bind(str(p["id"])), "glory_cash" if int(p["glory_cash"]) > 0 else "check"))
 	return parts[0]
 
 
@@ -99,10 +110,10 @@ func _buy(id: String) -> void:
 	match result:
 		StoreBackend.PURCHASED:
 			var p := StoreManager.product(id)
-			var sp := int(p.get("skill_points", 0))
-			var to := StoreManager.skill_points_target()
-			Toast.show_message("STORE", ("+%d skill points%s" % [sp, " for " + to if to != "" else " (banked)"])
-				if sp > 0 else "%s: thank you!" % p.get("title", id), "check")
+			var gc := int(p.get("glory_cash", 0))
+			var to := StoreManager.glory_cash_target()
+			Toast.show_message("STORE", ("+%d Glory Cash%s" % [gc, " for " + to if to != "" else " (banked)"])
+				if gc > 0 else "%s: thank you!" % p.get("title", id), "check")
 		StoreBackend.PENDING:
 			Toast.show_message("STORE", "Payment pending. You'll get it once the store confirms it.")
 		StoreBackend.CANCELLED:

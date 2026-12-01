@@ -94,19 +94,20 @@ static func _migrate(d: Dictionary) -> Dictionary:
 	# effect) and puts Tyler Brooks on the team he'd have moved on to.
 	if v < 3:
 		v = 3
-	# Version 3 -> 4: skill points, field goal range, kick trust. Range comes
-	# from Power, so it needs nothing. Skill points: a starting grant for the
+	# Version 3 -> 4: skill points (Glory Cash since version 15), field goal
+	# range, kick trust. Range comes from Power, so it needs nothing. Skill
+	# points: a starting grant for the
 	# seasons already played. Team standing (new cast member): 50, nudged by
 	# career field goal % (from_dict reads _team_start once).
 	if v < 4:
 		var t := CareerTuning.get_default()
 		var stage := str(d.get("stage", CareerData.STAGE_HIGH_SCHOOL))
-		var sp := t.sp_migrate_hs_per_season * maxi(int(d.get("season_in_stage", 1)), 1)
+		var gc := t.gc_migrate_hs_per_season * maxi(int(d.get("season_in_stage", 1)), 1)
 		if stage in [CareerData.STAGE_JUCO, CareerData.STAGE_COLLEGE]:
-			sp = t.sp_migrate_college
+			gc = t.gc_migrate_college
 		elif stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT, CareerData.STAGE_RETIRED]:
-			sp = t.sp_migrate_pro
-		d["skill_points"] = int(d.get("skill_points", sp))
+			gc = t.gc_migrate_pro
+		d["skill_points"] = int(d.get("skill_points", gc))  # renamed in step 15
 		var tot: Variant = d.get("career_totals", {})
 		var att := int(tot.get("fg_att", 0)) if tot is Dictionary else 0
 		var made := int(tot.get("fg_made", 0)) if tot is Dictionary else 0
@@ -186,10 +187,73 @@ static func _migrate(d: Dictionary) -> Dictionary:
 	if v < 14:
 		_migrate_draft_units(d)
 		v = 14
+	# Version 14 -> 15: skill points became Glory Cash (a rename: same amounts).
+	# Every saved key moves to its new name (_migrate_glory_cash).
+	if v < 15:
+		_migrate_glory_cash(d)
+		v = 15
+	# Version 15 -> 16: the Glory Cash lifestyle shop (CareerData.lifestyle).
+	# Old saves own nothing.
+	if v < 16:
+		d["lifestyle"] = {}
+		v = 16
 	if v > CareerData.VERSION:
 		push_warning("CareerSave: career is from a newer version (%d)" % v)
 	d["career_version"] = CareerData.VERSION
 	return d
+
+
+## Skill points -> Glory Cash: the balance (skill_points -> glory_cash), the
+## sp_* fields (gc_*), each week line's and history season's "sp" ("gc"),
+## "sp_bonus" / "sp_sources" in history, the flags _sp_carry and
+## _sp_choice_awards, the followers' season cap (social sp_season) and brand
+## deals of kind "sp", and "skill_points" in remembered choice results (the
+## choice log, the last kick challenge). Values are copied unchanged; a key
+## already under its new name wins.
+const _GC_KEYS := {"skill_points": "glory_cash", "sp_season": "gc_season", "sp_career": "gc_career",
+	"sp_week": "gc_week", "sp_upgrades": "gc_upgrades", "sp_sources": "gc_sources"}
+
+
+static func _migrate_glory_cash(d: Dictionary) -> void:
+	_rename_keys(d, _GC_KEYS)
+	var week: Variant = d.get("gc_week", [])
+	if week is Array:
+		for e in week:
+			if e is Dictionary:
+				_rename_keys(e, {"sp": "gc"})
+	var flags: Variant = d.get("flags", {})
+	if flags is Dictionary:
+		_rename_keys(flags, {"_sp_carry": "_gc_carry", "_sp_choice_awards": "_gc_choice_awards"})
+	var social: Variant = d.get("social", {})
+	if social is Dictionary:
+		_rename_keys(social, {"sp_season": "gc_season"})
+		var deals: Variant = social.get("deals", [])
+		if deals is Array:
+			for deal in deals:
+				if deal is Dictionary and str(deal.get("kind", "")) == "sp":
+					deal["kind"] = "gc"
+	var hist: Variant = d.get("history", [])
+	if hist is Array:
+		for h in hist:
+			if h is Dictionary:
+				_rename_keys(h, {"sp": "gc", "sp_bonus": "gc_bonus", "sp_sources": "gc_sources"})
+	var log: Variant = d.get("choice_log", [])
+	if log is Array:
+		for e in log:
+			if e is Dictionary:
+				_rename_keys(e, {"skill_points": "glory_cash"})
+	var lc: Variant = d.get("last_challenge", {})
+	if lc is Dictionary and lc.get("out") is Dictionary:
+		_rename_keys(lc["out"], {"skill_points": "glory_cash"})
+
+
+## Moves each old key's value to its new key (kept if the new key is already there).
+static func _rename_keys(d: Dictionary, names: Dictionary) -> void:
+	for old in names:
+		if d.has(old):
+			if not d.has(names[old]):
+				d[names[old]] = d[old]
+			d.erase(old)
 
 
 ## Recruiting points x10: the score, what this season has credited so far,

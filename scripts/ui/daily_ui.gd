@@ -47,25 +47,25 @@ static func _fact(caption: String, value: String) -> VBoxContainer:
 	return v
 
 
-## The week in one line for the intro card: "Day 3 of 7  ·  10 skill points
-## on day 7" / "Day 7 of 7: make it for 10 skill points".
+## The week in one line for the intro card: "Day 3 of 7  ·  10 Glory Cash
+## on day 7" / "Day 7 of 7: make it for 10 Glory Cash".
 static func reward_line(d: DailyChallenge) -> String:
 	var n := d.week_day_today()
 	var w := d.tuning.week_days
 	if n == w:
-		return "Day %d of %d: make it for %d skill points." % [n, w, d.next_payout()]
-	return "Day %d of %d  ·  %d skill points on day %d" % [n, w, d.next_payout(), w]
+		return "Day %d of %d: make it for %d Glory Cash." % [n, w, d.next_payout()]
+	return "Day %d of %d  ·  %d Glory Cash on day %d" % [n, w, d.next_payout(), w]
 
 
-## Progress toward the payout: "3 more days to earn 10 skill points." (or
+## Progress toward the payout: "3 more days to earn 10 Glory Cash." (or
 ## the week just paid).
 static func week_line(d: DailyChallenge) -> String:
 	if d.week_paid_today():
-		return "Week complete: %d skill points claimed. A new week starts tomorrow." % int(d.today.get("reward", 0))
+		return "Week complete: %d Glory Cash claimed. A new week starts tomorrow." % int(d.today.get("reward", 0))
 	var left := d.days_to_payout()
 	if left == 1 and d.can_kick_today():
-		return "Make today's kick to earn %d skill points." % d.next_payout()
-	return "%d more day%s to earn %d skill points." % [left, "" if left == 1 else "s", d.next_payout()]
+		return "Make today's kick to earn %d Glory Cash." % d.next_payout()
+	return "%d more day%s to earn %d Glory Cash." % [left, "" if left == 1 else "s", d.next_payout()]
 
 
 ## What today's kicks allow, in one line.
@@ -131,14 +131,14 @@ static func _day_cell(cell: Dictionary) -> PanelContainer:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(v)
-	var text := ("+%d SP" % int(cell["sp"])) if prize else str(int(cell["n"]))
+	var text := ("+%d GC" % int(cell["gc"])) if prize else str(int(cell["n"]))
 	var top := BrandTheme.label(text, "Subhead",
 		Brand.GREY_DIM if state == "next" and not prize else Brand.WHITE)
 	top.add_theme_font_override("font", BrandTheme.font(Brand.FONT_NUMBER))
 	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(top)
 	var icon := TextureRect.new()
-	var name := "check" if state == "done" else ("trophy" if prize else ("play" if state == "today" else "lock"))
+	var name := "check" if state == "done" else ("glory_cash" if prize else ("play" if state == "today" else "lock"))
 	icon.texture = BrandIcons.texture(name, Brand.GREY_DIM if state == "next" and not prize else Brand.WHITE, 28)
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	icon.custom_minimum_size = Vector2(28, 28)

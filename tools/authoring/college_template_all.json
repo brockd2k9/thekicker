@@ -29,7 +29,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"promised_to_call_home": true
@@ -46,7 +46,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -61,7 +61,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -99,7 +99,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -114,7 +114,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -129,7 +129,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -144,7 +144,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -185,7 +185,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"homesick_spiral": true
@@ -199,7 +199,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -211,7 +211,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -246,7 +246,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -261,7 +261,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -276,7 +276,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -291,7 +291,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -333,7 +333,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"roommate_pact": true
@@ -347,7 +347,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"roommate_cold_war": true
@@ -384,7 +384,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"skipped_study_hall": true
@@ -401,7 +401,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -416,7 +416,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -450,7 +450,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -462,7 +462,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -474,7 +474,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -504,7 +504,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -516,7 +516,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -528,7 +528,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -553,7 +553,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -565,7 +565,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -577,7 +577,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -612,7 +612,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"missed_curfew": true
@@ -630,7 +630,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"left_party_early": true
@@ -671,7 +671,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"went_along_tradition": true
@@ -685,7 +685,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"questioned_tradition": true
@@ -742,7 +742,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"reported_hazing": true
@@ -760,7 +760,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"hazing_participant": true
@@ -779,7 +779,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"stayed_out_hazing": true
@@ -821,7 +821,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"made_long_distance_work": true
@@ -838,7 +838,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"ended_long_distance": true
@@ -873,7 +873,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -889,7 +889,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -905,7 +905,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -921,7 +921,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -962,7 +962,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"snuck_out_road": true
@@ -977,7 +977,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -1009,7 +1009,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"ignored_fine_print": true
@@ -1023,7 +1023,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1035,7 +1035,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -1053,7 +1053,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -1136,7 +1136,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"missed_curfew": false,
@@ -1178,7 +1178,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"missed_curfew": false,
@@ -1240,7 +1240,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"saw_sports_psych": true
@@ -1254,7 +1254,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"brushed_off_psych": true
@@ -1281,7 +1281,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1293,7 +1293,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1305,7 +1305,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -1337,7 +1337,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"took_improper_benefit": true
@@ -1352,7 +1352,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"refused_improper_help": true
@@ -1386,7 +1386,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"signed_first_nil": true
@@ -1400,7 +1400,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1412,7 +1412,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -1444,7 +1444,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1456,7 +1456,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1468,7 +1468,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1480,7 +1480,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -1525,7 +1525,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"tyler_college_bond": true
@@ -1542,7 +1542,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"tyler_college_feud": true
@@ -1559,7 +1559,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -1580,7 +1580,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -1618,7 +1618,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -1633,7 +1633,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -1648,7 +1648,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -1663,7 +1663,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -1697,7 +1697,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1709,7 +1709,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1721,7 +1721,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -1755,7 +1755,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"hid_the_grade": true
@@ -1772,7 +1772,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -1804,7 +1804,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1816,7 +1816,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1828,7 +1828,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1840,7 +1840,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -1871,7 +1871,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1883,7 +1883,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1895,7 +1895,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -1920,7 +1920,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1932,7 +1932,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -1944,7 +1944,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -1976,7 +1976,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"online_incident": true
@@ -1991,7 +1991,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -2003,7 +2003,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -2046,7 +2046,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"offered_to_help_home": true
@@ -2063,7 +2063,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"stayed_focused_away": true
@@ -2080,7 +2080,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -2117,7 +2117,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -2132,7 +2132,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -2147,7 +2147,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -2181,7 +2181,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"academic_shortcut": true
@@ -2196,7 +2196,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -2228,7 +2228,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"skipped_conditioning": true
@@ -2243,7 +2243,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -2255,7 +2255,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -2289,7 +2289,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -2304,7 +2304,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -2319,7 +2319,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -2394,7 +2394,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"missed_curfew": false,
@@ -2435,7 +2435,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"missed_curfew": false,
@@ -2477,7 +2477,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -2520,7 +2520,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"academic_shortcut": true
@@ -2538,7 +2538,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -2578,7 +2578,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"shared_prescription": true
@@ -2597,7 +2597,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"told_trainer_col": true
@@ -2615,7 +2615,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -2656,7 +2656,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"party_trouble": true
@@ -2671,7 +2671,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -2717,7 +2717,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -2729,7 +2729,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -2741,7 +2741,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -2790,7 +2790,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"ended_tradition": true
@@ -2804,7 +2804,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"kept_tradition_alive": true
@@ -2845,7 +2845,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"mentored_backup": true
@@ -2863,7 +2863,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"iced_out_backup": true
@@ -2922,7 +2922,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"competed_clean": true
@@ -2940,7 +2940,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"undermined_backup": true
@@ -2978,7 +2978,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"came_clean_tape": true
@@ -2995,7 +2995,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -3010,7 +3010,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -3031,7 +3031,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -3073,7 +3073,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"eyed_portal": true
@@ -3087,7 +3087,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"recommitted": true
@@ -3101,7 +3101,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -3155,7 +3155,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"portal_tampering": true
@@ -3170,7 +3170,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"reported_tampering": true
@@ -3204,7 +3204,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"spiraled_alone": true
@@ -3218,7 +3218,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -3230,7 +3230,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -3286,7 +3286,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"got_help_panic": true
@@ -3300,7 +3300,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"hid_panic": true
@@ -3328,7 +3328,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -3340,7 +3340,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -3352,7 +3352,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -3364,7 +3364,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -3401,7 +3401,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"took_unapproved_supplement": true
@@ -3416,7 +3416,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -3445,7 +3445,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -3461,7 +3461,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -3477,7 +3477,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -3524,7 +3524,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"dating_classmate": true
@@ -3538,7 +3538,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -3566,7 +3566,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -3581,7 +3581,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -3596,7 +3596,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -3651,7 +3651,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"sent_nil_money_home": true
@@ -3668,7 +3668,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"kept_money_for_school": true
@@ -3704,7 +3704,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"joined_collective": true
@@ -3718,7 +3718,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -3750,7 +3750,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"took_improper_benefit": true
@@ -3765,7 +3765,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"refused_improper_help": true
@@ -3792,7 +3792,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -3804,7 +3804,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -3816,7 +3816,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -3847,7 +3847,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"rivalry_prank": true
@@ -3862,7 +3862,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -3893,7 +3893,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"trained_with_alum": true
@@ -3907,7 +3907,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -3936,7 +3936,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -3948,7 +3948,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -3960,7 +3960,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -3972,7 +3972,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -4006,7 +4006,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4021,7 +4021,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4036,7 +4036,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4101,7 +4101,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4116,7 +4116,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4131,7 +4131,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4165,7 +4165,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"party_trouble": true
@@ -4180,7 +4180,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -4221,7 +4221,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -4233,7 +4233,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -4245,7 +4245,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -4281,7 +4281,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"joined_council": true
@@ -4298,7 +4298,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4313,7 +4313,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4334,7 +4334,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4381,7 +4381,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"stayed_loyal": true
@@ -4398,7 +4398,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"explored_options": true
@@ -4429,7 +4429,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -4441,7 +4441,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -4453,7 +4453,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -4465,7 +4465,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -4502,7 +4502,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"stayed_out_late": true
@@ -4517,7 +4517,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -4549,7 +4549,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4564,7 +4564,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4579,7 +4579,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4594,7 +4594,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4645,7 +4645,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -4657,7 +4657,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -4669,7 +4669,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -4747,7 +4747,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"missed_curfew": false,
@@ -4790,7 +4790,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"missed_curfew": false,
@@ -4853,7 +4853,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"took_improper_benefit": true
@@ -4868,7 +4868,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"reported_runner": true
@@ -4908,7 +4908,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"ran_for_captain": true
@@ -4925,7 +4925,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"deferred_captaincy": true
@@ -4942,7 +4942,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -4999,7 +4999,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"held_teammate_accountable": true
@@ -5017,7 +5017,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5050,7 +5050,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"shaded_questionnaire": true
@@ -5064,7 +5064,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -5076,7 +5076,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -5111,7 +5111,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"secret_agent_deal": true
@@ -5126,7 +5126,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"waited_for_agents": true
@@ -5163,7 +5163,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"sabotaged_transfer": true
@@ -5181,7 +5181,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5196,7 +5196,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5217,7 +5217,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5279,7 +5279,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"missed_curfew": false,
@@ -5320,7 +5320,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"missed_curfew": false,
@@ -5376,7 +5376,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"took_mental_health_day": true
@@ -5390,7 +5390,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -5419,7 +5419,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -5431,7 +5431,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -5443,7 +5443,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -5455,7 +5455,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -5490,7 +5490,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -5502,7 +5502,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -5514,7 +5514,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -5526,7 +5526,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -5561,7 +5561,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5577,7 +5577,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5593,7 +5593,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5645,7 +5645,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"went_home_for_dad": true
@@ -5662,7 +5662,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5677,7 +5677,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5736,7 +5736,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"accepted_sanction": true
@@ -5753,7 +5753,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5788,7 +5788,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5803,7 +5803,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5818,7 +5818,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5833,7 +5833,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -5918,7 +5918,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"missed_curfew": false,
@@ -5959,7 +5959,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"missed_curfew": false,
@@ -6021,7 +6021,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"stayed_out_late": true
@@ -6036,7 +6036,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"drove_teammates_home": true
@@ -6069,7 +6069,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"online_incident": true
@@ -6084,7 +6084,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -6115,7 +6115,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"took_big_deal": true
@@ -6129,7 +6129,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -6179,7 +6179,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6194,7 +6194,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6209,7 +6209,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6224,7 +6224,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6279,7 +6279,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"committed_to_relationship": true
@@ -6296,7 +6296,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6349,7 +6349,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"met_the_family": true
@@ -6366,7 +6366,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6422,7 +6422,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"congratulated_tyler": true
@@ -6439,7 +6439,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"trash_talked_tyler": true
@@ -6456,7 +6456,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6490,7 +6490,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -6502,7 +6502,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -6514,7 +6514,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -6539,7 +6539,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -6551,7 +6551,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -6563,7 +6563,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -6591,7 +6591,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6606,7 +6606,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6621,7 +6621,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6660,7 +6660,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -6672,7 +6672,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -6684,7 +6684,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -6720,7 +6720,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"hosted_recruit_badly": true
@@ -6738,7 +6738,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"hosted_recruit_well": true
@@ -6755,7 +6755,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6789,7 +6789,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -6801,7 +6801,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -6813,7 +6813,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -6844,7 +6844,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"rode_along": true
@@ -6859,7 +6859,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -6888,7 +6888,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6903,7 +6903,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6918,7 +6918,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6933,7 +6933,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -6968,7 +6968,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -6980,7 +6980,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -6992,7 +6992,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -7004,7 +7004,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -7036,7 +7036,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -7048,7 +7048,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -7060,7 +7060,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -7072,7 +7072,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -7107,7 +7107,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7122,7 +7122,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7137,7 +7137,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7174,7 +7174,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"scouts_red_flag": true
@@ -7188,7 +7188,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -7200,7 +7200,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -7218,7 +7218,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -7277,7 +7277,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"took_responsibility_scout": true
@@ -7291,7 +7291,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -7303,7 +7303,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -7341,7 +7341,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7356,7 +7356,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7371,7 +7371,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7386,7 +7386,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7428,7 +7428,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"combine_ready": true
@@ -7442,7 +7442,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"took_unapproved_supplement": true
@@ -7475,7 +7475,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"pro_day_ready": true
@@ -7489,7 +7489,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"partied_before_pro_day": true
@@ -7526,7 +7526,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7542,7 +7542,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7558,7 +7558,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7574,7 +7574,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7616,7 +7616,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"finished_degree_track": true
@@ -7633,7 +7633,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7648,7 +7648,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7669,7 +7669,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7708,7 +7708,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7724,7 +7724,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7740,7 +7740,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7756,7 +7756,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7794,7 +7794,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7809,7 +7809,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7824,7 +7824,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7877,7 +7877,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7893,7 +7893,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7909,7 +7909,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -7942,7 +7942,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -7954,7 +7954,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -7966,7 +7966,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -7978,7 +7978,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -8012,7 +8012,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8027,7 +8027,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8042,7 +8042,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8100,7 +8100,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8116,7 +8116,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8132,7 +8132,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8192,7 +8192,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8207,7 +8207,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8222,7 +8222,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8237,7 +8237,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8295,7 +8295,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8310,7 +8310,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8325,7 +8325,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8357,7 +8357,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8372,7 +8372,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8387,7 +8387,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8402,7 +8402,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8443,7 +8443,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8458,7 +8458,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8473,7 +8473,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8488,7 +8488,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8526,7 +8526,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"leaned_on_support": true
@@ -8540,7 +8540,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -8552,7 +8552,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -8570,7 +8570,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -8602,7 +8602,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -8614,7 +8614,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -8626,7 +8626,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -8638,7 +8638,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -8672,7 +8672,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8687,7 +8687,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8702,7 +8702,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8734,7 +8734,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"senior_trip_trouble": true
@@ -8749,7 +8749,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -8774,7 +8774,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -8786,7 +8786,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -8798,7 +8798,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -8827,7 +8827,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -8839,7 +8839,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -8851,7 +8851,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -8863,7 +8863,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -8913,7 +8913,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8928,7 +8928,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8943,7 +8943,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -8971,7 +8971,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -8983,7 +8983,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -8995,7 +8995,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -9024,7 +9024,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9036,7 +9036,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9048,7 +9048,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9060,7 +9060,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -9096,7 +9096,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9112,7 +9112,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9128,7 +9128,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9164,7 +9164,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"asked_for_honesty": true
@@ -9181,7 +9181,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9196,7 +9196,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9234,7 +9234,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9250,7 +9250,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9266,7 +9266,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9295,7 +9295,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9307,7 +9307,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9319,7 +9319,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -9347,7 +9347,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9362,7 +9362,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9377,7 +9377,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9409,7 +9409,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9421,7 +9421,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9433,7 +9433,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9445,7 +9445,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -9476,7 +9476,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9488,7 +9488,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9500,7 +9500,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -9525,7 +9525,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9537,7 +9537,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9549,7 +9549,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -9577,7 +9577,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9592,7 +9592,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9607,7 +9607,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9635,7 +9635,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9647,7 +9647,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9659,7 +9659,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -9684,7 +9684,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9696,7 +9696,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9708,7 +9708,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -9739,7 +9739,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"ran_with_wrong_crowd": true
@@ -9754,7 +9754,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -9779,7 +9779,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9791,7 +9791,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9803,7 +9803,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -9834,7 +9834,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"cash_camp": true
@@ -9849,7 +9849,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -9874,7 +9874,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9886,7 +9886,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9898,7 +9898,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -9932,7 +9932,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"academic_shortcut": true
@@ -9950,7 +9950,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -9983,7 +9983,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -9995,7 +9995,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -10007,7 +10007,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -10019,7 +10019,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"requires": {
@@ -10050,7 +10050,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -10062,7 +10062,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -10074,7 +10074,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -10099,7 +10099,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -10111,7 +10111,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				},
@@ -10123,7 +10123,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -10158,7 +10158,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"ready_for_pros": true
@@ -10183,7 +10183,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"life_after_football": true
@@ -10207,7 +10207,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {
@@ -10229,7 +10229,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"still_proving_it": true
@@ -10270,7 +10270,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"rode_along": true
@@ -10288,7 +10288,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"found_another_ride": true
@@ -10325,7 +10325,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"balcony_jump": true
@@ -10340,7 +10340,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {}
 				}
@@ -10375,7 +10375,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"gave_keys_back": true
@@ -10393,7 +10393,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"drove_teammates_home": true
@@ -10432,7 +10432,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {
 						"street_race": true
@@ -10450,7 +10450,7 @@
 						"football": {},
 						"personality": {}
 					},
-					"skill_points": 0,
+					"glory_cash": 0,
 					"modifiers": [],
 					"set_flags": {},
 					"rel": {

@@ -165,11 +165,10 @@ func _title_games(list: VBoxContainer) -> void:
 	for g in games:
 		var a := int(g[1])
 		var b := int(g[2])
-		var txt := "%s: %s vs %s" % [League.conference_name(_lg, int(g[0]), true), _short(a), _short(b)]
-		if (g as Array).size() >= 5:
-			txt = "%s: %s %d, %s %d" % [League.conference_name(_lg, int(g[0]), true), _short(a), int(g[3]),
-				_short(b), int(g[4])]
-		list.add_child(BrandUi.text(txt, "BodyStrong" if a == _p or b == _p else "Body"))
+		var done := (g as Array).size() >= 5
+		list.add_child(BrandUi.text(League.conference_name(_lg, int(g[0]), true), "Eyebrow",
+			Brand.RED_HOT if a == _p or b == _p else Brand.GREY))
+		list.add_child(_game_card([[a, "", int(g[3]) if done else -1], [b, "", int(g[4]) if done else -1]]))
 
 
 ## The bracket so far: every round's games (byes skipped).
@@ -187,7 +186,7 @@ func _bracket(list: VBoxContainer) -> void:
 	for r in rounds.size():
 		var slots: Array = br["slots"] if r == 0 else br["w"][r - 1]
 		var sc: Array = br["sc"][r]
-		var lines := PackedStringArray()
+		var games: Array = []
 		var mine := false
 		for k in range(0, slots.size(), 2):
 			var a := int(slots[k])
@@ -195,18 +194,57 @@ func _bracket(list: VBoxContainer) -> void:
 			if a < 0 or b < 0:
 				continue
 			mine = mine or a == _p or b == _p
-			lines.append("#%d %s %d, #%d %s %d" % [League.seed_of(_lg, a), _short(a), int(sc[k]),
-				League.seed_of(_lg, b), _short(b), int(sc[k + 1])])
-		if lines.is_empty():
+			games.append(_game_card([[a, "#%d" % League.seed_of(_lg, a), int(sc[k])],
+				[b, "#%d" % League.seed_of(_lg, b), int(sc[k + 1])]]))
+		if games.is_empty():
 			continue
 		list.add_child(BrandUi.text(names[offset + r] if offset + r < names.size() else "Round %d" % (r + 1),
 			"Eyebrow", Brand.RED_HOT if mine else Brand.GREY))
-		for l in lines:
-			list.add_child(BrandUi.text(l, "Caption"))
+		for g in games:
+			list.add_child(g)
 	var last: Array = rounds.back()
 	if last.size() == 1 and int(last[0]) >= 0:
-		list.add_child(BrandUi.text("Champions: %s" % CareerScreen.team_name(League.team(_lg, int(last[0]))),
-			"BodyStrong", Brand.WHITE))
+		var champ := HBoxContainer.new()
+		champ.add_theme_constant_override("separation", Brand.SPACE_3)
+		champ.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		champ.add_child(TeamLogos.view(League.team(_lg, int(last[0])), TeamLogos.SIZE_CARD))
+		var cl := BrandUi.text("Champions: %s" % CareerScreen.team_name(League.team(_lg, int(last[0]))),
+			"BodyStrong", Brand.WHITE)
+		cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		champ.add_child(cl)
+		list.add_child(champ)
+
+
+## A finished (or set) game as two team lines: logo, seed / tag, name, score
+## (the winner in white, the loser grey). sides: [[team index, tag, score
+## or -1 when not played], [...]].
+func _game_card(sides: Array) -> Control:
+	var card := BrandUi.card("card")
+	var played := int(sides[0][2]) >= 0 and int(sides[1][2]) >= 0
+	for k in 2:
+		var i := int(sides[k][0])
+		var us := int(sides[k][2])
+		var won := not played or us >= int(sides[1 - k][2])
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", Brand.SPACE_2)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.content.add_child(h)
+		h.add_child(_logo(i))
+		if str(sides[k][1]) != "":
+			h.add_child(_cell(str(sides[k][1]), 44, "Eyebrow", Brand.GREY, 0, true))
+		var name := _cell(_short(i), 0, "BodyStrong" if i == _p else "Caption", Brand.WHITE if won else Brand.GREY)
+		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(name)
+		h.add_child(_cell(str(us) if us >= 0 else "-", 52, "Subhead", Brand.WHITE if won else Brand.GREY,
+			HORIZONTAL_ALIGNMENT_RIGHT, true))
+	return card
+
+
+## A league team's logo at row size (TeamLogos).
+func _logo(i: int) -> TextureRect:
+	return TeamLogos.view(League.team(_lg, i), TeamLogos.SIZE_ROW)
 
 
 func _seeds(pic: Dictionary) -> Dictionary:
@@ -226,6 +264,10 @@ func _table_head() -> Control:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := _margins(h)
 	h.add_child(_cell("#", 32, "Eyebrow", Brand.GREY_DIM))
+	var logo_gap := Control.new()  # the logo column
+	logo_gap.custom_minimum_size.x = TeamLogos.SIZE_ROW
+	logo_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(logo_gap)
 	var team := _cell("Team", 0, "Eyebrow", Brand.GREY_DIM)
 	h.add_child(team)
 	for c in COLS:
@@ -233,7 +275,7 @@ func _table_head() -> Control:
 	return m
 
 
-## One standings row: seed, team (wraps), W-L-T, division, PF, PA, streak.
+## One standings row: seed, logo, team (wraps), W-L-T, division, PF, PA, streak.
 ## Tap: that team's schedule.
 func _team_row(i: int, seed: int) -> Control:
 	var r: Dictionary = _st[i]
@@ -241,6 +283,7 @@ func _team_row(i: int, seed: int) -> Control:
 	var h: HBoxContainer = b.get_meta("box")
 	var mine := i == _p
 	h.add_child(_cell(str(seed) if seed > 0 else "", 32, "Eyebrow", Brand.RED_HOT if mine else Brand.GREY, 0, true))
+	h.add_child(_logo(i))
 	var name := _cell(_short(i), 0, "BodyStrong" if mine else "Caption", Brand.WHITE)
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	h.add_child(name)
@@ -254,12 +297,13 @@ func _team_row(i: int, seed: int) -> Control:
 	return b
 
 
-## A playoff picture row: seed, team, record, division.
+## A playoff picture row: seed, logo, team, record, division.
 func _picture_row(i: int, seed: int) -> Control:
 	var b := _row_button(i)
 	var h: HBoxContainer = b.get_meta("box")
 	var mine := i == _p
 	h.add_child(_cell(str(seed) if seed > 0 else "-", 32, "Eyebrow", Brand.RED_HOT if mine else Brand.GREY, 0, true))
+	h.add_child(_logo(i))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -401,7 +445,15 @@ func _team_card(i: int) -> BrandCard:
 	var place := League.division_order(_lg, _st, div).find(i) + 1
 	card.content.add_child(BrandUi.text("%s  ·  %s in the %s" % [League.conference_name(_lg, League.conf_of(_lg, i), true),
 		League.ordinal(place), League.division_name(_lg, div)], "Eyebrow", Brand.GREY))
-	card.content.add_child(BrandUi.text(CareerScreen.team_name(t), "Heading"))
+	var who := HBoxContainer.new()
+	who.add_theme_constant_override("separation", Brand.SPACE_3)
+	who.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	who.add_child(TeamLogos.view(t, TeamLogos.SIZE_CARD))
+	var tn := BrandUi.text(CareerScreen.team_name(t), "Heading")
+	tn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	who.add_child(tn)
+	card.content.add_child(who)
 	var r: Dictionary = _st[i]
 	card.content.add_child(BrandUi.text("%s  ·  Div %s  ·  Conf %s" % [League.record_text(r), League.record_text(r, "d"),
 		League.record_text(r, "c")], "BodyStrong"))
@@ -428,8 +480,8 @@ func _my_week(e: Dictionary) -> Control:
 	if res is Dictionary:
 		var o := str(res.get("outcome", "T"))
 		return _week_row(label, who, sub, "%s %d-%d" % [o, int(res.get("us", 0)), int(res.get("them", 0))],
-			o == "L", int(e.get("week", 0)) == career.data.week)
-	return _week_row(label, who, sub, "-", false, int(e.get("week", 0)) == career.data.week)
+			o == "L", int(e.get("week", 0)) == career.data.week, opp)
+	return _week_row(label, who, sub, "-", false, int(e.get("week", 0)) == career.data.week, opp)
 
 
 func _their_week(g: Dictionary) -> Control:
@@ -440,9 +492,10 @@ func _their_week(g: Dictionary) -> Control:
 	var who := "%s %s" % ["vs" if g["home"] else "at", _short(opp)]
 	var sub := League.record_text(_st[opp])
 	if int(g["us"]) < 0:
-		return _week_row(label, who, sub, "-", false)
+		return _week_row(label, who, sub, "-", false, false, League.team(_lg, opp))
 	var o := "W" if int(g["us"]) > int(g["them"]) else ("L" if int(g["us"]) < int(g["them"]) else "T")
-	return _week_row(label, who, sub, "%s %d-%d" % [o, int(g["us"]), int(g["them"])], o == "L")
+	return _week_row(label, who, sub, "%s %d-%d" % [o, int(g["us"]), int(g["them"])], o == "L", false,
+		League.team(_lg, opp))
 
 
 ## Another team's postseason games so far (bracket and conference title games).
@@ -457,7 +510,7 @@ func _their_postseason(list: VBoxContainer, i: int) -> void:
 			var them := int(g[4]) if home else int(g[3])
 			list.add_child(_week_row("Post", "vs " + _short(int(g[2]) if home else int(g[1])),
 				"%s Championship" % League.conference_name(_lg, int(g[0])), "%s %d-%d" % ["W" if us > them else "L", us, them],
-				us < them))
+				us < them, false, League.team(_lg, int(g[2]) if home else int(g[1]))))
 	var br: Dictionary = post.get("bracket", {})
 	if br.is_empty():
 		return
@@ -471,16 +524,22 @@ func _their_postseason(list: VBoxContainer, i: int) -> void:
 		var us := int(br["sc"][r][k])
 		var them := int(br["sc"][r][k ^ 1])
 		list.add_child(_week_row("Post", "vs " + _short(int(slots[k ^ 1])), names[offset + r] if offset + r < names.size()
-			else "Playoffs", "%s %d-%d" % ["W" if us > them else "L", us, them], us < them))
+			else "Playoffs", "%s %d-%d" % ["W" if us > them else "L", us, them], us < them, false,
+			League.team(_lg, int(slots[k ^ 1]))))
 
 
-func _week_row(label: String, who: String, sub: String, result: String, lost: bool, now := false) -> Control:
+## One week: label, the opponent's logo (opp: a team dictionary; none for a
+## bye), who, a sub line, the result.
+func _week_row(label: String, who: String, sub: String, result: String, lost: bool, now := false,
+		opp: Dictionary = {}) -> Control:
 	var card := BrandUi.card("accent" if now else "card")
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", Brand.SPACE_2)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.content.add_child(h)
 	h.add_child(_cell(label, 76, "Eyebrow", Brand.GREY, 0, true))
+	if not opp.is_empty():
+		h.add_child(TeamLogos.view(opp, TeamLogos.SIZE_ROW))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -513,6 +572,7 @@ func _pick_team() -> void:
 			var r: BrandListRow = load("res://scenes/ui/brand/list_row.tscn").instantiate()
 			r.title = _short(i)
 			r.value = League.record_text(_st[i])
+			r.leading = _logo(i)
 			r.pressed.connect(func() -> void:
 				team_shown = i
 				UiKit.modal_root(box).queue_free()
@@ -539,6 +599,7 @@ func _divisions() -> void:
 			for i in League.division_teams(_lg, div):
 				var r: BrandListRow = load("res://scenes/ui/brand/list_row.tscn").instantiate()
 				r.title = CareerScreen.team_name(League.team(_lg, i)) + ("  (you)" if i == _p else "")
+				r.leading = _logo(i)
 				r.subtitle = CareerScreen.strength_word(float(_lg["str"][i]))
 				r.value = League.record_text(_st[i])
 				r.pressed.connect(func() -> void:

@@ -123,7 +123,7 @@ func test_days_one_to_six_pay_nothing_day_seven_pays_once() -> void:
 	eq(d.streak, 14, "streak 14")
 	eq(d.longest, 14, "longest across weeks")
 	eq(int(d.stats["weeks"]), 2, "2 weeks")
-	eq(int(d.stats["sp"]), 20, "20 skill points")
+	eq(int(d.stats["gc"]), 20, "20 Glory Cash")
 
 
 func test_consecutive_week_bonus() -> void:
@@ -178,9 +178,9 @@ func test_saver_after_todays_success_pays_a_completed_week() -> void:
 	eq(_kick(d, true), 0, "today alone is day 1 of a new streak")
 	eq(d.restore_streak(), 7, "restored 6 + today")
 	check(d.week_paid_today(), "that completes the week: paid")
-	eq(d.pending_sp(), 10, "10 queued")
+	eq(d.pending_gc(), 10, "10 queued")
 	eq(d.restore_streak(), 0, "no second restore")
-	eq(d.pending_sp(), 10, "still 10")
+	eq(d.pending_gc(), 10, "still 10")
 
 
 func test_missed_day_resets_streak_and_offers_saver_once() -> void:
@@ -282,7 +282,7 @@ func test_clock_moved_backward_locks_and_never_reclaims() -> void:
 	var clock: ManualDateSource = r[1]
 	_kick(d, true)
 	var claimed := d.claimed_days.size()
-	var sp := d.pending_sp()
+	var gc := d.pending_gc()
 	clock.unix -= 3600  # an hour back, same day
 	d.refresh(1)
 	check(d.clock_back, "backward step noticed")
@@ -296,7 +296,7 @@ func test_clock_moved_backward_locks_and_never_reclaims() -> void:
 	check(not d.begin_kick(), "begin refused")
 	eq(d.claim(), 0, "no claims")
 	eq(d.claimed_days.size(), claimed, "nothing claimed")
-	eq(d.pending_sp(), sp, "no extra reward")
+	eq(d.pending_gc(), gc, "no extra reward")
 	clock.unix += DAY + 3600
 	d.refresh(1)
 	check(not d.is_locked(), "unlocked when the clock catches up")
@@ -336,7 +336,7 @@ func test_no_double_claim_across_restarts() -> void:
 		eq(d.claim(), 0, "restart %d: nothing more to claim" % i)
 		check(not d.can_kick(), "restart %d: no kick" % i)
 		check(d.week_paid_today(), "restart %d: still shows Claimed" % i)
-	eq(d.pending_sp(), 10, "one payout in total")
+	eq(d.pending_gc(), 10, "one payout in total")
 
 
 # --- scenarios -------------------------------------------------------------------------------
@@ -452,7 +452,7 @@ func test_reward_numbers() -> void:
 	eq(t.reward_for(14), 10, "day 14")
 	eq(t.total_for(7), 10, "a perfect week")
 	eq(t.total_for(30), 40, "a perfect 30 days (4 weeks)")
-	check(load("res://tuning/daily_tuning.tres").sp_weekly == 10, "weekly amount in the tuning file")
+	check(load("res://tuning/daily_tuning.tres").gc_weekly == 10, "weekly amount in the tuning file")
 	eq(t.consecutive_week_bonus, 0, "the consecutive-week bonus is off by default")
 
 
@@ -463,7 +463,7 @@ func test_track_shows_done_today_and_prize() -> void:
 	var tr := d.track()
 	eq(tr.size(), 7, "7 slots")
 	eq(str(tr[0]["state"]), "today", "day 1 is today")
-	check(bool(tr[6]["prize"]) and int(tr[6]["sp"]) == 10, "the prize sits on day 7")
+	check(bool(tr[6]["prize"]) and int(tr[6]["gc"]) == 10, "the prize sits on day 7")
 	_run_days(d, clock, 2)
 	_kick(d, true)
 	tr = d.track()
@@ -484,15 +484,15 @@ func test_rewards_reach_the_career_once() -> void:
 	var clock: ManualDateSource = r[1]
 	_run_days(d, clock, 14)
 	var c := CareerData.from_dict(CareerSave._migrate(fixture("career_v8_pre_daily.json")))
-	var sp0 := c.skill_points
+	var gc0 := c.glory_cash
 	eq(d.deliver_to(c), 20, "two weeks delivered")
-	eq(c.skill_points, sp0 + 20, "added to the Skills balance")
-	eq(int(c.sp_sources.get("Daily Challenge", 0)), 20, "own source line")
+	eq(c.glory_cash, gc0 + 20, "added to the Skills balance")
+	eq(int(c.gc_sources.get("Daily Challenge", 0)), 20, "own source line")
 	# Crash after the career save, before the main save drops them: pending
 	# is still there, but the career knows the claims.
 	var c2 := CareerData.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
 	eq(d.deliver_to(c2), 0, "never paid twice")
-	eq(c2.skill_points, sp0 + 20, "balance unchanged")
+	eq(c2.glory_cash, gc0 + 20, "balance unchanged")
 	d.clear_delivered(c2)
 	eq(d.pending.size(), 0, "pending cleared")
 
@@ -604,7 +604,7 @@ func test_old_main_saves_get_daily_defaults() -> void:
 	eq(int(v2["career"]["last_slot"]), 1, "v2 career slot kept")
 
 
-## A version 3 save (per-day rewards): a 9-day streak, 2 SP still waiting.
+## A version 3 save (per-day rewards): a 9-day streak, 2 GC still waiting.
 func test_v3_daily_save_maps_onto_the_week() -> void:
 	var raw: Dictionary = SaveStore.new()._migrate(fixture("main_save_v3_daily.json"))
 	eq(int(raw["version"]), SaveStore.VERSION, "upgraded")
@@ -620,7 +620,7 @@ func test_v3_daily_save_maps_onto_the_week() -> void:
 	eq(d.week_progress(), 2, "9 days = day 2 of the second week (9 mod 7)")
 	eq(d.week_day_today(), 3, "today is day 3")
 	eq(d.status(), "ready", "today's kick is up")
-	eq(d.pending_sp(), 2, "the old unclaimed reward is still there")
+	eq(d.pending_gc(), 2, "the old unclaimed reward is still there")
 	var c := CareerData.from_dict(CareerSave._migrate(fixture("career_v8_pre_daily.json")))
 	eq(d.deliver_to(c), 2, "and still pays out")
 	d.clear_delivered(c)
@@ -636,7 +636,7 @@ func test_career_v8_upgrades_to_v9() -> void:
 	eq(int(d["career_version"]), CareerData.VERSION, "current version")
 	var c := CareerData.from_dict(d)
 	eq(c.daily_claims.size(), 0, "no daily claims yet")
-	eq(c.skill_points, 9, "skill points kept")
+	eq(c.glory_cash, 9, "Glory Cash kept")
 	var again := CareerData.from_dict(CareerSave._migrate(c.to_dict()))
 	eq(again.to_dict(), c.to_dict(), "round trip")
 
@@ -659,7 +659,7 @@ func test_daily_kicks_never_touch_stats_or_records() -> void:
 	eq(gs.achievements.to_dict(), ach_before, "no achievements")
 	eq([gs.attempts, gs.makes, gs.streak], session, "session streak unchanged")
 	check(DailyChallenge.MODE in gs.UNRECORDED_MODES, "daily is an unrecorded mode")
-	# Career data only changes through delivered skill points.
+	# Career data only changes through delivered Glory Cash.
 	var c := CareerData.from_dict(CareerSave._migrate(fixture("career_v8_pre_daily.json")))
 	var before := c.to_dict()
 	var r := _daily()

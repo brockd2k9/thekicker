@@ -1,7 +1,7 @@
 extends CareerScreen
 ## Career Hub: where every week starts and every quit comes back to.
 ## The player card (who, team and record, season kicking, then recruiting /
-## GPA / followers chips), this week's game, FG range, Overall and skill points (tap: Skills),
+## GPA / followers chips), this week's game, FG range, Overall and Glory Cash (tap: Skills),
 ## the four stat groups, traits, recent results,
 ## and one big button that does the next thing (Play Week / Continue Week /
 ## Game Day / Restart Game / Results / Season Summary ...).
@@ -64,7 +64,9 @@ func _build(col: VBoxContainer) -> void:
 	nav.add_theme_constant_override("separation", 0)
 	list.add_child(nav)
 	var st := CareerRecords.this_season(c)
-	for r in [["Skills", "%d skill points to spend" % c.skill_points, "", "trend", Screens.CAREER_SKILLS],
+	for r in [["Skills", "%d Glory Cash to spend" % c.glory_cash, "", "trend", Screens.CAREER_SKILLS],
+			["Shop", "Rides, homes, investments and staff", "%d owned" % Lifestyle.owned_items(c).size()
+				if not Lifestyle.owned_items(c).is_empty() else "", "money", Screens.CAREER_SHOP],
 			["Kicking stats", "This season, career and records", "FG %d/%d" % [int(st["fg_made"]), int(st["fg_att"])],
 				"football", Screens.CAREER_KICKING],
 			["Recruiting", "Who's watching, offers", "", "school", Screens.CAREER_RECRUITING_BOARD],
@@ -108,8 +110,8 @@ func _build(col: VBoxContainer) -> void:
 		main.grab_focus.call_deferred()
 
 
-## The player card: a team-color stripe, who and when, the team and its
-## record, this season's kicking line as a stat strip, then the player's
+## The player card: a team-color stripe, who and when, the team (logo,
+## name) and its record, this season's kicking line as a stat strip, then the player's
 ## status chips (_player_chips).
 func _header() -> Control:
 	var c := career.data
@@ -127,6 +129,9 @@ func _header() -> Control:
 	team_row.add_theme_constant_override("separation", Brand.SPACE_3)
 	team_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.content.add_child(team_row)
+	var logo := TeamLogos.view(c.team, TeamLogos.SIZE_CARD, c.stage)
+	logo.name = "TeamLogo"
+	team_row.add_child(logo)
 	var team_l := BrandUi.text(CareerScreen.team_name(c.team), "Subhead", Brand.GREY)
 	team_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	team_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -144,7 +149,7 @@ func _header() -> Control:
 	return card
 
 
-## FG range (the key number), the Overall and skill points. (Kickoff range:
+## FG range (the key number), the Overall and Glory Cash. (Kickoff range:
 ## the Stats screen's range strip.)
 func _range_tiles() -> HBoxContainer:
 	var c := career.data
@@ -153,7 +158,7 @@ func _range_tiles() -> HBoxContainer:
 	row.add_theme_constant_override("separation", Brand.SPACE_3)
 	row.add_child(_tile("FG range", floorf(KickRange.fg_range(c, t) + 0.001), "yd", "", true))
 	row.add_child(_tile("Overall", float(OverallRating.display(c, t)), "", ""))
-	row.add_child(_tile("Skill pts", float(c.skill_points), "", ""))
+	row.add_child(_tile("Glory Cash", float(c.glory_cash), "", ""))
 	return row
 
 
@@ -271,7 +276,7 @@ func _open_choice(e: Dictionary) -> void:
 	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(r)
 	var out := {"applied": e.get("applied", {}), "relationships": e.get("rel", {}), "money": e.get("money", 0),
-		"followers": e.get("followers", 0), "skill_points": e.get("skill_points", 0)}
+		"followers": e.get("followers", 0), "glory_cash": e.get("glory_cash", 0)}
 	v.add_child(preload("res://scripts/ui/screens/career_scenario.gd").change_flow(career.data, out))
 	var root := UiKit.modal_root(v)
 	v.add_child(UiKit.primary("Close", func() -> void: root.queue_free(), "check"))
@@ -300,7 +305,7 @@ func _all_choices() -> void:
 	v.add_child(UiKit.primary("Close", func() -> void: root.queue_free(), "check"))
 
 
-## A result: W / L / T, the week and opponent (with the game line), the score.
+## A result: W / L / T, the opponent's logo, the week and opponent (with the game line), the score.
 func _result_row(r: Dictionary) -> BrandCard:
 	var o := str(r.get("outcome", "T"))
 	var card := BrandUi.card("card")
@@ -311,6 +316,8 @@ func _result_row(r: Dictionary) -> BrandCard:
 	var badge := BrandUi.chip(o, {"W": "outline", "L": "red"}.get(o, "neutral"))
 	badge.custom_minimum_size.x = 52
 	h.add_child(badge)
+	h.add_child(TeamLogos.view(CareerScreen.schedule_opponent(career.data, str(r.get("opponent", "")),
+		str(r.get("opponent_id", ""))), TeamLogos.SIZE_ROW, career.data.stage))
 	var mid := VBoxContainer.new()
 	mid.add_theme_constant_override("separation", 0)
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -335,7 +342,7 @@ func go_back() -> void:
 
 
 ## This week, only the game: home / away, how strong the opponent is, their
-## name (with a small stripe of their color) and record, and their conference
+## logo, name and record, and their conference
 ## when the league knows it; or what's next outside the season.
 func _next_card() -> BrandCard:
 	var card := BrandUi.card("accent")
@@ -380,13 +387,9 @@ func _next_card() -> BrandCard:
 		var vs := HBoxContainer.new()
 		vs.add_theme_constant_override("separation", Brand.SPACE_3)
 		vs.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var block := ColorRect.new()
-		var oc: Array = opp.get("colors", [])
-		block.color = Brand.team_accent(Color.from_string(str(oc[0]) if not oc.is_empty() else "", Brand.GREY))
-		block.custom_minimum_size = Vector2(Brand.STRIPE * 2, 44)
-		block.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		block.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vs.add_child(block)
+		var opp_logo := TeamLogos.view(opp, TeamLogos.SIZE_CARD, c.stage)
+		opp_logo.name = "OpponentLogo"
+		vs.add_child(opp_logo)
 		var at := BrandTheme.label("vs" if home else "at", "Subhead", Brand.GREY)
 		at.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		vs.add_child(at)

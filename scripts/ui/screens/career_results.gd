@@ -1,7 +1,7 @@
 extends CareerScreen
 ## Results & Week Summary: the final score (or the bye week), every kick you
 ## took, your warmups, the stat changes the week caused, Coach / Team changes
-## from your kicks, skill points earned (and unspent), and the record.
+## from your kicks, Glory Cash earned (and unspent), and the record.
 ## Continue = end of week: weekly recovery, autosave, next week.
 
 
@@ -14,8 +14,9 @@ func _build(col: VBoxContainer) -> void:
 	var c := career.data
 	var w := c.last_week
 	var list: VBoxContainer
-	var opp := {"short": str(w.get("mascot", w.get("opponent", "OPP"))).left(12), "colors": w.get("colors", ["#3a3f4b", "#8a93a6"])}
-	var op_team := _opponent(str(w.get("opponent", "")))
+	var opp := {"short": str(w.get("mascot", w.get("opponent", "OPP"))).left(12), "colors": w.get("colors", ["#3a3f4b", "#8a93a6"]),
+		"id": str(w.get("opponent_id", "")), "name": str(w.get("opponent", ""))}
+	var op_team := _opponent(str(w.get("opponent", "")), str(w.get("opponent_id", "")))
 	if not op_team.is_empty():
 		opp = op_team
 	if w.get("type", "") == "benched":
@@ -117,27 +118,33 @@ func _build(col: VBoxContainer) -> void:
 	if bi.get("sat", false):
 		list.add_child(UiKit.stat_row("%s on field goals" % bi.get("backup", "The backup"),
 			"%d / %d" % [int(bi.get("made", 0)), int(bi.get("att", 0))], UiKit.WARN, "whistle"))
-		list.add_child(UiKit.label("You were benched: no game skill points this week (practice still counts). "
+		list.add_child(UiKit.label("You were benched: no game Glory Cash this week (practice still counts). "
 			+ ("Your audition is next week." if int(bi.get("weeks_left", 0)) <= 1 else "One more week on the bench."), 22, UiKit.MUTED))
 	elif bi.get("started", false):
 		var n := UiKit.chip("BENCHED: %s takes your field goals for %d week%s (%s). Then an audition to win the job back."
 			% [bi.get("backup", ""), int(bi.get("weeks", 1)), "" if int(bi.get("weeks", 1)) == 1 else "s", bi.get("reason", "")],
 			UiKit.BAD, false, "whistle", 24)
 		list.add_child(n)
-	# Skill points earned this week and what's left to spend.
+	# Lifestyle events this week (Lifestyle.week: a breakdown, a ticket ...).
+	var lw: Array = Lifestyle.state(c)["week"]
+	if not lw.is_empty():
+		list.add_child(UiKit.section("LIFESTYLE"))
+		for e in lw:
+			list.add_child(UiKit.label(str(e.get("text", "")), 22, UiKit.WARN))
+	# Glory Cash earned this week and what's left to spend.
 	# One row per line (a made kick, a miss, the win, practice...), then the net.
-	var sp := CareerUi.sp_lines(c)
-	if not sp["rows"].is_empty() or c.skill_points > 0:
-		list.add_child(UiKit.section("SKILL POINTS"))
-		for r in sp["rows"]:
+	var gc := CareerUi.gc_lines(c)
+	if not gc["rows"].is_empty() or c.glory_cash > 0:
+		list.add_child(UiKit.section("GLORY CASH"))
+		for r in gc["rows"]:
 			if r["floor"]:
 				list.add_child(UiKit.label("%s: %s" % [r["text"], r["value"]], 22, UiKit.MUTED))
 			else:
 				list.add_child(UiKit.stat_row(str(r["text"]), str(r["value"]), UiKit.GOOD if r["good"] else UiKit.BAD))
-		list.add_child(UiKit.stat_row(str(sp["head"]) if str(sp["head"]) != "" else "Skill points",
-			"%d to spend" % c.skill_points, UiKit.GOOD if int(sp["total"]) > 0 else
-			(UiKit.BAD if int(sp["total"]) < 0 else UiKit.MUTED), "skill"))
-		if c.skill_points > 0:
+		list.add_child(UiKit.stat_row(str(gc["head"]) if str(gc["head"]) != "" else "Glory Cash",
+			"%d to spend" % c.glory_cash, UiKit.GOOD if int(gc["total"]) > 0 else
+			(UiKit.BAD if int(gc["total"]) < 0 else UiKit.MUTED), "glory_cash"))
+		if c.glory_cash > 0:
 			list.add_child(UiKit.button("Spend in Skills", Screens.go.bind(Screens.CAREER_SKILLS),
 				UiKit.SECONDARY, "skill"))
 	# A reputation change this week (Reputation): what it means for the draft and the pros.
@@ -212,14 +219,11 @@ func _banner(col: VBoxContainer, o: String) -> void:
 	UiKit.feedback(&"week_result")
 
 
-## The opponent's team (for its colors) from this season's schedule, by name.
-func _opponent(name: String) -> Dictionary:
-	for e in career.data.schedule:
-		var t: Dictionary = e.get("opponent", {})
-		if not t.is_empty() and (CareerScreen.team_name(t) == name or str(t.get("name", "")) == name
-				or str(t.get("town", "")) == name):
-			return t
-	return {}
+## The opponent's team (for its colors and logo): CareerScreen.schedule_opponent,
+## or {} when only the name is known.
+func _opponent(name: String, id := "") -> Dictionary:
+	var t := CareerScreen.schedule_opponent(career.data, name, id)
+	return {} if t.keys() == ["name"] else t
 
 
 static func _kick_row(k: Dictionary) -> PanelContainer:

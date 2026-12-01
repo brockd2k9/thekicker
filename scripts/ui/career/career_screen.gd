@@ -7,7 +7,8 @@ extends MenuScreen
 ## Screens you can open at any step (the rest follow the career's phase).
 const FREE_SCREENS := [Screens.CAREER_HUB, Screens.CAREER_STATS, Screens.CAREER_PEOPLE,
 	Screens.CAREER_SKILLS, Screens.CAREER_KICKING, Screens.CAREER_RECRUITING_BOARD, Screens.CAREER_RECORDS,
-	Screens.CAREER_STANDINGS, Screens.CAREER_SCHEDULE, Screens.CAREER_DIVISIONS, Screens.CAREER_TROPHIES]
+	Screens.CAREER_STANDINGS, Screens.CAREER_SCHEDULE, Screens.CAREER_DIVISIONS, Screens.CAREER_TROPHIES,
+	Screens.CAREER_SHOP]
 
 var career: CareerManager
 
@@ -66,6 +67,25 @@ func go_to_current() -> void:
 ## "Ridgeline Falcons"
 static func team_name(t: Dictionary) -> String:
 	return "%s %s" % [t.get("town", t.get("name", "")), t.get("mascot", "")]
+
+
+## A past opponent as a team dictionary (for its logo and colors), found in
+## this season's schedule by id (results saved since team logos), else by
+## name; else the team database by id; else just {"name": name} (the logo
+## falls back to initials).
+static func schedule_opponent(c: CareerData, name: String, id := "") -> Dictionary:
+	for e in c.schedule:
+		var t: Dictionary = e.get("opponent", {})
+		if id != "" and str(t.get("id", "")) == id:
+			return t
+	for e in c.schedule:
+		var t: Dictionary = e.get("opponent", {})
+		if not t.is_empty() and name != "" and (team_name(t) == name or str(t.get("name", "")) == name
+				or str(t.get("town", "")) == name):
+			return t
+	if id != "" and TeamDatabase.has_team(id):
+		return TeamDatabase.team(id)
+	return {"name": name}
 
 
 ## The opponent's record and conference from this season's league:

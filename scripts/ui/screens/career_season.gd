@@ -1,5 +1,5 @@
 extends CareerScreen
-## End of a season: record and kicking line, skill points, and (from age 30)
+## End of a season: record and kicking line, Glory Cash, and (from age 30)
 ## what aging is about to take unless preserved. Continue -> the stage's next
 ## step (recruiting update, offseason, draft day or contract review).
 
@@ -14,8 +14,15 @@ func _play_music() -> void:
 func _build(col: VBoxContainer) -> void:
 	var c := career.data
 	col.add_child(UiKit.title_block("SEASON %d COMPLETE" % c.season))
-	col.add_child(UiKit.label("%s  -  %s" % [career.class_year(), CareerScreen.team_name(c.team)],
-		28, UiKit.MUTED))
+	var team_row := HBoxContainer.new()
+	team_row.add_theme_constant_override("separation", UiTokens.GAP)
+	team_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	team_row.add_child(TeamLogos.view(c.team, TeamLogos.SIZE_CARD, c.stage))
+	var team_l := UiKit.label("%s  -  %s" % [career.class_year(), CareerScreen.team_name(c.team)], 28, UiKit.MUTED)
+	team_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	team_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	team_row.add_child(team_l)
+	col.add_child(team_row)
 	var list := UiKit.scroll_list(col)
 	list.add_child(UiKit.stat_row("Record", "%d-%d%s" % [int(c.record["w"]), int(c.record["l"]),
 		("-%d" % int(c.record["t"])) if int(c.record["t"]) > 0 else ""], UiKit.ACCENT))
@@ -41,12 +48,28 @@ func _build(col: VBoxContainer) -> void:
 		list.add_child(UiKit.label("A rough season: field goal percentage under %d%%. Another one or two like it "
 			% roundi(career.tuning.poor_fg_pct * 100.0) + "and your options start to dry up.", 24, UiKit.BAD))
 	_aging_rows(list)
+	ledger(list, c)
 	var b := UiKit.button(_next_text(), func() -> void:
 		career.end_season()
 		go_to_current(), UiKit.PRIMARY)
 	col.add_child(b)
 	if not OS.has_feature("mobile"):
 		b.grab_focus.call_deferred()
+
+
+## The season's Income & Expenses (Lifestyle.season_end): pro salary,
+## investment income, upkeep and staff, one line each, and the net.
+static func ledger(list: VBoxContainer, c: CareerData) -> void:
+	var rep: Dictionary = Lifestyle.state(c)["report"]
+	var lines: Array = rep.get("lines", []) if rep.get("lines") is Array else []
+	if int(rep.get("season", -1)) != c.season or lines.is_empty():
+		return
+	list.add_child(UiKit.section("INCOME & EXPENSES"))
+	var net := 0
+	for r in lines:
+		list.add_child(CareerUi.ledger_row(r))
+		net += int(r.get("gc", 0))
+	list.add_child(UiKit.stat_row("Net", "%+d GC" % net, UiKit.GOOD if net >= 0 else UiKit.BAD, "money"))
 
 
 func _next_text() -> String:
@@ -75,8 +98,8 @@ static func _stat_rows(list: VBoxContainer, s: Dictionary) -> void:
 func _aging_rows(list: VBoxContainer) -> void:
 	var c := career.data
 	var t := career.tuning
-	list.add_child(UiKit.stat_row("Skill points this season", "%d earned  ·  %d to spend" % [c.sp_season, c.skill_points],
-		UiKit.ACCENT, "skill"))
+	list.add_child(UiKit.stat_row("Glory Cash this season", "%d earned  ·  %d to spend" % [c.gc_season, c.glory_cash],
+		UiKit.ACCENT, "glory_cash"))
 	var fg := int(c.social.get("season_gain", 0))
 	list.add_child(UiKit.stat_row("Followers this season", "%s%s  ·  %s total" % ["+" if fg >= 0 else "-",
 		Followers.short(absi(fg)), Followers.short(c.followers)], UiKit.group_color("personality"), "social"))

@@ -11,19 +11,19 @@ extends RefCounted
 ##   Permanent loss: only on the second exhausted week in a row, after the
 ##     warning: fatigue_loss_points of Power and Toughness for each further
 ##     exhausted week, at most fatigue_loss_season_cap times a season. Bought
-##     back with skill points like any attribute point (Skills shows "lost to
+##     back with Glory Cash like any attribute point (Skills shows "lost to
 ##     exhaustion"). Separate from aging (maintenance protects against aging).
 ##   Temporary penalties end as soon as Energy recovers.
 ##
-## Weekly practice intensity (Hub): light (more Energy, no practice skill
-## points), normal, hard (less Energy, +skill points, a little injury risk).
+## Weekly practice intensity (Hub): light (more Energy, no practice Glory
+## Cash), normal, hard (less Energy, +Glory Cash, a little injury risk).
 ## Good habits: good_habits_weeks weeks in a row ending at good_habits_energy+
-## pays good_habits_sp (at most good_habits_season_cap a season).
+## pays good_habits_gc (at most good_habits_season_cap a season).
 ## Numbers: CareerTuning "Fatigue". State: CareerData.fatigue.
 
 const INTENSITIES := ["light", "normal", "hard"]
 const LOSS_STATS := ["power", "toughness"]
-const SP_HABITS := "Good habits"
+const GC_HABITS := "Good habits"
 
 
 static func practice(c: CareerData) -> String:
@@ -45,16 +45,16 @@ static func warned(c: CareerData) -> bool:
 	return int(c.fatigue.get("exhausted_weeks", 0)) >= 1
 
 
-## Weekly practice skill points for this intensity (normal: what the game
+## Weekly practice Glory Cash for this intensity (normal: what the game
 ## always gave; tired normal practice still gives less).
-static func practice_sp(c: CareerData, t: CareerTuning) -> int:
+static func practice_gc(c: CareerData, t: CareerTuning) -> int:
 	var tired := c.stat("energy") < t.low_energy_threshold
-	var base := t.sp_weekly_practice_tired if tired else t.sp_weekly_practice
+	var base := t.gc_weekly_practice_tired if tired else t.gc_weekly_practice
 	match practice(c):
 		"light":
 			return 0
 		"hard":
-			return base + t.practice_hard_sp
+			return base + t.practice_hard_gc
 	return base
 
 
@@ -83,7 +83,7 @@ static func end_week(c: CareerData, t: CareerTuning) -> Dictionary:
 			f["lost"] = lost
 			f["lost_total"] = float(f.get("lost_total", 0.0)) + t.fatigue_loss_points * LOSS_STATS.size()
 			if not parts.is_empty():
-				_notice(c, "EXHAUSTED AGAIN: %s. Win them back with skill points; rest to stop it." % ", ".join(parts))
+				_notice(c, "EXHAUSTED AGAIN: %s. Win them back with Glory Cash; rest to stop it." % ", ".join(parts))
 	else:
 		f["exhausted_weeks"] = 0
 	# Good habits: weeks in a row ending well rested.
@@ -93,7 +93,7 @@ static func end_week(c: CareerData, t: CareerTuning) -> Dictionary:
 			f["rested_weeks"] = 0
 			if int(f.get("habits_season_n", 0)) < t.good_habits_season_cap:
 				f["habits_season_n"] = int(f.get("habits_season_n", 0)) + 1
-				SkillPoints.earn(c, t.good_habits_sp, SP_HABITS)
+				GloryCash.earn(c, t.good_habits_gc, GC_HABITS)
 	else:
 		f["rested_weeks"] = 0
 	c.fatigue = f

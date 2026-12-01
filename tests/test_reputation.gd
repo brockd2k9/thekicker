@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Reputation: character_concerns / rebuilt_reputation on draft day and in the
 ## first pro seasons, the notices, and suspensions (suspend_weeks): games sat
-## out like academic ineligibility, no game skill points or followers, not a
+## out like academic ineligibility, no game Glory Cash or followers, not a
 ## benched week, capped at 3.
 
 var t := CareerTuning.get_default()
@@ -93,7 +93,7 @@ func test_suspension_sits_out_games() -> void:
 		c.week += 1
 	c.phase = CareerManager.PHASE_SCENARIO
 	c.pending_scenarios = [str(s["id"])]
-	var sp := c.sp_sources.duplicate()
+	var gc := c.gc_sources.duplicate()
 	var fans := c.followers
 	m.choose(0)
 	s["choices"][0] = keep
@@ -101,12 +101,12 @@ func test_suspension_sits_out_games() -> void:
 	eq(c.phase, CareerManager.PHASE_RESULTS, "the game is sat out right away")
 	eq(str(c.last_week["line"]), "Sat out (suspended)", "Results say why")
 	eq(int(c.last_week["suspended"]["left"]), 1, "one game left")
-	check(not c.sp_sources.has("Field goals made"), "no game skill points")
+	check(not c.gc_sources.has("Field goals made"), "no game Glory Cash")
 	check(c.recent_fg.is_empty(), "nothing for slumps")
 	eq(int(c.bench.get("weeks_total", 0)), 0, "not a benched week")
 	check(c.followers - fans <= 0 or Followers.week_lines(c).all(func(e: Dictionary) -> bool:
 		return str(e["text"]) == "Choices"), "no followers from kicks")
-	check(sp.size() <= c.sp_sources.size(), "practice still counts")
+	check(gc.size() <= c.gc_sources.size(), "practice still counts")
 	m.end_week()
 	while m.is_bye():
 		m.begin_week()

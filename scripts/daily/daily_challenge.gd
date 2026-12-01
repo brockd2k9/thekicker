@@ -1,7 +1,7 @@
 class_name DailyChallenge
 extends RefCounted
 ## The Daily Challenge: one kick a day, a streak of successful days, and a
-## weekly skill point payout. Pure rules + saved state (GameState owns one, saves it in
+## weekly Glory Cash payout. Pure rules + saved state (GameState owns one, saves it in
 ## the main save under "daily" and delivers rewards to the career).
 ##
 ## Day rules (DailyClock.day_number is the only definition of a day):
@@ -10,8 +10,8 @@ extends RefCounted
 ##   * success: the streak grows (or starts at 1) and the day is claimed right
 ##     away, in the same save as the result (claimed_days remembers every
 ##     claimed day). Days 1-6 of a week pay nothing; the success that completes
-##     a week (every week_days-th day of the streak) pays the week's skill
-##     points at once (payout_days: never twice). The week is the streak mod
+##     a week (every week_days-th day of the streak) pays the week's Glory
+##     Cash at once (payout_days: never twice). The week is the streak mod
 ##     week_days, so a payout starts the next week at day 1, a broken streak
 ##     resets it to 0 and the streak saver brings it back;
 ##   * a day without a success breaks the streak when the next day starts;
@@ -41,7 +41,7 @@ var streak: int = 0
 var longest: int = 0
 var last_completed_day: int = NO_DAY
 ## Today's challenge: {day, tier, attempts, struck, result, retry_used,
-## retry_ready, claimed, reward, sp_to}. result: "" / "missed" / "failed" / "success".
+## retry_ready, claimed, reward, gc_to}. result: "" / "missed" / "failed" / "success".
 var today: Dictionary = {}
 ## Streak saver: offered {streak, day} after one missed day; used once per streak.
 var saver_offer: Dictionary = {}
@@ -49,11 +49,11 @@ var saver_used: bool = false
 var claimed_days: Array = []
 ## Days whose success completed a week and paid it (save v4).
 var payout_days: Array = []
-## Claimed skill points not yet in a career: [{id, sp, day}].
+## Claimed Glory Cash not yet in a career: [{id, gc, day}].
 var pending: Array = []
 ## Totals: days played (at least one kick), days completed, kicks, makes,
-## skill points earned, weeks completed.
-var stats: Dictionary = {"played": 0, "completed": 0, "kicks": 0, "makes": 0, "sp": 0, "weeks": 0}
+## Glory Cash earned, weeks completed.
+var stats: Dictionary = {"played": 0, "completed": 0, "kicks": 0, "makes": 0, "gc": 0, "weeks": 0}
 var last_seen_unix: int = 0
 var max_day_seen: int = NO_DAY
 ## The day the "today's challenge" popup was last shown.
@@ -120,7 +120,7 @@ func refresh(tier: int) -> bool:
 	if int(today.get("day", NO_DAY)) != day:
 		today = {"day": day, "tier": clampi(tier, 0, DailyScenario.TIERS.size() - 1), "attempts": 0,
 			"struck": false, "result": "", "retry_used": 0, "retry_ready": false, "claimed": false,
-			"reward": 0, "sp_to": ""}
+			"reward": 0, "gc_to": ""}
 		_scenario = {}
 		dirty = true
 	if _check_streak(day):
@@ -208,9 +208,9 @@ func begin_kick() -> bool:
 func finish_kick(success: bool) -> int:
 	if not bool(today.get("struck", false)):
 		return 0
-	var sp := _judge(success)
+	var gc := _judge(success)
 	changed.emit()
-	return sp
+	return gc
 
 
 func _judge(success: bool) -> int:
@@ -234,7 +234,7 @@ func _judge(success: bool) -> int:
 
 
 ## Claims today's success once (the day is marked claimed) and, if it
-## completes a week, pays the week. Returns the skill points paid (0 on days
+## completes a week, pays the week. Returns the Glory Cash paid (0 on days
 ## 1-6, or when already claimed).
 func claim() -> int:
 	var day := int(today.get("day", NO_DAY))
@@ -253,17 +253,17 @@ func claim() -> int:
 func _pay_week_if_due(day: int) -> int:
 	if not tuning.is_week_end(streak) or day in payout_days:
 		return 0
-	var sp := tuning.reward_for(streak)
+	var gc := tuning.reward_for(streak)
 	payout_days.append(day)
 	while payout_days.size() > KEEP_CLAIMS:
 		payout_days.pop_front()
-	today["reward"] = sp
+	today["reward"] = gc
 	today["week_paid"] = true
-	if sp > 0:
-		pending.append({"id": week_id(day), "sp": sp, "day": day})
-	stats["sp"] = int(stats.get("sp", 0)) + sp
+	if gc > 0:
+		pending.append({"id": week_id(day), "gc": gc, "day": day})
+	stats["gc"] = int(stats.get("gc", 0)) + gc
 	stats["weeks"] = int(stats.get("weeks", 0)) + 1
-	return sp
+	return gc
 
 
 ## The payout's claim id (the career remembers it). Old per-day rewards used
@@ -367,11 +367,11 @@ func decline_saver() -> void:
 
 # --- rewards -------------------------------------------------------------------------------
 
-## Skill points waiting for a career.
-func pending_sp() -> int:
+## Glory Cash waiting for a career.
+func pending_gc() -> int:
 	var n := 0
 	for p in pending:
-		n += int(p.get("sp", 0))
+		n += int(p.get("gc", 0))
 	return n
 
 
@@ -385,9 +385,9 @@ func deliver_to(c: CareerData) -> int:
 		var id := str(p.get("id", ""))
 		if id == "" or id in c.daily_claims:
 			continue
-		SkillPoints.earn(c, int(p.get("sp", 0)), tuning.sp_source_text)
+		GloryCash.earn(c, int(p.get("gc", 0)), tuning.gc_source_text)
 		c.daily_claims.append(id)
-		n += int(p.get("sp", 0))
+		n += int(p.get("gc", 0))
 	while c.daily_claims.size() > KEEP_CLAIMS:
 		c.daily_claims.pop_front()
 	return n
@@ -399,7 +399,7 @@ func clear_delivered(c: CareerData) -> void:
 
 
 ## The week track: week_days slots, the prize on the last one, as
-## [{n (day of the week), state, prize, sp}]. state: "done" (made, filled red),
+## [{n (day of the week), state, prize, gc}]. state: "done" (made, filled red),
 ## "today" (today's kick, not made yet), "next". After a payout the track is a
 ## fresh week (nothing done; tomorrow is day 1).
 func track() -> Array:
@@ -412,7 +412,7 @@ func track() -> Array:
 			state = "done"
 		elif n == done + 1 and can_kick_today():
 			state = "today"
-		out.append({"n": n, "state": state, "prize": n == len, "sp": next_payout() if n == len else 0})
+		out.append({"n": n, "state": state, "prize": n == len, "gc": next_payout() if n == len else 0})
 	return out
 
 
@@ -465,8 +465,8 @@ func from_dict(d: Dictionary) -> void:
 	if d.get("pending") is Array:
 		for p in d["pending"]:
 			if p is Dictionary and str(p.get("id", "")) != "":
-				pending.append({"id": str(p["id"]), "sp": int(p.get("sp", 0)), "day": int(p.get("day", 0))})
-	stats = {"played": 0, "completed": 0, "kicks": 0, "makes": 0, "sp": 0, "weeks": 0}
+				pending.append({"id": str(p["id"]), "gc": int(p.get("gc", 0)), "day": int(p.get("day", 0))})
+	stats = {"played": 0, "completed": 0, "kicks": 0, "makes": 0, "gc": 0, "weeks": 0}
 	if d.get("stats") is Dictionary:
 		for k in stats:
 			stats[k] = int(_num(d["stats"], k, 0))

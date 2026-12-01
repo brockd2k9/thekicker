@@ -49,7 +49,8 @@ func setup(us: Dictionary, them: Dictionary, us_home: bool, jersey := 0) -> void
 
 static func _side(team: Dictionary) -> Dictionary:
 	var cols: Array = team.get("colors", [])
-	return {"abbr": abbreviation(team),
+	return {"abbr": abbreviation(team), "id": str(team.get("id", "")), "level": str(team.get("level", "")),
+		"team": team,
 		"color": Color.from_string(str(cols[0]), Color.DIM_GRAY) if cols.size() > 0 else Color.DIM_GRAY,
 		"color2": Color.from_string(str(cols[1]), Color.GRAY) if cols.size() > 1 else Color.GRAY}
 

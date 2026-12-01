@@ -1,0 +1,14 @@
+{
+ "_doc": "Hand cleanup for logos cut from a sheet, used by tools/logos/normalize_logos.py: per level, per team id, rectangles [x1, y1, x2, y2] (pixels of the ORIGINAL file, inclusive) erased before normalizing. Each one cuts a sliver of a neighboring logo that is fused to the emblem's outline (the automatic cleanup removes loose slivers on its own). Only the copies are changed.",
+ "high_school": {
+  "ashford_ridge_hs": [[280, 140, 292, 205]],
+  "bell_creek_hs": [[219, 100, 236, 170]],
+  "blackwater_hs": [[16, 100, 24, 185], [229, 172, 236, 198]],
+  "cane_creek_hs": [[39, 145, 50, 178], [238, 112, 259, 210]],
+  "cypress_ridge_hs": [[16, 55, 30, 135]],
+  "dogwood_hs": [[36, 58, 64, 140], [246, 70, 256, 102]],
+  "longleaf_hs": [[69, 122, 77, 148], [282, 165, 290, 300]],
+  "silver_run_hs": [[239, 76, 251, 200], [226, 132, 239, 195]],
+  "willow_bend_hs": [[32, 48, 42, 96], [238, 55, 252, 98]]
+ }
+}

@@ -325,8 +325,8 @@ static func team_stripe(t: Dictionary, width := 60.0, height := 8.0) -> HBoxCont
 
 # --- scoreboard ------------------------------------------------------------------------
 
-## Broadcast scoreboard: two team blocks in their colors with a big number
-## each, and a center box (clock / FINAL / VS). Returns
+## Broadcast scoreboard: two team blocks (team logo, abbreviation, a big
+## number, a team-color stripe) and a center box (clock / FINAL / VS). Returns
 ## {"root": Control, "us": Label, "them": Label, "mid": Label, "sub": Label}.
 static func scoreboard(us: Dictionary, them: Dictionary, us_text: String, them_text: String,
 		mid_text: String, sub_text := "", value_size := 64) -> Dictionary:
@@ -365,7 +365,8 @@ static func scoreboard(us: Dictionary, them: Dictionary, us_text: String, them_t
 	return out
 
 
-static func _score_block(parent: HBoxContainer, t: Dictionary, text: String, value_size := 64) -> Label:
+static func _score_block(parent: HBoxContainer, t: Dictionary, text: String, value_size := 64,
+		logo_size := TeamLogos.SIZE_BOARD) -> Label:
 	var cols: Array = t.get("colors", ["#444444", "#888888"])
 	var c1 := html_color(str(cols[0]), Color.DIM_GRAY)
 	var c2 := html_color(str(cols[1] if cols.size() > 1 else cols[0]), Color.GRAY)
@@ -384,6 +385,8 @@ static func _score_block(parent: HBoxContainer, t: Dictionary, text: String, val
 	v.add_theme_constant_override("separation", -6)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(v)
+	var logo := TeamLogos.view(t, logo_size)
+	v.add_child(logo)
 	var name := UiKit.line(str(t.get("short", t.get("mascot", "???"))).to_upper(), 28, Color.WHITE,
 		UiTokens.FONT_DISPLAY)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -423,11 +426,11 @@ static func result_banner(text: String, color: Color, size := 96) -> Control:
 	return row
 
 
-# --- range and skill points ------------------------------------------------------------
+# --- range and Glory Cash ------------------------------------------------------------
 
-## FG range, kickoff range and skill points in one strip (Hub, Skills, Stats).
+## FG range, kickoff range and Glory Cash in one strip (Hub, Skills, Stats).
 ## on_tap: makes the whole strip a tappable card (opens Skills); empty = display.
-static func range_strip(c: CareerData, t: CareerTuning, on_tap := Callable(), show_sp := true) -> PanelContainer:
+static func range_strip(c: CareerData, t: CareerTuning, on_tap := Callable(), show_gc := true) -> PanelContainer:
 	var parts: Array = card(on_tap) if on_tap.is_valid() else UiKit.card(UiKit.ACCENT, 0)
 	var p: PanelContainer = parts[0]
 	var h := HBoxContainer.new()
@@ -439,9 +442,9 @@ static func range_strip(c: CareerData, t: CareerTuning, on_tap := Callable(), sh
 	_range_tile(h, "FG RANGE", "%d yd" % floori(KickRange.fg_range(c, t) + 0.001), "range", UiKit.ACCENT)
 	_range_tile(h, "KICKOFF", "%d yd" % floori(ko + 0.001), "power", UiKit.TEXT,
 		"touchback" if KickRange.touchback_possible(ko, params, t) else "")
-	if show_sp:
-		_range_tile(h, "SKILL PTS", str(c.skill_points), "skill",
-			UiKit.GOOD if c.skill_points > 0 else UiKit.MUTED, "SKILLS  ›" if on_tap.is_valid() else "")
+	if show_gc:
+		_range_tile(h, "GLORY CASH", str(c.glory_cash), "glory_cash",
+			UiKit.GOOD if c.glory_cash > 0 else UiKit.MUTED, "SKILLS  ›" if on_tap.is_valid() else "")
 	return p
 
 
@@ -469,21 +472,21 @@ static func _range_tile(parent: HBoxContainer, caption: String, value: String, i
 		v.add_child(n)
 
 
-## This week's skill points for Results: {total (net, what the balance really
-## moved), head ("+6 skill points" / "-3 skill points" / "" with no lines),
+## This week's Glory Cash for Results: {total (net, what the balance really
+## moved), head ("+6 Glory Cash" / "-3 Glory Cash" / "" with no lines),
 ## rows [{text, value ("+4" / "-5"), good (bool), floor (bool)}]} with one row
 ## per line (game lines first, then practice, warmups, choices...).
-static func sp_lines(c: CareerData) -> Dictionary:
+static func gc_lines(c: CareerData) -> Dictionary:
 	var total := 0
 	var rows: Array = []
-	for e in c.sp_week:
-		var sp := int(e.get("sp", 0))
-		total += sp
-		rows.append({"text": str(e.get("text", "")), "value": "%+d" % sp, "good": sp >= 0,
+	for e in c.gc_week:
+		var gc := int(e.get("gc", 0))
+		total += gc
+		rows.append({"text": str(e.get("text", "")), "value": "%+d" % gc, "good": gc >= 0,
 			"floor": bool(e.get("floor", false))})
 	var head := ""
 	if not rows.is_empty():
-		head = "%+d skill point%s" % [total, "" if absi(total) == 1 else "s"]
+		head = "%+d Glory Cash" % total
 	return {"total": total, "head": head, "rows": rows}
 
 
@@ -560,7 +563,7 @@ static func bench_banner_text(c: CareerData, t: CareerTuning, week_start: bool) 
 	if Reputation.suspended(c):
 		var left := int(c.suspension.get("weeks_left", 0))
 		title = "SUSPENDED"
-		body = "You sit out your next %d game%s%s. No kicks and no game skill points; practice still counts." % [
+		body = "You sit out your next %d game%s%s. No kicks and no game Glory Cash; practice still counts." % [
 			left, "" if left == 1 else "s", (" (%s)" % c.suspension["reason"]) if str(c.suspension.get("reason", "")) != "" else ""]
 	elif Bench.audition_due(c):
 		var dist: Array = Bench.audition_distances(c, t, KickRange.fg_range(c, t))
@@ -634,10 +637,10 @@ static func fatigue_text(t: CareerTuning) -> String:
 
 ## What this week's practice intensity does (the Hub's practice selector).
 static func practice_text(c: CareerData, t: CareerTuning) -> String:
-	return {"light": "Light: +%d Energy, no practice skill points." % roundi(t.practice_light_energy),
+	return {"light": "Light: +%d Energy, no practice Glory Cash." % roundi(t.practice_light_energy),
 		"normal": "Normal: the usual week.",
-		"hard": "Hard: %d Energy, +%d skill point, a little more injury risk." % [roundi(t.practice_hard_energy),
-			t.practice_hard_sp]}[Fatigue.practice(c)]
+		"hard": "Hard: %d Energy, +%d Glory Cash, a little more injury risk." % [roundi(t.practice_hard_energy),
+			t.practice_hard_gc]}[Fatigue.practice(c)]
 
 
 ## Weekly practice intensity (Hub): Light / Normal / Hard, with what each does.
@@ -652,10 +655,10 @@ static func practice_selector(c: CareerData, t: CareerTuning, on_change: Callabl
 		row.append(b)
 	v.add_child(UiKit.section("Practice this week"))
 	v.add_child(button_row(row))
-	var what: String = {"light": "Light: +%d Energy, no practice skill points." % roundi(t.practice_light_energy),
+	var what: String = {"light": "Light: +%d Energy, no practice Glory Cash." % roundi(t.practice_light_energy),
 		"normal": "Normal: the usual week.",
-		"hard": "Hard: %d Energy, +%d skill point, a little more injury risk." % [roundi(t.practice_hard_energy),
-			t.practice_hard_sp]}[cur]
+		"hard": "Hard: %d Energy, +%d Glory Cash, a little more injury risk." % [roundi(t.practice_hard_energy),
+			t.practice_hard_gc]}[cur]
 	v.add_child(UiKit.label(what, 22, UiKit.MUTED))
 	return v
 
@@ -707,3 +710,14 @@ static func record_events(c: CareerData) -> Control:
 		v.add_child(parts[0])
 	v.add_child(UiKit.button("Record Book", Screens.go.bind(Screens.CAREER_RECORDS), UiKit.SECONDARY, "achievements"))
 	return v
+
+
+## One Income & Expenses line (Lifestyle ledger): {text, gc, kind}. Glory Cash
+## lines as "+40 GC" / "-6 GC"; notes (followers, reputation, repossessions)
+## as a muted line.
+static func ledger_row(r: Dictionary) -> Control:
+	var gc := int(r.get("gc", 0))
+	var kind := str(r.get("kind", ""))
+	if kind in ["note", "lost"] or (gc == 0 and kind != "income"):
+		return UiKit.label(str(r.get("text", "")), 22, UiKit.BAD if kind == "lost" else UiKit.MUTED)
+	return UiKit.stat_row(str(r.get("text", "")), "%+d GC" % gc, UiKit.GOOD if gc > 0 else (UiKit.BAD if gc < 0 else UiKit.MUTED))

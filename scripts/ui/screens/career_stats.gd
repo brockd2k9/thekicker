@@ -19,8 +19,8 @@ func _build(col: VBoxContainer) -> void:
 	list.add_child(UiKit.label("Field goal range: the longest kick a full-strength flick clears (no wind). "
 		+ "Kickoff range: how far a full kickoff carries. Both grow with Power; rest and health add a "
 		+ "few yards on game day.", 22, UiKit.MUTED))
-	list.add_child(UiKit.stat_row("Skill points", "%d to spend  ·  %d earned this season" % [c.skill_points, c.sp_season],
-		UiKit.ACCENT, "skill"))
+	list.add_child(UiKit.stat_row("Glory Cash", "%d to spend  ·  %d earned this season" % [c.glory_cash, c.gc_season],
+		UiKit.ACCENT, "glory_cash"))
 	_followers(list)
 	for g in CareerData.GROUP_KEYS:
 		list.add_child(UiKit.section(str(CareerData.GROUP_NAMES[g]), UiKit.group_color(g)))
@@ -126,7 +126,7 @@ func _followers(list: VBoxContainer) -> void:
 			parts.append("%s %s%s" % [k, "+" if int(src[k]) >= 0 else "-", Followers.short(absi(int(src[k])))])
 		list.add_child(UiKit.label("This season: " + ", ".join(parts), 22, UiKit.MUTED))
 	for d in Followers.deals(c):
-		var what: String = {"sp": "+%d skill point a week", "range": "+%.1f yd field goal range",
+		var what: String = {"gc": "+%d Glory Cash a week", "range": "+%.1f yd field goal range",
 			"fun": "+%d Fun a week"}.get(str(d.get("kind", "")), "%s")
 		list.add_child(UiKit.stat_row("Deal: %s" % d.get("name", ""), what % (float(d.get("value", 1.0))
 			if str(d.get("kind")) == "range" else int(d.get("value", 1))), UiKit.GOOD, "money"))

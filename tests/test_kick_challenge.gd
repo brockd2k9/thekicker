@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Kick challenges (KickChallenge): every proposed conversion is valid and
 ## plays a pass and a fail; distances clamp to range - 1; the choice's own
-## effects come first; no game skill points, trust or season stats; the
+## effects come first; no game Glory Cash, trust or season stats; the
 ## perfect-challenge bonus; resuming after a reload (kicks saved one by one,
 ## seeded wind, a kick struck mid-flight is a miss) for challenges, the bench
 ## audition and stage tryouts; kickoffs; the offseason.
@@ -130,7 +130,7 @@ func test_distances_clamp_to_range() -> void:
 			"a weak leg never faces kicks past its range"))
 
 
-func test_no_game_sp_trust_or_season_stats() -> void:
+func test_no_game_gc_trust_or_season_stats() -> void:
 	var conv: Dictionary = _conversions()[0]
 	_with(conv, func(_s: Dictionary) -> void:
 		var m := _career()
@@ -142,9 +142,9 @@ func test_no_game_sp_trust_or_season_stats() -> void:
 		eq(Relationships.value(c, "coach"), coach, "Coach unchanged (no rel in this scenario)")
 		eq(Relationships.value(c, Relationships.TEAM), team, "Team unchanged")
 		eq(int(c.season_stats.get("fg_att", 0)), fg, "season stats untouched")
-		for src in [SkillPoints.SRC_FG, SkillPoints.SRC_MISS, SkillPoints.SRC_WIN, SkillPoints.SRC_PERFECT]:
-			check(not c.sp_sources.has(src), "no game skill points (%s)" % src)
-		check(not c.sp_sources.has(KickChallenge.SP_SOURCE), "not perfect: no challenge bonus")
+		for src in [GloryCash.SRC_FG, GloryCash.SRC_MISS, GloryCash.SRC_WIN, GloryCash.SRC_PERFECT]:
+			check(not c.gc_sources.has(src), "no game Glory Cash (%s)" % src)
+		check(not c.gc_sources.has(KickChallenge.GC_SOURCE), "not perfect: no challenge bonus")
 		check(c.recent_fg.is_empty(), "the trust window never sees challenge kicks"))
 
 
@@ -156,8 +156,8 @@ func test_perfect_challenge_bonus() -> void:
 		c.set_stat("charisma", 0.0)
 		_play(m, conv, 5)
 		check(c.last_challenge.get("perfect", false), "perfect")
-		eq(int(c.sp_sources.get(KickChallenge.SP_SOURCE, 0)), t.sp_perfect_challenge, "+1 skill point, source Challenge")
-		eq(int(c.last_challenge["out"]["skill_points"]), 2 + t.sp_perfect_challenge, "on_pass SP + the bonus")
+		eq(int(c.gc_sources.get(KickChallenge.GC_SOURCE, 0)), t.gc_perfect_challenge, "+1 Glory Cash, source Challenge")
+		eq(int(c.last_challenge["out"]["glory_cash"]), 2 + t.gc_perfect_challenge, "on_pass GC + the bonus")
 		var fans := roundi(4 * t.followers_per_buzz_hs) + roundi(t.buzz_perfect_challenge * t.followers_per_buzz_hs)
 		eq(int(c.last_challenge["out"]["followers"]), fans, "on_pass followers + the perfect bonus"))
 

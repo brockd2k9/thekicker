@@ -8,6 +8,10 @@ extends CareerScreen
 ## Tap a slot: the detail panel (description, times won, every season it was
 ## won: year, team, label, stat line; or the unlock hint).
 ## Debug builds: "Debug: Grant trophy" adds any trophy to this career.
+## Display space comes from your primary home (Lifestyle.trophy_room): a small
+## shelf, a trophy room (Upper Class Home) or the full room (Mansion, the only
+## one that shows the x2 / x3 counts). Earned trophies past the space wait "In
+## storage" (dimmed, still counted); Legacy and Pro trophies go on show first.
 ## Rules and data: Trophies. Images: TrophyArt.
 
 ## Two per row: names like "All-Conference" stay whole at the minimum text
@@ -17,6 +21,9 @@ const SLOT_IMAGE := 140.0
 const DETAIL_IMAGE := 220.0
 
 var _list: VBoxContainer
+## The room's display (Lifestyle.trophy_room) and the earned trophies on show.
+var _room: Dictionary = {}
+var _shown: Dictionary = {}
 
 
 func _uses_brand() -> bool:
@@ -42,6 +49,8 @@ func _fill() -> void:
 	for ch in _list.get_children():
 		ch.queue_free()
 	var c := career.data
+	_room = Lifestyle.trophy_room(c, career.tuning)
+	_shown = on_display(c, int(_room.get("capacity", -1)))
 	_list.add_child(_summary(c))
 	for sh in Trophies.SHELVES:
 		_list.add_child(BrandUi.section("%s Shelf" % sh[1]))
@@ -82,13 +91,31 @@ func _summary(c: CareerData) -> BrandCard:
 		wins += Trophies.count(c, id)
 	card.content.add_child(BrandUi.text("%d trophies won in all. Tap a trophy for its story." % wins
 		if wins > 0 else "Every trophy starts locked. Tap one to see how to earn it.", "Caption", Brand.GREY))
+	var cap := int(_room.get("capacity", -1))
+	if cap >= 0:
+		var stored := got - _shown.size()
+		card.content.add_child(BrandUi.text("%s: room for %d on show%s. A bigger home shows more (Shop); a Mansion shows them all, with counts."
+			% [_room.get("name", "Shelf"), cap, (", %d in storage" % stored) if stored > 0 else ""], "Caption", Brand.GREY))
 	return card
+
+
+## Earned trophy ids on show with room for `capacity` (-1 = all): Legacy and
+## Pro first, then College and High School, each shelf in order.
+static func on_display(c: CareerData, capacity: int) -> Dictionary:
+	var out := {}
+	for i in range(Trophies.SHELVES.size() - 1, -1, -1):
+		for d in Trophies.shelf(str(Trophies.SHELVES[i][0])):
+			if Trophies.count(c, str(d["id"])) > 0 and (capacity < 0 or out.size() < capacity):
+				out[str(d["id"])] = true
+	return out
 
 
 func _add_slot(grid: GridContainer, c: CareerData, d: Dictionary) -> void:
 	var id := str(d["id"])
 	var n := Trophies.count(c, id)
 	var locked := n == 0
+	var stored := not locked and not _shown.has(id)
+	var counts := bool(_room.get("counts", true))
 	var b := Button.new()
 	b.name = "Slot_" + id
 	b.flat = true
@@ -108,11 +135,17 @@ func _add_slot(grid: GridContainer, c: CareerData, d: Dictionary) -> void:
 	var ring := id == "pro_league_champs"
 	art.add_child(TrophyArt.rect(id, SLOT_IMAGE * (0.8 if ring else 1.0), locked))
 	if ring:
-		art.add_child(_ring(n, locked, SLOT_IMAGE * 0.42))
+		art.add_child(_ring(n if counts else 0, locked, SLOT_IMAGE * 0.42))
+	if stored:
+		art.modulate.a = 0.4
 	var name_l := BrandTheme.label(str(d["name"]), "Caption", Brand.GREY if locked else Brand.WHITE)
 	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(name_l)
+	if stored:
+		var st := BrandTheme.label("In storage", "Caption", Brand.GREY_DIM)
+		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(st)
 	if locked:
 		var hint := BrandTheme.label(Trophies.short_hint(id), "Caption", Brand.GREY_DIM)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -120,7 +153,7 @@ func _add_slot(grid: GridContainer, c: CareerData, d: Dictionary) -> void:
 		v.add_child(hint)
 	b.pressed.connect(_open_detail.bind(id))
 	grid.add_child(b)
-	if Trophies.repeatable(id) and n >= 2:
+	if Trophies.repeatable(id) and n >= 2 and counts:
 		_badge(b, "x%d" % n)
 	# A Button doesn't size to its children: follow the card (wrapped names).
 	var fit := func() -> void: b.custom_minimum_size.y = card.get_combined_minimum_size().y

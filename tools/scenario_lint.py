@@ -13,7 +13,7 @@ tools/lint_scenarios.py (scenarios already in the game data). Each finding is
   game_kick      language that describes a game kick or its result; scenarios
                  happen off the field and the player kicks the real game
   dominated      a choice at least as good as another in every number
-                 (stats, skill points, recruiting, grades, rel) and better in one
+                 (stats, Glory Cash, recruiting, grades, rel) and better in one
   near_dominated the same except for a single number: probably too one-sided
   best_choice    one choice beats every other open choice on every number (the
                  above, plus followers buzz and conduct): an obviously best
@@ -121,15 +121,53 @@ def _pronoun_findings(entry):
     return found
 
 
+# Old field names still accepted on input (an older batch imports cleanly):
+# the currency was "skill_points" (and a brand deal's kind "sp") before it
+# became Glory Cash.
+LEGACY_CHOICE_KEYS = {"skill_points": "glory_cash"}
+LEGACY_DEAL_KINDS = {"sp": "gc"}
+
+
+def upgrade_legacy_choice(ch):
+    """Renames old choice fields in place (skill_points -> glory_cash, deal kind
+    sp -> gc), here and in a kick_challenge's on_pass / on_fail. Returns ch."""
+    if not isinstance(ch, dict):
+        return ch
+    blocks = [ch]
+    kc = ch.get("kick_challenge")
+    if isinstance(kc, dict):
+        blocks += [kc[k] for k in ("on_pass", "on_fail") if isinstance(kc.get(k), dict)]
+    for b in blocks:
+        for old, new in LEGACY_CHOICE_KEYS.items():
+            if old in b:
+                v = b.pop(old)
+                b.setdefault(new, v)
+        deal = b.get("deal")
+        if isinstance(deal, dict) and deal.get("kind") in LEGACY_DEAL_KINDS:
+            deal["kind"] = LEGACY_DEAL_KINDS[deal["kind"]]
+    return ch
+
+
+def upgrade_legacy_entry(entry):
+    """upgrade_legacy_choice for every choice of a scenario entry. Returns entry."""
+    if isinstance(entry, dict):
+        for ch in entry.get("choices") or []:
+            upgrade_legacy_choice(ch)
+    return entry
+
+
 def _numbers(ch):
     v = {}
     for d in (ch.get("stats") or {}).values():
         for k, x in (d or {}).items():
             if x:
                 v[k] = x
-    for k in ("skill_points", "recruiting", "grades", "draft", "retention", "money"):
-        if ch.get(k) and isinstance(ch[k], (int, float)) and not isinstance(ch[k], bool):
-            v[k] = ch[k]
+    for k in ("glory_cash", "recruiting", "grades", "draft", "retention", "money"):
+        x = ch.get(k)
+        if x is None and k == "glory_cash":
+            x = ch.get("skill_points")  # the old name (LEGACY_CHOICE_KEYS)
+        if x and isinstance(x, (int, float)) and not isinstance(x, bool):
+            v[k] = x
     for p, x in (ch.get("rel") or {}).items():
         if x:
             v["rel_" + p] = x

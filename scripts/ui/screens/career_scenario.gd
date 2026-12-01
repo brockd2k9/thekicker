@@ -442,9 +442,9 @@ static func change_flow(c: CareerData, out: Dictionary, size := 22) -> HFlowCont
 	for ch in tmp.get_children():
 		ch.reparent(f)
 	tmp.free()
-	var sp := int(out.get("skill_points", 0))
-	if sp != 0:
-		f.add_child(UiKit.chip("%+d Skill Points" % sp, UiKit.ACCENT if sp > 0 else UiKit.BAD, false, "skill", size))
+	var gc := int(out.get("glory_cash", 0))
+	if gc != 0:
+		f.add_child(UiKit.chip("%+d Glory Cash" % gc, UiKit.ACCENT if gc > 0 else UiKit.BAD, false, "glory_cash", size))
 	if int(out.get("money", 0)) != 0:
 		f.add_child(CareerUi.money_chip(int(out["money"])))
 	if int(out.get("followers", 0)) != 0:

@@ -208,28 +208,28 @@ func _monetization_dict() -> Dictionary:
 	return m
 
 
-# --- store: bought skill points ---------------------------------------------------------
+# --- store: bought Glory Cash ---------------------------------------------------------
 
-## Adds bought skill points (StoreManager) to the open career, else the last
+## Adds bought Glory Cash (StoreManager) to the open career, else the last
 ## played one (never a retired one), and saves it. They're kept apart from the
-## points earned by playing (sp_sources "Store"; not in season / career
+## points earned by playing (gc_sources "Store"; not in season / career
 ## earned totals). Returns the career's name, or "" if there is none (then
 ## StoreManager banks them).
-func store_grant_skill_points(n: int) -> String:
+func store_grant_glory_cash(n: int) -> String:
 	var c := _daily_career()
 	if c == null or n <= 0:
 		return ""
-	c.skill_points += n
-	c.sp_sources["Store"] = int(c.sp_sources.get("Store", 0)) + n
+	c.glory_cash += n
+	c.gc_sources["Store"] = int(c.gc_sources.get("Store", 0)) + n
 	var ok := career.save() if career != null and career.data == c else CareerSave.save(c)
 	if not ok:
-		c.skill_points -= n
-		c.sp_sources["Store"] = int(c.sp_sources.get("Store", 0)) - n
+		c.glory_cash -= n
+		c.gc_sources["Store"] = int(c.gc_sources.get("Store", 0)) - n
 		return ""
 	return c.display_name()
 
 
-## Banked skill points (bought with no career) go to the career now open.
+## Banked Glory Cash (bought with no career) goes to the career now open.
 ## Call when a career is opened or created.
 func store_deliver() -> int:
 	return StoreManager.deliver_banked()
@@ -237,8 +237,8 @@ func store_deliver() -> int:
 
 # --- Daily Challenge -------------------------------------------------------------
 
-## New day, a kick left mid-flight, the clock guard; then any claimed skill
-## points go to the career. Saves if anything changed.
+## New day, a kick left mid-flight, the clock guard; then any claimed Glory
+## Cash goes to the career. Saves if anything changed.
 func daily_refresh() -> void:
 	if daily.refresh(daily_tier()):
 		save_game()
@@ -282,7 +282,7 @@ func _daily_career() -> CareerData:
 
 ## Adds waiting daily rewards to the career (once per claim: the career keeps
 ## the claim ids), saves the career, then drops them from the main save.
-## Returns {"sp": added, "name": career name} ({} = nothing to deliver).
+## Returns {"gc": added, "name": career name} ({} = nothing to deliver).
 func daily_deliver() -> Dictionary:
 	if daily.pending.is_empty():
 		return {}
@@ -295,7 +295,7 @@ func daily_deliver() -> Dictionary:
 		return {}
 	daily.clear_delivered(c)
 	save_game()
-	return {"sp": n, "name": c.display_name()}
+	return {"gc": n, "name": c.display_name()}
 
 
 ## Name of the career daily rewards would go to ("" = banked for the next one).

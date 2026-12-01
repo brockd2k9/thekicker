@@ -169,7 +169,7 @@ def col_when(s):
 
 def _blank(rel_people):
     ch = {"label": "", "result": "", "stats": {"life": {}, "football": {}, "personality": {}},
-          "skill_points": 0, "modifiers": [], "set_flags": {}}
+          "glory_cash": 0, "modifiers": [], "set_flags": {}}
     if rel_people:
         ch["rel"] = {p: 0 for p in rel_people}
     return ch

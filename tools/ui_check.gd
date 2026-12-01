@@ -34,7 +34,8 @@ const ALL := ["main", "career_menu", "tutorial", "new", "new_web", "name_chooser
 	"kick_fg", "kick_fg_result", "game_field", "game_field_kick",
 	"hud", "hud_result", "results", "stats", "achievements", "settings", "career_stats", "people", "debug",
 	"challenge", "season", "recruiting", "recruiting_board", "recruiting_board_senior", "college_choice", "hub_college", "draft", "draft_unwanted",
-	"hub_pro", "records", "records_league_career", "records_college", "records_hs", "records_scope_picker",
+	"hub_pro", "shop", "shop_homes", "shop_addons", "shop_investments", "shop_staff", "shop_mine", "shop_confirm",
+	"records", "records_league_career", "records_college", "records_hs", "records_scope_picker",
 	"records_scope_league", "records_scope_conference", "records_scope_division", "records_scope_team",
 	"records_scope_hs_team", "records_team_picker", "records_cat_picker", "results_records", "kicking_season", "kicking_hs", "kicking_total",
 	"kicking_total_sections", "kicking_season_sections", "kicking_season_misc", "contract", "hall_of_fame", "retired", "trophies", "trophies_pro", "trophies_legacy", "trophy_detail", "trophy_locked",
@@ -175,15 +176,15 @@ func _capture_all() -> void:
 	await _shot("results", Screens.CAREER_RESULTS)
 	await _league_shots()
 	await _shot("career_stats", Screens.CAREER_STATS)
-	await _shot("skills", Screens.CAREER_SKILLS, func() -> void: c.skill_points = maxi(c.skill_points, 14))
+	await _shot("skills", Screens.CAREER_SKILLS, func() -> void: c.glory_cash = maxi(c.glory_cash, 14))
 	# Perks tab: a few attributes high enough that some perks are available.
 	var saved := {"power": c.stat("power"), "accuracy": c.stat("accuracy"), "toughness": c.stat("toughness"),
-		"resilience": c.stat("resilience"), "sp": c.skill_points, "age": c.age, "perks": c.perks.duplicate()}
+		"resilience": c.stat("resilience"), "gc": c.glory_cash, "age": c.age, "perks": c.perks.duplicate()}
 	await _shot("skills_perks", Screens.CAREER_SKILLS, func() -> void:
 		c.set_stat("power", 72.0)
 		c.set_stat("accuracy", 66.0)
 		c.set_stat("resilience", 55.0)
-		c.skill_points = 40
+		c.glory_cash = 40
 		c.perks = ["short_memory"]
 		SKILLS.tab = "perks")
 	# Maintenance: the same career at 31.
@@ -193,7 +194,7 @@ func _capture_all() -> void:
 	c.set_stat("power", saved["power"])
 	c.set_stat("accuracy", saved["accuracy"])
 	c.set_stat("resilience", saved["resilience"])
-	c.skill_points = saved["sp"]
+	c.glory_cash = saved["gc"]
 	c.age = saved["age"]
 	c.perks = saved["perks"]
 	await _shot("people", Screens.CAREER_PEOPLE, func() -> void:
@@ -259,6 +260,7 @@ func _capture_all() -> void:
 	_advance(func() -> bool: return c.stage == CareerData.STAGE_PRO and c.week >= 3 \
 		and c.phase == CareerManager.PHASE_WEEK_START)
 	await _shot("hub_pro", Screens.CAREER_HUB)
+	await _shop_shots()
 	await _shot("standings_pro", Screens.CAREER_STANDINGS)
 	await _shot("schedule_pro", Screens.CAREER_SCHEDULE)
 	await _shot("divisions_pro", Screens.CAREER_DIVISIONS)
@@ -300,6 +302,38 @@ func _capture_all() -> void:
 		_m.finish_hall_of_fame()
 	await _shot("retired", Screens.CAREER_RETIRED)
 	await _trophy_shots()
+
+
+## Shop (a pro with some things owned): every tab, My Stuff with last
+## season's Income & Expenses, and the buy confirmation.
+func _shop_shots() -> void:
+	var c := _m.data
+	var keep := c.glory_cash
+	c.glory_cash = 700
+	for id in ["used_car", "upper_class_home", "home_gym", "car_wash", "kicking_coach"]:
+		Lifestyle.grant(c, id)
+	Lifestyle.state(c)["report"] = {"season": c.season, "lines": [
+		{"text": "Pro salary (minimum deal)", "gc": 45, "kind": "income"},
+		{"text": "Car Wash", "gc": 45, "kind": "income"},
+		{"text": "Upper Class Home (upkeep)", "gc": -25, "kind": "upkeep"},
+		{"text": "Kicking Coach (staff, next season)", "gc": -15, "kind": "staff"},
+		{"text": "Lifestyle: +4,500 followers", "gc": 0, "kind": "note"}]}
+	var shop := preload("res://scripts/ui/screens/career_shop.gd")
+	for tb in [["shop", Lifestyle.VEHICLES], ["shop_homes", Lifestyle.HOMES], ["shop_addons", Lifestyle.ADDONS],
+			["shop_investments", Lifestyle.INVESTMENTS], ["shop_staff", Lifestyle.STAFF], ["shop_mine", shop.MY_STUFF]]:
+		shop.tab = str(tb[1])
+		await _shot(str(tb[0]), Screens.CAREER_SHOP)
+	if _want("shop_confirm"):
+		shop.tab = Lifestyle.VEHICLES
+		await _open(Screens.CAREER_SHOP)
+		get_tree().current_scene._ask_buy("sports_car")
+		await _wait(0.6)
+		await _capture("shop_confirm")
+	shop.tab = Lifestyle.VEHICLES
+	for id in ["used_car", "upper_class_home", "home_gym", "car_wash", "kicking_coach"]:
+		Lifestyle._remove(c, id)
+	Lifestyle.state(c)["report"] = {}
+	c.glory_cash = keep
 
 
 ## Trophy Room (after retirement, so every shelf can hold something): a few
@@ -721,7 +755,7 @@ func _impact_shots() -> void:
 		"choices": [{"label": "Grab a seat with {best_friend}", "result": "You trade jokes all lunch.",
 			"stats": {"life": {"social": 3, "fun": 2}}, "rel": {"best_friend": 2}, "modifiers": ["loose"]},
 			{"label": "Eat fast and hit the film room", "result": "x", "stats": {"life": {"social": -2}},
-				"skill_points": 1, "modifiers": ["focused"]}]}
+				"glory_cash": 1, "modifiers": ["focused"]}]}
 	var all := CareerContent.scenarios().duplicate()
 	all.append(big)
 	all.append(small)
@@ -1456,7 +1490,7 @@ func _daily_shots() -> void:
 	d.ads = ads
 	var today := d.current_day()
 	var base := {"streak": 5, "longest": 9, "last_completed_day": today - 1, "popup_day": today,
-		"stats": {"played": 14, "completed": 12, "kicks": 16, "makes": 12, "sp": 41}}
+		"stats": {"played": 14, "completed": 12, "kicks": 16, "makes": 12, "gc": 41}}
 	var reset := func(extra: Dictionary) -> void:
 		var dd := base.duplicate(true)
 		dd.merge(extra, true)

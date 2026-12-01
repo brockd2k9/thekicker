@@ -38,7 +38,7 @@ A choice field (also allowed in a kick challenge's `on_pass` / `on_fail`):
 |---|---|
 | Value | a whole number, **1-3** (the engine caps it at 3, also when suspensions stack) |
 | When | the player sits out their **next n games**: picked during a game week, that week's game is the first; picked in the offseason, week 1 is the first. Byes don't count. |
-| The game | played without the player, like sitting out for grades: no kicks, no game skill points, no followers from kicks; it never counts as a benched week or toward a slump. Practice skill points still count. Fun -4, Social -2, Team -2 per game. |
+| The game | played without the player, like sitting out for grades: no kicks, no game Glory Cash, no followers from kicks; it never counts as a benched week or toward a slump. Practice Glory Cash still count. Fun -4, Social -2, Team -2 per game. |
 | Notice | "SUSPENDED for 2 games (The Balcony Dare). You sit out: ..." on the Hub (the scenario's title is the reason), a red SUSPENDED banner on the Hub while it lasts, and "You sat out: suspended (...)" on Results. |
 | A new stage | clears it |
 

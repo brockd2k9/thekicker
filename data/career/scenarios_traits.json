@@ -337,7 +337,7 @@
 							"intelligence": -1
 						}
 					},
-					"skill_points": 1,
+					"glory_cash": 1,
 					"modifiers": [
 						"inspired"
 					]
@@ -407,7 +407,7 @@
 							"intelligence": -1
 						}
 					},
-					"skill_points": 1,
+					"glory_cash": 1,
 					"modifiers": [
 						"pumped_up"
 					]
@@ -629,7 +629,7 @@
 							"leadership": 5
 						}
 					},
-					"skill_points": 1,
+					"glory_cash": 1,
 					"modifiers": [
 						"dialed_in"
 					]
@@ -697,7 +697,7 @@
 							"intelligence": 3
 						}
 					},
-					"skill_points": 2,
+					"glory_cash": 2,
 					"modifiers": [
 						"scouted"
 					]
@@ -776,7 +776,7 @@
 							"leadership": -1
 						}
 					},
-					"skill_points": 4,
+					"glory_cash": 4,
 					"modifiers": [
 						"dialed_in"
 					]
@@ -793,7 +793,7 @@
 							"intelligence": 1
 						}
 					},
-					"skill_points": 3,
+					"glory_cash": 3,
 					"modifiers": [
 						"focused"
 					]

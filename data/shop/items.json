@@ -1,0 +1,867 @@
+{
+ "_doc": "Glory Cash lifestyle shop (Career Mode). Built by tools/shop/make_items.py: edit the base table there and rerun. Prices, upkeep, income and staff costs are the design numbers x 0.45 (the game's real GC per season / 150). Effects: S / M / L magnitudes per effect type in CareerTuning \"Lifestyle\" (tuning/career_tuning.tres); rules: scripts/career/lifestyle.gd.",
+ "scale": 0.45,
+ "categories": [
+  {
+   "id": "transportation",
+   "name": "Transportation",
+   "icon": "fast"
+  },
+  {
+   "id": "homes",
+   "name": "Homes",
+   "icon": "home"
+  },
+  {
+   "id": "addons",
+   "name": "Add-ons",
+   "icon": "plus"
+  },
+  {
+   "id": "investments",
+   "name": "Investments",
+   "icon": "money"
+  },
+  {
+   "id": "staff",
+   "name": "Training & Support",
+   "icon": "whistle"
+  }
+ ],
+ "items": [
+  {
+   "id": "used_golf_cart",
+   "name": "Used Golf Cart",
+   "category": "transportation",
+   "stage": "hs",
+   "min_ovr": 0,
+   "price": 10,
+   "upkeep_per_season": 0,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "life": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/used_golf_cart.png",
+   "pitch": "Cheap fun: cruise the neighborhood with your friends.",
+   "catch": "Kids will be kids: there's a chance of a joyride that gets you in trouble.",
+   "risks": [
+    "joyride"
+   ]
+  },
+  {
+   "id": "used_atv",
+   "name": "Used ATV",
+   "category": "transportation",
+   "stage": "hs",
+   "min_ovr": 0,
+   "price": 20,
+   "upkeep_per_season": 1,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "offseason_morale": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/used_atv.png",
+   "pitch": "Offseason fun in the mud keeps your spirits up.",
+   "catch": "Small chance of a minor offseason injury.",
+   "risks": [
+    "offseason_injury"
+   ]
+  },
+  {
+   "id": "used_car",
+   "name": "Used Car",
+   "category": "transportation",
+   "stage": "hs",
+   "min_ovr": 0,
+   "price": 20,
+   "upkeep_per_season": 1,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "commute": 1
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/used_car.png",
+   "pitch": "Your own ride: the commute stops draining your Energy.",
+   "catch": "It breaks down sometimes: late to practice, and the coach notices.",
+   "risks": [
+    "breakdown"
+   ]
+  },
+  {
+   "id": "used_truck",
+   "name": "Used Truck",
+   "category": "transportation",
+   "stage": "hs",
+   "min_ovr": 0,
+   "price": 25,
+   "upkeep_per_season": 1,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "commute": 1,
+    "reputation": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/used_truck.png",
+   "pitch": "A hometown truck: easy commute, and the locals like it.",
+   "catch": "It breaks down sometimes: late to practice, and the coach notices.",
+   "risks": [
+    "breakdown"
+   ]
+  },
+  {
+   "id": "golf_cart",
+   "name": "Golf Cart",
+   "category": "transportation",
+   "stage": "college",
+   "min_ovr": 0,
+   "price": 25,
+   "upkeep_per_season": 1,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "life": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/golf_cart.png",
+   "pitch": "Campus cruising: good for your Fun and Social, and more reliable than the old one.",
+   "catch": "Still a joyride risk, but half the old cart's.",
+   "risks": [
+    "joyride_low"
+   ],
+   "trade_in": "used_golf_cart"
+  },
+  {
+   "id": "atv",
+   "name": "ATV",
+   "category": "transportation",
+   "stage": "college",
+   "min_ovr": 0,
+   "price": 40,
+   "upkeep_per_season": 1,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "offseason_recovery": "M"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/atv.png",
+   "pitch": "Trail rides recharge you over the offseason.",
+   "catch": "A chance of an offseason injury.",
+   "risks": [
+    "offseason_injury"
+   ],
+   "trade_in": "used_atv"
+  },
+  {
+   "id": "lifted_truck",
+   "name": "Lifted Truck",
+   "category": "transportation",
+   "stage": "college",
+   "min_ovr": 0,
+   "price": 65,
+   "upkeep_per_season": 2,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "commute": 2,
+    "followers": "S",
+    "reputation": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/lifted_truck.png",
+   "pitch": "Better commute, and the hometown crowd loves it.",
+   "catch": "Everyone wants a tailgate party at your truck.",
+   "flags": [
+    "tailgate_temptation"
+   ]
+  },
+  {
+   "id": "utv",
+   "name": "UTV",
+   "category": "transportation",
+   "stage": "college",
+   "min_ovr": 0,
+   "price": 70,
+   "upkeep_per_season": 2,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "offseason_recovery": "M",
+    "relationships": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/utv.png",
+   "pitch": "Outings with family and friends: recharge and reconnect.",
+   "catch": "A chance of an offseason injury.",
+   "risks": [
+    "offseason_injury"
+   ]
+  },
+  {
+   "id": "muscle_car",
+   "name": "Muscle Car",
+   "category": "transportation",
+   "stage": "college",
+   "min_ovr": 0,
+   "price": 80,
+   "upkeep_per_season": 4,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "commute": 2,
+    "followers": "S",
+    "morale": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/muscle_car.png",
+   "pitch": "Better commute, a mood boost and some attention.",
+   "catch": "Someone always wants to race you.",
+   "flags": [
+    "street_race_challenge"
+   ]
+  },
+  {
+   "id": "sports_car",
+   "name": "Sports Car",
+   "category": "transportation",
+   "stage": "pro",
+   "min_ovr": 0,
+   "price": 140,
+   "upkeep_per_season": 7,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "commute": 2,
+    "followers": "M"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/sports_car.png",
+   "pitch": "A fast commute and a following that grows.",
+   "catch": "Speeding tickets make the news.",
+   "risks": [
+    "ticket"
+   ]
+  },
+  {
+   "id": "luxury_suv",
+   "name": "Luxury SUV",
+   "category": "transportation",
+   "stage": "pro",
+   "min_ovr": 0,
+   "price": 160,
+   "upkeep_per_season": 7,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "commute": 3,
+    "road_energy": "M"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/luxury_suv.png",
+   "pitch": "The practical pick: the best commute and fresher legs after road games.",
+   "catch": "No risk. Just the upkeep."
+  },
+  {
+   "id": "hummer",
+   "name": "Hummer",
+   "category": "transportation",
+   "stage": "pro",
+   "min_ovr": 75,
+   "price": 190,
+   "upkeep_per_season": 9,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "commute": 2,
+    "followers": "M"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/hummer.png",
+   "pitch": "Big, loud and noticed.",
+   "catch": "Thirsty: high upkeep."
+  },
+  {
+   "id": "speedboat",
+   "name": "Speedboat",
+   "category": "transportation",
+   "stage": "pro",
+   "min_ovr": 75,
+   "price": 220,
+   "upkeep_per_season": 10,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "offseason_recovery": "M",
+    "relationships": "M"
+   },
+   "requires": "lake_house",
+   "image": "res://assets/shop/items/speedboat.png",
+   "pitch": "Lake days and dates: recharge and grow closer.",
+   "catch": "Docks at your Lake House. Every weekend wants to be a party.",
+   "flags": [
+    "party_temptation"
+   ]
+  },
+  {
+   "id": "street_racing_car",
+   "name": "Street Racing Car",
+   "category": "transportation",
+   "stage": "pro",
+   "min_ovr": 75,
+   "price": 250,
+   "upkeep_per_season": 10,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "morale": "L",
+    "followers": "M"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/street_racing_car.png",
+   "pitch": "The rush: a big mood boost and a buzzing following.",
+   "catch": "The real risk: an arrest can cost you a game, and crashes hurt.",
+   "risks": [
+    "arrest",
+    "crash"
+   ]
+  },
+  {
+   "id": "viper",
+   "name": "Viper",
+   "category": "transportation",
+   "stage": "pro",
+   "min_ovr": 75,
+   "price": 320,
+   "upkeep_per_season": 15,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "commute": 2,
+    "followers": "L"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/viper.png",
+   "pitch": "A head-turner: a big following.",
+   "catch": "The highest crash and injury chance of the regular cars.",
+   "risks": [
+    "crash"
+   ]
+  },
+  {
+   "id": "lambo",
+   "name": "Lambo",
+   "category": "transportation",
+   "stage": "pro",
+   "min_ovr": 85,
+   "price": 450,
+   "upkeep_per_season": 20,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "followers": "L",
+    "reputation": "M"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/lambo.png",
+   "pitch": "The ultimate flex: followers and reputation.",
+   "catch": "In a slump, the flashy car makes the media pile on.",
+   "slump_flashy": true
+  },
+  {
+   "id": "yacht",
+   "name": "Yacht",
+   "category": "transportation",
+   "stage": "pro",
+   "min_ovr": 90,
+   "price": 900,
+   "upkeep_per_season": 70,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "followers": "L",
+    "reputation": "L",
+    "offseason_recovery": "L"
+   },
+   "requires": "lake_house",
+   "image": "res://assets/shop/items/yacht.png",
+   "pitch": "The biggest following and the best offseason there is.",
+   "catch": "Docks at your Lake House. Yacht parties lead down the wrong path. Biggest upkeep.",
+   "flags": [
+    "yacht_party"
+   ]
+  },
+  {
+   "id": "tiny_home",
+   "name": "Tiny Home",
+   "category": "homes",
+   "stage": "college",
+   "min_ovr": 0,
+   "price": 100,
+   "upkeep_per_season": 4,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "energy": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/tiny_home.png",
+   "pitch": "Your first own place: sleep better, recover better.",
+   "catch": "Room for only a small trophy shelf, and no add-ons.",
+   "trophy_room": "small",
+   "rank": 1,
+   "slots": 0
+  },
+  {
+   "id": "starter_home",
+   "name": "Starter Home",
+   "category": "homes",
+   "stage": "pro",
+   "min_ovr": 0,
+   "price": 250,
+   "upkeep_per_season": 15,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "energy": "M",
+    "rel_floor": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/starter_home.png",
+   "pitch": "Better rest, and room for family to visit.",
+   "catch": "No room for add-ons.",
+   "trophy_room": "small",
+   "rank": 2,
+   "slots": 0
+  },
+  {
+   "id": "condo",
+   "name": "Condo",
+   "category": "homes",
+   "stage": "pro",
+   "min_ovr": 75,
+   "price": 180,
+   "upkeep_per_season": 9,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "energy": "M",
+    "commute": 3,
+    "followers": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/condo.png",
+   "pitch": "Close to the facility: the shortest commute there is.",
+   "catch": "No room for add-ons.",
+   "trophy_room": "small",
+   "rank": 3,
+   "slots": 0
+  },
+  {
+   "id": "upper_class_home",
+   "name": "Upper Class Home",
+   "category": "homes",
+   "stage": "pro",
+   "min_ovr": 75,
+   "price": 560,
+   "upkeep_per_season": 25,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "energy": "L",
+    "rel_floor": "M"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/upper_class_home.png",
+   "pitch": "Great rest, family close, 3 add-on slots and a trophy room.",
+   "catch": "Real upkeep.",
+   "trophy_room": "medium",
+   "rank": 4,
+   "slots": 3
+  },
+  {
+   "id": "lake_house",
+   "name": "Lake House",
+   "category": "homes",
+   "stage": "pro",
+   "min_ovr": 75,
+   "price": 630,
+   "upkeep_per_season": 35,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "offseason_recovery": "L",
+    "aging": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/lake_house.png",
+   "pitch": "A second home: the best offseason, a slower decline, docks for boats, 3 add-on slots.",
+   "catch": "Some offseasons you'll skip workouts at the lake (lose offseason Glory Cash).",
+   "second_home": true,
+   "docks": true,
+   "risks": [
+    "skip_workouts"
+   ],
+   "rank": 0,
+   "slots": 3
+  },
+  {
+   "id": "mansion",
+   "name": "Mansion",
+   "category": "homes",
+   "stage": "pro",
+   "min_ovr": 90,
+   "price": 1250,
+   "upkeep_per_season": 70,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "energy": "L",
+    "followers": "M"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/mansion.png",
+   "pitch": "The best rest there is, a following, 3 add-on slots and the full trophy room.",
+   "catch": "An entourage moves in. Biggest home upkeep.",
+   "trophy_room": "full",
+   "flags": [
+    "entourage"
+   ],
+   "rank": 5,
+   "slots": 3
+  },
+  {
+   "id": "home_gym",
+   "name": "Home Gym",
+   "category": "addons",
+   "stage": "pro",
+   "min_ovr": 0,
+   "price": 55,
+   "upkeep_per_season": 2,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "practice": "M",
+    "aging": "S"
+   },
+   "requires": "addon_home",
+   "image": "res://assets/shop/items/home_gym.png",
+   "pitch": "Train any time: more from practice weeks and a slower decline.",
+   "catch": "Takes an add-on slot."
+  },
+  {
+   "id": "home_podcast_studio",
+   "name": "Home Podcast Studio",
+   "category": "addons",
+   "stage": "pro",
+   "min_ovr": 0,
+   "price": 70,
+   "upkeep_per_season": 2,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "follower_growth": "M"
+   },
+   "requires": "addon_home",
+   "image": "res://assets/shop/items/home_podcast_studio.png",
+   "pitch": "Steady follower growth every season.",
+   "catch": "Hot takes: some episodes upset the coach or the press.",
+   "risks": [
+    "hot_take"
+   ]
+  },
+  {
+   "id": "recovery_room",
+   "name": "Recovery Room",
+   "category": "addons",
+   "stage": "pro",
+   "min_ovr": 0,
+   "price": 120,
+   "upkeep_per_season": 4,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "game_energy": "L",
+    "fatigue_soften": true
+   },
+   "requires": "addon_home",
+   "image": "res://assets/shop/items/recovery_room.png",
+   "pitch": "Bounce back between games, and tired legs cost you less on kicks.",
+   "catch": "Takes an add-on slot."
+  },
+  {
+   "id": "car_wash",
+   "name": "Car Wash",
+   "category": "investments",
+   "stage": "pro",
+   "min_ovr": 0,
+   "price": 180,
+   "upkeep_per_season": 0,
+   "income_per_season": 45,
+   "cost_per_season": 0,
+   "effects": {},
+   "requires": "",
+   "image": "res://assets/shop/items/car_wash.png",
+   "pitch": "Safe, steady income.",
+   "catch": "None. It just washes cars."
+  },
+  {
+   "id": "gym",
+   "name": "Gym",
+   "category": "investments",
+   "stage": "pro",
+   "min_ovr": 0,
+   "price": 430,
+   "upkeep_per_season": 0,
+   "income_per_season": 110,
+   "cost_per_season": 0,
+   "effects": {
+    "practice": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/gym.png",
+   "pitch": "Income, and your own place to train.",
+   "catch": "Takes a while to pay for itself."
+  },
+  {
+   "id": "restaurant",
+   "name": "Restaurant",
+   "category": "investments",
+   "stage": "pro",
+   "min_ovr": 75,
+   "price": 360,
+   "upkeep_per_season": 0,
+   "income_per_season": 100,
+   "cost_per_season": 0,
+   "effects": {},
+   "requires": "",
+   "image": "res://assets/shop/items/restaurant.png",
+   "pitch": "Good income while it's busy.",
+   "catch": "Can fail (more often when your reputation is low). Two bad seasons in a row and it closes.",
+   "failure": true
+  },
+  {
+   "id": "sports_bar",
+   "name": "Sports Bar",
+   "category": "investments",
+   "stage": "pro",
+   "min_ovr": 75,
+   "price": 500,
+   "upkeep_per_season": 0,
+   "income_per_season": 150,
+   "cost_per_season": 0,
+   "effects": {},
+   "requires": "",
+   "image": "res://assets/shop/items/sports_bar.png",
+   "pitch": "Strong income from game-day crowds.",
+   "catch": "Late nights, and bar fights make the news.",
+   "risks": [
+    "bar_fight"
+   ],
+   "flags": [
+    "late_night_temptation"
+   ]
+  },
+  {
+   "id": "movie_theater",
+   "name": "Movie Theater",
+   "category": "investments",
+   "stage": "pro",
+   "min_ovr": 75,
+   "price": 720,
+   "upkeep_per_season": 0,
+   "income_per_season": 180,
+   "cost_per_season": 0,
+   "effects": {
+    "reputation": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/movie_theater.png",
+   "pitch": "Income, and the community loves it.",
+   "catch": "Expensive to buy."
+  },
+  {
+   "id": "kicking_camp",
+   "name": "Kicking Camp",
+   "category": "investments",
+   "stage": "pro",
+   "min_ovr": 85,
+   "price": 180,
+   "upkeep_per_season": 0,
+   "income_per_season": 35,
+   "cost_per_season": 0,
+   "effects": {
+    "reputation": "M",
+    "aging_accuracy": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/kicking_camp.png",
+   "pitch": "Teach kids: reputation, and your Accuracy ages slower.",
+   "catch": "Running camps tires you out in the offseason.",
+   "camp_fatigue": true
+  },
+  {
+   "id": "charity_foundation",
+   "name": "Charity Foundation",
+   "category": "investments",
+   "stage": "pro",
+   "min_ovr": 85,
+   "price": 320,
+   "upkeep_per_season": 0,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "reputation": "L",
+    "scandal_shield": true,
+    "community_award": true
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/charity_foundation.png",
+   "pitch": "Legacy and protection: reputation, a shot at the community award, scandals hurt less.",
+   "catch": "No income at all."
+  },
+  {
+   "id": "pro_podcast_studio",
+   "name": "Professional Podcast Studio",
+   "category": "investments",
+   "stage": "pro",
+   "min_ovr": 85,
+   "price": 610,
+   "upkeep_per_season": 0,
+   "income_per_season": 170,
+   "cost_per_season": 0,
+   "effects": {
+    "followers": "L",
+    "endorsements": true
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/pro_podcast_studio.png",
+   "pitch": "Income, a big following and sponsor offers.",
+   "catch": "A bigger audience means bigger controversies.",
+   "risks": [
+    "controversy"
+   ]
+  },
+  {
+   "id": "car_dealership",
+   "name": "Car Dealership",
+   "category": "investments",
+   "stage": "pro",
+   "min_ovr": 85,
+   "price": 1250,
+   "upkeep_per_season": 0,
+   "income_per_season": 340,
+   "cost_per_season": 0,
+   "effects": {},
+   "requires": "",
+   "image": "res://assets/shop/items/car_dealership.png",
+   "pitch": "Big, steady income. No risk.",
+   "catch": "The most expensive business to buy but one."
+  },
+  {
+   "id": "clothing_line",
+   "name": "Clothing Line",
+   "category": "investments",
+   "stage": "pro",
+   "min_ovr": 90,
+   "price": 900,
+   "upkeep_per_season": 0,
+   "income_per_season": 110,
+   "cost_per_season": 0,
+   "effects": {},
+   "requires": "",
+   "image": "res://assets/shop/items/clothing_line.png",
+   "pitch": "Income that grows with your followers.",
+   "catch": "Flops (income near 0) when your reputation is low.",
+   "income_range": [
+    110,
+    400
+   ],
+   "income_model": "followers"
+  },
+  {
+   "id": "motorsports_team",
+   "name": "Motorsports Team",
+   "category": "investments",
+   "stage": "pro",
+   "min_ovr": 90,
+   "price": 1600,
+   "upkeep_per_season": 0,
+   "income_per_season": 0,
+   "cost_per_season": 0,
+   "effects": {
+    "followers": "M"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/motorsports_team.png",
+   "pitch": "A race season every year, followers, and a championship trophy on the best results.",
+   "catch": "Some seasons lose money.",
+   "income_range": [
+    -90,
+    460
+   ],
+   "income_model": "race"
+  },
+  {
+   "id": "kicking_coach",
+   "name": "Kicking Coach",
+   "category": "staff",
+   "stage": "hs",
+   "min_ovr": 0,
+   "price": 0,
+   "upkeep_per_season": 0,
+   "income_per_season": 0,
+   "cost_per_season": 15,
+   "effects": {
+    "upgrade_discount": true,
+    "practice": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/kicking_coach.png",
+   "pitch": "Attribute upgrades cost less, and practice weeks pay a bit more.",
+   "catch": "A cost every season."
+  },
+  {
+   "id": "nutritionist",
+   "name": "Nutritionist",
+   "category": "staff",
+   "stage": "college",
+   "min_ovr": 0,
+   "price": 0,
+   "upkeep_per_season": 0,
+   "income_per_season": 0,
+   "cost_per_season": 20,
+   "effects": {
+    "life": "M",
+    "aging": "S"
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/nutritionist.png",
+   "pitch": "Healthier life stats, and a slower decline later.",
+   "catch": "A cost every season."
+  },
+  {
+   "id": "sports_psychologist",
+   "name": "Sports Psychologist",
+   "category": "staff",
+   "stage": "college",
+   "min_ovr": 0,
+   "price": 0,
+   "upkeep_per_season": 0,
+   "income_per_season": 0,
+   "cost_per_season": 35,
+   "effects": {
+    "slump_help": true
+   },
+   "requires": "",
+   "image": "res://assets/shop/items/sports_psychologist.png",
+   "pitch": "Slumps end faster, and a miss after 'I'm good' costs less of the coach's trust.",
+   "catch": "A cost every season."
+  }
+ ]
+}

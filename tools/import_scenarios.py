@@ -81,7 +81,7 @@ def _gd_list(name, fallback):
         return fallback
 
 
-DEAL_KINDS = set(_gd_list("DEAL_KINDS", ["sp", "range", "fun"]))
+DEAL_KINDS = set(_gd_list("DEAL_KINDS", ["gc", "range", "fun"]))
 FOLLOWER_TIERS = _gd_list("TIER_IDS", [])
 # Wrong-path strike flags (tools/college_graph/college_design.json): a choice that sets one
 # must carry conduct bad or scandal.
@@ -96,9 +96,9 @@ try:
                                           encoding="utf-8")).get("pro_strike_flags", []))
 except (OSError, ValueError):
     PRO_STRIKE_FLAGS = set()
-# Optional: skill points a choice awards (negative = practice skipped). Typical
+# Optional: Glory Cash a choice awards (negative = practice skipped). Typical
 # +1 to +3, training choices +2 to +4 (WRITING_GUIDE.md).
-SKILL_POINTS_RANGE = (-2, 6)
+GLORY_CASH_RANGE = (-2, 6)
 # Suspensions (games sat out): 1-3 everywhere; up to a full season (11) in the pros
 # (engine: suspend_max_weeks / suspend_max_weeks_pro). Over 3 is for a serious step.
 SUSPEND_MAX = 3
@@ -117,7 +117,7 @@ EPILOGUE_FLAGS = {"hall_of_fame_earned", "hall_of_fame_tier", "hof_first_ballot"
                   "hof_ring_of_honor", "retired_by_choice", "retired_out_of_football", "retired_released",
                   "retired_unsigned", "was_dismissed"}
 CHOICE_FIELDS = {"label", "result", "stats", "modifiers", "set_flags", "rel", "requires", "lock_text",
-                 "follow_up", "recruiting", "grades", "draft", "retention", "skill_points",
+                 "follow_up", "recruiting", "grades", "draft", "retention", "glory_cash",
                  "followers", "followers_exact", "conduct", "deal", "suspend_weeks", "recast", "money",
                  "callback", "risky"}
 SCENARIO_FIELDS = {"id", "title", "_info", "category", "text", "choices", "weight", "cooldown", "when",
@@ -175,7 +175,7 @@ def clean_choice(ch):
             stats[g] = d
     out["stats"] = stats
     out["modifiers"] = list(ch.get("modifiers") or [])
-    for k in ["recruiting", "grades", "draft", "retention", "skill_points", "followers", "followers_exact",
+    for k in ["recruiting", "grades", "draft", "retention", "glory_cash", "followers", "followers_exact",
               "suspend_weeks", "money"]:
         if ch.get(k) not in (None, 0, 0.0):
             out[k] = ch[k]
@@ -252,7 +252,7 @@ def check_text(rep, sid, where, text, blocked, placeholders):
 
 
 def dominates(a, b):
-    """True if choice a is at least as good as b in every number (stats, skill points,
+    """True if choice a is at least as good as b in every number (stats, Glory Cash,
     recruiting, grades, rel) and better in one."""
     better, worse = scenario_lint.compare(a, b)
     return bool(better) and not worse
@@ -301,7 +301,8 @@ def main(argv=None):
             print(f"ERROR {path}: can't read it as JSON ({e})")
             return 1
         items = doc.get("scenarios", doc if isinstance(doc, list) else [])
-        entries += [(path, e) for e in items]
+        # Old batches: "skill_points" (and deal kind "sp") become "glory_cash" ("gc").
+        entries += [(path, scenario_lint.upgrade_legacy_entry(e)) for e in items]
 
     rep = Report()
     written, skipped = [], []
@@ -442,11 +443,11 @@ def main(argv=None):
                 if target and docs[target].get("draft_units") != DRAFT_UNITS:
                     rep.add(sid, "ERROR", f"{w}: {target} isn't on the Draft Points scale yet; run "
                             "tools/convert_draft_units.py first")
-            if "skill_points" in ch:
-                sp = ch["skill_points"]
-                lo, hi = SKILL_POINTS_RANGE
-                if not isinstance(sp, int) or isinstance(sp, bool) or not lo <= sp <= hi:
-                    rep.add(sid, "ERROR", f"{w}: skill_points {sp} must be a whole number from {lo} to {hi}")
+            if "glory_cash" in ch:
+                gc = ch["glory_cash"]
+                lo, hi = GLORY_CASH_RANGE
+                if not isinstance(gc, int) or isinstance(gc, bool) or not lo <= gc <= hi:
+                    rep.add(sid, "ERROR", f"{w}: glory_cash {gc} must be a whole number from {lo} to {hi}")
                 n_stats += 1
             if "followers" in ch:
                 v = ch["followers"]

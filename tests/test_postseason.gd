@@ -74,7 +74,7 @@ func test_missing_the_postseason_ends_the_season() -> void:
 func test_winning_every_round_wins_the_title() -> void:
 	var m := _manager()
 	var regular := m.weeks_in_season()
-	var sp := m.data.skill_points
+	var gc := m.data.glory_cash
 	var out := _end_regular(m, 9, 1)
 	eq(out["event"], "qualified", "qualified")
 	check(m.data.flags.get("made_playoffs", false) and m.data.flags.get("in_postseason", false), "flags set")
@@ -98,7 +98,7 @@ func test_winning_every_round_wins_the_title() -> void:
 	eq(int(car["wins"]), names.size(), "postseason wins")
 	eq(m.data.metric("championships"), 1.0, "metric championships")
 	eq(m.data.metric("playoff_appearances"), 1.0, "metric playoff_appearances")
-	eq(m.data.skill_points - sp, 0, "the title's skill points come with the game (SkillPoints.game_lines), not here")
+	eq(m.data.glory_cash - gc, 0, "the title's Glory Cash comes with the game (GloryCash.game_lines), not here")
 	eq(int(m.data.record["w"]), 9, "regular record untouched")
 
 
