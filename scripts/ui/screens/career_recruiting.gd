@@ -100,7 +100,8 @@ func _choice(col: VBoxContainer) -> void:
 				var off: Dictionary = opt["offer"]
 				var s := TeamDatabase.team(str(off["school"]))
 				v.add_child(_stripe(s))
-				v.add_child(UiKit.label("%s %s" % [s.get("name", ""), s.get("mascot", "")], 32, UiKit.TEXT, UiTokens.FONT_DISPLAY))
+				v.add_child(_school_row(s, UiKit.label("%s %s" % [s.get("name", ""), s.get("mascot", "")], 32,
+					UiKit.TEXT, UiTokens.FONT_DISPLAY)))
 				v.add_child(UiKit.label("%s  -  %s" % [Progression.OFFER_NAMES.get(str(off["type"]), ""),
 					Progression.tier(str(off["tier"])).get("name", "")], 26, UiKit.ACCENT))
 				v.add_child(UiKit.label(_tier_line(str(off["tier"]), s), 22, UiKit.MUTED))
@@ -110,7 +111,9 @@ func _choice(col: VBoxContainer) -> void:
 						22, UiKit.ACCENT))
 			"walk_on_tryout":
 				var def: Dictionary = Progression.rules().get("tryouts", {}).get("walk_on", {})
-				v.add_child(UiKit.label("Walk-on tryout: %s" % opt["name"], 30))
+				v.add_child(_school_row(TeamDatabase.team(str(opt.get("school", ""))) if TeamDatabase.has_team(
+					str(opt.get("school", ""))) else {"name": str(opt["name"])},
+					UiKit.label("Walk-on tryout: %s" % opt["name"], 30)))
 				v.add_child(UiKit.label("%s. Make %d of %d field goals (%s yd) to earn a roster spot." % [
 					Progression.tier(str(opt["tier"])).get("name", ""), int(def.get("need", 3)),
 					(def.get("distances", []) as Array).size(), _range_text(def.get("distances", []))], 22, UiKit.MUTED))
@@ -134,6 +137,20 @@ static func _tier_line(tier_id: String, s: Dictionary) -> String:
 		float(tr.get("exposure", 1.0)), int(tr.get("fg_max_yards", 50))]
 
 
+## A school's logo (TeamLogos, card size) beside its name label (which wraps).
+static func _school_row(s: Dictionary, name: Label) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", UiTokens.GAP)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var logo := TeamLogos.view(s, TeamLogos.SIZE_CARD, "college")
+	logo.name = "SchoolLogo"
+	h.add_child(logo)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(name)
+	return h
+
+
 static func _stripe(s: Dictionary) -> HBoxContainer:
 	return CareerUi.team_stripe(s, 60, 8)
 
@@ -147,9 +164,12 @@ func _offer_panel(off: Dictionary) -> PanelContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	v.add_child(h)
-	h.add_child(UiIcons.rect("school", Color.from_string(str(cols[1]), UiKit.ACCENT) if cols.size() > 1 else UiKit.ACCENT, 40))
+	var logo := TeamLogos.view(s, TeamLogos.SIZE_CARD, "college")
+	logo.name = "SchoolLogo"
+	h.add_child(logo)
 	var name := UiKit.label("%s %s" % [s.get("name", ""), s.get("mascot", "")], 30, UiKit.TEXT, UiTokens.FONT_DISPLAY)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(name)
 	var tags := HFlowContainer.new()
 	tags.add_theme_constant_override("h_separation", 8)
