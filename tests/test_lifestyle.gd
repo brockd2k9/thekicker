@@ -515,3 +515,18 @@ func test_save_round_trip() -> void:
 	d["lifestyle"]["owned"]["no_such_item"] = {"paid": 5}
 	back = CareerData.from_dict(CareerSave._migrate(d))
 	check(not Lifestyle.owns(back, "no_such_item"), "unknown items dropped")
+
+
+func test_repossessed_home_sells_stranded_addons() -> void:
+	var c := _pro(750000, 100.0)
+	c.contract = {}
+	Lifestyle.grant(c, "mansion")
+	Lifestyle.grant(c, "home_gym")
+	c.glory_cash = 0
+	Lifestyle.season_end(c, t, _rng())
+	check(not Lifestyle.owns(c, "mansion") and not Lifestyle.owns(c, "home_gym"), "the mansion goes, the gym with it")
+	var texts := _texts(Lifestyle.state(c)["report"]["lines"])
+	check(texts.has("Repossessed: Mansion"), "the home's line")
+	check(texts.has("Sold: Home Gym (no room left)"), "the gym is sold, not repossessed")
+	check(not texts.has("Repossessed: Home Gym"), "one line for the gym")
+	eq(c.glory_cash, roundi(int(Lifestyle.item("home_gym")["price"]) * t.ls_sell_addon), "the gym's sale money (nothing left owed)")

@@ -978,16 +978,17 @@ static func _pay(c: CareerData, costs: Array, t: CareerTuning) -> Array:
 			var gone: Array = [id] + docked_boats(c, id)
 			var strand: Array = stranded_addons(c, id) if str(d.get("category", "")) == HOMES else []
 			for a in strand:
-				c.glory_cash += sell_value(c, a, t)
-				out.append({"text": "Sold: %s (no room left)" % item(a).get("name", ""), "gc": sell_value(c, a, t), "kind": "sale"})
-				gone.append(a)
-			for g in gone:
+				var v := sell_value(c, a, t)
+				c.glory_cash += v
+				out.append({"text": "Sold: %s (no room left)" % item(a).get("name", ""), "gc": v, "kind": "sale"})
+			for g in gone + strand:
 				for x in costs.duplicate():
 					if str(x.get("id", "")) == g:
 						costs.erase(x)
 						due += int(x["gc"])
 				_remove(c, g)
-				out.append({"text": "Repossessed: %s" % item(g).get("name", ""), "gc": 0, "kind": "lost"})
+				if not (g in strand):
+					out.append({"text": "Repossessed: %s" % item(g).get("name", ""), "gc": 0, "kind": "lost"})
 			trouble = true
 	for x in costs:
 		out.append({"text": x["text"], "gc": x["gc"], "kind": x["kind"]})
