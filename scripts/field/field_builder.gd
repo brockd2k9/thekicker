@@ -5,7 +5,9 @@ extends Node3D
 ## fans behind the posts, light towers, and both lines in field-goal formation
 ## with a holder kneeling at the spot. No texture or model files.
 ##
-## The ball is always held at the world origin and kicked toward -Z.
+## The ball is held on the line z = 0 and kicked toward -Z. The posts and the
+## field stay centered on x = 0; the ball's spot across the field (BallSpot,
+## set_spot()) moves the ball, the holder and both lines sideways together.
 ## $GoalEnd (posts + stands) slides to match the attempt distance.
 ##
 ## "Play progress" t runs 0 -> 1 from the snap to the end of the kick window.
@@ -64,6 +66,10 @@ var _dl_home: Array[Vector3] = []
 var _leaper: PlayerFigure
 var _edges: Array[PlayerFigure] = []
 var _holder: PlayerFigure
+## Every field-goal player hangs under this; it slides to the ball's spot.
+var _formation: Node3D
+## The ball's spot across the field (m from the middle, + = the kicker's right).
+var spot_x := 0.0
 var _home_kit := TeamKit.home()
 var _away_kit := TeamKit.away()
 ## Optional uniforms (Career Mode team colors). Set before the scene enters the
@@ -121,6 +127,19 @@ func _ready() -> void:
 		_build_formation()
 
 
+## Spot the ball spot_x (m) from the middle of the field: the ball, holder and
+## both lines move with it; the posts and the field paint don't.
+func set_spot(x: float) -> void:
+	spot_x = x
+	if _formation != null:
+		_formation.position.x = x
+
+
+## The hash marks' distance from the middle of the field (m) for this stadium.
+func hash_x() -> float:
+	return (_stadium if _stadium != null else (stadium if stadium != null else StadiumSpec.new())).hash_x
+
+
 func set_distance(distance_m: float) -> void:
 	goal_end.position = Vector3(0.0, 0.0, -distance_m)
 	_field_mat.set_shader_parameter("goal_z", -distance_m)
@@ -147,17 +166,17 @@ func set_wind(mph: float, max_mph: float, along: float = 0.0) -> void:
 
 ## Where the holder puts the tip of the ball.
 func hold_spot() -> Vector3:
-	return Vector3.ZERO
+	return Vector3(spot_x, 0.0, 0.0)
 
 
 ## Where the ball sits in the long snapper's hands before the snap.
 func snap_spot() -> Vector3:
-	return Vector3(0.0, 0.2, LOS_Z)
+	return Vector3(spot_x, 0.2, LOS_Z)
 
 
 ## Where the holder catches the snap.
 func catch_spot() -> Vector3:
-	return Vector3(0.0, 1.05, 0.3)
+	return Vector3(spot_x, 1.05, 0.3)
 
 
 ## Everyone back in their pre-snap stance; holder showing a target.
@@ -401,7 +420,7 @@ func _build_ground() -> void:
 		# The big bowls mow a checkerboard.
 		_field_mat.set_shader_parameter("checker", 1.0 if _stadium.wings else 0.0)
 	if paint:
-		_field_mat.set_shader_parameter("try_yd", 2.0 if is_equal_approx(_stadium.hash_x, StadiumSpec.HASH_PRO) else 3.0)
+		_field_mat.set_shader_parameter("try_yd", 2.0 if _stadium.level == BallSpotConfig.LEVEL_PRO else 3.0)
 		FieldPaint.attach(self, _field_mat, _stadium.endzone_text)
 	var mi := MeshInstance3D.new()
 	mi.mesh = plane
@@ -436,6 +455,10 @@ func _build_pylons() -> void:
 
 func _build_formation() -> void:
 	_rng.randomize()
+	_formation = Node3D.new()
+	_formation.name = "Formation"
+	_formation.position.x = spot_x
+	add_child(_formation)
 	var used: Array[int] = []
 	for s in OL_SPOTS:
 		var spot: Vector2 = s
@@ -473,7 +496,7 @@ func _build_formation() -> void:
 
 func _add_player(kit: TeamKit, number: int, bulk: float) -> PlayerFigure:
 	var p := PlayerFigure.new()
-	add_child(p)
+	(_formation if _formation != null else self).add_child(p)
 	p.build(kit, number, _rng, bulk)
 	return p
 

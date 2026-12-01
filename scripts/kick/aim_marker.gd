@@ -26,9 +26,12 @@ func _ready() -> void:
 	add_child(_ring)
 
 
-func set_aim(yaw_deg: float, distance_m: float) -> void:
+## yaw_deg: the swipe-straight wobble (+ = right) off the line of the kick.
+## spot_x / base_yaw_deg: the ball's spot across the field and the line from it
+## to the middle of the posts (BallSpot); 0 = the middle of the field.
+func set_aim(yaw_deg: float, distance_m: float, spot_x: float = 0.0, base_yaw_deg: float = 0.0) -> void:
 	position = Vector3(
-		tan(deg_to_rad(yaw_deg)) * distance_m,
+		spot_x + tan(deg_to_rad(base_yaw_deg + yaw_deg)) * distance_m,
 		GoalPosts.CROSSBAR_HEIGHT + height_above_bar,
 		-distance_m)
 	scale = Vector3.ONE * clampf(distance_m / 18.0, 1.0, 3.5)

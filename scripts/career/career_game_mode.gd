@@ -20,6 +20,7 @@ static func from_call(call: Dictionary, pressure_add: float, rules: KickoffRules
 	s.distance_yards = int(call.get("yards", 20))
 	s.pressure = clampf(float(call.get("pressure", 0.0)) + pressure_add, 0.0, 1.0)
 	s.wind_mph = float(call.get("wind", 0.0))
+	s.spot = call.get("spot", null)  # BallSpot spec (GameSim); null = the middle
 	match str(call.get("kind", "fg")):
 		"kickoff":
 			s.kick_type = KickSituation.KickType.KICKOFF
