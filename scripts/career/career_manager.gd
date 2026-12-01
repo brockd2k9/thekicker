@@ -677,9 +677,9 @@ func _bench_game() -> void:
 
 ## Recruiting points straight from the game you kicked in (Progression.game_recruiting):
 ## added now and shown on the Results screen with the week's change.
-func _game_recruiting(kicks: Array, outcome: String) -> void:
+func _game_recruiting(kicks: Array, outcome: String, warmups: Array = []) -> void:
 	var g := Progression.game_recruiting(data, tuning, kicks, outcome, is_postseason(),
-		bool(entry().get("final", false)), str(entry().get("round_name", "")))
+		bool(entry().get("final", false)), str(entry().get("round_name", "")), warmups)
 	if (g["parts"] as Array).is_empty():
 		return
 	if data.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
@@ -774,7 +774,7 @@ func finish_game(summary: Dictionary) -> void:
 		"outcome": outcome, "kicks": summary.get("kicks", []), "warmups": summary.get("warmups", []),
 		"line": line, "changes": applied, "trust": trust, "bench": bench_info, "ot": summary.get("ot", {})}
 	if not sat:
-		_game_recruiting(summary.get("kicks", []), outcome)
+		_game_recruiting(summary.get("kicks", []), outcome, summary.get("warmups", []))
 	var ov := Progression.overall_recruiting(data, tuning)
 	if ov > 0.0 and data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]:
 		data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + ov, 0.01)

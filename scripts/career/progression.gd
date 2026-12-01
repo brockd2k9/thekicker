@@ -66,12 +66,13 @@ static func recruiting_gain(c: CareerData, t: CareerTuning) -> float:
 
 ## Recruiting points from one high school / junior college game you kicked in:
 ## {"total": points, "parts": [[label, points], ...]} (CareerTuning
-## "Recruiting per game", times rec_hs_scale). Your kicks only (not the backup's); kickoffs don't
+## "Recruiting per game", times rec_hs_scale; field goals rec_hs_fg_by_band and
+## each sideline warmup taken rec_warmup as is). Your kicks only (not the backup's); kickoffs don't
 ## count. postseason / final: a playoff game / the championship game.
 ## Pros (and free agents with games) get the same as Glory Points, with the pro
 ## playoff values (round_name: "Conference Championship" pays the conference title).
 static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcome: String,
-		postseason: bool, final: bool, round_name := "") -> Dictionary:
+		postseason: bool, final: bool, round_name := "", warmups: Array = []) -> Dictionary:
 	var out := {"total": 0.0, "parts": []}
 	var pro := c.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]
 	if not (c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]) and not pro:
@@ -91,8 +92,11 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 			xp += 1
 		else:
 			fg_n += 1
-			var band := clampi(int(k.get("yards", 0)) / 10 - 2, 0, t.rec_fg_by_band.size() - 1)
-			fg += _pay(t, float(t.rec_fg_by_band[band]), pro)
+			if pro:
+				fg += float(t.rec_fg_by_band[clampi(int(k.get("yards", 0)) / 10 - 2, 0, t.rec_fg_by_band.size() - 1)])
+			else:
+				fg += float(t.rec_hs_fg_by_band[clampi(int(k.get("yards", 0)) / 10 - 2, 0,
+					t.rec_hs_fg_by_band.size() - 1)])
 			if "GAME WINNER" in str(k.get("label", "")) or k.get("ot", false):
 				clutch += 1
 	var parts: Array = []
@@ -106,6 +110,9 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 		parts.append(["Misses (%d)" % miss, miss * _pay(t, t.rec_miss, pro)])
 	if miss == 0 and xp + fg_n > 0:
 		parts.append(["Perfect game", _pay(t, t.rec_perfect_game, pro)])
+	var warm := warmups.filter(func(w: Variant) -> bool: return str(w) in ["pure", "loose"]).size()
+	if warm > 0 and not pro:
+		parts.append(["Warmups (%d)" % warm, warm * t.rec_warmup])
 	if outcome == "W":
 		if pro and final:
 			parts.append(["League championship", t.glory_league_title])

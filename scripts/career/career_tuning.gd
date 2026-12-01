@@ -462,10 +462,16 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## broken) times this, as recruiting points; the pros pay them in full as
 ## Glory Points. 0.75 with the recruiting points retune (most careers end at
 ## 2-3 stars). Each achievement is scaled then rounded to a whole number
-## (Progression.rec_pay), so at 0.75: extra point 1, field goals 2 / 2 / 3 / 4 /
-## 5, miss -4, perfect game 4, win 2, playoff win 4, championship 8, clutch
+## (Progression.rec_pay), so at 0.75: extra point 1, miss -4, perfect game 4, win 2, playoff win 4, championship 8, clutch
 ## field goal 2, record 2.
 @export var rec_hs_scale: float = 0.75
+## High school / junior college field goals pay these recruiting points as is
+## (not times rec_hs_scale): under 40 yd (10, 20 and 30 yd all count the same),
+## 40-49, 50-59, 60+. The pros keep rec_fg_by_band as Glory Points.
+@export var rec_hs_fg_by_band: PackedFloat32Array = PackedFloat32Array([3.0, 3.0, 4.0, 5.0, 6.0])
+## High school / junior college: recruiting points for each sideline warmup you
+## take (pure or loose; not a skipped one), as is.
+@export var rec_warmup: float = 1.0
 ## High school only: recruiting points the first time your shown Overall
 ## reaches each value (Progression.overall_recruiting), once per career.
 @export var rec_overall_milestones: Dictionary = {40: 9.0, 45: 9.0, 50: 18.0, 55: 18.0}

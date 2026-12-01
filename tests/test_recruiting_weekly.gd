@@ -29,8 +29,8 @@ func test_a_game_pays_only_its_own_points() -> void:
 	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [
 		{"kind": "fg", "yards": 44, "made": true, "pressure": 0.3, "label": ""},
 		{"kind": "pat", "yards": 20, "made": true, "pressure": 0.1, "label": ""}]})
-	# 40-49 field goal 4 + extra point 1 + perfect game 5 + win 3, each scaled and rounded, nothing else.
-	var want := _p(4.0) + _p(1.0) + _p(5.0) + _p(3.0)
+	# 40-49 field goal 4 + extra point 1 + perfect game 5 + win 3 (scaled and rounded), nothing else.
+	var want := 4.0 + _p(1.0) + _p(5.0) + _p(3.0)
 	eq(c.recruiting_score - before, want, "exactly this game's points")
 	eq(float(c.last_week["recruiting"]), want, "Results shows the change made")
 	var sum := 0.0
@@ -53,8 +53,8 @@ func test_a_miss_costs_only_the_miss() -> void:
 	m.finish_game({"outcome": "W", "us": 21, "them": 7, "kicks": [
 		{"kind": "fg", "yards": 35, "made": true, "pressure": 0.3, "label": ""},
 		{"kind": "fg", "yards": 38, "made": false, "pressure": 0.3, "label": ""}]})
-	# 30-39 make 3, miss -5, win 3: +1, however earlier games went.
-	eq(c.recruiting_score, 400.0 + _p(3.0) + _p(-5.0) + _p(3.0), "one make, one miss, a win")
+	# 30-39 make 3, miss -5 (scaled), win 3 (scaled), however earlier games went.
+	eq(c.recruiting_score, 400.0 + 3.0 + _p(-5.0) + _p(3.0), "one make, one miss, a win")
 
 
 func test_benched_week_moves_nothing() -> void:
@@ -190,14 +190,32 @@ func test_game_points_by_kick() -> void:
 	var g := Progression.game_recruiting(c, t, [_k("pat", 20, true), _k("pat", 20, true), _k("fg", 25, true),
 		_k("fg", 35, true), _k("fg", 45, true), _k("fg", 55, true), _k("fg", 61, true), _k("kickoff", 0, true),
 		_k("fg", 50, false, true)], "W", false, false)
-	eq(float(g["total"]), 2.0 * _p(1.0) + _p(2.0) + _p(3.0) + _p(4.0) + _p(5.0) + _p(6.0) + _p(t.rec_perfect_game)
+	eq(float(g["total"]), 2.0 * _p(1.0) + 3.0 + 3.0 + 4.0 + 5.0 + 6.0 + _p(t.rec_perfect_game)
 		+ _p(t.rec_win), "made kicks + perfect + win (%s)" % [g["parts"]])
 	# A missed field goal and a missed extra point: -5 each, no perfect game, a loss.
 	g = Progression.game_recruiting(c, t, [_k("fg", 42, true), _k("fg", 38, false), _k("pat", 20, false)], "L",
 		false, false)
-	eq(float(g["total"]), _p(4.0) + 2.0 * _p(-5.0), "misses cost 5 each (times rec_hs_scale), no win points")
+	eq(float(g["total"]), 4.0 + 2.0 * _p(-5.0), "misses cost 5 each (times rec_hs_scale), no win points")
 	eq(float(t.rec_miss), -5.0, "a miss is -5")
 	eq(float(t.rec_perfect_game), 5.0, "a perfect game is +5")
+
+
+func test_field_goal_points_by_distance() -> void:
+	var c := _hs().data
+	for pair in [[10, 3.0], [20, 3.0], [25, 3.0], [30, 3.0], [39, 3.0], [40, 4.0], [49, 4.0], [50, 5.0], [60, 6.0]]:
+		var g := Progression.game_recruiting(c, t, [_k("fg", int(pair[0]), true)], "L", false, false)
+		eq(float(g["parts"][0][1]), float(pair[1]), "%d yd field goal (%s)" % [pair[0], g["parts"]])
+
+
+func test_warmups_pay_a_point_each() -> void:
+	var c := _hs().data
+	var g := Progression.game_recruiting(c, t, [], "L", false, false, "", ["pure", "loose"])
+	eq(float(g["total"]), 2.0, "two warmups: +1 each (%s)" % [g["parts"]])
+	g = Progression.game_recruiting(c, t, [], "L", false, false, "", ["skipped", "pure"])
+	eq(float(g["total"]), 1.0, "a skipped warmup pays nothing")
+	c.stage = CareerData.STAGE_PRO
+	eq(float(Progression.game_recruiting(c, t, [], "L", false, false, "", ["pure"])["total"]), 0.0,
+		"pros: no warmup points")
 
 
 func test_playoff_and_title_points() -> void:
@@ -224,7 +242,7 @@ func test_game_points_added_after_a_game() -> void:
 	var game := 0.0
 	for p in parts:
 		game += float(p[1])
-	check(game >= _p(4.0) + _p(1.0) + _p(5.0) + _p(3.0) - 0.001, "kick, extra point, perfect game and win counted (%s)" % [parts])
+	check(game >= 4.0 + _p(1.0) + _p(5.0) + _p(3.0) - 0.001, "kick, extra point, perfect game and win counted (%s)" % [parts])
 	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["recruiting"]), "Results shows the whole change")
 
 
@@ -239,7 +257,7 @@ func test_game_winner_and_overtime_field_goals() -> void:
 	both["label"] = "GAME WINNER"
 	for k in [gw, ot, both]:
 		eq(float(Progression.game_recruiting(c, t, [k], "L", false, false)["total"]),
-			_p(3.0) + _p(t.rec_clutch_fg) + _p(t.rec_perfect_game), "35 yd + clutch +3 once + perfect (%s)" % [k])
+			3.0 + _p(t.rec_clutch_fg) + _p(t.rec_perfect_game), "35 yd + clutch +3 once + perfect (%s)" % [k])
 	eq(float(t.rec_clutch_fg), 3.0, "clutch field goal +3")
 	var missed := _k("fg", 35, false)
 	missed["label"] = "GAME WINNER"
