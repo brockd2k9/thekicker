@@ -25,5 +25,6 @@ Scale: a season of play earns about 70 GC; the shop's Used Truck costs 140 and a
 The written scenes' dollar amounts were divided by 16,667 (the old league minimum, $750K, = 45 GC,
 the same rate as contracts) and rounded, never to 0: `python3 tools/convert_money_to_gc.py` (files
 get `"money_units": "gc"`, so they're never converted twice). The median choice moved -$60K and now
-costs 4 GC; the biggest are +150 and -96. Scene text that mentions dollars in passing ("twenty
-dollars a sheet", "top dollar") is flavor and was left as written.
+costs 4 GC; the biggest are +150 and -96. Scene text that mentioned dollars ("twenty dollars a
+sheet", "top dollar") was reworded: Glory Cash where the amount matters, no currency where it was
+pocket change.
