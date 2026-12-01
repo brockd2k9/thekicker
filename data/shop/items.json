@@ -1,6 +1,7 @@
 {
- "_doc": "Glory Cash lifestyle shop (Career Mode). Built by tools/shop/make_items.py: edit the base table there and rerun. Prices, upkeep, income and staff costs are the design numbers x 2.25 (the game's real GC per season / 150 = 0.45, then x 5). Effects: S / M / L magnitudes per effect type in CareerTuning \"Lifestyle\" (tuning/career_tuning.tres); rules: scripts/career/lifestyle.gd.",
+ "_doc": "Glory Cash lifestyle shop (Career Mode). Built by tools/shop/make_items.py: edit the base table there and rerun. Prices, upkeep, income and staff costs are the design numbers x 2.25 (the game's real GC per season / 150 = 0.45, then x 5); high school and college items (and their staff) x 0.45. Effects: S / M / L magnitudes per effect type in CareerTuning \"Lifestyle\" (tuning/career_tuning.tres); rules: scripts/career/lifestyle.gd.",
  "scale": 2.25,
+ "scale_early": 0.45,
  "categories": [
   {
    "id": "transportation",
@@ -35,7 +36,7 @@
    "category": "transportation",
    "stage": "hs",
    "min_ovr": 0,
-   "price": 55,
+   "price": 10,
    "upkeep_per_season": 0,
    "income_per_season": 0,
    "cost_per_season": 0,
@@ -56,8 +57,8 @@
    "category": "transportation",
    "stage": "hs",
    "min_ovr": 0,
-   "price": 90,
-   "upkeep_per_season": 4,
+   "price": 20,
+   "upkeep_per_season": 1,
    "income_per_season": 0,
    "cost_per_season": 0,
    "effects": {
@@ -77,8 +78,8 @@
    "category": "transportation",
    "stage": "hs",
    "min_ovr": 0,
-   "price": 110,
-   "upkeep_per_season": 7,
+   "price": 20,
+   "upkeep_per_season": 1,
    "income_per_season": 0,
    "cost_per_season": 0,
    "effects": {
@@ -98,8 +99,8 @@
    "category": "transportation",
    "stage": "hs",
    "min_ovr": 0,
-   "price": 140,
-   "upkeep_per_season": 7,
+   "price": 25,
+   "upkeep_per_season": 1,
    "income_per_season": 0,
    "cost_per_season": 0,
    "effects": {
@@ -120,8 +121,8 @@
    "category": "transportation",
    "stage": "college",
    "min_ovr": 0,
-   "price": 140,
-   "upkeep_per_season": 4,
+   "price": 25,
+   "upkeep_per_season": 1,
    "income_per_season": 0,
    "cost_per_season": 0,
    "effects": {
@@ -142,8 +143,8 @@
    "category": "transportation",
    "stage": "college",
    "min_ovr": 0,
-   "price": 200,
-   "upkeep_per_season": 7,
+   "price": 40,
+   "upkeep_per_season": 1,
    "income_per_season": 0,
    "cost_per_season": 0,
    "effects": {
@@ -164,8 +165,8 @@
    "category": "transportation",
    "stage": "college",
    "min_ovr": 0,
-   "price": 250,
-   "upkeep_per_season": 9,
+   "price": 50,
+   "upkeep_per_season": 2,
    "income_per_season": 0,
    "cost_per_season": 0,
    "effects": {
@@ -184,8 +185,8 @@
    "category": "transportation",
    "stage": "college",
    "min_ovr": 0,
-   "price": 320,
-   "upkeep_per_season": 10,
+   "price": 65,
+   "upkeep_per_season": 2,
    "income_per_season": 0,
    "cost_per_season": 0,
    "effects": {
@@ -207,8 +208,8 @@
    "category": "transportation",
    "stage": "college",
    "min_ovr": 0,
-   "price": 340,
-   "upkeep_per_season": 10,
+   "price": 70,
+   "upkeep_per_season": 2,
    "income_per_season": 0,
    "cost_per_season": 0,
    "effects": {
@@ -229,8 +230,8 @@
    "category": "transportation",
    "stage": "college",
    "min_ovr": 0,
-   "price": 400,
-   "upkeep_per_season": 20,
+   "price": 80,
+   "upkeep_per_season": 4,
    "income_per_season": 0,
    "cost_per_season": 0,
    "effects": {
@@ -422,8 +423,8 @@
    "category": "homes",
    "stage": "college",
    "min_ovr": 0,
-   "price": 510,
-   "upkeep_per_season": 20,
+   "price": 100,
+   "upkeep_per_season": 4,
    "income_per_season": 0,
    "cost_per_season": 0,
    "effects": {
@@ -836,7 +837,7 @@
    "price": 0,
    "upkeep_per_season": 0,
    "income_per_season": 0,
-   "cost_per_season": 70,
+   "cost_per_season": 15,
    "effects": {
     "upgrade_discount": true,
     "practice": "S"
@@ -855,7 +856,7 @@
    "price": 0,
    "upkeep_per_season": 0,
    "income_per_season": 0,
-   "cost_per_season": 110,
+   "cost_per_season": 20,
    "effects": {
     "life": "M",
     "aging": "S"
@@ -874,7 +875,7 @@
    "price": 0,
    "upkeep_per_season": 0,
    "income_per_season": 0,
-   "cost_per_season": 170,
+   "cost_per_season": 35,
    "effects": {
     "slump_help": true
    },

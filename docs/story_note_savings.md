@@ -19,7 +19,7 @@ version 18 drops old saves' dollar savings; they were a score that could never b
 | A choice, or a kick challenge's `on_pass` / `on_fail` | `money` | Whole Glory Cash, positive or negative, -1,000 to 1,000. A choice with only `money` counts as a change. |
 | `requires` (`min` / `max`) | `savings` | Glory Cash in hand (the key keeps its old name). `{"min": {"savings": 120}}` locks with "Requires 120 GC in hand"; `{"max": {"savings": 59}}` reads "under 60 GC in hand". |
 
-Scale: a season of play earns about 70 GC; the shop's Used Truck costs 140 and a Mansion 6,200.
+Scale: a season of play earns about 70 GC; the shop's Used Truck costs 25 and a Mansion 6,200.
 
 ## The conversion
 The written scenes' dollar amounts were divided by 16,667 (the old league minimum, $750K, = 45 GC,

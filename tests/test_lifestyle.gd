@@ -65,13 +65,16 @@ func test_item_data_is_complete() -> void:
 	eq(Lifestyle.item("speedboat")["requires"], "lake_house", "the speedboat docks at the Lake House")
 	eq(Lifestyle.item("yacht")["requires"], "lake_house", "so does the yacht")
 	eq(Lifestyle.item("home_gym")["requires"], "addon_home", "add-ons need a home with a slot")
-	# Prices keep the design's ratios at the game's scale (x 0.45, then x 5 = x 2.25), rounded clean.
-	eq(int(Lifestyle.item("used_truck")["price"]), 140, "Used Truck 60 x 2.25 = 135 -> 140")
+	# Prices keep the design's ratios at the game's scale (x 0.45, then x 5 = x 2.25 for pro
+	# items; high school and college items and their staff stay at x 0.45), rounded clean.
+	eq(int(Lifestyle.item("used_truck")["price"]), 25, "Used Truck 60 x 0.45 = 27 -> 25")
+	eq(int(Lifestyle.item("truck")["price"]), 50, "Truck 110 x 0.45 = 49.5 -> 50")
 	eq(int(Lifestyle.item("lambo")["price"]), 2250, "Lambo 1000 x 2.25")
 	eq(int(Lifestyle.item("yacht")["upkeep_per_season"]), 340, "Yacht upkeep 150 x 2.25 = 337.5 -> 340")
 	eq(int(Lifestyle.item("car_dealership")["income_per_season"]), 1700, "dealership income 750 x 2.25 = 1687.5 -> 1700")
-	eq(int(Lifestyle.item("kicking_coach")["cost_per_season"]), 70, "kicking coach 30 x 2.25 = 67.5 -> 70")
+	eq(int(Lifestyle.item("kicking_coach")["cost_per_season"]), 15, "kicking coach 30 x 0.45 = 13.5 -> 15")
 	eq(float(Lifestyle.data().get("scale", 0.0)), 2.25, "the scale")
+	eq(float(Lifestyle.data().get("scale_early", 0.0)), 0.45, "the high school / college scale")
 
 
 func test_pictures_fall_back_to_a_placeholder() -> void:

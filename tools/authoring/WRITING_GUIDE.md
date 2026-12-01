@@ -358,7 +358,7 @@ kick challenge's `on_pass` / `on_fail` takes it too); unlike `glory_cash` (effor
 at a few a season) it always applies. A choice with only `money` counts as a change. Scenes can
 require Glory Cash in hand: `"requires": {"min": {"savings": 120}}` ("Requires 120 GC in hand") or
 `{"max": {"savings": 59}}` (the key keeps its old name). Scale: a season of play earns about 70 GC;
-a pro contract pays 45-155 GC a season; the shop's Used Truck costs 140 and a Mansion 6,200; the
+a pro contract pays 45-155 GC a season; the shop's Used Truck costs 25 and a Mansion 6,200; the
 balance never goes below 0. Keep the flags later scenes read
 (`advisor_stole`, `bad_venture`...) and the stress costs as well, so money is never the only
 consequence. Money counts in the dominance check, so a choice that pays more needs a real cost
