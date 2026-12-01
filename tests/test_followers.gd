@@ -275,7 +275,15 @@ func test_frozen_v7_save_loads_unchanged() -> void:
 	check(not raw.is_empty(), "fixture exists")
 	var c := CareerData.from_dict(CareerSave._migrate(raw.duplicate(true)))
 	eq(c.followers, int(raw["followers"]), "followers kept")
-	eq(JSON.stringify(c.to_dict()["social"]), JSON.stringify(raw["social"]), "social kept exactly")
+	# Kept exactly, under the Glory Cash names (save version 15): sp_season ->
+	# gc_season, a brand deal's kind sp -> gc.
+	var social: Dictionary = (raw["social"] as Dictionary).duplicate(true)
+	social["gc_season"] = social["sp_season"]
+	social.erase("sp_season")
+	for deal in social["deals"]:
+		if deal["kind"] == "sp":
+			deal["kind"] = "gc"
+	eq(JSON.stringify(c.to_dict()["social"]), JSON.stringify(social), "social kept exactly")
 	check(not Followers.deals(c).is_empty(), "deal kept")
 	var again := CareerData.from_dict(CareerSave._migrate(c.to_dict()))
 	eq(JSON.stringify(again.to_dict()), JSON.stringify(c.to_dict()), "v7 round trip")

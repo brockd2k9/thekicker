@@ -9,6 +9,14 @@ const CAREERS_WITH_POINTS := ["career_v4_college.json", "career_v5_benched.json"
 const OLD_CAREER_KEYS := ["skill_points", "sp_season", "sp_career", "sp_week", "sp_upgrades", "sp_sources"]
 
 
+## {key: whole number} (JSON reads numbers as floats; the career keeps ints).
+static func _ints(d: Dictionary) -> Dictionary:
+	var out := {}
+	for k in d:
+		out[str(k)] = int(d[k])
+	return out
+
+
 func test_old_career_balances_arrive_as_glory_cash() -> void:
 	for name in CAREERS_WITH_POINTS:
 		var raw := fixture(name)
@@ -19,7 +27,7 @@ func test_old_career_balances_arrive_as_glory_cash() -> void:
 		eq(int(d.get("gc_season", 0)), int(raw.get("sp_season", 0)), name + ": season total unchanged")
 		eq(int(d.get("gc_career", 0)), int(raw.get("sp_career", 0)), name + ": career total unchanged")
 		eq(d.get("gc_upgrades", {}), raw.get("sp_upgrades", {}), name + ": upgrades unchanged")
-		eq(d.get("gc_sources", {}), raw.get("sp_sources", {}), name + ": sources unchanged")
+		eq(_ints(d.get("gc_sources", {})), _ints(raw.get("sp_sources", {})), name + ": sources unchanged")
 		for k in OLD_CAREER_KEYS:
 			check(not d.has(k), "%s: old key %s gone" % [name, k])
 
@@ -32,7 +40,7 @@ func test_old_career_loads_and_saves_glory_cash() -> void:
 		var c := CareerData.from_dict(CareerSave._migrate(fixture(name)))
 		eq(c.glory_cash, int(raw["skill_points"]), name + ": Glory Cash = the old skill points")
 		eq(c.gc_career, int(raw["sp_career"]), name + ": career total")
-		eq(c.gc_sources, raw["sp_sources"], name + ": sources")
+		eq(_ints(c.gc_sources), _ints(raw["sp_sources"]), name + ": sources")
 		var out := c.to_dict()
 		eq(int(out["glory_cash"]), int(raw["skill_points"]), name + ": written as glory_cash")
 		for k in OLD_CAREER_KEYS:

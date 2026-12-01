@@ -392,7 +392,8 @@ func test_frozen_v4_save_loads_unchanged() -> void:
 	check(people.has(Bench.BACKUP) and not bool(people[Bench.BACKUP]["known"]), "v5 adds the backup kicker, hidden")
 	people.erase(Bench.BACKUP)
 	eq(people_json(people), people_json(raw["people"]), "people kept exactly")
-	eq(JSON.stringify(c.to_dict()["gc_upgrades"]), JSON.stringify(raw["gc_upgrades"]), "upgrades kept")
+	# The fixture still says sp_upgrades (skill points became Glory Cash in version 15).
+	eq(JSON.stringify(c.to_dict()["gc_upgrades"]), JSON.stringify(raw["sp_upgrades"]), "upgrades kept")
 	var again := CareerData.from_dict(CareerSave._migrate(c.to_dict()))
 	eq(JSON.stringify(again.to_dict()), JSON.stringify(c.to_dict()), "v4 round trip")
 
