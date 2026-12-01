@@ -461,7 +461,10 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## High school and junior college pay the per-game values above (and records
 ## broken) times this, as recruiting points; the pros pay them in full as
 ## Glory Points. 0.75 with the recruiting points retune (most careers end at
-## 2-3 stars).
+## 2-3 stars). Each achievement is scaled then rounded to a whole number
+## (Progression.rec_pay), so at 0.75: extra point 1, field goals 2 / 2 / 3 / 4 /
+## 5, miss -4, perfect game 4, win 2, playoff win 4, championship 8, clutch
+## field goal 2, record 2.
 @export var rec_hs_scale: float = 0.75
 ## High school only: recruiting points the first time your shown Overall
 ## reaches each value (Progression.overall_recruiting), once per career.

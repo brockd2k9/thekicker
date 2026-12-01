@@ -92,20 +92,20 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 		else:
 			fg_n += 1
 			var band := clampi(int(k.get("yards", 0)) / 10 - 2, 0, t.rec_fg_by_band.size() - 1)
-			fg += float(t.rec_fg_by_band[band])
+			fg += _pay(t, float(t.rec_fg_by_band[band]), pro)
 			if "GAME WINNER" in str(k.get("label", "")) or k.get("ot", false):
 				clutch += 1
 	var parts: Array = []
 	if xp > 0:
-		parts.append(["Extra points (%d)" % xp, xp * t.rec_xp])
+		parts.append(["Extra points (%d)" % xp, xp * _pay(t, t.rec_xp, pro)])
 	if fg_n > 0:
 		parts.append(["Field goals (%d)" % fg_n, fg])
 	if clutch > 0:
-		parts.append(["Game-winning / overtime field goals (%d)" % clutch, clutch * t.rec_clutch_fg])
+		parts.append(["Game-winning / overtime field goals (%d)" % clutch, clutch * _pay(t, t.rec_clutch_fg, pro)])
 	if miss > 0:
-		parts.append(["Misses (%d)" % miss, miss * t.rec_miss])
+		parts.append(["Misses (%d)" % miss, miss * _pay(t, t.rec_miss, pro)])
 	if miss == 0 and xp + fg_n > 0:
-		parts.append(["Perfect game", t.rec_perfect_game])
+		parts.append(["Perfect game", _pay(t, t.rec_perfect_game, pro)])
 	if outcome == "W":
 		if pro and final:
 			parts.append(["League championship", t.glory_league_title])
@@ -114,21 +114,29 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 		elif pro and postseason:
 			parts.append(["Playoff win", t.glory_playoff_win])
 		elif final:
-			parts.append(["Championship", t.rec_title_win])
+			parts.append(["Championship", _pay(t, t.rec_title_win, pro)])
 		elif postseason:
-			parts.append(["Playoff win", t.rec_playoff_win])
+			parts.append(["Playoff win", _pay(t, t.rec_playoff_win, pro)])
 		else:
-			parts.append(["Win", t.rec_win])
-	# Recruiting (high school, junior college): rec_hs_scale of the Glory values.
-	if not pro:
-		for p in parts:
-			p[1] = float(p[1]) * t.rec_hs_scale
+			parts.append(["Win", _pay(t, t.rec_win, pro)])
 	var total := 0.0
 	for p in parts:
 		total += float(p[1])
 	out["total"] = total
 	out["parts"] = parts
 	return out
+
+
+## One achievement's recruiting points (high school, junior college): the
+## Glory value times rec_hs_scale, rounded to a whole number per achievement so
+## every line on the Results screen is exactly what was added and the lines
+## add up to the total. Pros (Glory Points) get the value in full.
+static func rec_pay(t: CareerTuning, v: float) -> float:
+	return roundf(v * t.rec_hs_scale)
+
+
+static func _pay(t: CareerTuning, v: float, pro: bool) -> float:
+	return v if pro else rec_pay(t, v)
 
 
 ## Overall milestones (CareerTuning overall_milestone_*): the first time the
