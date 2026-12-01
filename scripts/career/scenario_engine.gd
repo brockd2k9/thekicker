@@ -279,7 +279,7 @@ static func pick(c: CareerData, when: String, count: int, rng: RandomNumberGener
 
 ## Applies choice `index` of scenario `id`. Returns {"applied": stat changes,
 ## "new_traits": [...], "result": text, "modifiers": [...], "follow_up": id,
-## "relationships": {person id: change}, "skill_points": n, "followers": change}.
+## "relationships": {person id: change}, "glory_cash": n, "followers": change}.
 static func apply_choice(c: CareerData, id: String, index: int, tuning: CareerTuning) -> Dictionary:
 	var s := CareerContent.scenario(id)
 	var choices: Array = s.get("choices", [])
@@ -324,17 +324,17 @@ static func apply_choice(c: CareerData, id: String, index: int, tuning: CareerTu
 
 
 ## Applies one block of effects (a choice, or a kick challenge's on_pass /
-## on_fail): stats, skill points, progress, game-day modifiers, relationships,
+## on_fail): stats, Glory Cash, progress, game-day modifiers, relationships,
 ## followers, flags and a follow-up. Returns what happened (apply_choice's keys).
 ## reason: what a suspension notice names (the scenario's title).
 ## imp: the scene's impact (scales the stat changes, impact_scale_*).
-## sp_capped: the choice counts toward sp_scenario_awards_per_season (a kick
+## gc_capped: the choice counts toward gc_scenario_awards_per_season (a kick
 ## challenge's result passes false: its reward was shown up front).
 static func apply_effects(c: CareerData, ch: Dictionary, tuning: CareerTuning, reason := "",
-		imp := "normal", sp_capped := true) -> Dictionary:
+		imp := "normal", gc_capped := true) -> Dictionary:
 	var applied := CareerStats.apply(c, scaled_stats(ch.get("stats", {}), tuning, imp), tuning)
-	var sp := SkillPoints.from_choice(c, float(ch.get("skill_points", 0)), tuning, sp_capped) \
-		if ch.has("skill_points") else 0
+	var gc := GloryCash.from_choice(c, float(ch.get("glory_cash", 0)), tuning, gc_capped) \
+		if ch.has("glory_cash") else 0
 	var progress := progress_changes(ch, tuning)
 	# In-season choices come every week: a longer season has more of them, so
 	# their progress counts season_scale as much (offseason ones don't change).
@@ -374,12 +374,12 @@ static func apply_effects(c: CareerData, ch: Dictionary, tuning: CareerTuning, r
 		c.queued_scenarios.append({"id": follow, "due": c.week_index + maxi(int(fu.get("weeks", 1)), 1)})
 	return {"applied": applied, "new_traits": applied.get("new_traits", []),
 		"result": str(ch.get("result", "")), "modifiers": mods, "follow_up": follow,
-		"progress": progress, "relationships": rel, "skill_points": sp, "followers": fans,
+		"progress": progress, "relationships": rel, "glory_cash": gc, "followers": fans,
 		"money": money}
 
 
 ## A choice's stat changes with the football ones scaled by
-## scenario_football_scale (skill points are the main football growth now),
+## scenario_football_scale (Glory Cash is the main football growth now),
 ## then every stat by the scene's impact (impact_scale_minor / normal / major).
 static func scaled_stats(stats: Dictionary, tuning: CareerTuning, imp := "normal") -> Dictionary:
 	var fb_scale := tuning.scenario_football_scale
@@ -509,19 +509,19 @@ static func is_risky(ch: Dictionary, imp: String, t: CareerTuning) -> bool:
 ## The stakes chips for a choice card: [{kind, label, icon, dir, value}], dir
 ## 1 = gain, -1 = loss, 0 = both; value = exact text ("+5", "$50K") or "" (mixed,
 ## or hidden on a risky choice). Kinds, in order: football (football stats,
-## skill points, recruiting / draft / pro standing, game-day modifiers), life,
+## Glory Cash, recruiting / draft / pro standing, game-day modifiers), life,
 ## personality, grades, relationships (one per person), money, fans, conduct.
 static func stakes(c: CareerData, ch: Dictionary, imp: String, t: CareerTuning) -> Array:
 	var hide := is_risky(ch, imp, t)
 	var out: Array = []
 	var pv := CareerStats.preview(c, scaled_stats(ch.get("stats", {}), t, imp), t)
-	# Football: attribute changes, skill points, progress and game-day modifiers.
+	# Football: attribute changes, Glory Cash, progress and game-day modifiers.
 	var fb: Array = []
 	for k in pv.get(CareerData.FOOTBALL, {}):
 		fb.append(float(pv[CareerData.FOOTBALL][k]))
-	var sp := roundi(float(ch.get("skill_points", 0)) * t.sp_scenario_scale)
-	if sp != 0:
-		fb.append(float(sp))
+	var gc := roundi(float(ch.get("glory_cash", 0)) * t.gc_scenario_scale)
+	if gc != 0:
+		fb.append(float(gc))
 	var prog := progress_changes(ch, t)
 	for k in ["recruiting", "draft", "retention"]:
 		if prog.has(k):
@@ -600,7 +600,7 @@ static func _remember(c: CareerData, s: Dictionary, ch: Dictionary, out: Diction
 		"season": c.season, "week": c.week, "phase": c.phase, "impact": str(out.get("impact", "normal")),
 		"shown": not (out.get("reasons", []) as Array).is_empty(), "applied": applied,
 		"rel": (out.get("relationships", {}) as Dictionary).duplicate(), "money": int(out.get("money", 0)),
-		"followers": int(out.get("followers", 0)), "skill_points": int(out.get("skill_points", 0))})
+		"followers": int(out.get("followers", 0)), "glory_cash": int(out.get("glory_cash", 0))})
 	while c.choice_log.size() > maxi(t.choice_log_size, 1):
 		c.choice_log.pop_front()
 	var src := {"title": title, "label": label, "callback": CareerContent.fill(str(ch.get("callback", "")), vars),

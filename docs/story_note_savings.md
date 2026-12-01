@@ -9,7 +9,7 @@ Gameplay side is on main (save version 8). Rules: `scripts/career/savings.gd`.
   shows the capped amount.
 - Shown: a "$X saved" chip on the Hub, "+$250K" / "-$1.20M" chips on choice cards and results,
   the season summary and the career summary.
-- Money never buys skill points, attributes or anything that changes a kick.
+- Money never buys Glory Cash, attributes or anything that changes a kick.
 
 ## Fields
 | Where | Field | Value |

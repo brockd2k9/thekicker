@@ -68,14 +68,14 @@ file plus the template entries you want written to whoever is writing.
   "label": "Ask him to work on kicks together",       // the button, 2-7 words, an action
   "result": "He looks surprised, then shrugs. ...",   // what happened, 1-2 sentences
   "stats": {"football": {"accuracy": 1}, "personality": {"charisma": 1, "leadership": 1}},
-  "skill_points": 2,                                  // optional: skill points earned
+  "glory_cash": 2,                                  // optional: Glory Cash earned
   "modifiers": ["focused"],                           // game-day modifier, at least one
   "set_flags": {"befriended_tyler": true},            // story flags (from must_set_flags)
   "rel": {"rival": 8}                                 // relationship changes
 }
 ```
 
-Optional choice fields: `"skill_points": 2` (see below), `"recruiting": 30` (recruiting points),
+Optional choice fields: `"glory_cash": 2` (see below), `"recruiting": 30` (recruiting points),
 `"grades": 0.1` (GPA points),
 `"requires"` + `"lock_text"` (a locked choice), `"follow_up": {"id": "...", "weeks": 2}`.
 Empty slots and zeros left from the template are fine; the importer drops them.
@@ -94,8 +94,8 @@ Empty slots and zeros left from the template are fine; the importer drops them.
 
 ## Stats: scale and ranges
 
-Stats run 0-100. Life stats swing a lot week to week; football stats grow mostly through **skill
-points** the player earns and spends (see below); personality stats shape who the player becomes
+Stats run 0-100. Life stats swing a lot week to week; football stats grow mostly through **Glory
+Cash** the player earns and spends (see below); personality stats shape who the player becomes
 (traits unlock at 55-60).
 
 | Group | Stats | Typical per choice | Allowed (hard limit) |
@@ -119,16 +119,18 @@ need the line too (`tools/convert_recruiting_units.py` adds it and converts old 
 importer warns about values that look like the old scale (under 10, or a gate of 100 or less).
 
 2-5 stat changes per choice reads best. Positive football changes are valuable: use them for
-real practice, film study, or learning from a mistake. Keep them small: skill points are the main
+real practice, film study, or learning from a mistake. Keep them small: Glory Cash is the main
 football reward now.
 
-### Skill points (`skill_points`, optional)
+### Glory Cash (`glory_cash`, optional)
 
-Football attributes (Power, Accuracy, Resilience, Toughness) grow mainly through skill points:
-the player earns them for kicks, practice and choices, then spends them on the Skills screen.
-A choice can award them with `"skill_points": n` (a whole number, -2 to +6):
+Glory Cash is the game's currency. Football attributes (Power, Accuracy, Resilience, Toughness)
+grow mainly through it: the player earns it for kicks, practice and choices, then spends it on the
+Skills screen. A choice can award it with `"glory_cash": n` (a whole number, -2 to +6). (It was
+called skill points before: an older batch that says `"skill_points"`, or a deal of kind `"sp"`,
+still imports, converted to `"glory_cash"` / `"gc"`.)
 
-| Choice | Typical `skill_points` |
+| Choice | Typical `glory_cash` |
 |---|---|
 | Real practice, extra reps, film study, a training camp (category `training`) | +2 to +4 |
 | Other choices where the kicker works on their game or learns from a mistake | +1 to +3 |
@@ -136,8 +138,8 @@ A choice can award them with `"skill_points": n` (a whole number, -2 to +6):
 | Everything else | leave it out |
 
 It counts as a change for rule 1 below, and the choice card shows it as a chip. Leave it out
-(or 0) when the choice isn't about getting better. Skill points and a small direct football
-change can go together (`"football": {"accuracy": 1}` plus `"skill_points": 2`).
+(or 0) when the choice isn't about getting better. Glory Cash and a small direct football
+change can go together (`"football": {"accuracy": 1}` plus `"glory_cash": 2`).
 
 What the stats do: Power = field goal and kickoff range (a new freshman kicks 40 yards, a great
 pro mid-60s); Accuracy = aim; Resilience = composure under pressure;
@@ -285,7 +287,7 @@ unnamed; never give them `{...}`.
 - `"conduct": "good" / "bad" / "scandal"`: followers and reputation. Bad and scandal cost followers; a
   scandal also ends the player's brand deals. Every wrong-path choice has one.
 - `"followers": n` (-20 to +20, scaled by stage), `"followers_exact"`, and `"deal"`
-  (`{"id", "name", "kind": "sp" / "range" / "fun", "value", "seasons"}`) for brand deals.
+  (`{"id", "name", "kind": "gc" / "range" / "fun", "value", "seasons"}`) for brand deals.
 - `requires` can also use `"followers_tier"` / `"max_followers_tier"` (local, hometown_hero, rising_star,
   campus_celebrity, verified, fan_favorite, household_name).
 

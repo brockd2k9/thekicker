@@ -84,6 +84,30 @@ class ImportTests(unittest.TestCase):
             self.assertEqual(g["HS_003"]["choices"][0]["follow_up"], {"id": "HS_003F", "weeks": 2})
             self.assertNotIn("rel", g["HS_014"]["choices"][0])  # empty slots dropped
 
+    def test_old_skill_points_field_imports_as_glory_cash(self):
+        # Batches written before the rename say "skill_points" (and deal kind "sp").
+        g = {s["id"]: s for s in json.load(open(os.path.join(ROOT, "data", "career", "scenarios_hs_graph.json")))["scenarios"]}
+        e = json.loads(json.dumps({k: g["HS_001"][k] for k in ("id", "title", "category", "text", "choices")}))
+        n = e["choices"][2].pop("glory_cash")
+        e["choices"][2]["skill_points"] = n
+        c = {s["id"]: s for s in json.load(open(os.path.join(ROOT, "data", "career", "scenarios_college.json")))["scenarios"]}
+        col = json.loads(json.dumps({k: c["COL_055"][k] for k in ("id", "title", "category", "text", "choices")}))
+        col["choices"][0]["deal"]["kind"] = "sp"
+        with tempfile.TemporaryDirectory() as d:
+            data = os.path.join(d, "data")
+            shutil.copytree(os.path.join(ROOT, "data", "career"), data)
+            path = os.path.join(d, "old.json")
+            with open(path, "w") as f:
+                json.dump({"scenarios": [e, col]}, f)
+            code, out = run(path, "--data-dir", data)
+            self.assertEqual(code, 0, out)
+            self.assertIn("0 error(s), 0 warning(s)", out)
+            w = {s["id"]: s for s in json.load(open(os.path.join(data, "scenarios_hs_graph.json")))["scenarios"]}
+            self.assertEqual(w["HS_001"]["choices"][2]["glory_cash"], n)
+            self.assertNotIn("skill_points", w["HS_001"]["choices"][2])
+            wc = {s["id"]: s for s in json.load(open(os.path.join(data, "scenarios_college.json")))["scenarios"]}
+            self.assertEqual(wc["COL_055"]["choices"][0]["deal"]["kind"], "gc")
+
     def test_impact_and_callback_import(self):
         g = {s["id"]: s for s in json.load(open(os.path.join(ROOT, "data", "career", "scenarios_hs_graph.json")))["scenarios"]}
         e = {k: g["HS_001"][k] for k in ("id", "title", "category", "text", "choices")}
@@ -161,16 +185,19 @@ class LintTests(unittest.TestCase):
                          self.choice(stats={"life": {"energy": 2, "social": -3}}, result="The ball sails wide in practice.")]}
         self.assertEqual(self.codes(e), [])
 
-    def test_dominance_counts_skill_points_and_rel(self):
-        a = self.choice(stats={"life": {"energy": -2}}, skill_points=2)
+    def test_dominance_counts_glory_cash_and_rel(self):
+        a = self.choice(stats={"life": {"energy": -2}}, glory_cash=2)
         b = self.choice(stats={"life": {"energy": -2}}, rel={"coach": 3})
         self.assertEqual(self.codes({"text": "x", "choices": [a, b]}), [])
-        c = self.choice(stats={"life": {"energy": -1, "social": 2}}, skill_points=2)
+        c = self.choice(stats={"life": {"energy": -1, "social": 2}}, glory_cash=2)
         self.assertIn("dominated", self.codes({"text": "x", "choices": [a, c]}))
+        # The old name counts the same.
+        old = self.choice(stats={"life": {"energy": -1, "social": 2}}, skill_points=2)
+        self.assertIn("dominated", self.codes({"text": "x", "choices": [a, old]}))
 
     def test_best_choice_wins_on_every_number(self):
-        a = self.choice(stats={"life": {"energy": -1, "social": 2}}, skill_points=2, followers=2)
-        b = self.choice(stats={"life": {"energy": -2}}, skill_points=1)
+        a = self.choice(stats={"life": {"energy": -1, "social": 2}}, glory_cash=2, followers=2)
+        b = self.choice(stats={"life": {"energy": -2}}, glory_cash=1)
         c = self.choice(stats={"life": {"energy": -2, "social": 1}})
         e = {"text": "x", "impact": "minor", "choices": [a, b, c]}
         found = [m for code, _, m in scenario_lint.lint_entry(e, self.NAMES) if code == "best_choice"]
@@ -263,7 +290,7 @@ class CollegeImportTests(unittest.TestCase):
         ok = {"scenarios": [{"id": "COL_018", "title": "x", "category": "health", "text": "Sessions are offered.",
                              "choices": [
             _choice(followers=3, conduct="good", set_flags={"saw_sports_psych": True}),
-            _choice(stats={"life": {"energy": 2, "social": -2}}, deal={"id": "d", "name": "D", "kind": "sp",
+            _choice(stats={"life": {"energy": 2, "social": -2}}, deal={"id": "d", "name": "D", "kind": "gc",
                                                                      "value": 1, "seasons": 1},
                     set_flags={"brushed_off_psych": True})]}]}
         with tempfile.TemporaryDirectory() as d:

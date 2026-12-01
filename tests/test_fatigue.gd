@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Fatigue: low Energy raises injury chance; exhausted weeks warn first and only
-## then cost Power and Toughness (capped a season, bought back with skill
-## points); practice intensity; good habits.
+## then cost Power and Toughness (capped a season, bought back with Glory
+## Cash); practice intensity; good habits.
 
 var t := CareerTuning.get_default()
 
@@ -71,8 +71,8 @@ func test_lost_points_can_be_bought_back() -> void:
 	c.set_stat("energy", 10.0)
 	Fatigue.end_week(c, t)
 	Fatigue.end_week(c, t)
-	c.skill_points = 50
-	check(SkillPoints.upgrade(c, "power", t), "upgrade works after a loss")
+	c.glory_cash = 50
+	check(GloryCash.upgrade(c, "power", t), "upgrade works after a loss")
 	eq(c.stat("power"), 50.0, "the point is back")
 
 
@@ -80,12 +80,12 @@ func test_practice_intensity() -> void:
 	var c := _career().data
 	c.set_stat("energy", 60.0)
 	eq(Fatigue.practice(c), "normal", "normal by default")
-	eq(Fatigue.practice_sp(c, t), t.sp_weekly_practice, "normal practice as always")
+	eq(Fatigue.practice_gc(c, t), t.gc_weekly_practice, "normal practice as always")
 	Fatigue.set_practice(c, "light")
-	eq(Fatigue.practice_sp(c, t), 0, "light: no practice skill points")
+	eq(Fatigue.practice_gc(c, t), 0, "light: no practice Glory Cash")
 	eq(float(Fatigue.end_week(c, t).get("energy", 0.0)), t.practice_light_energy, "light: more Energy")
 	Fatigue.set_practice(c, "hard")
-	eq(Fatigue.practice_sp(c, t), t.sp_weekly_practice + t.practice_hard_sp, "hard: +skill points")
+	eq(Fatigue.practice_gc(c, t), t.gc_weekly_practice + t.practice_hard_gc, "hard: +Glory Cash")
 	eq(float(Fatigue.end_week(c, t).get("energy", 0.0)), t.practice_hard_energy, "hard: less Energy")
 	var hard_risk := KickProfile.build(c, t).injury_risk
 	Fatigue.set_practice(c, "normal")
@@ -97,14 +97,14 @@ func test_practice_intensity() -> void:
 func test_good_habits() -> void:
 	var c := _career().data
 	c.set_stat("energy", 80.0)
-	var sp := c.skill_points
+	var gc := c.glory_cash
 	for i in t.good_habits_weeks:
 		Fatigue.end_week(c, t)
-	eq(c.skill_points - sp, t.good_habits_sp, "weeks well rested in a row pay")
-	eq(int(c.sp_sources.get(Fatigue.SP_HABITS, 0)), t.good_habits_sp, "source Good habits")
+	eq(c.glory_cash - gc, t.good_habits_gc, "weeks well rested in a row pay")
+	eq(int(c.gc_sources.get(Fatigue.GC_HABITS, 0)), t.good_habits_gc, "source Good habits")
 	for i in t.good_habits_weeks * 10:
 		Fatigue.end_week(c, t)
-	eq(c.skill_points - sp, t.good_habits_sp * t.good_habits_season_cap, "capped a season")
+	eq(c.glory_cash - gc, t.good_habits_gc * t.good_habits_season_cap, "capped a season")
 
 
 func test_through_the_week() -> void:

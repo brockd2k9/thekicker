@@ -14,7 +14,7 @@ extends RefCounted
 ##      of a longer season: pro 2 or 3; college and pro benches can start in
 ##      the season's last 8 weeks, min_week).
 ##   3. While benched: the backup kicks your field goals (GameSim); you still kick
-##      extra points and kickoffs. No game skill points that week (practice and
+##      extra points and kickoffs. No game Glory Cash that week (practice and
 ##      choices still count). Each benched week costs a little progress score.
 ##   4. The audition (a tryout in the kick scene, purpose "job"): make
 ##      audition_need of 5 (30-40 yd in high school, 35-45 after, never past your

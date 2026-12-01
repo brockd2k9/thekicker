@@ -4,10 +4,10 @@ extends Resource
 ## res://tuning/daily_tuning.tres can override any of them in the Inspector.
 ##
 ## Reward scale, for comparison (tools/career_sim_baseline.md): a career season
-## earns about 55-70 skill points net (game lines about 30-47 after misses,
+## earns about 55-70 Glory Cash net (game lines about 30-47 after misses,
 ## practice 9, offseason 5, warmups 5, choices 3...). One attribute point costs
-## 7-75 SP (12 at 50, 18 at 70, 44 at 90). Daily rewards are weekly only: 10 SP
-## for 7 successful days in a row, so a perfect 30 days pays 40 SP (4 weeks),
+## 7-75 GC (12 at 50, 18 at 70, 44 at 90). Daily rewards are weekly only: 10 GC
+## for 7 successful days in a row, so a perfect 30 days pays 40 GC (4 weeks),
 ## a bit over half a season.
 
 const DEFAULT_PATH := "res://tuning/daily_tuning.tres"
@@ -16,14 +16,14 @@ static var _cached: DailyTuning
 @export_group("Rewards")
 ## Days of successful challenges in a row that make a week (the track's slots).
 @export var week_days: int = 7
-## Skill points paid on the last day of each completed week (as soon as that
+## Glory Cash paid on the last day of each completed week (as soon as that
 ## day's kick is made). Days before it pay nothing.
-@export var sp_weekly: int = 10
-## Optional: extra skill points for each consecutive completed week in the same
-## streak (week 2 pays sp_weekly + this, week 3 + 2x...). 0 = off.
+@export var gc_weekly: int = 10
+## Optional: extra Glory Cash for each consecutive completed week in the same
+## streak (week 2 pays gc_weekly + this, week 3 + 2x...). 0 = off.
 @export var consecutive_week_bonus: int = 0
-## Source line for the career's skill points (Results, season history).
-@export var sp_source_text: String = "Daily Challenge"
+## Source line for the career's Glory Cash (Results, season history).
+@export var gc_source_text: String = "Daily Challenge"
 
 @export_group("Retry, ads and streak saver")
 ## Rewarded-ad retries per day after a miss.
@@ -104,7 +104,7 @@ func is_week_end(n: int) -> bool:
 
 ## The payout for the n-th consecutive completed week of a streak (1 = first).
 func week_reward(week: int) -> int:
-	return maxi(sp_weekly + maxi(consecutive_week_bonus, 0) * maxi(week - 1, 0), 0)
+	return maxi(gc_weekly + maxi(consecutive_week_bonus, 0) * maxi(week - 1, 0), 0)
 
 
 ## What streak day n pays: the week's payout on a week's last day, else 0.
@@ -112,7 +112,7 @@ func reward_for(n: int) -> int:
 	return week_reward(n / week_days) if is_week_end(n) else 0
 
 
-## Total skill points for a perfect run of `days` (for docs and tests).
+## Total Glory Cash for a perfect run of `days` (for docs and tests).
 func total_for(days: int) -> int:
 	var s := 0
 	for n in range(1, days + 1):

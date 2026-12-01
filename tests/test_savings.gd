@@ -59,13 +59,13 @@ func test_money_choices_and_the_floor() -> void:
 
 func test_money_buys_nothing() -> void:
 	var c := _career().data
-	var sp := c.skill_points
+	var gc := c.glory_cash
 	var stats := {}
 	for k in CareerData.STAT_NAMES:
 		stats[k] = c.stat(k)
 	var out := ScenarioEngine.apply_effects(c, {"money": 2000000}, t)
 	eq(int(out["money"]), 2000000, "reported")
-	eq(c.skill_points, sp, "no skill points")
+	eq(c.glory_cash, gc, "no Glory Cash")
 	for k in CareerData.STAT_NAMES:
 		eq(c.stat(k), float(stats[k]), "%s unchanged" % k)
 	eq(KickProfile.build(c, t).fg_range, KickProfile.build(_career().data, t).fg_range, "the kick is the same")

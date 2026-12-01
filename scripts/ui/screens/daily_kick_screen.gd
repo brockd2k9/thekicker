@@ -2,7 +2,7 @@ extends Node
 ## The Daily Challenge kick: a broadcast-style intro card (situation, kick,
 ## wind, weather, field, pressure, day of the week), then the kick scene with
 ## DailyMode, then the result card: "Day X of 7 complete" (days 1-6), the
-## week's payout (day 7: red flash, skill points counting up, CLAIMED), or a
+## week's payout (day 7: red flash, Glory Cash counting up, CLAIMED), or a
 ## miss (Watch Ad to Retry once a day, or done for today).
 ## The kick counts the moment it's struck (DailyChallenge.begin_kick, saved),
 ## so closing the game mid-flight is a miss, not a free retry. Its result is
@@ -116,12 +116,12 @@ func _on_attempt_finished(_o: KickResult.Outcome) -> void:
 	# A block before the kick (the clock ran out) is a struck kick too.
 	if bool(daily.today.get("struck", false)) == false and daily.can_kick():
 		daily.begin_kick()
-	var sp := daily.finish_kick(success)
+	var gc := daily.finish_kick(success)
 	GameState.save_game()  # the result and the claim, one write
-	var delivered := GameState.daily_deliver() if sp > 0 else {}
+	var delivered := GameState.daily_deliver() if gc > 0 else {}
 	_overlay.set_pause_enabled(false)
 	if success:
-		_success_card(sp, delivered)
+		_success_card(gc, delivered)
 	else:
 		_miss_card(tee)
 
@@ -129,11 +129,11 @@ func _on_attempt_finished(_o: KickResult.Outcome) -> void:
 # --- result cards --------------------------------------------------------------------------
 
 ## Days 1-6: "Day X of 7 complete", no reward. The week's last day: the
-## payout celebration (red flash, the skill points counting up, CLAIMED).
-func _success_card(sp: int, delivered: Dictionary) -> void:
+## payout celebration (red flash, the Glory Cash counting up, CLAIMED).
+func _success_card(gc: int, delivered: Dictionary) -> void:
 	Sfx.play(&"good")
 	var w := daily.tuning.week_days
-	if sp <= 0 and not daily.week_paid_today():
+	if gc <= 0 and not daily.week_paid_today():
 		var v0 := BrandUi.modal(_overlay.root, "Day %d of %d Complete" % [daily.week_day_today(), w])
 		v0.add_child(_week_dots())
 		v0.add_child(BrandUi.text(DailyUi.week_line(daily), "BodyStrong"))
@@ -153,11 +153,11 @@ func _success_card(sp: int, delivered: Dictionary) -> void:
 	var cap := VBoxContainer.new()
 	cap.alignment = BoxContainer.ALIGNMENT_CENTER
 	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cap.add_child(BrandTheme.label("Skill", "Subhead"))
-	cap.add_child(BrandTheme.label("points", "Subhead"))
+	cap.add_child(BrandTheme.label("Glory", "Subhead"))
+	cap.add_child(BrandTheme.label("Cash", "Subhead"))
 	row.add_child(cap)
 	v.add_child(row)
-	BrandMotion.count_up(big, 0.0, float(sp), "+%d", 0.7)
+	BrandMotion.count_up(big, 0.0, float(gc), "+%d", 0.7)
 	var chips := BrandUi.chip_flow()
 	chips.alignment = FlowContainer.ALIGNMENT_CENTER
 	chips.add_child(BrandUi.chip("Claimed", "outline", "check"))
@@ -165,7 +165,7 @@ func _success_card(sp: int, delivered: Dictionary) -> void:
 	v.add_child(chips)
 	v.add_child(UiKit.stat_row("Streak", "%d day%s" % [daily.streak, "" if daily.streak == 1 else "s"], UiKit.ACCENT))
 	v.add_child(UiKit.stat_row("Longest", "%d day%s" % [daily.longest, "" if daily.longest == 1 else "s"]))
-	var where := "Added to %s's skill points. A new week starts tomorrow." % str(delivered["name"]) \
+	var where := "Added to %s's Glory Cash. A new week starts tomorrow." % str(delivered["name"]) \
 		if not delivered.is_empty() else "Banked for your next career. A new week starts tomorrow."
 	v.add_child(BrandUi.text(where, "Caption", Brand.GREY))
 	_result_buttons(v)

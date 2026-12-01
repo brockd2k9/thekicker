@@ -118,13 +118,13 @@ Draft score at the end of college (careers that got there): 744 (272-1204)
 | lean-leadership | 43 -> 49 | 43 -> 50 | 36 -> 42 | 36 -> 43 |
 | lean-intelligence | 44 -> 51 | 45 -> 51 | 38 -> 44 | 36 -> 42 |
 
-## Skill points and range
+## Glory Cash and range
 
-Skill points earned per season (mean, season bonus included), attribute points bought with
-skill points vs gained directly from scenario choices (4 attributes, summed, since the
+Glory Cash earned per season (mean, season bonus included), attribute points bought with
+Glory Cash vs gained directly from scenario choices (4 attributes, summed, since the
 start), and field goal range, at the end of high school / college.
 
-| Strategy | SP / season HS | SP / season college | SP / season pro | Bought HS / col | Direct HS / col | FG range HS / col |
+| Strategy | GC / season HS | GC / season college | GC / season pro | Bought HS / col | Direct HS / col | FG range HS / col |
 |---|---|---|---|---|---|---|
 | random | 70 | 52 | 52 | 34 / 54 | 7 / 16 | 49 / 53 |
 | mixed | 68 | 46 | 53 | 33 / 52 | 9 / 19 | 49 / 53 |
@@ -136,7 +136,7 @@ start), and field goal range, at the end of high school / college.
 | lean-leadership | 68 | 49 | 43 | 33 / 53 | 5 / 12 | 49 / 52 |
 | lean-intelligence | 77 | 49 | 45 | 37 / 56 | 6 / 11 | 50 / 52 |
 
-## Skill point income per season (net: misses taken off, the floor at 0 applied)
+## Glory Cash income per season (net: misses taken off, the floor at 0 applied)
 
 Run with make=0.6 / 0.7 / 0.8 / 0.9 for fixed-quality kickers (every field goal and extra point at that rate).
 
@@ -159,7 +159,7 @@ Of which from games (game lines, misses, the floor): high school 48 (n=1440), co
 
 ## After a poor season (FG% under 60%, 4+ attempts): the next season
 
-| Stage of the poor season | Poor seasons | SP that season | Next season: SP | Next season FG% change (mean) | Next season better |
+| Stage of the poor season | Poor seasons | GC that season | Next season: GC | Next season FG% change (mean) | Next season better |
 |---|---|---|---|---|---|
 | high_school | 337 | 46 | 68 | +18.8 pts | 88% |
 | college | 458 | 34 | 49 | +16.1 pts | 79% |
@@ -171,7 +171,7 @@ Of which from games (game lines, misses, the floor): high school 48 (n=1440), co
 |---|---|---|---|---|---|---|
 | Careers | 0% | 2% | 3% | 6% | 23% | 66% |
 
-## Spending styles (each career spends its skill points one way)
+## Spending styles (each career spends its Glory Cash one way)
 
 | Style | Careers | Pro | Drafted | FG range HS / col | Best range (mean) | Perks owned | Reached 70 yd |
 |---|---|---|---|---|---|---|---|
@@ -206,9 +206,9 @@ Targets, per 10 seasons played (careers are longer since the pro standing retune
 
 Auditions: 128 passed, 55 failed (70% passed).
 
-## Skill point economy (all careers, per season played)
+## Glory Cash economy (all careers, per season played)
 
-| Earned from | SP / season | Share |
+| Earned from | GC / season | Share |
 |---|---|---|
 | Field goals made | 31.0 | 54% |
 | Extra points | 19.3 | 33% |
@@ -231,7 +231,7 @@ Auditions: 128 passed, 55 failed (70% passed).
 | Missed kicks | -44.8 | -78% |
 | **Total earned** | **57.7** | |
 
-| Spent on | SP / season | Share |
+| Spent on | GC / season | Share |
 |---|---|---|
 | attributes | 55.9 | 95% |
 | perks | 2.5 | 4% |
@@ -240,7 +240,7 @@ Auditions: 128 passed, 55 failed (70% passed).
 
 ## Aging after 30 (careers that played a season at 30+)
 
-| Maintenance | Careers | Seasons at 30+ | Points lost per season: Power / Accuracy / Resilience / Toughness | Maintenance SP per season |
+| Maintenance | Careers | Seasons at 30+ | Points lost per season: Power / Accuracy / Resilience / Toughness | Maintenance GC per season |
 |---|---|---|---|---|
 | yes | 15 | 5.9 avg | 3.7 / 1.5 / 0.4 / 3.6 | 28.1 |
 | no | 17 | 5.1 avg | 4.6 / 2.8 / 1.4 / 4.6 | 0.0 |
@@ -438,7 +438,7 @@ Overtime game winners made per career: 0.30 (careers with at least one: 25%).
 
 ## Fatigue (practice: normal)
 
-Weeks starting tired (Energy under 40): 2%; exhausted (under 20): 0%. Careers that lost attribute points to exhaustion: 16% (3.9 points per such career). Good habits skill points per season: 0.07.
+Weeks starting tired (Energy under 40): 2%; exhausted (under 20): 0%. Careers that lost attribute points to exhaustion: 16% (3.9 points per such career). Good habits Glory Cash per season: 0.07.
 
 | Energy at the week's start | Share of weeks | New injuries per 11-week season |
 |---|---|---|
@@ -1735,7 +1735,7 @@ Tags: from the data. Stat scale minor / normal / major: 0.75 / 1.00 / 1.35.
 | HS_159 | HS | stat/score requirement | 0.00 | 0% |
 | HS_160 | HS | story beat | 1.00 | 100% |
 
-## Aging probe: preserving vs not (same pro, 50 skill points a season)
+## Aging probe: preserving vs not (same pro, 50 Glory Cash a season)
 
 Start at 30: Power 85, Accuracy 85, Resilience 70, Toughness 75. Values after each season's decline.
 

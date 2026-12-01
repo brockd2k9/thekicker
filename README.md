@@ -38,7 +38,7 @@ aspect ratio works.
 | Menu item | What it does |
 |---|---|
 | Career Mode | Freshman year to retirement: 3 save slots, a skippable first-time tutorial, week-by-week seasons (off-field scenarios, Game Day Outlook, games from the bench), recruiting and signing day, college, the draft and tryouts, pro contracts, and a career summary. See "Career Mode" below |
-| Daily Challenge | One kick a day, the same for every player (seeded by the date), with a streak and a 7-day track: 7 successful days in a row pay skill points for Career Mode. Main menu only (not inside Career Mode): a popup the first time the menu opens each day and a NEW badge on the menu. See "Daily Challenge" below |
+| Daily Challenge | One kick a day, the same for every player (seeded by the date), with a streak and a 7-day track: 7 successful days in a row pay Glory Cash for Career Mode. Main menu only (not inside Career Mode): a popup the first time the menu opens each day and a NEW badge on the menu. See "Daily Challenge" below |
 | Challenge Mode | A run of kicks that get longer (25 yd → 60), windier (calm → 20 mph + gusts) and more pressured (none → clutch). **3 misses and the run ends** (blocks count). Results screen: Play Again / Main Menu |
 | Practice | The original Phase 1 loop: random kicks forever (not in the original menu spec, added so the existing mode is still reachable) |
 | My Stats | Session accuracy, all-time accuracy, longest make/miss streaks, longest field goal, misses by type, best Challenge run, and a CAREER section (careers started / completed, best career, longest career, career kicks) |
@@ -127,10 +127,10 @@ day; neither shows inside Career Mode, though the rewards still go to the career
   counts the moment it's struck (saved), so closing the game mid-flight is a miss.
 - **Streak and the weekly payout:** the streak is consecutive days with a success; the week is the
   streak mod 7. Days 1-6 pay nothing ("Day X of 7 complete"). The 7th success in a row pays
-  `sp_weekly` skill points (default 10) the moment that kick is made, claimed in the same save write
+  `gc_weekly` Glory Cash (default 10) the moment that kick is made, claimed in the same save write
   as the result (`payout_days` + per-career claim ids: never paid twice), with an optional
   `consecutive_week_bonus` per consecutive week (default 0, off). Then the track starts a new week at
-  day 1; the streak and longest streak keep counting. Skill points go to the last-played career (the
+  day 1; the streak and longest streak keep counting. Glory Cash goes to the last-played career (the
   same balance as the Skills screen, source "Daily Challenge"); with no active career they're banked
   and added when one opens. A missed day resets the streak and the week; after exactly one missed
   day the **streak saver** (rewarded ad, or free on a no-ads platform with the "free" rule; once per
@@ -161,7 +161,7 @@ One JSON file in the user data folder: **`user://kicker_save.json`**
 | Linux | `~/.local/share/godot/app_userdata/Kicker/` |
 
 ```json
-{ "version": 5, "stats": {...}, "achievements": {"unlocked": {"first_make": 1794983149}},
+{ "version": 6, "stats": {...}, "achievements": {"unlocked": {"first_make": 1794983149}},
   "settings": {...}, "career": {"last_slot": 1}, "daily": {...},
   "monetization": {"ads_removed": false} }
 ```
@@ -169,6 +169,9 @@ One JSON file in the user data folder: **`user://kicker_save.json`**
 `"monetization"` is app-wide ad / purchase state (version 4; AdManager.to_dict()).
 Version 5 made the Daily Challenge rewards weekly: a streak in progress lands on its day of the
 week (streak mod 7), and per-day rewards from earlier versions that were still waiting still pay out.
+Version 6 renamed skill points to Glory Cash (`"sp"` -> `"gc"` in the Daily Challenge, `sp_banked` ->
+`gc_banked` in the store); career saves did the same at career version 15
+(`skill_points` -> `glory_cash`, `sp_*` -> `gc_*`). Amounts are copied unchanged.
 Career Mode saves each career in its own file, **`user://career_slot_1.json`** .. `_3.json`
 (same folder, same temp-file safety, own `"career_version"`; see `scripts/career/career_save.gd`).
 The main save only remembers the last career slot, so a broken career file can't touch
@@ -259,7 +262,7 @@ Google's consent SDK requires it (EEA / UK).
 
 Game code never calls a billing SDK. It calls the **StoreManager** autoload
 (`scripts/autoload/store_manager.gd`): `is_available()`, `products()`, `await purchase(id)`,
-`await restore_purchases()`. Screens: **Store** (main menu, and "Get Skill Points" on the Career
+`await restore_purchases()`. Screens: **Store** (main menu, and "Get Glory Cash" on the Career
 Skills screen), with **Restore Purchases** (required on iOS).
 
 **Products, one file:** `MonetizationConfig.STORE_PRODUCTS` (ids, kinds, pack sizes, reference prices,
@@ -268,18 +271,18 @@ Skills screen), with **Restore Purchases** (required on iOS).
 | Product | Kind | Price | Gives | On sale |
 |---|---|---|---|---|
 | `remove_ads` "Remove Forced Ads" | non-consumable | $9.99 | no forced ads; rewarded ads stay optional; 1 free redo per game | yes |
-| `skill_points_50` | consumable | $4.99 | 50 SP (most of a season of play) | yes |
-| `skill_points_100` | consumable | $8.99 | 100 SP (+11% per dollar) | `enabled: false` |
-| `skill_points_250` | consumable | $19.99 | 250 SP (+25%) | `enabled: false` |
-| `skill_points_500` | consumable | $34.99 | 500 SP (+43%) | `enabled: false` |
+| `glory_cash_50` | consumable | $4.99 | 50 GC (most of a season of play) | yes |
+| `glory_cash_100` | consumable | $8.99 | 100 GC (+11% per dollar) | `enabled: false` |
+| `glory_cash_250` | consumable | $19.99 | 250 GC (+25%) | `enabled: false` |
+| `glory_cash_500` | consumable | $34.99 | 500 GC (+43%) | `enabled: false` |
 
-**Why these prices:** players earn about 70 SP a season in high school and college and about 55 in the
-pros (game lines since the skill point retune; `tools/career_sim_baseline.md`), an attribute point costs
-9-12 SP at 40-50, 22 at 80 and 44-75 from 90 up, perks 18-90 SP. So $4.99 buys most of a season's grind: about
-5 attribute points in high school and 1 at 90+, never a requirement. (Before the retune, 50 SP was about
+**Why these prices:** players earn about 70 GC a season in high school and college and about 55 in the
+pros (game lines since the Glory Cash retune; `tools/career_sim_baseline.md`), an attribute point costs
+9-12 GC at 40-50, 22 at 80 and 44-75 from 90 up, perks 18-90 GC. So $4.99 buys most of a season's grind: about
+5 attribute points in high school and 1 at 90+, never a requirement. (Before the retune, 50 GC was about
 one season.) Bigger packs give more per dollar on standard store price points.
 
-**Bought skill points** go to the open career, else the last-played one (`GameState.store_grant_skill_points`;
+**Bought Glory Cash** goes to the open career, else the last-played one (`GameState.store_grant_glory_cash`;
 source "Store", not counted as earned in season / career totals); with no career they're banked and added
 when one opens. Each grant is keyed by its transaction id (never twice), and the store transaction is
 finished only after the grant is saved. Saved in the main save: `"monetization" > "store"`.
@@ -288,7 +291,7 @@ finished only after the grant is saved. Saved in the main save: `"monetization" 
 a "Test purchase" card, then the item, no payment; Restore works from a test ledger),
 `GooglePlayStoreBackend` and `AppStoreStoreBackend` (**not wired yet**: they report unavailable, so a
 release build hides the store; `TODO(billing)` marks each plugin call), `NoneStoreBackend` (Steam: the
-ad-free product is never listed; the skill point store follows `STEAM_SKILL_POINT_STORE`, `"off"`).
+ad-free product is never listed; the Glory Cash store follows `STEAM_GLORY_CASH_STORE`, `"off"`).
 Release builds never grant without payment. No external payment links anywhere (Apple's rule for iOS).
 
 **Billing plugins to wire later:** Android: **GodotGooglePlayBilling 3.3.0** (official, Play Billing Library
@@ -521,7 +524,7 @@ its own layout but uses the same fonts.
 ```
 project.godot                 portrait 720x1280 base, canvas_items stretch, GL Compatibility
 tuning/kick_tuning.tres       ← all tunables
-tuning/leveling.tres          ← Career leveling: stage caps (skill point costs: career_tuning.tres)
+tuning/leveling.tres          ← Career leveling: stage caps (Glory Cash costs: career_tuning.tres)
 tuning/postseason.tres        ← Career postseason: playoffs, bowls, titles
 tuning/league.tres            ← Career leagues: sizes, schedule mix, playoff spots, game sim, drift
 scenes/field_goal.tscn        kick scene (wires the pieces together), reused by every mode
@@ -684,7 +687,7 @@ dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career
 | Balance numbers (stat -> kick curves, caps, gains, seasons, game sim, scenario picks) | `tuning/career_tuning.tres` (defaults + docs in `scripts/career/career_tuning.gd`) |
 | Scenarios (80 standalone: HS, college, pro, bye/offseason, trait-gated; plus the story graphs, all written: 150 high school, 154 college (COL_*), and 828 pro (PRO_*, six eras by age plus a cross-era pool) with 12 retirement closing scenes (PRO_E01-E12)) | `data/career/scenarios_*.json` (field reference: `_doc` in `scenarios_hs.json`; graphs: `scenarios_hs_graph.json`, COL_* in `scenarios_college.json`, PRO_* in `scenarios_pro.json`; pro design: `tools/pro_graph/PRO_DESIGN.md`) |
 | Relationships: the cast (8 people + Team standing), roles, tiers, name lists | `data/career/people.json` (rules: `scripts/career/relationships.gd`; numbers: `career_tuning.tres` "Relationships") |
-| Skill points, attribute upgrades (Skills screen) | `scripts/career/skill_points.gd` (game lines, earn amounts and the cost curve: `career_tuning.tres` "Skill Points") |
+| Glory Cash, attribute upgrades (Skills screen) | `scripts/career/glory_cash.gd` (game lines, earn amounts and the cost curve: `career_tuning.tres` "Glory Cash") |
 | Overall rating (Hub, Skills, Stats, career summary): attribute list and weights, perk bonus, stage ceilings 55 / 80 / 99, re-rate | `career_tuning.tres` "Overall" (rules and the ceiling proof: `scripts/career/overall_rating.gd`; tests: `tests/test_overall.gd`) |
 | Leveling: attribute average, upgrade cost curve, per-stage caps (HS attribute average 55) | `tuning/leveling.tres` (defaults + docs in `scripts/config/leveling_config.gd`; rules: `scripts/career/leveling.gd`) |
 | Postseason: rounds, bowl names, opponent strength, pressure, rewards (and the record-only fallback) | `tuning/postseason.tres` (defaults + docs in `scripts/config/postseason_config.gd`; rules: `scripts/career/postseason.gd`) |
@@ -698,7 +701,7 @@ dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career
 | Traits (8), game-day modifiers (19), stat descriptions | `data/career/traits.json`, `modifiers.json`, `stats_info.json` |
 | Teams: 21 high schools (every career starts at Hoboken High School), 426 colleges (FBS / FCS / D2 = top / mid / small tier), 6 junior colleges (placeholders) and 32 pro clubs (AFC / NFC, 8 divisions) | `data/teams/` via the `TeamDatabase` autoload; format, import and validator: [DATA_FORMAT.md](DATA_FORMAT.md) |
 | All-time records: fictional record books (league / conference / division / team, single season and career, 11 categories) and your kicker's records, NEW RECORD events (`CareerManager.records_set`) | `data/records/record_book.json` (made once by `tools/records/generate_records.py`, fixed seed; book version 2 raised the high school lists; version 3 keeps top 10 on the 50-59 / 60+ yd lists and every team's career lists, top 50 career FGs made elsewhere, top 25 the rest; careers checked against an older book are re-checked once on load, `RecordBook.recheck`), `scripts/records/record_book.gd` (`RecordBook`), saved events: `CareerData.records` |
-| Season length: high school 10, college 12, pro 17 regular-season games (+1 bye). Per-game and per-week amounts tuned on 10 games are scaled so a season is worth the same (`season_scale` = 10 / games: skill points from games, practice and choices; Coach / Team trust per kick; win-loss and game-winner terms of the recruiting, draft and retention scores), "this season, after N attempts" thresholds grow with it (`season_attempts`), the season FG% weighs sqrt(games / 10) in the pro retention score (`season_pct_weight`, with `retention_fg_ref` 0.67), a bench can start in the last 8 weeks (`Bench.min_week`) and lasts the same share of the season (pro 2-3 weeks), and in-season choices' recruiting / draft / retention / GPA progress counts `season_scale` as much | `career_tuning.tres` "Seasons" (`games_for`, `season_scale`) |
+| Season length: high school 10, college 12, pro 17 regular-season games (+1 bye). Per-game and per-week amounts tuned on 10 games are scaled so a season is worth the same (`season_scale` = 10 / games: Glory Cash from games, practice and choices; Coach / Team trust per kick; win-loss and game-winner terms of the recruiting, draft and retention scores), "this season, after N attempts" thresholds grow with it (`season_attempts`), the season FG% weighs sqrt(games / 10) in the pro retention score (`season_pct_weight`, with `retention_fg_ref` 0.67), a bench can start in the last 8 weeks (`Bench.min_week`) and lasts the same share of the season (pro 2-3 weeks), and in-season choices' recruiting / draft / retention / GPA progress counts `season_scale` as much | `career_tuning.tres` "Seasons" (`games_for`, `season_scale`) |
 | Names, play-by-play, player looks | `data/career/world.json`, `game_day.json` |
 | Progression tables: college tiers, offers, draft rounds, tryouts, contracts | `data/career/progression.json` (weights in `career_tuning.tres`) |
 | Recruiting / draft / retention / academics rules | `scripts/career/progression.gd` |
@@ -741,8 +744,8 @@ sideline pad is gone.
 **Balance simulator:** `godot --headless res://tools/career_sim.tscn -- careers=40 seed=1` plays
 many careers with different choice strategies through the real systems and writes
 `user://career_sim_report.md` (trait unlock rates, personality / football / life stat
-distributions, scenario frequencies; each career also spends skill points one of four ways, and the
-report covers range, slumps by kicker quality, the skill point economy, aging and perk usage).
+distributions, scenario frequencies; each career also spends Glory Cash one of four ways, and the
+report covers range, slumps by kicker quality, the Glory Cash economy, aging and perk usage).
 It ends with an aging probe (the same pro from 30, preserving vs not); `probe=1 income=50` runs only
 that, in a second. `tools/career_sim_baseline.md` is the current baseline.
 It also reports followers (by stage, season, kicker quality and spending style; tier shares by
@@ -759,7 +762,7 @@ Brooks, Dad, your little brother, someone special), each with a value 0-100 save
 you've met. Scenario choices move values (`"rel": {"coach": 5}`), scenarios and choices can require
 them (`"min": {"rel_coach": 60}`), and scenario text can name people (`{coach}`, `{tyler}`...).
 Values feed game day (coach: pressure and how long a kick you're sent out for; holder: aim; Tyler),
-the week (family: energy; friends: fun and social; Tyler as a rival: skill points), grades
+the week (family: energy; friends: fun and social; Tyler as a rival: Glory Cash), grades
 (teacher) and recruiting (final-season coach recommendation; a teacher who vouches eases college
 GPA minimums). Team standing (your teammates) is a ninth entry: kicks move it, it calms or rattles you
 on game day, and it backs the coach's word. Every effect is zero at 50, the starting value. Coach, holder and teacher are new
@@ -767,14 +770,15 @@ each stage (the old ones are listed as Former); Tyler Brooks signs with his own 
 club, shows up on your schedule once you've met him, and is your teammate if you pick his school.
 Save version 3 (older saves get the current stage's cast at 50).
 
-**Skill points, range and kick trust (save version 4):** football attributes grow through
-skill points, not passive growth (the old weekly / offseason / per-make growth knobs are kept at 0).
-Points come from games (one Results line per item: a made field goal +3 to +6 by distance, an
+**Glory Cash, range and kick trust (save version 4):** Glory Cash is the game's currency (called
+skill points until save version 15). Football attributes grow through
+Glory Cash, not passive growth (the old weekly / offseason / per-make growth knobs are kept at 0).
+It comes from games (one Results line per item: a made field goal +3 to +6 by distance, an
 extra point +1, a miss -5, an overtime or game-winning make +3 extra each, a perfect game +5, a win
 +3 / playoff win +5 / championship +10, a new record +3; the balance never goes below 0; benched,
 suspended and grades weeks earn none), weekly practice, offseason training, good seasons, warmups
-and scenario choices (`"skill_points": n`, at most 3 paying choices a season); the Skills
-screen (Hub: tap the range strip) spends them one attribute point at a time, at a cost that rises
+and scenario choices (`"glory_cash": n`, at most 3 paying choices a season); the Skills
+screen (Hub: tap the range strip) spends it one attribute point at a time, at a cost that rises
 with the level, with a preview of what the point changes. **Field goal range** comes from Power
 (`KickRange`: a new freshman kicks 40, Power 100 reaches 66, perks will add a little, hard cap 70);
 rest and health add yards on game day and fatigue, illness and injury take them away (Game Day
@@ -815,7 +819,7 @@ perfect games, good seasons, viral moments, winning the bench audition and scena
 game winner and being benched cost some. The same moment is worth a few dozen followers in high
 school and thousands in the pros. Tiers (Local Name, Hometown Hero 500, Rising Star 5K, Campus
 Celebrity 25K, Verified 100K, Fan Favorite 500K, Household Name 2M) unlock scenarios
-(`requires.followers_tier`) and give small, capped extras (skill points and Team at each new tier,
+(`requires.followers_tier`) and give small, capped extras (Glory Cash and Team at each new tier,
 Fun / Social in a big week, a small season-end standing bonus in the pros, up to +10% pro salary,
 brand deals, and a little pressure in close 4th quarters once you're famous: "Fans are watching" on
 the Outlook). Shown on the Hub, Results, Stats, the season summary and scenario cards. Rules:
@@ -848,10 +852,10 @@ pressure, and an overtime game winner counts like any game winner. Details: `PLA
 
 **Low Energy:** tired (Energy under 40) also raises injury chance; ending a week exhausted (under
 20) brings a further temporary penalty and a "Running on empty" warning, and a second exhausted
-week in a row costs a point of Power and Toughness (at most 3 a season, bought back with skill
-points). Practice intensity (Light / Normal / Hard) is still in the rules but has no picker on
+week in a row costs a point of Power and Toughness (at most 3 a season, bought back with Glory
+Cash). Practice intensity (Light / Normal / Hard) is still in the rules but has no picker on
 the Hub, so a career stays on its saved intensity (Normal for new ones); three well-rested weeks
-in a row pay a "Good habits" skill point. Details: `PLAYTEST.md`, "Low Energy".
+in a row pay 1 "Good habits" Glory Cash. Details: `PLAYTEST.md`, "Low Energy".
 
 **Retirement epilogue and Hall of Fame:** after the last snap, the closing scenes (scenarios with
 `when: ["epilogue"]`), then a Hall of Fame vote for pro careers (longevity, accuracy, volume,
@@ -866,7 +870,7 @@ real thumb. Results: Copy on the last screen, also saved in `user://thumb_drill.
 **Savings:** each pro season's salary, minus taxes and the agent's fee, goes into savings, and
 scenario choices can add or take money ("money" field). Savings show on the Hub, on choice cards
 and in the career summary, and scenarios can require a savings level. They're a score and a story
-hook: money never buys skill points or performance. Details: `PLAYTEST.md`, "Savings".
+hook: money never buys Glory Cash or performance. Details: `PLAYTEST.md`, "Savings".
 
 **Stadiums:** each Career game is at the home team's stadium, with tiers by stage (high school
 bleachers to a two-deck field, always at night; junior college bleachers; college one deck to a
@@ -882,12 +886,12 @@ Rules: `scripts/career/kick_challenge.gd`; details: `PLAYTEST.md`, "Kick challen
 format for scenario writers: `docs/story_handoff_followers_challenges.md`.
 
 **Perks, aging and weather:** the Skills screen has two tabs. **Perks** (15, `data/career/perks.json`)
-cost skill points and need prerequisites (attributes, other perks, a personality trait, a stage, an
+cost Glory Cash and need prerequisites (attributes, other perks, a personality trait, a stage, an
 age); each is a small edge (Big Leg +2 yd, Laser tighter aim, Clutch less pressure on game winners,
 Hang Time, Onside Specialist, Cold Weather Kicker, Iron Leg...). **Aging:** from age 30 every
 football attribute declines at the end of each season (Power and Toughness fastest, Resilience
 slowest, more every year); the Attributes tab's Maintenance section preserves one for the season
-with skill points, and the season summary shows what's about to drop. **Weather:** late-season
+with Glory Cash, and the season summary shows what's about to drop. **Weather:** late-season
 games can be cold (-1 to -2 yd) or snowy (-2 to -3 yd, a little aim error), shown on the Game Day
 Outlook; Cold Weather Kicker removes most of it.
 

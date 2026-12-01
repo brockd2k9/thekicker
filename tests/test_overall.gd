@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## OverallRating: the player's Overall. The ceilings (high school 55, college
 ## 80, pro 99) are never reached: property tests over extreme and random
 ## attributes, perks, weights and attribute lists, at every stage; the real
-## upgrade path with unlimited skill points and every perk; stage re-rates never
+## upgrade path with unlimited Glory Cash and every perk; stage re-rates never
 ## drop; game-day effects never change it; aging lowers it and maintenance holds it.
 
 const SIM := preload("res://tools/career_sim.gd")
@@ -106,17 +106,17 @@ func test_property_with_random_tuning() -> void:
 		_property(tun, "random tuning %d" % i, 100 + i)
 
 
-## The real upgrade path: unlimited skill points, every perk, every stage.
+## The real upgrade path: unlimited Glory Cash, every perk, every stage.
 func test_unlimited_upgrades_and_every_perk_stay_below() -> void:
 	for stage in STAGES:
 		var c := _career(stage)
 		c.perks = _all_perk_ids()
-		SkillPoints.earn(c, 1000000, "Test")
+		GloryCash.earn(c, 1000000, "Test")
 		var bought := true
 		while bought:
 			bought = false
 			for s in Leveling.STATS:
-				if SkillPoints.upgrade(c, s, t):
+				if GloryCash.upgrade(c, s, t):
 					bought = true
 		var scale := OverallRating.scale_of(c)
 		_assert_below(OverallRating.value(c, t), scale, t, "maxed " + stage)
@@ -151,10 +151,10 @@ func test_max_effort_high_school_stays_below_55() -> void:
 			CareerManager.PHASE_TRYOUT:
 				m.finish_tryout(sim._tryout(c))
 			CareerManager.PHASE_RESULTS:
-				SkillPoints.earn(c, 2000, "Test")
+				GloryCash.earn(c, 2000, "Test")
 				CareerStats.apply(c, {"football": {"power": 10.0, "accuracy": 10.0, "resilience": 10.0, "toughness": 10.0}}, t)
 				for s in Leveling.STATS:
-					while SkillPoints.upgrade(c, s, t):
+					while GloryCash.upgrade(c, s, t):
 						pass
 				m.end_week()
 			CareerManager.PHASE_SEASON_END:
@@ -290,7 +290,7 @@ func test_aging_lowers_it_and_maintenance_holds_it() -> void:
 
 func test_skills_preview_shows_overall_with_one_decimal() -> void:
 	var c := _career()
-	var lines := SkillPoints.preview(c, "power", t)
+	var lines := GloryCash.preview(c, "power", t)
 	check(not lines.is_empty() and str(lines[0]["label"]) == "Overall", "Overall line first")
 	check(str(lines[0]["now"]).contains(".") and float(lines[0]["next"]) > float(lines[0]["now"]),
 		"one decimal and rising (%s -> %s)" % [lines[0]["now"], lines[0]["next"]])

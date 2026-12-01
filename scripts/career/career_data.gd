@@ -8,7 +8,7 @@ extends RefCounted
 ## Stats are floats 0..100 (gains can be fractional); screens show them rounded.
 ## When the layout changes: bump VERSION and add a step to CareerSave._migrate().
 
-const VERSION := 14
+const VERSION := 15
 
 ## Recruiting points: 0 and up, no cap (the x10 scale: 150 = one star, 750 =
 ## five stars). Draft points and pro standing stay 0-100. A value the engine shares between the
@@ -124,7 +124,7 @@ var queued_scenarios: Array = []
 ## The last scenario choices, newest last (the Hub's "Recent choices"; a
 ## minor choice's result is only a toast, so it can be read here later):
 ## [{id, title, label, result, stage, season, week, phase, impact, shown,
-## applied, rel, money, followers, skill_points}] (ScenarioEngine._remember).
+## applied, rel, money, followers, glory_cash}] (ScenarioEngine._remember).
 var choice_log: Array = []
 ## Where a flag (or "@<follow-up id>") came from: {title, label, callback,
 ## week_index}, for the "Because you..." line (ScenarioEngine.because).
@@ -180,11 +180,11 @@ var last_week: Dictionary = {}
 ## Stage 3 notice shown once on the Hub (e.g. an injury), then cleared.
 var notice: String = ""
 
-# --- skill points, range, kick trust (save version 4) ---
-## Unspent skill points (SkillPoints: earned on the field and in practice,
+# --- Glory Cash, range, kick trust (save version 4) ---
+## Unspent Glory Cash (GloryCash: earned on the field and in practice,
 ## spent on attribute upgrades in the Skills screen).
-var skill_points: int = 0
-## Range physics for this career (CareerTuning.sp_range_physics when created;
+var glory_cash: int = 0
+## Range physics for this career (CareerTuning.range_physics when created;
 ## off for saves from before the switch).
 var range_physics: bool = false
 ## Seeds every game's weather (WeatherRoll: + season + week + home team), so
@@ -193,13 +193,13 @@ var range_physics: bool = false
 var weather_seed: int = 0
 ## Earned this season / whole career, net (missed kicks taken off; spent
 ## ones included).
-var sp_season: int = 0
-## This week's skill point lines for the Results screen: [{text, sp}] (sp can
+var gc_season: int = 0
+## This week's Glory Cash lines for the Results screen: [{text, gc}] (gc can
 ## be negative: missed kicks; a "floor" entry when the balance stopped at 0).
-var sp_week: Array = []
-var sp_career: int = 0
-## Attribute points bought with skill points: {stat: points} (career totals).
-var sp_upgrades: Dictionary = {}
+var gc_week: Array = []
+var gc_career: int = 0
+## Attribute points bought with Glory Cash: {stat: points} (career totals).
+var gc_upgrades: Dictionary = {}
 ## Perk ids owned (data/career/perks.json, Step 3).
 var perks: Array = []
 ## Aging: attributes preserved this season {stat: season} (Step 3).
@@ -211,9 +211,9 @@ var recent_fg: Array = []
 ## and weeks until a bad stretch can cost trust again.
 var fg_history: Array = []
 var stretch_cooldown: int = 0
-## This season's skill points by source ("Field goals made", "Practice", ...),
+## This season's Glory Cash by source ("Field goals made", "Practice", ...),
 ## saved into each season's history (balance simulator).
-var sp_sources: Dictionary = {}
+var gc_sources: Dictionary = {}
 ## Daily Challenge rewards already added to this career (claim ids, newest
 ## last): a reward can never be paid twice, even after a crash (save v9).
 var daily_claims: Array = []
@@ -247,7 +247,7 @@ var bench: Dictionary = {}
 var followers: int = 0
 ## Followers bookkeeping: {peak, best_tier, season_gain, season_sources
 ## {text: followers}, week [{text, n, buzz}] (this week's Results lines),
-## deals [{id, name, kind, value, seasons_left}], virals, sp_season}.
+## deals [{id, name, kind, value, seasons_left}], virals, gc_season}.
 var social: Dictionary = {}
 ## Savings / net worth in dollars (Savings): a score and a story hook only.
 var savings: int = 0
@@ -298,7 +298,7 @@ static func create(player_name: String, tuning: CareerTuning) -> CareerData:
 	d.season_stats = empty_kick_totals()
 	d.career_totals = empty_kick_totals()
 	d.gpa = tuning.start_gpa
-	d.range_physics = tuning.sp_range_physics
+	d.range_physics = tuning.range_physics
 	d.weather_seed = randi()
 	Relationships.seed_cast(d, tuning)
 	return d
@@ -499,19 +499,19 @@ func to_dict() -> Dictionary:
 		"former_people": former_people.duplicate(true),
 		"records": records.duplicate(true),
 		"notice": notice,
-		"skill_points": skill_points,
+		"glory_cash": glory_cash,
 		"range_physics": range_physics,
 		"weather_seed": weather_seed,
-		"sp_season": sp_season,
-		"sp_career": sp_career,
-		"sp_week": sp_week.duplicate(true),
-		"sp_upgrades": sp_upgrades.duplicate(),
+		"gc_season": gc_season,
+		"gc_career": gc_career,
+		"gc_week": gc_week.duplicate(true),
+		"gc_upgrades": gc_upgrades.duplicate(),
 		"perks": perks.duplicate(),
 		"maintained": maintained.duplicate(),
 		"recent_fg": recent_fg.duplicate(),
 		"fg_history": fg_history.duplicate(),
 		"stretch_cooldown": stretch_cooldown,
-		"sp_sources": sp_sources.duplicate(),
+		"gc_sources": gc_sources.duplicate(),
 		"daily_claims": daily_claims.duplicate(),
 		"coach_doubt": coach_doubt.duplicate(),
 		"trust_week": trust_week.duplicate(true),
@@ -611,17 +611,17 @@ static func from_dict(d: Dictionary) -> CareerData:
 	c.retirement = _dict(d, "retirement")
 	c.last_week = _dict(d, "last_week")
 	c.notice = str(d.get("notice", ""))
-	c.skill_points = maxi(_num(d, "skill_points"), 0)
+	c.glory_cash = maxi(_num(d, "glory_cash"), 0)
 	c.range_physics = d.get("range_physics") is bool and d["range_physics"]
 	c.weather_seed = int(d["weather_seed"]) if d.has("weather_seed") \
 		else absi(hash("weather|%d|%d" % [c.slot, c.created]))
-	c.sp_season = _num(d, "sp_season")  # net: a season of misses can be below 0
-	c.sp_career = maxi(_num(d, "sp_career"), 0)
-	c.sp_week = _array(d, "sp_week")
-	var up := _dict(d, "sp_upgrades")
+	c.gc_season = _num(d, "gc_season")  # net: a season of misses can be below 0
+	c.gc_career = maxi(_num(d, "gc_career"), 0)
+	c.gc_week = _array(d, "gc_week")
+	var up := _dict(d, "gc_upgrades")
 	for k in up:
 		if group_of(str(k)) == FOOTBALL:
-			c.sp_upgrades[str(k)] = float(up[k])
+			c.gc_upgrades[str(k)] = float(up[k])
 	for id in _array(d, "perks"):
 		c.perks.append(str(id))
 	var mt := _dict(d, "maintained")
@@ -632,9 +632,9 @@ static func from_dict(d: Dictionary) -> CareerData:
 	for b in _array(d, "fg_history"):
 		c.fg_history.append(bool(b))
 	c.stretch_cooldown = maxi(_num(d, "stretch_cooldown"), 0)
-	var src := _dict(d, "sp_sources")
+	var src := _dict(d, "gc_sources")
 	for k in src:
-		c.sp_sources[str(k)] = _num(src, k)
+		c.gc_sources[str(k)] = _num(src, k)
 	for id in _array(d, "daily_claims"):
 		c.daily_claims.append(str(id))
 	c.coach_doubt = _dict(d, "coach_doubt")

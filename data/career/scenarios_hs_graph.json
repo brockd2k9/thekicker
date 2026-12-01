@@ -88,7 +88,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -157,7 +157,7 @@
 						"dialed_in"
 					],
 					"grades": -0.05,
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -316,7 +316,7 @@
 					"rel": {
 						"parent": 5
 					},
-					"skill_points": 1
+					"glory_cash": 1
 				},
 				{
 					"label": "Change the subject for now",
@@ -410,7 +410,7 @@
 					"rel": {
 						"rival": 8
 					},
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Tell him you'll take the starting job",
@@ -435,7 +435,7 @@
 					"rel": {
 						"rival": -8
 					},
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -614,7 +614,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Shake it off and reset for tomorrow",
@@ -651,7 +651,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"skill_points": -1
+					"glory_cash": -1
 				}
 			]
 		},
@@ -992,7 +992,7 @@
 					"modifiers": [
 						"scouted"
 					],
-					"skill_points": 3
+					"glory_cash": 3
 				},
 				{
 					"label": "Head inside and study film",
@@ -1008,7 +1008,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Call it a day early",
@@ -1128,7 +1128,7 @@
 						"dialed_in"
 					],
 					"recruiting": 20,
-					"skill_points": 3
+					"glory_cash": 3
 				},
 				{
 					"label": "Save up for next year's camp",
@@ -1161,7 +1161,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -1196,7 +1196,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"rel": {
 						"coach": 6
 					}
@@ -1216,7 +1216,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"rel": {
 						"coach": 8
 					}
@@ -1342,7 +1342,7 @@
 					"modifiers": [
 						"heavy_legs"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Cut the corner with them",
@@ -1359,7 +1359,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"skill_points": -1
+					"glory_cash": -1
 				},
 				{
 					"label": "Tell them it's not worth it",
@@ -1377,7 +1377,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -1742,7 +1742,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				}
 			]
 		},
@@ -1846,7 +1846,7 @@
 						"dialed_in"
 					],
 					"recruiting": 10,
-					"skill_points": 3,
+					"glory_cash": 3,
 					"rel": {
 						"parent": 2
 					}
@@ -1866,7 +1866,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"parent": 4
 					}
@@ -1888,7 +1888,7 @@
 						"inspired"
 					],
 					"recruiting": 10,
-					"skill_points": 2,
+					"glory_cash": 2,
 					"rel": {
 						"parent": 8
 					}
@@ -1928,7 +1928,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"rel": {
 						"coach": 4
 					}
@@ -1949,7 +1949,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"coach": 2
 					}
@@ -2093,7 +2093,7 @@
 					"modifiers": [
 						"heavy_legs"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Try a stretching class",
@@ -2111,7 +2111,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -2172,7 +2172,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"tyler_mutual_respect": true
 					},
@@ -2233,7 +2233,7 @@
 						"heavy_legs"
 					],
 					"recruiting": 40,
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Go watch and learn",
@@ -2250,7 +2250,7 @@
 					"modifiers": [
 						"scouted"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				},
 				{
 					"label": "Rest up instead",
@@ -2339,7 +2339,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"love_interest": -8
 					}
@@ -2628,7 +2628,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"love_interest": 3
 					}
@@ -2648,7 +2648,7 @@
 					"modifiers": [
 						"scouted"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"rel": {
 						"love_interest": -8
 					}
@@ -2686,7 +2686,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Save for a good one",
@@ -2719,7 +2719,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -2754,7 +2754,7 @@
 						"heavy_legs"
 					],
 					"recruiting": 50,
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Just go to watch",
@@ -2770,7 +2770,7 @@
 					"modifiers": [
 						"scouted"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				},
 				{
 					"label": "Sleep in",
@@ -2857,7 +2857,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				}
 			]
 		},
@@ -3053,7 +3053,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"rel": {
 						"rival": 7
 					}
@@ -3074,7 +3074,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"rival": 2
 					}
@@ -3099,7 +3099,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"rel": {
 						"rival": -3
 					}
@@ -3246,7 +3246,7 @@
 						"loose"
 					],
 					"grades": -0.1,
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -3300,7 +3300,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"coach": 1
 					}
@@ -3635,7 +3635,7 @@
 						"heavy_legs"
 					],
 					"recruiting": 30,
-					"skill_points": 3
+					"glory_cash": 3
 				},
 				{
 					"label": "Go to the party",
@@ -3669,7 +3669,7 @@
 						"focused"
 					],
 					"recruiting": 10,
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -3933,7 +3933,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"rel": {
 						"coach": 5
 					}
@@ -3954,7 +3954,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"rel": {
 						"coach": 3
 					}
@@ -3974,7 +3974,7 @@
 					"modifiers": [
 						"fresh_legs"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"coach": -1
 					}
@@ -4079,7 +4079,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"skill_points": -1
+					"glory_cash": -1
 				},
 				{
 					"label": "Go to school, skip practice",
@@ -4117,7 +4117,7 @@
 					"modifiers": [
 						"sore"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -4187,7 +4187,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -4390,7 +4390,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -4597,7 +4597,7 @@
 					"modifiers": [
 						"warmed_up"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				},
 				{
 					"label": "Bring your holder into it",
@@ -4826,7 +4826,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				}
 			]
 		},
@@ -4862,7 +4862,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"skill_points": -1,
+					"glory_cash": -1,
 					"rel": {
 						"parent": 10
 					}
@@ -5039,7 +5039,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				}
 			]
 		},
@@ -5071,7 +5071,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				},
 				{
 					"label": "Make it a team contest",
@@ -5204,7 +5204,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Ask your coaches first",
@@ -5221,7 +5221,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				},
 				{
 					"label": "Ignore it",
@@ -5431,7 +5431,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -5461,7 +5461,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Take him under your wing",
@@ -5657,7 +5657,7 @@
 					"modifiers": [
 						"scouted"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Study the conditions",
@@ -5673,7 +5673,7 @@
 					"modifiers": [
 						"scouted"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				},
 				{
 					"label": "Rest and stay loose",
@@ -5974,7 +5974,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"coach": -2
 					}
@@ -6107,7 +6107,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"rel": {
 						"rival": -2
 					}
@@ -6211,7 +6211,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				},
 				{
 					"label": "Step away for the weekend",
@@ -6574,7 +6574,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"holder": 10
 					}
@@ -6613,7 +6613,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"holder": 2
 					}
@@ -6722,7 +6722,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"joined_open_gym": true
 					}
@@ -6898,7 +6898,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"attended_first_clinic": true
 					},
@@ -6922,7 +6922,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"balanced_family_commitments": true
 					},
@@ -7039,7 +7039,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"trained_backup_holder": true
 					},
@@ -7062,7 +7062,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"refused_holder_help": true
 					},
@@ -7419,7 +7419,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"new_qb_rivalry": true
 					}
@@ -7553,7 +7553,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"self_funded_training": true
 					}
@@ -7699,7 +7699,7 @@
 					"modifiers": [
 						"tired"
 					],
-					"skill_points": -1,
+					"glory_cash": -1,
 					"set_flags": {
 						"summer_job": true
 					}
@@ -7719,7 +7719,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"football_first_summer": true
 					}
@@ -7740,7 +7740,7 @@
 					"modifiers": [
 						"tired"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"summer_job": true,
 						"negotiated_work_hours": true
@@ -7803,7 +7803,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"posted_training_progress": true
 					}
@@ -7865,7 +7865,7 @@
 						"confident"
 					],
 					"recruiting": 30,
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"clinic_coach_trust": true
 					}
@@ -7905,7 +7905,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"sought_coaching_feedback": true
 					}
@@ -7979,7 +7979,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"teacher": -1
 					}
@@ -8028,7 +8028,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"vetted_trainer": true
 					}
@@ -8048,7 +8048,7 @@
 					"modifiers": [
 						"sore"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"trusted_unknown_trainer": true
 					}
@@ -8068,7 +8068,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"consulted_current_coach": true
 					},
@@ -8143,7 +8143,7 @@
 						"distracted"
 					],
 					"recruiting": 20,
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"sabotaged_teammate": true
 					}
@@ -8200,7 +8200,7 @@
 						"dialed_in"
 					],
 					"recruiting": 50,
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"prioritized_recruiting_interest": true
 					}
@@ -8222,7 +8222,7 @@
 						"confident"
 					],
 					"recruiting": 30,
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"communicated_with_colleges": true
 					}
@@ -8271,7 +8271,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"asked_for_starting_feedback": true
 					},
@@ -8295,7 +8295,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"challenged_coach_decision": true
 					},
@@ -8501,7 +8501,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"reported_kicking_pain": true
 					}
@@ -8522,7 +8522,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"skill_points": -1,
+					"glory_cash": -1,
 					"set_flags": {
 						"secretly_reduced_training": true
 					}
@@ -8545,7 +8545,7 @@
 					"modifiers": [
 						"sore"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"hid_injury": true
 					}
@@ -8657,7 +8657,7 @@
 						"focused"
 					],
 					"recruiting": 20,
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"accepted_recruiting_feedback": true
 					}
@@ -8680,7 +8680,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"motivated_by_criticism": true
 					}
@@ -8865,7 +8865,7 @@
 					"modifiers": [
 						"scouted"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"learned_from_senior": true
 					}
@@ -8884,7 +8884,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -8939,7 +8939,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				}
 			]
 		},
@@ -9006,7 +9006,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"new_qb_friendship": true
 					}
@@ -9027,7 +9027,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"new_qb_relationship_cool": true
 					}
@@ -9096,7 +9096,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"skill_points": 1
+					"glory_cash": 1
 				}
 			]
 		},
@@ -9223,7 +9223,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"learned_technical_adjustment": true
 					}
@@ -9244,7 +9244,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"built_training_plan": true
 					}
@@ -9325,7 +9325,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				}
 			]
 		},
@@ -9631,7 +9631,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"trusted_holder_under_pressure": true
 					},
@@ -9654,7 +9654,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"rel": {
 						"holder": -3
 					}
@@ -9697,7 +9697,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"adapted_to_new_coach": true
 					},
@@ -9719,7 +9719,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"resisted_new_coach": true
 					},
@@ -9900,7 +9900,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"committed_to_recovery": true
 					}
@@ -9920,7 +9920,7 @@
 					"modifiers": [
 						"sore"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"delayed_recovery": true
 					}
@@ -9941,7 +9941,7 @@
 					"modifiers": [
 						"sore"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"ignored_recovery_advice": true
 					}
@@ -10030,7 +10030,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"abused_leadership_role": true
 					},
@@ -10105,7 +10105,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"holder_big_moment_success": true
 					},
@@ -10186,7 +10186,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"earned_coach_confidence": true
 					},
@@ -10209,7 +10209,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"requested_final_opportunity": true
 					},
@@ -10303,7 +10303,7 @@
 					"modifiers": [
 						"pumped_up"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"continued_rival_training": true
 					},
@@ -10378,7 +10378,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 3,
+					"glory_cash": 3,
 					"set_flags": {
 						"committed_to_final_training": true
 					},
@@ -10402,7 +10402,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"coach_customized_training": true
 					},
@@ -10472,7 +10472,7 @@
 					"modifiers": [
 						"dialed_in"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"rel": {
 						"best_friend": -3
 					}
@@ -10628,7 +10628,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"skill_points": 1,
+					"glory_cash": 1,
 					"set_flags": {
 						"accepted_teammate_help": true
 					}
@@ -10648,7 +10648,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"skill_points": 2
+					"glory_cash": 2
 				}
 			]
 		},
@@ -11493,7 +11493,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"skill_points": 2,
+					"glory_cash": 2,
 					"set_flags": {
 						"college_decision_pending": true
 					}

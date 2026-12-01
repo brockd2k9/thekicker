@@ -13,14 +13,14 @@ extends Node
 ## What a purchase gives:
 ##   remove_ads (non-consumable): AdManager.set_ads_removed(true): no forced
 ##       ads; rewarded ads stay optional; free redos per game.
-##   skill point packs (consumable): added to the open career, else the last
-##       played one (GameState.store_grant_skill_points); with no career they
+##   Glory Cash packs (consumable): added to the open career, else the last
+##       played one (GameState.store_grant_glory_cash); with no career they
 ##       are banked and added when one opens (GameState.store_deliver).
 ## Every grant is keyed by its transaction id, so a store re-delivering a
 ## purchase, or Restore, can never grant it twice. The store transaction is
 ## finished (acknowledged / consumed) only after the grant is saved.
 ## Saved under the main save's "monetization" > "store" (to_dict / from_dict).
-## Skill points never gate the story or core progression: they're earned by
+## Glory Cash never gates the story or core progression: it's earned by
 ## playing (about 55-70 a season); a pack only skips some of that.
 
 signal purchase_finished(product_id: String, result: String)
@@ -38,15 +38,15 @@ var mode := "none"
 var backend: StoreBackend = NoneStoreBackend.new()
 ## Non-consumables owned: product id -> true.
 var owned := {}
-## Bought skill points waiting for a career.
-var sp_banked := 0
+## Bought Glory Cash waiting for a career.
+var gc_banked := 0
 ## Transaction ids already granted (newest last, capped).
 var granted_tx: Array = []
-## [{"id", "tx", "time", "sp", "to"}], newest last, capped.
+## [{"id", "tx", "time", "gc", "to"}], newest last, capped.
 var purchase_log: Array = []
-## Where bought skill points go: Callable(n: int) -> String (career name, ""
-## = not delivered). Default: GameState.store_grant_skill_points. Tests swap it.
-var sp_sink: Callable = Callable()
+## Where bought Glory Cash goes: Callable(n: int) -> String (career name, ""
+## = not delivered). Default: GameState.store_grant_glory_cash. Tests swap it.
+var gc_sink: Callable = Callable()
 
 var _busy := false
 var _prices := {}
@@ -66,7 +66,7 @@ static func pick_mode(override: String, steam: bool, os_name: String, debug: boo
 	if override in ["mock", "none", "google_play", "app_store"]:
 		return override  # setup() still refuses "mock" in a release build
 	if steam:
-		return "none"  # STEAM_SKILL_POINT_STORE "steam": no Steam backend yet
+		return "none"  # STEAM_GLORY_CASH_STORE "steam": no Steam backend yet
 	if debug and MonetizationConfig.STORE_DEBUG_GRANTS:
 		return "mock"
 	if os_name == "Android":
@@ -112,36 +112,36 @@ func is_test_store() -> bool:
 	return backend.is_test_store()
 
 
-## Skill point packs are sold on this build (Steam: STEAM_SKILL_POINT_STORE).
-func skill_point_store_enabled() -> bool:
+## Glory Cash packs are sold on this build (Steam: STEAM_GLORY_CASH_STORE).
+func glory_cash_store_enabled() -> bool:
 	if OS.has_feature("steam") or MonetizationConfig.NO_ADS_PLATFORM:
 		return false  # "steam" needs a Steam store backend first
 	return true
 
 
 ## Products to list, in config order: [{id, kind, title, description,
-## price_text, skill_points, owned, value_text}]. On a build without ads the
+## price_text, glory_cash, owned, value_text}]. On a build without ads the
 ## ad-free product is never listed.
 func products() -> Array:
 	var out: Array = []
-	var base_rate := _base_sp_per_dollar()
+	var base_rate := _base_gc_per_dollar()
 	for p in MonetizationConfig.STORE_PRODUCTS:
 		if not bool(p.get("enabled", false)):
 			continue
 		var id := str(p["id"])
-		var sp := int(p.get("skill_points", 0))
+		var gc := int(p.get("glory_cash", 0))
 		if id == REMOVE_ADS and not AdManager.platform_has_ads():
 			continue
-		if sp > 0 and not skill_point_store_enabled():
+		if gc > 0 and not glory_cash_store_enabled():
 			continue
 		var value := ""
 		var price := float(p.get("price_usd", 0.0))
-		if sp > 0 and base_rate > 0.0 and price > 0.0:
-			var bonus := roundi((sp / price / base_rate - 1.0) * 100.0)
+		if gc > 0 and base_rate > 0.0 and price > 0.0:
+			var bonus := roundi((gc / price / base_rate - 1.0) * 100.0)
 			if bonus >= 5:
 				value = "+%d%% more points per dollar" % bonus
 		out.append({"id": id, "kind": str(p.get("kind", "consumable")), "title": str(p.get("title", id)),
-			"description": str(p.get("description", "")), "skill_points": sp,
+			"description": str(p.get("description", "")), "glory_cash": gc,
 			"price_text": str(_prices.get(store_id(id), "$%.2f" % price)),
 			"owned": owns(id), "value_text": value})
 	return out
@@ -228,18 +228,18 @@ func grant(product_id: String, tx: String) -> void:
 			AdManager.set_ads_removed(true)
 		return
 	var p := product(product_id)
-	var entry := {"id": product_id, "tx": tx, "time": int(Time.get_unix_time_from_system()), "sp": 0, "to": ""}
+	var entry := {"id": product_id, "tx": tx, "time": int(Time.get_unix_time_from_system()), "gc": 0, "to": ""}
 	if str(p.get("kind", "")) == "non_consumable":
 		owned[product_id] = true
 		if product_id == REMOVE_ADS:
 			AdManager.set_ads_removed(true)
-	var sp := int(p.get("skill_points", 0))
-	if sp > 0:
-		var to := _deliver_sp(sp)
-		entry["sp"] = sp
+	var gc := int(p.get("glory_cash", 0))
+	if gc > 0:
+		var to := _deliver_gc(gc)
+		entry["gc"] = gc
 		entry["to"] = to if to != "" else "banked"
 		if to == "":
-			sp_banked += sp
+			gc_banked += gc
 	if tx != "":
 		granted_tx.append(tx)
 		while granted_tx.size() > MAX_TX:
@@ -247,28 +247,28 @@ func grant(product_id: String, tx: String) -> void:
 	purchase_log.append(entry)
 	while purchase_log.size() > MAX_LOG:
 		purchase_log.pop_front()
-	debug_log("granted %s%s" % [product_id, " (%d SP -> %s)" % [sp, entry["to"]] if sp > 0 else ""])
+	debug_log("granted %s%s" % [product_id, " (%d GC -> %s)" % [gc, entry["to"]] if gc > 0 else ""])
 	_save()
 	store_changed.emit()
 
 
-## Banked skill points go to a career once one exists. Returns the points
+## Banked Glory Cash goes to a career once one exists. Returns the amount
 ## delivered (0 = still banked).
 func deliver_banked() -> int:
-	if sp_banked <= 0:
+	if gc_banked <= 0:
 		return 0
-	var n := sp_banked
-	if _deliver_sp(n) == "":
+	var n := gc_banked
+	if _deliver_gc(n) == "":
 		return 0
-	sp_banked = 0
-	debug_log("delivered %d banked skill points" % n)
+	gc_banked = 0
+	debug_log("delivered %d banked Glory Cash" % n)
 	_save()
 	store_changed.emit()
 	return n
 
 
-## Where the next skill points would go ("" = banked: no career).
-func skill_points_target() -> String:
+## Where the next Glory Cash would go ("" = banked: no career).
+func glory_cash_target() -> String:
 	var gs := get_node_or_null("/root/GameState") if is_inside_tree() else null
 	return gs.daily_reward_target() if gs != null else ""
 
@@ -276,7 +276,7 @@ func skill_points_target() -> String:
 # --- save ---------------------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	var d := {"owned": owned.duplicate(), "sp_banked": sp_banked, "granted_tx": granted_tx.duplicate(),
+	var d := {"owned": owned.duplicate(), "gc_banked": gc_banked, "granted_tx": granted_tx.duplicate(),
 		"log": purchase_log.duplicate(true)}
 	if backend is MockStoreBackend:
 		d["test_ledger"] = (backend as MockStoreBackend).ledger.duplicate()
@@ -290,8 +290,8 @@ func from_dict(d: Dictionary) -> void:
 		for k in o:
 			if o[k] == true:
 				owned[str(k)] = true
-	var b: Variant = d.get("sp_banked", 0)
-	sp_banked = maxi(int(b), 0) if (b is int or b is float) else 0
+	var b: Variant = d.get("gc_banked", 0)
+	gc_banked = maxi(int(b), 0) if (b is int or b is float) else 0
 	granted_tx = (d.get("granted_tx") as Array).duplicate() if d.get("granted_tx") is Array else []
 	purchase_log = (d.get("log") as Array).duplicate(true) if d.get("log") is Array else []
 	if backend is MockStoreBackend and d.get("test_ledger") is Array:
@@ -309,8 +309,8 @@ func debug_log(msg: String) -> void:
 
 
 func status_text() -> String:
-	return "%s · %s · owned %s · banked %d SP" % [mode.to_upper(), backend.status_text(),
-		owned.keys(), sp_banked]
+	return "%s · %s · owned %s · banked %d GC" % [mode.to_upper(), backend.status_text(),
+		owned.keys(), gc_banked]
 
 
 ## See AdManager._async_backend(): coroutines through an untyped reference.
@@ -332,24 +332,24 @@ func _product_for_store_id(sid: String) -> String:
 	return ""
 
 
-## Skill points per dollar of the smallest enabled pack (the value baseline).
-func _base_sp_per_dollar() -> float:
+## Glory Cash per dollar of the smallest enabled pack (the value baseline).
+func _base_gc_per_dollar() -> float:
 	var best := 0.0
 	var smallest := 1 << 30
 	for p in MonetizationConfig.STORE_PRODUCTS:
-		var sp := int(p.get("skill_points", 0))
+		var gc := int(p.get("glory_cash", 0))
 		var price := float(p.get("price_usd", 0.0))
-		if bool(p.get("enabled", false)) and sp > 0 and price > 0.0 and sp < smallest:
-			smallest = sp
-			best = sp / price
+		if bool(p.get("enabled", false)) and gc > 0 and price > 0.0 and gc < smallest:
+			smallest = gc
+			best = gc / price
 	return best
 
 
-func _deliver_sp(n: int) -> String:
-	if sp_sink.is_valid():
-		return str(sp_sink.call(n))
+func _deliver_gc(n: int) -> String:
+	if gc_sink.is_valid():
+		return str(gc_sink.call(n))
 	var gs := get_node_or_null("/root/GameState") if is_inside_tree() else null
-	return str(gs.store_grant_skill_points(n)) if gs != null else ""
+	return str(gs.store_grant_glory_cash(n)) if gs != null else ""
 
 
 func _save() -> void:

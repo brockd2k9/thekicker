@@ -7,7 +7,7 @@ extends RefCounted
 ## Attribute average = the average of the four football attributes. Each stage has a
 ## highest overall and a highest single attribute. The caps are enforced in
 ## every way an attribute can rise:
-##   * SkillPoints.can_raise / upgrade: a point past a cap can't be bought;
+##   * GloryCash.can_raise / upgrade: a point past a cap can't be bought;
 ##   * CareerStats._resolve: gains (scenarios, relationships...) stop at the caps;
 ##   * enforce(): a hard clamp when a stage ends (CareerManager) and on load.
 ## So leaving high school above hs_overall_cap is impossible.
@@ -146,18 +146,18 @@ static func fix_old_save(c: CareerData, t: CareerTuning) -> int:
 		var lvl := floorf(bottom)
 		while lvl < top - 0.001:
 			var part := minf(lvl + 1.0, top) - maxf(lvl, bottom)
-			refund += SkillPoints.cost_at(lvl, t) * maxf(part, 0.0)
+			refund += GloryCash.cost_at(lvl, t) * maxf(part, 0.0)
 			lvl += 1.0
-	var sp := roundi(refund * config().clamp_refund_mult)
-	if sp > 0:
-		SkillPoints.earn(c, sp, "Refund (attribute caps)")
+	var gc := roundi(refund * config().clamp_refund_mult)
+	if gc > 0:
+		GloryCash.earn(c, gc, "Refund (attribute caps)")
 	var names := PackedStringArray()
 	for s in lowered:
 		names.append("%s -%d" % [str(CareerData.STAT_NAMES.get(s, s)), ceili(float(lowered[s]) - 0.001)])
-	var text := "Attributes adjusted to the new rules: %s. You got %d skill points back." % [
-		", ".join(names), sp]
+	var text := "Attributes adjusted to the new rules: %s. You got %d Glory Cash back." % [
+		", ".join(names), gc]
 	c.notice = text if c.notice == "" else c.notice + " " + text
-	return sp
+	return gc
 
 
 static func _values(c: CareerData) -> Dictionary:

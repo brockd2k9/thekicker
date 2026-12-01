@@ -56,18 +56,18 @@ func test_never_below_zero() -> void:
 func test_tiers_and_milestones() -> void:
 	var c := _career().data
 	eq(Followers.tier(c, t), 0, "Local Name at 0")
-	var sp := c.skill_points
+	var gc := c.glory_cash
 	Followers.add(c, 600, "Choices", t)
 	eq(Followers.tier_name(Followers.tier(c, t)), "Hometown Hero", "500+")
-	eq(c.skill_points - sp, t.tier_up_sp, "milestone skill points")
+	eq(c.glory_cash - gc, t.tier_up_gc, "milestone Glory Cash")
 	check("Hometown Hero" in c.notice, "milestone notice")
-	check(not ("points" in c.notice.replace("skill points", "")), "never says points for followers")
+	check(not ("points" in c.notice.replace("Glory Cash", "")), "never says points for followers")
 	Followers.add(c, -300, "Choices", t)
 	Followers.add(c, 300, "Choices", t)
-	eq(c.skill_points - sp, t.tier_up_sp, "dropping and coming back pays nothing again")
-	# The season cap on followers' skill points.
+	eq(c.glory_cash - gc, t.tier_up_gc, "dropping and coming back pays nothing again")
+	# The season cap on followers' Glory Cash.
 	Followers.add(c, 3000000, "Choices", t)
-	eq(c.skill_points - sp, t.followers_sp_season_cap, "capped for the season")
+	eq(c.glory_cash - gc, t.followers_gc_season_cap, "capped for the season")
 	eq(Followers.tier_name(Followers.tier(c, t)), "Household Name", "2M+")
 
 
@@ -169,14 +169,14 @@ func test_choice_through_the_engine() -> void:
 func test_deals_and_scandal() -> void:
 	var c := _career().data
 	check(Followers.add_deal(c, {"id": "shop", "name": "Ridgeline Sports", "kind": "range", "value": 1.0}, t), "deal 1")
-	check(Followers.add_deal(c, {"id": "drink", "name": "Bolt", "kind": "sp", "value": 1}, t), "deal 2")
+	check(Followers.add_deal(c, {"id": "drink", "name": "Bolt", "kind": "gc", "value": 1}, t), "deal 2")
 	check(not Followers.add_deal(c, {"id": "third", "name": "X", "kind": "fun", "value": 1}, t), "at most deals_max")
 	check(not Followers.add_deal(c, {"id": "bad", "name": "X", "kind": "money", "value": 1}, t), "unknown kind")
 	var base := KickRange.fg_from_power(c.stat("power"), t)
 	eq(KickRange.fg_range(c, t), base + 1.0, "range deal adds yards")
-	var sp := c.skill_points
+	var gc := c.glory_cash
 	var ch := Followers.end_week(c, t)
-	eq(c.skill_points - sp, 1, "sp deal pays weekly")
+	eq(c.glory_cash - gc, 1, "gc deal pays weekly")
 	eq(float(ch.get("energy", 0.0)), 2 * t.deal_energy_week, "each deal costs Energy")
 	Followers.from_choice(c, {"conduct": "scandal"}, t)
 	check(Followers.deals(c).is_empty(), "a scandal ends the deals")
@@ -275,7 +275,15 @@ func test_frozen_v7_save_loads_unchanged() -> void:
 	check(not raw.is_empty(), "fixture exists")
 	var c := CareerData.from_dict(CareerSave._migrate(raw.duplicate(true)))
 	eq(c.followers, int(raw["followers"]), "followers kept")
-	eq(JSON.stringify(c.to_dict()["social"]), JSON.stringify(raw["social"]), "social kept exactly")
+	# Kept exactly, under the Glory Cash names (save version 15): sp_season ->
+	# gc_season, a brand deal's kind sp -> gc.
+	var social: Dictionary = (raw["social"] as Dictionary).duplicate(true)
+	social["gc_season"] = social["sp_season"]
+	social.erase("sp_season")
+	for deal in social["deals"]:
+		if deal["kind"] == "sp":
+			deal["kind"] = "gc"
+	eq(JSON.stringify(c.to_dict()["social"]), JSON.stringify(social), "social kept exactly")
 	check(not Followers.deals(c).is_empty(), "deal kept")
 	var again := CareerData.from_dict(CareerSave._migrate(c.to_dict()))
 	eq(JSON.stringify(again.to_dict()), JSON.stringify(c.to_dict()), "v7 round trip")

@@ -1,7 +1,7 @@
 extends CareerScreen
 ## Career Hub: where every week starts and every quit comes back to.
 ## The player card (who, team and record, season kicking, then recruiting /
-## GPA / followers chips), this week's game, FG range, Overall and skill points (tap: Skills),
+## GPA / followers chips), this week's game, FG range, Overall and Glory Cash (tap: Skills),
 ## the four stat groups, traits, recent results,
 ## and one big button that does the next thing (Play Week / Continue Week /
 ## Game Day / Restart Game / Results / Season Summary ...).
@@ -64,7 +64,7 @@ func _build(col: VBoxContainer) -> void:
 	nav.add_theme_constant_override("separation", 0)
 	list.add_child(nav)
 	var st := CareerRecords.this_season(c)
-	for r in [["Skills", "%d skill points to spend" % c.skill_points, "", "trend", Screens.CAREER_SKILLS],
+	for r in [["Skills", "%d Glory Cash to spend" % c.glory_cash, "", "trend", Screens.CAREER_SKILLS],
 			["Kicking stats", "This season, career and records", "FG %d/%d" % [int(st["fg_made"]), int(st["fg_att"])],
 				"football", Screens.CAREER_KICKING],
 			["Recruiting", "Who's watching, offers", "", "school", Screens.CAREER_RECRUITING_BOARD],
@@ -144,7 +144,7 @@ func _header() -> Control:
 	return card
 
 
-## FG range (the key number), the Overall and skill points. (Kickoff range:
+## FG range (the key number), the Overall and Glory Cash. (Kickoff range:
 ## the Stats screen's range strip.)
 func _range_tiles() -> HBoxContainer:
 	var c := career.data
@@ -153,7 +153,7 @@ func _range_tiles() -> HBoxContainer:
 	row.add_theme_constant_override("separation", Brand.SPACE_3)
 	row.add_child(_tile("FG range", floorf(KickRange.fg_range(c, t) + 0.001), "yd", "", true))
 	row.add_child(_tile("Overall", float(OverallRating.display(c, t)), "", ""))
-	row.add_child(_tile("Skill pts", float(c.skill_points), "", ""))
+	row.add_child(_tile("Glory Cash", float(c.glory_cash), "", ""))
 	return row
 
 
@@ -271,7 +271,7 @@ func _open_choice(e: Dictionary) -> void:
 	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(r)
 	var out := {"applied": e.get("applied", {}), "relationships": e.get("rel", {}), "money": e.get("money", 0),
-		"followers": e.get("followers", 0), "skill_points": e.get("skill_points", 0)}
+		"followers": e.get("followers", 0), "glory_cash": e.get("glory_cash", 0)}
 	v.add_child(preload("res://scripts/ui/screens/career_scenario.gd").change_flow(career.data, out))
 	var root := UiKit.modal_root(v)
 	v.add_child(UiKit.primary("Close", func() -> void: root.queue_free(), "check"))
