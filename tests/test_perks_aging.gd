@@ -30,14 +30,14 @@ func test_perk_data_is_valid() -> void:
 
 func test_prerequisites_and_buying() -> void:
 	var c := _career()
-	c.skill_points = 200
+	c.glory_cash = 200
 	check(not Perks.can_buy(c, "big_leg"), "Big Leg locked at Power 30")
 	var reqs := Perks.requirements(c, Perks.def("big_leg"))
 	check(reqs.size() == 1 and not reqs[0]["met"] and str(reqs[0]["text"]).contains("70"), "shows Power 70 unmet")
 	c.set_stat("power", 70.0)
 	var before := KickRange.fg_range(c, t)
 	check(Perks.buy(c, "big_leg"), "buys Big Leg")
-	eq(c.skill_points, 200 - Perks.cost(Perks.def("big_leg")), "paid (the data cost x perk_cost_mult)")
+	eq(c.glory_cash, 200 - Perks.cost(Perks.def("big_leg")), "paid (the data cost x perk_cost_mult)")
 	eq(KickRange.fg_range(c, t) - before, 2.0, "+2 yd range")
 	check(not Perks.buy(c, "big_leg"), "can't buy twice")
 	c.set_stat("power", 94.0)
@@ -52,9 +52,9 @@ func test_prerequisites_and_buying() -> void:
 	eq(Perks.cost(Perks.def("cannon"), t), int(ceilf(60.0 * t.perk_cost_mult - 0.0001)), "times perk_cost_mult")
 	c.perks.erase("big_leg")
 	check(not Perks.can_buy(c, "cannon"), "Cannon needs Big Leg")
-	c.skill_points = 5
+	c.glory_cash = 5
 	c.set_stat("resilience", 70.0)
-	check(not Perks.can_buy(c, "ice_in_the_veins"), "too few skill points")
+	check(not Perks.can_buy(c, "ice_in_the_veins"), "not enough Glory Cash")
 	check(not Perks.can_buy(c, "film_junkie"), "Film Junkie needs the Film Student trait")
 	c.traits.append("film_student")
 	check(Perks.requirements_met(c, Perks.def("film_junkie")), "trait prerequisite met")
@@ -174,15 +174,15 @@ func test_maintenance_costs_and_season_end() -> void:
 	for st in Aging.STATS:
 		c.set_stat(st, 85.0)
 	var cost30 := Aging.maintain_cost(c, "power", t)
-	eq(cost30, int(ceilf(_dec(c.age, "power") * SkillPoints.cost_at(85.0, t) * t.maintain_cost_mult)),
+	eq(cost30, int(ceilf(_dec(c.age, "power") * GloryCash.cost_at(85.0, t) * t.maintain_cost_mult)),
 		"decline x next point x mult")
-	check(cost30 < ceilf(_dec(c.age, "power") * SkillPoints.cost_at(85.0, t)), "preserving is cheaper than buying back")
+	check(cost30 < ceilf(_dec(c.age, "power") * GloryCash.cost_at(85.0, t)), "preserving is cheaper than buying back")
 	c.age = 35
 	var cost35 := Aging.maintain_cost(c, "power", t)
 	check(cost35 > cost30 * 2, "much more at 35 (got %d)" % cost35)
-	c.skill_points = cost35
+	c.glory_cash = cost35
 	check(Aging.maintain(c, "power", t), "preserve Power")
-	eq(c.skill_points, 0, "paid")
+	eq(c.glory_cash, 0, "paid")
 	check(not Aging.maintain(c, "power", t), "once per season")
 	var out := Aging.apply_season_end(c, t)
 	eq(c.stat("power"), 85.0, "preserved Power held")

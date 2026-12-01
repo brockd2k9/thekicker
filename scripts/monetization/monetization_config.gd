@@ -145,9 +145,9 @@ const FORCED_AD_SKIP_AFTER_ANY_DECLINE := true
 ## fallback shown before the store returns its localized price, and the price
 ## to set in the consoles. Set "enabled" to sell a pack.
 ##
-## Pricing (see the README, "Store"): players earn about 70 skill points a
+## Pricing (see the README, "Store"): players earn about 70 Glory Cash a
 ## season in high school and college, about 55 in the pros
-## (tools/career_sim_baseline.md), and an attribute point costs 9-12 SP at
+## (tools/career_sim_baseline.md), and an attribute point costs 9-12 GC at
 ## 40-50, 22 at 80, 44-75 from 90. So the 50-point pack is most of a season of
 ## play for $4.99. Bigger packs give
 ## more points per dollar (+11%, +25%, +43%) on standard store price points.
@@ -156,17 +156,17 @@ const STORE_PRODUCTS: Array[Dictionary] = [
 		"title": "Remove Forced Ads", "price_usd": 9.99,
 		"description": "No more ads after games. Optional ads (retries and replays) stay available "
 			+ "if you want them, and you get 1 free retry or replay every game."},
-	{"id": "skill_points_50", "kind": "consumable", "enabled": true, "skill_points": 50,
-		"title": "50 Skill Points", "price_usd": 4.99,
+	{"id": "glory_cash_50", "kind": "consumable", "enabled": true, "glory_cash": 50,
+		"title": "50 Glory Cash", "price_usd": 4.99,
 		"description": "Most of a season of training, right away."},
-	{"id": "skill_points_100", "kind": "consumable", "enabled": false, "skill_points": 100,
-		"title": "100 Skill Points", "price_usd": 8.99,
+	{"id": "glory_cash_100", "kind": "consumable", "enabled": false, "glory_cash": 100,
+		"title": "100 Glory Cash", "price_usd": 8.99,
 		"description": "About a season and a half of training."},
-	{"id": "skill_points_250", "kind": "consumable", "enabled": false, "skill_points": 250,
-		"title": "250 Skill Points", "price_usd": 19.99,
+	{"id": "glory_cash_250", "kind": "consumable", "enabled": false, "glory_cash": 250,
+		"title": "250 Glory Cash", "price_usd": 19.99,
 		"description": "About five seasons of training."},
-	{"id": "skill_points_500", "kind": "consumable", "enabled": false, "skill_points": 500,
-		"title": "500 Skill Points", "price_usd": 34.99,
+	{"id": "glory_cash_500", "kind": "consumable", "enabled": false, "glory_cash": 500,
+		"title": "500 Glory Cash", "price_usd": 34.99,
 		"description": "About ten seasons of training."},
 ]
 
@@ -176,10 +176,10 @@ const STORE_PRODUCTS: Array[Dictionary] = [
 const STORE_DEBUG_GRANTS := true
 ## "" = automatic; "mock" / "none" / "google_play" / "app_store" force one.
 const STORE_BACKEND_OVERRIDE := ""
-## Steam builds: the ad-free product is always hidden. The skill point store:
+## Steam builds: the ad-free product is always hidden. The Glory Cash store:
 ## "off" (hidden) or "steam" (Steam's own in-game purchases, not built yet:
 ## stays hidden until a Steam store backend exists).
-const STEAM_SKILL_POINT_STORE := "off"
+const STEAM_GLORY_CASH_STORE := "off"
 ## Show "Restore Purchases" on Android too (iOS always shows it: required).
 const RESTORE_BUTTON_ON_ANDROID := true
 

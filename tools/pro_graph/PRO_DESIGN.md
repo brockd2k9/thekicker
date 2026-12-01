@@ -871,7 +871,7 @@ Era 5 counts the age-38 scenes as playable now (the cap retires a player after t
 - **PRO_094 The Letter From a Kid**: A letter from a kid in a hospital you visited years ago: he's walking now.
 - **PRO_109 The Awards Show**: The league's awards show wants you on the red carpet the night before a practice you can't miss.
 - **PRO_131 Thirty**: You turn thirty in camp, and the trainer starts talking about 'maintenance'.
-- **PRO_132 The Maintenance Bill**: Holding on to your leg costs more every year: more treatment, more rest, more skill points.
+- **PRO_132 The Maintenance Bill**: Holding on to your leg costs more every year: more treatment, more rest, more Glory Cash.
 - **PRO_219 Someone New, Later**: Years after it ended, a friend's dinner party seats you next to someone who doesn't care about football at all.
 - **PRO_220 The Second Wedding**: Married before, both of you, and somewhere between the dishes and the dog you start talking about doing it again: smaller, quieter, and somehow harder to plan. *(Covers the decision and the wedding: PRO_074 The Proposal plays once, usually for the first partner.)*
 - **PRO_221 The Anniversary**: Ten years married, and you're in a hotel in a city you can't remember the name of.

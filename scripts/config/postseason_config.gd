@@ -65,5 +65,5 @@ extends Resource
 @export var draft_title: float = 45.0
 @export var retention_per_win: float = 1.0
 @export var retention_title: float = 4.0
-## (Skill points for postseason wins and titles: CareerTuning "Skill Points",
-## sp_playoff_win / sp_championship_win, paid with the game.)
+## (Glory Cash for postseason wins and titles: CareerTuning "Glory Cash",
+## gc_playoff_win / gc_championship_win, paid with the game.)

@@ -1,5 +1,5 @@
 extends CareerScreen
-## End of a season: record and kicking line, skill points, and (from age 30)
+## End of a season: record and kicking line, Glory Cash, and (from age 30)
 ## what aging is about to take unless preserved. Continue -> the stage's next
 ## step (recruiting update, offseason, draft day or contract review).
 
@@ -75,7 +75,7 @@ static func _stat_rows(list: VBoxContainer, s: Dictionary) -> void:
 func _aging_rows(list: VBoxContainer) -> void:
 	var c := career.data
 	var t := career.tuning
-	list.add_child(UiKit.stat_row("Skill points this season", "%d earned  ·  %d to spend" % [c.sp_season, c.skill_points],
+	list.add_child(UiKit.stat_row("Glory Cash this season", "%d earned  ·  %d to spend" % [c.gc_season, c.glory_cash],
 		UiKit.ACCENT, "skill"))
 	var fg := int(c.social.get("season_gain", 0))
 	list.add_child(UiKit.stat_row("Followers this season", "%s%s  ·  %s total" % ["+" if fg >= 0 else "-",

@@ -52,13 +52,13 @@ Rules:
 
 `deal`:
 ```json
-"deal": {"id": "ridgeline_sports", "name": "Ridgeline Sports", "kind": "sp", "value": 1, "seasons": 1}
+"deal": {"id": "ridgeline_sports", "name": "Ridgeline Sports", "kind": "gc", "value": 1, "seasons": 1}
 ```
 
 | Key | Rule |
 |---|---|
 | `id` | unique across all scenarios |
-| `kind` | `sp` (skill points a week, value 1), `range` (field goal yards while active, value 0.5-1) or `fun` (Fun a week, value 1-2) |
+| `kind` | `gc` (Glory Cash a week, value 1), `range` (field goal yards while active, value 0.5-1) or `fun` (Fun a week, value 1-2) |
 | `seasons` | 1-2 |
 
 How deals work:
@@ -100,7 +100,7 @@ table above.
 There is no `weather` field (it was in the proposal but isn't built). Ask if you need it.
 
 **What `on_pass` / `on_fail` may contain** (the same effect fields as a choice): `result` (required),
-`stats`, `skill_points`, `recruiting`, `draft`, `retention`, `grades`, `rel`, `modifiers`,
+`stats`, `glory_cash`, `recruiting`, `draft`, `retention`, `grades`, `rel`, `modifiers`,
 `set_flags`, `follow_up`, `followers`, `followers_exact`, `conduct`, `deal`. Anything else is an
 error.
 
@@ -118,9 +118,9 @@ error.
 - Every choice still needs a game-day modifier: at top level, or in **both** blocks.
 - **Story flags** the graph depends on (`expected_flags`, `leads_to` flags) go at top level or in
   **both** blocks. A flag only in `on_pass` is set only when the player passes.
-- Challenge kicks never give game skill points, never count in season stats, and never change Coach
+- Challenge kicks never give game Glory Cash, never count in season stats, and never change Coach
   or Team unless a block has `rel`.
-- Every kick made adds +1 skill point (shown as "Challenge" in the skill-point breakdown) and a few
+- Every kick made adds +1 Glory Cash (shown as "Challenge" in the Glory Cash breakdown) and a few
   followers.
 
 **Stage guide:**
@@ -184,15 +184,15 @@ The other choices in each scenario don't change.
 
 | Scenario | Choice | Challenge | Pass | Fail |
 |---|---|---|---|---|
-| `hs_showcase` | 0 "Compete for a top ranking" | showcase, 25-36, need 3, medium, breezy | today's rewards + followers 4 | +2 Recruiting, +1 SP |
-| `hs_scholarship_camp` | 0 "The big showcase camp" (`camp_showcase` stays at top level) | camp, 26-39, need 3, medium | today's rewards + followers 5 | +3 Recruiting, +2 SP |
-| `hs_scholarship_camp` | 1 "A smaller regional camp" (`camp_regional` stays at top level) | camp, 25-34, need 2 of 4, low, calm | today's rewards | +2 Recruiting, +2 SP |
-| `HS_040` | 0 "Enter and compete" (`heavy_legs` at top level: tired legs) | showcase, 25-35, need 3 | +2 Recruiting, +2 SP, followers 3 | +1 Recruiting |
-| `HS_121` | 0 "Go where they want you" (`prioritized_recruiting_interest` **stays at top level**) | camp, 25-38, need 3 | +5 Recruiting, +3 SP, flag `camp_impressed` | +2 Recruiting, +2 SP |
-| `HS_016` | 0 "Ask your family to help pay" | camp, 22-31, need 2 of 4, low, calm | +2 Recruiting, +3 SP | +2 SP |
+| `hs_showcase` | 0 "Compete for a top ranking" | showcase, 25-36, need 3, medium, breezy | today's rewards + followers 4 | +2 Recruiting, +1 GC |
+| `hs_scholarship_camp` | 0 "The big showcase camp" (`camp_showcase` stays at top level) | camp, 26-39, need 3, medium | today's rewards + followers 5 | +3 Recruiting, +2 GC |
+| `hs_scholarship_camp` | 1 "A smaller regional camp" (`camp_regional` stays at top level) | camp, 25-34, need 2 of 4, low, calm | today's rewards | +2 Recruiting, +2 GC |
+| `HS_040` | 0 "Enter and compete" (`heavy_legs` at top level: tired legs) | showcase, 25-35, need 3 | +2 Recruiting, +2 GC, followers 3 | +1 Recruiting |
+| `HS_121` | 0 "Go where they want you" (`prioritized_recruiting_interest` **stays at top level**) | camp, 25-38, need 3 | +5 Recruiting, +3 GC, flag `camp_impressed` | +2 Recruiting, +2 GC |
+| `HS_016` | 0 "Ask your family to help pay" | camp, 22-31, need 2 of 4, low, calm | +2 Recruiting, +3 GC | +2 GC |
 | `hs_kicker_battle` | 0 "Win it in practice" | battle, 24-36, need 3 | today's rewards + Coach +3 | `stressed`, Coach -2, flag `lost_kicker_battle` |
 | `col_walkon_battle` | 0 "Outkick the scholarship guy" | battle, 28-41, need 3, medium | today's rewards + Coach +4 | `stressed`, Coach -2, flag **`lost_walkon_battle`** (for a follow-up) |
-| `col_combine_invite` | 0, relabeled "Kick for the scouts" | combine, 33-46 + 2 kickoffs (58+ yd), need 4 of 7, medium, calm | +6 Draft, +2 SP, followers 6 | +1 Draft, followers -1 |
+| `col_combine_invite` | 0, relabeled "Kick for the scouts" | combine, 33-46 + 2 kickoffs (58+ yd), need 4 of 7, medium, calm | +6 Draft, +2 GC, followers 6 | +1 Draft, followers -1 |
 
 Notes:
 - **Combine timing:** `col_combine_invite` happens in week 9, but the combine is after the season.
@@ -227,8 +227,8 @@ followers open choices rather than hand out free rewards.
 |---|---|---|---|
 | **Autograph session** at a youth league / mall | HS, then pros | `followers_tier: hometown_hero` (HS); `verified` (pros) | `followers` 2-3; a choice to stay late (+Social, -Energy) or leave on time |
 | **Podcast guest** (campus or local sports podcast) | college, pros | `followers_tier: rising_star` (college); `verified` (pros) | `followers` 2-4; a risky choice (hot take) with `conduct: "bad"` or Coach -2 |
-| **Brand deal / NIL deal** (local sporting-goods shop, then a national brand) | HS (local), college (NIL), pros | `rising_star` (HS); `campus_celebrity` (college); `verified` (pros) | `deal` (kind `range`, `sp` or `fun`); a choice to turn it down to stay focused (+Coach) |
-| **Awards show** | pros | `followers_tier: fan_favorite` | `followers` 4-6; Fun +, Energy -; a choice to skip it for training (+SP) |
+| **Brand deal / NIL deal** (local sporting-goods shop, then a national brand) | HS (local), college (NIL), pros | `rising_star` (HS); `campus_celebrity` (college); `verified` (pros) | `deal` (kind `range`, `gc` or `fun`); a choice to turn it down to stay focused (+Coach) |
+| **Awards show** | pros | `followers_tier: fan_favorite` | `followers` 4-6; Fun +, Energy -; a choice to skip it for training (+GC) |
 | **Pro Bowl skills contest** (longest field goal) | pros | `followers_tier: fan_favorite` | `kick_challenge` kind `competition`, `[40, 44, 47, 50, 53]`, need 2, medium, breezy (a long-kick contest, so 2 of 5); pass `followers` 8; fail mild |
 | Charity kick-a-thon (optional) | college | `followers_tier: campus_celebrity` | `kick_challenge` kind `competition`, easy; `conduct: "good"` at top level |
 | "Nobody knows you yet" (optional) | HS | `max_followers_tier: local` | a first-post scenario |

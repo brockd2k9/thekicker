@@ -36,7 +36,7 @@
 								"leadership": -1
 							}
 						},
-						"skill_points": 2,
+						"glory_cash": 2,
 						"modifiers": [
 							"pumped_up"
 						],
@@ -53,7 +53,7 @@
 								"ambition": 1
 							}
 						},
-						"skill_points": 1,
+						"glory_cash": 1,
 						"modifiers": [
 							"focused"
 						],
@@ -101,7 +101,7 @@
 								"leadership": -2
 							}
 						},
-						"skill_points": 3,
+						"glory_cash": 3,
 						"modifiers": [
 							"dialed_in"
 						],
@@ -115,7 +115,7 @@
 								"ambition": 1
 							}
 						},
-						"skill_points": 2,
+						"glory_cash": 2,
 						"modifiers": [
 							"focused"
 						],
@@ -162,7 +162,7 @@
 								"intelligence": 1
 							}
 						},
-						"skill_points": 3,
+						"glory_cash": 3,
 						"modifiers": [
 							"focused"
 						],
@@ -175,7 +175,7 @@
 								"intelligence": 1
 							}
 						},
-						"skill_points": 2,
+						"glory_cash": 2,
 						"modifiers": [
 							"focused"
 						],
@@ -216,7 +216,7 @@
 					"on_pass": {
 						"result": "Your legs are heavy, but you leave with a ranking and a coach's card.",
 						"recruiting": 2,
-						"skill_points": 2,
+						"glory_cash": 2,
 						"followers": 3
 					},
 					"on_fail": {
@@ -262,7 +262,7 @@
 					"on_pass": {
 						"result": "The coach works with you all weekend and talks about a roster spot, though you can't stop checking the other camp's photos online.",
 						"recruiting": 5,
-						"skill_points": 3,
+						"glory_cash": 3,
 						"set_flags": {
 							"camp_impressed": true
 						}
@@ -270,7 +270,7 @@
 					"on_fail": {
 						"result": "The coach still talks roster spots, but you hear 'keep developing' twice.",
 						"recruiting": 2,
-						"skill_points": 2
+						"glory_cash": 2
 					}
 				}
 			}
@@ -307,11 +307,11 @@
 					"on_pass": {
 						"result": "Your family agrees, though you can tell it's a stretch, and you miss the birthday to go. You get two days of coached reps and a nod from one of the camp staff.",
 						"recruiting": 2,
-						"skill_points": 3
+						"glory_cash": 3
 					},
 					"on_fail": {
 						"result": "Two days of coached reps, but nobody from staff stops by.",
-						"skill_points": 2
+						"glory_cash": 2
 					}
 				}
 			}
@@ -352,7 +352,7 @@
 								"intelligence": 1
 							}
 						},
-						"skill_points": 3,
+						"glory_cash": 3,
 						"modifiers": [
 							"pumped_up"
 						],
@@ -412,7 +412,7 @@
 								"leadership": -2
 							}
 						},
-						"skill_points": 3,
+						"glory_cash": 3,
 						"modifiers": [
 							"pumped_up"
 						],
@@ -474,7 +474,7 @@
 								"leadership": -1
 							}
 						},
-						"skill_points": 2,
+						"glory_cash": 2,
 						"modifiers": [
 							"dialed_in"
 						],

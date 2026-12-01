@@ -182,7 +182,7 @@ static func advance(c: CareerData, rng: RandomNumberGenerator, t: CareerTuning) 
 			car["title_list"].append({"stage": c.stage, "season": c.season, "name": name,
 				"team": c.team.get("name", "")})
 			c.flags["won_championship"] = true
-			# (Skill points for the title come with the game: SkillPoints.game_lines.)
+			# (Glory Cash for the title comes with the game: GloryCash.game_lines.)
 			txt = "CHAMPIONS! You won the %s, %d-%d over %s." % [name, int(res.get("us", 0)),
 				int(res.get("them", 0)), opp.get("name", "them")]
 		ps["text"] = txt

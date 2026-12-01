@@ -15,7 +15,7 @@ extends RefCounted
 ## suspend_weeks: n (capped at suspend_max_weeks, 3; in the pros
 ## suspend_max_weeks_pro, a season; carried across seasons) on a choice: you sit out
 ## your next n games the way academic ineligibility does (CareerManager
-## _bench_game): no kicks, no game skill points, no followers from kicks, and
+## _bench_game): no kicks, no game Glory Cash, no followers from kicks, and
 ## the weeks don't count toward benching or slumps. Practice still counts.
 ## Numbers: CareerTuning "Reputation". State: CareerData.flags, CareerData.suspension.
 
@@ -131,7 +131,7 @@ static func suspend(c: CareerData, n: int, reason: String, t: CareerTuning) -> v
 	var left := mini(int(c.suspension.get("weeks_left", 0)) + n, cap)
 	c.suspension = {"weeks_left": left, "weeks": left, "reason": reason}
 	c.suspensions_total += 1
-	var text := "SUSPENDED for %d game%s%s. You sit out: no kicks, no game skill points (practice still counts)." \
+	var text := "SUSPENDED for %d game%s%s. You sit out: no kicks, no game Glory Cash (practice still counts)." \
 		% [left, "" if left == 1 else "s", (" (%s)" % reason) if reason != "" else ""]
 	c.notice = text if c.notice == "" else c.notice + " " + text
 

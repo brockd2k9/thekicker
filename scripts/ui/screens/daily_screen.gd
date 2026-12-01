@@ -2,7 +2,7 @@ class_name DailyScreen
 extends MenuScreen
 ## Daily Challenge: today's kick (play / retry / done), the streak saver,
 ## current and longest streak, the week track (7 days in a row pay the
-## week's skill points on day 7), and the challenge stats.
+## week's Glory Cash on day 7), and the challenge stats.
 ## Debug builds add day controls (advance a day, step the clock back, reset).
 ## Back returns to where it was opened from (main menu or Career hub).
 
@@ -39,7 +39,7 @@ func _build(col: VBoxContainer) -> void:
 	list.add_child(BrandUi.section("This week"))
 	list.add_child(DailyUi.track(daily))
 	list.add_child(BrandUi.text(DailyUi.week_line(daily), "BodyStrong"))
-	list.add_child(BrandUi.text("Make %d days in a row to earn the week's skill points. Miss a day and the week starts over." %
+	list.add_child(BrandUi.text("Make %d days in a row to earn the week's Glory Cash. Miss a day and the week starts over." %
 		daily.tuning.week_days, "Caption", Brand.GREY))
 	list.add_child(BrandUi.text(_where_text(), "Caption", Brand.GREY))
 
@@ -87,7 +87,7 @@ func _today_box() -> VBoxContainer:
 				row.add_theme_constant_override("separation", Brand.SPACE_3)
 				row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				row.add_child(BrandUi.chip("Claimed", "outline", "check"))
-				var l := BrandUi.text("+%d skill points" % int(daily.today.get("reward", 0)), "Subhead")
+				var l := BrandUi.text("+%d Glory Cash" % int(daily.today.get("reward", 0)), "Subhead")
 				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				row.add_child(l)
 				v.add_child(row)
@@ -146,12 +146,12 @@ func _saver_card() -> BrandCard:
 
 func _where_text() -> String:
 	var who := GameState.daily_reward_target()
-	var banked := daily.pending_sp()
+	var banked := daily.pending_gc()
 	if who != "":
-		return "Weekly skill points go straight to your career: %s." % who
+		return "Weekly Glory Cash goes straight to your career: %s." % who
 	if banked > 0:
-		return "%d skill points banked. They go to your next career (not a retired one)." % banked
-	return "Weekly skill points go to your Career Mode player. No career yet? They wait for your next one."
+		return "%d Glory Cash banked. They go to your next career (not a retired one)." % banked
+	return "Weekly Glory Cash goes to your Career Mode player. No career yet? It waits for your next one."
 
 
 func _play() -> void:

@@ -1,6 +1,6 @@
 class_name Savings
 extends RefCounted
-## Savings / net worth: a score and a story hook. It never buys skill points,
+## Savings / net worth: a score and a story hook. It never buys Glory Cash,
 ## attributes or anything that changes a kick.
 ##
 ##   Each pro season: the salary minus taxes (savings_tax_rate) and the agent's

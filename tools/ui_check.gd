@@ -175,15 +175,15 @@ func _capture_all() -> void:
 	await _shot("results", Screens.CAREER_RESULTS)
 	await _league_shots()
 	await _shot("career_stats", Screens.CAREER_STATS)
-	await _shot("skills", Screens.CAREER_SKILLS, func() -> void: c.skill_points = maxi(c.skill_points, 14))
+	await _shot("skills", Screens.CAREER_SKILLS, func() -> void: c.glory_cash = maxi(c.glory_cash, 14))
 	# Perks tab: a few attributes high enough that some perks are available.
 	var saved := {"power": c.stat("power"), "accuracy": c.stat("accuracy"), "toughness": c.stat("toughness"),
-		"resilience": c.stat("resilience"), "sp": c.skill_points, "age": c.age, "perks": c.perks.duplicate()}
+		"resilience": c.stat("resilience"), "gc": c.glory_cash, "age": c.age, "perks": c.perks.duplicate()}
 	await _shot("skills_perks", Screens.CAREER_SKILLS, func() -> void:
 		c.set_stat("power", 72.0)
 		c.set_stat("accuracy", 66.0)
 		c.set_stat("resilience", 55.0)
-		c.skill_points = 40
+		c.glory_cash = 40
 		c.perks = ["short_memory"]
 		SKILLS.tab = "perks")
 	# Maintenance: the same career at 31.
@@ -193,7 +193,7 @@ func _capture_all() -> void:
 	c.set_stat("power", saved["power"])
 	c.set_stat("accuracy", saved["accuracy"])
 	c.set_stat("resilience", saved["resilience"])
-	c.skill_points = saved["sp"]
+	c.glory_cash = saved["gc"]
 	c.age = saved["age"]
 	c.perks = saved["perks"]
 	await _shot("people", Screens.CAREER_PEOPLE, func() -> void:
@@ -721,7 +721,7 @@ func _impact_shots() -> void:
 		"choices": [{"label": "Grab a seat with {best_friend}", "result": "You trade jokes all lunch.",
 			"stats": {"life": {"social": 3, "fun": 2}}, "rel": {"best_friend": 2}, "modifiers": ["loose"]},
 			{"label": "Eat fast and hit the film room", "result": "x", "stats": {"life": {"social": -2}},
-				"skill_points": 1, "modifiers": ["focused"]}]}
+				"glory_cash": 1, "modifiers": ["focused"]}]}
 	var all := CareerContent.scenarios().duplicate()
 	all.append(big)
 	all.append(small)
@@ -1456,7 +1456,7 @@ func _daily_shots() -> void:
 	d.ads = ads
 	var today := d.current_day()
 	var base := {"streak": 5, "longest": 9, "last_completed_day": today - 1, "popup_day": today,
-		"stats": {"played": 14, "completed": 12, "kicks": 16, "makes": 12, "sp": 41}}
+		"stats": {"played": 14, "completed": 12, "kicks": 16, "makes": 12, "gc": 41}}
 	var reset := func(extra: Dictionary) -> void:
 		var dd := base.duplicate(true)
 		dd.merge(extra, true)

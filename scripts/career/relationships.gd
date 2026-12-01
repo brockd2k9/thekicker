@@ -292,11 +292,11 @@ static func draft_recommendation(c: CareerData, t: CareerTuning) -> float:
 	return t.rel_draft_rec * clampf((trust(c, t) - NEUTRAL) / NEUTRAL, -1.0, 1.0)
 
 
-## Skill points per week from a rival Tyler (below 50, once you know him).
-static func rival_sp(c: CareerData, t: CareerTuning) -> int:
+## Glory Cash per week from a rival Tyler (below 50, once you know him).
+static func rival_gc(c: CareerData, t: CareerTuning) -> int:
 	if not known(c, TYLER) or lean(c, TYLER) >= 0.0:
 		return 0
-	return roundi(t.rel_tyler_rival_sp * -lean(c, TYLER))
+	return roundi(t.rel_tyler_rival_gc * -lean(c, TYLER))
 
 
 static func _add(g: Dictionary, k: String, v: float) -> void:

@@ -6,8 +6,8 @@ extends RefCounted
 ##  Linux: ~/.local/share/godot/app_userdata/Kicker. macOS: ~/Library/Application
 ##  Support/Godot/app_userdata/Kicker.)
 ##
-## Layout (version 5):
-##   { "version": 5, "stats": {...}, "achievements": {...}, "settings": {...},
+## Layout (version 6):
+##   { "version": 6, "stats": {...}, "achievements": {...}, "settings": {...},
 ##     "career": {"last_slot": 0}, "daily": {...}, "monetization": {...} }
 ## "monetization" is app-wide ad / purchase state (AdManager.to_dict():
 ## {"ads_removed": bool}); it never depends on a career.
@@ -19,7 +19,7 @@ extends RefCounted
 ## When the layout changes: bump VERSION and add a step to _migrate().
 ## read_json() / write_json() are shared with CareerSave.
 
-const VERSION := 5
+const VERSION := 6
 const PATH := "user://kicker_save.json"
 
 
@@ -104,6 +104,14 @@ func _migrate(d: Dictionary) -> Dictionary:
 		if dd is Dictionary and not (dd.get("payout_days") is Array):
 			dd["payout_days"] = []
 		v = 5
+	# Version 5 -> 6: skill points became Glory Cash (a rename: same amounts).
+	# Daily Challenge: rewards waiting for a career ({id, sp, day} -> gc), the
+	# lifetime total (stats sp -> gc), today's target (sp_to -> gc_to). Store:
+	# banked points (sp_banked -> gc_banked) and the purchase log ("sp" -> "gc",
+	# skill_points_N pack ids -> glory_cash_N).
+	if v < 6:
+		_migrate_glory_cash(d)
+		v = 6
 	if v > VERSION:
 		push_warning("SaveStore: save is from a newer version (%d)" % v)
 	for key in ["stats", "achievements", "settings", "daily", "monetization"]:
@@ -113,3 +121,35 @@ func _migrate(d: Dictionary) -> Dictionary:
 		d["career"] = {"last_slot": 0}
 	d["version"] = VERSION
 	return d
+
+
+static func _migrate_glory_cash(d: Dictionary) -> void:
+	var dd: Variant = d.get("daily")
+	if dd is Dictionary:
+		if dd.get("pending") is Array:
+			for p in dd["pending"]:
+				if p is Dictionary:
+					_rename_key(p, "sp", "gc")
+		if dd.get("stats") is Dictionary:
+			_rename_key(dd["stats"], "sp", "gc")
+		if dd.get("today") is Dictionary:
+			_rename_key(dd["today"], "sp_to", "gc_to")
+	var mon: Variant = d.get("monetization")
+	var store: Variant = mon.get("store") if mon is Dictionary else null
+	if store is Dictionary:
+		_rename_key(store, "sp_banked", "gc_banked")
+		if store.get("log") is Array:
+			for e in store["log"]:
+				if e is Dictionary:
+					_rename_key(e, "sp", "gc")
+					var id := str(e.get("id", ""))
+					if id.begins_with("skill_points_"):
+						e["id"] = "glory_cash_" + id.trim_prefix("skill_points_")
+
+
+## Moves d[old] to d[new] (kept if new is already there).
+static func _rename_key(d: Dictionary, old: String, new: String) -> void:
+	if d.has(old):
+		if not d.has(new):
+			d[new] = d[old]
+		d.erase(old)

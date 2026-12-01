@@ -81,12 +81,12 @@ Things that are built but **untuned**. Every value named here is in `tuning/kick
 34. **Touch targets.** Buttons are 96 px in the 720-wide layout. Check on the smallest phone you have.
 
 35. **Daily Challenge.** Numbers in `tuning/daily_tuning.tres`. Rewards are weekly: 7 successful
-    days in a row pay 10 SP on day 7 (nothing on days 1-6); `consecutive_week_bonus` (default 0)
-    adds a bonus per consecutive week. A perfect week is 10 SP, a perfect 30 days 40 SP (a career
+    days in a row pay 10 GC on day 7 (nothing on days 1-6); `consecutive_week_bonus` (default 0)
+    adds a bonus per consecutive week. A perfect week is 10 GC, a perfect 30 days 40 GC (a career
     season earns ~45). Check: the popup shows once a day; NEW goes away after the first kick; a miss
     offers the ad retry once; a second miss ends the day; force-close mid-flight = a miss; Next Day
     7 times pays once and resets the track; Next Day twice offers the streak saver, which brings the
-    week back; Prev Day after playing locks the challenge. Is 10 SP a week enough to bring players
+    week back; Prev Day after playing locks the challenge. Is 10 GC a week enough to bring players
     back daily? Are Monday kicks easy enough and Saturday's boss kick hard but fair?
 
 # Career Mode tuning notes
@@ -146,8 +146,8 @@ normal loop, appended only after a win; a loss ends the season. Postseason games
 continues), add `pressure_bonus` 0.12 + 0.04 per round + 0.1 in the final, and face the bracket's
 real opponent (+2 strength per round). They don't count in the regular-season record (which
 recruiting / draft read); wins and a title add to the season's recruiting / draft gain or pro
-retention. Skill points for postseason wins (+5) and the title (+10) come with the game
-(`SkillPoints.game_lines`, see "Skill points: game lines"). (Without a league or league results, as in a test that
+retention. Glory Cash for postseason wins (+5) and the title (+10) comes with the game
+(`GloryCash.game_lines`, see "Glory Cash: game lines"). (Without a league or league results, as in a test that
 sets the record by hand, the old record rule still applies: win share >= 0.6 / 0.7 / 0.5 bowl.)
 
 Flags for scenarios (reset each season): `made_playoffs`, `bowl_game`, `in_postseason`,
@@ -199,17 +199,17 @@ To playtest:
 
 ## Leveling: costs and stage caps
 
-Caps: `tuning/leveling.tres` (`LevelingConfig`). Cost curve: `career_tuning.tres` "Skill Points".
+Caps: `tuning/leveling.tres` (`LevelingConfig`). Cost curve: `career_tuning.tres` "Glory Cash".
 Attribute average = the average of Power, Accuracy, Resilience and Toughness (called "overall" in the
 code, `Leveling.overall()`; the player's Overall rating is a different number, see "Overall rating").
-An upgrade costs `ceil(sp_cost_base + sp_cost_scale * (L/100)^sp_cost_exponent)`: the defaults 2 / 28 /
-1.6, plus 3 SP more per level from 85 (`sp_cost_top_step`), give 7 SP at 30, 12 at 50, 18 at 70, 22 at 80, 44 at 90, 75 at 99 (before the game-lines retune: 2 / 36 / 2.6,
+An upgrade costs `ceil(gc_cost_base + gc_cost_scale * (L/100)^gc_cost_exponent)`: the defaults 2 / 28 /
+1.6, plus 3 GC more per level from 85 (`gc_cost_top_step`), give 7 GC at 30, 12 at 50, 18 at 70, 22 at 80, 44 at 90, 75 at 99 (before the game-lines retune: 2 / 36 / 2.6,
 4 / 8 / 17 / 23 / 30).
 Caps (attribute average / one attribute): high school 55 / 65, college and JUCO 78 / 88, pro 100 / 100. They
 stop upgrades and every stat gain, and are clamped again at each season end. Saves over the caps are
 clamped when they load, the removed points are refunded at today's prices (`clamp_refund_mult`), and
-the Hub shows a notice. Grants all go through `SkillPoints.earn()` (`purchase()` for bought points,
-`apply_lines()` for a game's lines); prices only through `SkillPoints.cost_at()` (perks: `Perks.cost()`).
+the Hub shows a notice. Grants all go through `GloryCash.earn()` (`purchase()` for bought points,
+`apply_lines()` for a game's lines); prices only through `GloryCash.cost_at()` (perks: `Perks.cost()`).
 
 Thresholds recentred for the lower stats (`career_tuning.tres`): `recruiting_leg_from` 50 -> 42 (new),
 `recruiting_range_from` 45 -> 41, `draft_leg_from` 50 -> 42, `draft_range_from` 50 -> 44,
@@ -221,13 +221,13 @@ seasons per pro career 6.8 -> 4.7, draft score at the end of college 52 -> ~45, 
 college 49 / 54 -> 45 / 48.5, pro career FG% 61% -> 54%. Harder by design. If the pros feel out of
 reach, lower `cost_scale` first, then `draft_base` / the round minimums.
 
-## Skill points: game lines
+## Glory Cash: game lines
 
-Every number: `career_tuning.tres` "Skill Points" (code: `SkillPoints.game_lines` / `apply_lines`).
+Every number: `career_tuning.tres` "Glory Cash" (code: `GloryCash.game_lines` / `apply_lines`).
 Each game you kick in pays one Results line per item, at the exact amounts below (not scaled by the
 season's length, so a 17-game pro season earns more than a 10-game high school one):
 
-| Item | SP | Results line |
+| Item | GC | Results line |
 |---|---|---|
 | Field goal made: under 30 / 30-39 / 40-49 / 50-59 / 60+ yd | +3 / +3 / +4 / +5 / +6 | `Made 44-yd field goal +4` |
 | Extra points made | +1 each | `Extra points made (3) +3` |
@@ -239,16 +239,16 @@ season's length, so a 17-game pro season earns more than a 10-game high school o
 
 - **Floor at 0:** the game's lines are applied together and the balance never goes below 0; a
   "Balance can't go below 0 (N not taken)" line shows what the floor stopped.
-- **No game SP:** benched, suspended and grades weeks, kick challenges (they keep their +1 a make
+- **No game GC:** benched, suspended and grades weeks, kick challenges (they keep their +1 a make
   "Challenge" points), tryouts, practice mode.
-- **Scenario SP awarded less often:** at most 3 paying choices a season
-  (`sp_scenario_awards_per_season`; kick challenge results don't count). Choices 7.5 -> 2.7 SP a season.
+- **Scenario GC awarded less often:** at most 3 paying choices a season
+  (`gc_scenario_awards_per_season`; kick challenge results don't count). Choices 7.5 -> 2.7 GC a season.
 - **Other sources unchanged:** weekly practice, offseason training, good seasons, warmups, the
   perfect challenge, follower milestones and brand deals, good habits.
 
 **Costs** (all in `career_tuning.tres`): the curve moved here from `leveling.tres` and became
-2 / 28 / 1.6 with `sp_cost_top_step` 3 from level 85 (see "Leveling" above): 7 SP at 30, 12 at 50,
-18 at 70, 22 at 80, 27 at 85, 44 at 90, 75 at 99. `perk_cost_mult` 1.5 (perks 18-90 SP),
+2 / 28 / 1.6 with `gc_cost_top_step` 3 from level 85 (see "Leveling" above): 7 GC at 30, 12 at 50,
+18 at 70, 22 at 80, 27 at 85, 44 at 90, 75 at 99. `perk_cost_mult` 1.5 (perks 18-90 GC),
 `maintain_cost_mult` 0.28. Buying back points lost to exhaustion costs the curve's price.
 
 **Pro rate:** pro tryout kicks (camp, free agent) are never longer than your range - 1
@@ -274,7 +274,7 @@ ceiling; a capped attribute says "Maxed out for now."
 | Range kept at 36 by maintaining (4-5 yd) | +5.0 yd averaged over pro incomes 45-60 (single runs +3 to +6) |
 | Overall end of HS / college / pro peak (~47 / 62 / 74) | 42.6 / 51.2 / 60.3 (not reachable by costs alone: an even spender inside the range targets tops out near 57-58 in college) |
 
-Net SP per season (misses taken off, the floor applied), by that season's FG%:
+Net GC per season (misses taken off, the floor applied), by that season's FG%:
 
 | Season FG% | High school | College | Pro |
 |---|---|---|---|
@@ -300,30 +300,30 @@ choices pay about 25 a season whatever happens, and the floor stops debt.
 (+20 / +13 / +7 points on average).
 
 **College teams (fixed):** before the college strength fix, the simulator's college teams won
-under 2 games a season and college SP was about 49. With strengths 45-75 within a division they win
-about 4.7 games (40%) and college SP is back to about 70 a season.
+under 2 games a season and college GC was about 49. With strengths 45-75 within a division they win
+about 4.7 games (40%) and college GC is back to about 70 a season.
 
-## Skill points, range and kick trust (Step 2)
+## Glory Cash, range and kick trust (Step 2)
 
-Built: skill points (earned on the field and in practice, spent on the Skills screen), field goal
+Built: Glory Cash (earned on the field and in practice, spent on the Skills screen), field goal
 range and kickoff range from Power (a full flick reaches your range and no further), game-day range
 from life stats, the coach's longest call from your range, Team standing, Coach / Team changes from
 every kick, and coach doubt after too many misses. Numbers: `career_tuning.tres` groups "Power ->
-Range", "Game Day Range", "Skill Points", "Relationships". Save version 4.
+Range", "Game Day Range", "Glory Cash", "Relationships". Save version 4.
 
 **Simulator check (careers=6, seed=1, balanced spending; full report in Step 4):** the economy is
-richer than planned. Skill points per season: HS 46-68, college 53-70, pro 61-77 (planned ~45 /
+richer than planned. Glory Cash per season: HS 46-68, college 53-70, pro 61-77 (planned ~45 /
 60 / 70). Attribute points bought by the end of HS: 64-84 (all four summed), plus 13-48 more
 directly from scenario choices. FG range at the end of HS 53-58 (target 48-50) and of college
 59-65 (target 52-55). More careers reach the pros (85%, baseline 68%) and the draft (69%, baseline
-25%). Step 4 levers: skill point income (`sp_*`), the cost curve (`upgrade_cost_*`), the range
+25%). Step 4 levers: Glory Cash income (`gc_*`), the cost curve (`upgrade_cost_*`), the range
 curve (`range_curve`, `range_at_100`), `scenario_football_scale`, and the draft / recruiting
 range terms.
 
-**One-time pass: `skill_points` added to the scenarios already in the game** (choices that already
+**One-time pass: `glory_cash` added to the scenarios already in the game** (choices that already
 gave football gains; +1 to +3, training +2 to +4; the template files were not touched):
 
-| File | Scenario | Category | skill_points per choice | Existing football changes per choice |
+| File | Scenario | Category | glory_cash per choice | Existing football changes per choice |
 |---|---|---|---|---|
 | hs | `hs_exam_vs_film` Exam or Film? | school | - / 1 / - / - | - / toughness +1 / - / - |
 | hs | `hs_extra_practice` Coach Wants Extra Reps | training | 4 / 2 / - | accuracy +3 / accuracy +1 / - |
@@ -357,7 +357,7 @@ gave football gains; +1 to +3, training +2 to +4; the template files were not to
 
 ## Pacing cut, perks, aging and weather (Step 3)
 
-**Quick pacing cut (before Step 4):** `scenario_football_scale` 1.0 -> 0.5; skill point income
+**Quick pacing cut (before Step 4):** `scenario_football_scale` 1.0 -> 0.5; Glory Cash income
 trimmed: weekly practice 2 -> 1 (tired 1 -> 0), offseason 10 -> 6, perfect game 2 -> 1, good /
 great season 8 / 12 -> 6 / 9. Per-kick points unchanged; cost and range curves unchanged.
 Simulator (20 careers per strategy, seed 1, balanced spender that preserves from 30):
@@ -366,7 +366,7 @@ Simulator (20 careers per strategy, seed 1, balanced spender that preserves from
 |---|---|---|---|
 | FG range, end of HS | 48-50 | 53-58 | 51-55 |
 | FG range, end of college | 52-55 | 59-65 | 56-61 |
-| Skill points per HS season | ~45 | 46-68 | 37-57 |
+| Glory Cash per HS season | ~45 | 46-68 | 37-57 |
 | Careers reaching the pros | ~68% | 85% | 68% |
 | Careers drafted | (25% before) | 69% | 43% |
 
@@ -385,18 +385,18 @@ how often do cold and snow games show up.
 
 ## Simulator report and retune (Step 4)
 
-Simulator: `tools/career_sim.tscn` (spending styles, slumps by kicker quality, skill point
+Simulator: `tools/career_sim.tscn` (spending styles, slumps by kicker quality, Glory Cash
 economy, aging, perk usage, a wind model, and an aging probe), baseline `tools/career_sim_baseline.md`.
 Two retunes were combined on main: the scenario session's (generated field goal maximums back to
-48 / 55 / 58, Cannon 60 SP at Power 95, range terms in recruiting / draft / retention halved, warmup
-skill points capped per season) and this one.
+48 / 55 / 58, Cannon 60 GC at Power 95, range terms in recruiting / draft / retention halved, warmup
+Glory Cash capped per season) and this one.
 
 **Values changed (this session):**
 
 | Setting | Before | After | Why |
 |---|---|---|---|
 | `range_curve` | 0.75 | 1.0 | Linear: less range from cheap early Power points |
-| `upgrade_cost_base` / `_scale` / `_exp` | 1 / 9 / 2 | 1 / 14 / 3 | Points 30 -> 2 SP, 50 -> 3, 70 -> 6, 90 -> 12, 99 -> 15 (was 2/4/6/9/10): the top is dear |
+| `upgrade_cost_base` / `_scale` / `_exp` | 1 / 9 / 2 | 1 / 14 / 3 | Points 30 -> 2 GC, 50 -> 3, 70 -> 6, 90 -> 12, 99 -> 15 (was 2/4/6/9/10): the top is dear |
 | `kick_window` / `kick_window_misses` | 6 / 4 (main) | 10 / 6 | Slumps rare for good kickers, common for poor ones |
 | `kick_season_pct` / `kick_season_min_att` | 55% / 8 (main) | 50% / 12 | The season rule fired on small samples |
 | `doubt_clear_misses` | 1 | 2 | Same idea for the longer window |
@@ -418,7 +418,7 @@ skill points capped per season) and this one.
 | Careers reaching 70 yd | under 2% | 0% | 0% |
 
 **Aging: preserving vs not** (aging probe: the same pro from 30, Power 85 / Accuracy 85, the run's
-average pro income of ~51 skill points a season; the non-preserving pro spends it all on buying
+average pro income of ~51 Glory Cash a season; the non-preserving pro spends it all on buying
 points back):
 
 | Age | Range gap before | Range gap after |
@@ -444,7 +444,7 @@ Rules: `scripts/career/bench.gd`; numbers: `career_tuning.tres` "Benching"; save
   weeks 1-2, one bench a season, 1 week (2 at trust 25 or less).
 - **While benched:** the backup (Tyler Brooks when he's your teammate, otherwise the stage's backup
   kicker, `people.json` "backup") kicks your field goals; you keep extra points and kickoffs. No game
-  skill points (practice and choices still count). -1.5 progress score per benched week, Team -2
+  Glory Cash (practice and choices still count). -1.5 progress score per benched week, Team -2
   (-1 if Tyler is the backup and a friend), Fun -4 (-6 if Tyler is a rival).
 - **Audition:** 3 of 5 from 30-40 yd (high school) or 35-45 yd, clamped to range - 1. Pass: the job
   back, Coach +5, Team +3, coach doubt cleared, half the progress back. Fail: one more week, then
@@ -503,14 +503,14 @@ up to +20% from Charisma. Followers never go below 0.
 - **Tiers:** Local Name 0, Hometown Hero 500, Rising Star 5K, Campus Celebrity 25K, Verified 100K,
   Fan Favorite 500K, Household Name 2M. Scenarios: `requires.followers_tier` (this tier or higher),
   `requires.max_followers_tier` (this tier or lower), `min/max.followers` (a count).
-- **What followers give (small and capped):** the first time at a tier, +2 skill points (gear
+- **What followers give (small and capped):** the first time at a tier, +2 Glory Cash (gear
   sponsors) and Team +1; a week with 12+ buzz gained (a game winner, a viral moment): Fun +1, Social
   +1 (8+ lost: Fun -2); at the end of a pro season, standing +0.5 per tier above Hometown Hero (at
   most +1; the recruiting / draft bonus is off, see below); new pro
   contracts +2% salary per tier (at most +10%); "Fans are watching": +0.015 pressure per tier above
-  Rising Star in a close 4th quarter (at most +0.06, shown on the Outlook). Followers' skill points
+  Rising Star in a close 4th quarter (at most +0.06, shown on the Outlook). Followers' Glory Cash
   (tiers and deals) are capped at 5 a season.
-- **Brand deals** (a choice's `deal`): +1 skill point a week, +0.5-1 yd range, or +1-2 Fun a week;
+- **Brand deals** (a choice's `deal`): +1 Glory Cash a week, +0.5-1 yd range, or +1-2 Fun a week;
   each costs 1 Energy a week; at most 2; they end at season end (after `seasons`), at a new stage, or
   with a scandal.
 - **Old saves** start with: high school 100 + 150 per season played, junior college 1,000, college
@@ -574,14 +574,14 @@ tags exist; college Campus Celebrity scenarios fit seasons 3-4.
 | **No recruiting / draft bonus, weekly Fun at 12 buzz: final** (seeds 11-14) | 1,440 | 75.0% | 45.0% | **+0.5 / +1.5** |
 
 Turning off one effect at a time (seed 11) showed the recruiting / draft bonus is the whole
-difference; tier skill points, Team and the weekly Fun / Social barely move it. Even +0.5 recruiting / draft a season moved the draft rate 4-5 points (draft stock sits near the
+difference; tier Glory Cash, Team and the weekly Fun / Social barely move it. Even +0.5 recruiting / draft a season moved the draft rate 4-5 points (draft stock sits near the
 cut-off for many kickers), so that bonus is off before the pros; the pro standing bonus stays
 (+0.5 a tier, at most +1) because it doesn't change who reaches the pros.
 
 **Not from followers:** even with followers off, the game now reaches the pros about 75% of the time
 and the draft about 44% (the benching stage measured 69% / 32%). The simulator at the commit before
 PR #11 shows the same (72% / 42%), so it came with content imported since (the story graph
-batches add recruiting and skill points). Worth a separate retune of the pro / draft targets.
+batches add recruiting and Glory Cash). Worth a separate retune of the pro / draft targets.
 
 **Values changed (Followers):**
 
@@ -607,7 +607,7 @@ Rules: `scripts/career/reputation.gd`; numbers: `career_tuning.tres` "Reputation
   on the Hub and a Results line when either is set; a chip on the Hub while it's on record; a line on
   the draft screen.
 - `suspend_weeks: n` (1-3, capped) on a choice: sit out the next n games like academic
-  ineligibility (no kicks, no game skill points or followers from kicks, not a benched week, no slump;
+  ineligibility (no kicks, no game Glory Cash or followers from kicks, not a benched week, no slump;
   practice still counts; Fun -4, Social -2, Team -2 a game). SUSPENDED notice and Hub banner,
   "Sat out (suspended)" on Results. A new stage clears it.
 
@@ -651,14 +651,14 @@ Tried first, as asked (360 careers, seed 11):
 | Change | Pro | Drafted | FG range HS / college |
 |---|---|---|---|
 | Before | 73% | 40% | 48.7 / 54.0 |
-| `sp_scenario_scale` 0.5 | 74% | 41% | 48.3 / 53.5 |
+| `gc_scenario_scale` 0.5 | 74% | 41% | 48.3 / 53.5 |
 | `scenario_football_scale` 0.25 | 73% | 40% | 48.6 / 53.5 |
 | both | 74% | 37% | 48.0 / 52.9 |
-| `sp_scenario_scale` 0 | 64% | 35% | 47.3 / 52.3 (range under target) |
+| `gc_scenario_scale` 0 | 64% | 35% | 47.3 / 52.3 (range under target) |
 | **`scenario_recruiting_scale` 0.5** (new) | 66% | 20% | 48.8 / 54.0 |
 | `scenario_recruiting_scale` 0.6 / 0.65 / 0.7 / 0.75 | 66 / 71 / 67 / 70% | 22 / 25 / 28 / 32% | 48.7-48.8 / 54.0-54.1 |
 
-Skill points and football gains from choices barely move the rates (and cut range below target
+Glory Cash and football gains from choices barely move the rates (and cut range below target
 before they do), so the fix is a new knob on what moved: choices' recruiting points x 0.7
 (`scenario_recruiting_scale`; `scenario_draft_scale` stays 1.0).
 
@@ -755,7 +755,7 @@ A game tied after four quarters goes to overtime; the coach calls your field goa
 - **Pro:** one 10-minute period. Both teams get the ball unless the first scores a touchdown, then
   sudden death; field goals from wherever the coach calls them; a tie when time runs out.
 - Overtime kicks are high pressure (0.9). A kick that wins the game is full pressure and labeled
-  "OT - GAME WINNER", so it counts as a game winner everywhere (skill points, Coach / Team,
+  "OT - GAME WINNER", so it counts as a game winner everywhere (Glory Cash, Coach / Team,
   followers, the walk-off achievement); a miss is a missed game winner. No kickoffs in overtime.
   When you're benched, the backup kicks overtime field goals.
 - Shown: "OT / 2OT / OT 7:30" on the clock and in kick labels, "WIN (OT)" / "TIE (after OT)" on
@@ -803,19 +803,19 @@ Rules: `scripts/career/fatigue.gd`; numbers: `career_tuning.tres` "Fatigue".
   Outlook. The first exhausted week costs nothing permanent: it is the warning.
 - **Exhausted again** (the next week, and every one after while it lasts): -1 Power and
   -1 Toughness, at most 3 times a season, with the notice "EXHAUSTED AGAIN". Skills shows
-  "points lost to exhaustion: upgrade to win them back"; they cost skill points like any point.
+  "points lost to exhaustion: upgrade to win them back"; they cost Glory Cash like any point.
   A week that ends rested clears the warning. Temporary penalties end when Energy recovers.
 - **Practice this week** (Hub, at the start of each week in season): Light (+6 Energy, no
-  practice skill points), Normal (as always), Hard (-6 Energy, +1 skill point, +1% injury
+  practice Glory Cash), Normal (as always), Hard (-6 Energy, +1 Glory Cash, +1% injury
   chance). The choice stays until you change it, and is saved.
-- **Good habits:** 3 weeks in a row ending at Energy 70+ pay 1 skill point (source "Good
+- **Good habits:** 3 weeks in a row ending at Energy 70+ pay 1 Glory Cash (source "Good
   habits"), at most 3 a season.
 - "Tired" replaces the old Outlook label "Exhausted" for low Energy (the tutorial too).
 
 **Simulator** (`practice=normal|light|hard|sensible`; sensible = hard when Energy is 60+, light
 under 40). Seeds 12-13, 360 careers each (normal), 180 each for hard and sensible:
 
-| Practice | Weeks tired / exhausted | Careers losing points (points each) | Good habits SP / season | Pros | FG range (end college / pro) |
+| Practice | Weeks tired / exhausted | Careers losing points (points each) | Good habits GC / season | Pros | FG range (end college / pro) |
 |---|---|---|---|---|---|
 | Normal (every week) | 1% / 0% | 8-13% (3.2-3.7) | 0.12 | 69% | 48.8 / 54.1-54.2 |
 | Sensible | 1% / 0% | 4% (2.5) | 0.01 | 73% | 48.8 / 54.2 |
@@ -838,7 +838,7 @@ followers end of HS about 2.0K, end of college about 30K; pro careers 5.8-5.9 se
 | `exhausted_energy` / `exhausted_range_yd` / `exhausted_spread` (new) | - | 20 / 2 / 0.5 |
 | `fatigue_loss_points` / `fatigue_loss_season_cap` (new) | - | 1 / 3 |
 | `practice_light_energy` / `practice_hard_energy` (new) | - | 6 / -6 |
-| `practice_hard_sp` / `practice_hard_injury` (new) | - | 1 / 0.01 |
+| `practice_hard_gc` / `practice_hard_injury` (new) | - | 1 / 0.01 |
 | `good_habits_energy` / `_weeks` / `_sp` / `_season_cap` (new) | - | 70 / 3 / 1 / 3 |
 
 ## Retirement epilogue and Hall of Fame (R10)
@@ -923,7 +923,7 @@ achievements or anything Career (GameState.UNRECORDED_MODES; the same for tools/
 ## Savings (Stage 6)
 
 Rules: `scripts/career/savings.gd`; numbers: `career_tuning.tres` "Savings". Save version 8.
-Savings are a score and a story hook only: they never buy skill points, attributes or anything
+Savings are a score and a story hook only: they never buy Glory Cash, attributes or anything
 that changes a kick (a test checks it).
 
 - **Pro pay:** at each pro season's end, the salary minus taxes (37%) and the agent's fee (3%)
@@ -1028,7 +1028,7 @@ Rules: `scripts/career/kick_challenge.gd`, `scripts/career/tryout_mode.gd`; numb
   choice's own fields (costs, story flags, modifiers that affect the kicks), then the kick scene runs
   the field goals (clamped to range - 1) and, for combines, kickoffs. `need` counts both.
 - Pass: `on_pass` (plus the kind's default followers if it has none). Fail: `on_fail` (milder).
-  Every kick made: +1 skill point (source "Challenge") and a few followers. No game skill points,
+  Every kick made: +1 Glory Cash (source "Challenge") and a few followers. No game Glory Cash,
   no season stats, no Coach / Team change unless the block says so.
 - Afterwards the week (or offseason) continues where it was.
 - **Resume after a reload** (challenges, the bench audition and stage tryouts): every kick is saved
@@ -1069,7 +1069,7 @@ are a stand-in for real swipes, so everything involving kicking quality needs a 
 10. Life (weekly averages): Health 64-70, Energy 48-68, Fun 49-73, Social 61-84. Low-stat weeks
     3-25% by style. Knobs: `life_baseline` 60, `fun_social_gain_mult` 0.7, `weekly_energy_recovery`
     10, `game_energy_cost` -12, `weekly_life_drift` 0.1.
-11. Football attributes grow only through skill points (Skills screen) and scenario choices; the
+11. Football attributes grow only through Glory Cash (Skills screen) and scenario choices; the
     automatic weekly, per-game and offseason growth settings are gone.
 12. GPA: intelligence-heavy players reach 4.0, others 2.6-3.4 (`gpa_intelligence_drift` 0.12);
     college ineligibility below 2.0.
@@ -1254,7 +1254,7 @@ shape (2.5 interest per 10 points near a tier's bar). `scenario_recruiting_scale
 
 Simulator (180 careers, seed 1, plus 20 "barely plays" careers that sit out 80% of high school games;
 `tools/career_sim.gd` "Recruiting pacing" and "College team records"). Before: 66% of careers ended
-high school at 5 stars, college teams won 16% of their games and college skill points were 53 a season.
+high school at 5 stars, college teams won 16% of their games and college Glory Cash was 53 a season.
 
 - College team strengths spread 45-75 within each division (`leagues.json` college `strength_range`,
   was 35-80): the weakest programs also had the lowest offer bars, so kickers kept signing with teams
@@ -1273,5 +1273,5 @@ high school at 5 stars, college teams won 16% of their games and college skill p
 | Freshman / sophomore / junior / senior | 54 / 142 / 279 / 467 | 91 / 237 / 421 / 642 |
 
 Stars at the end of high school: 0★ 3%, 1★ 13%, 2★ 29%, 3★ 42%, 4★ 12%, 5★ 1%. Barely plays: 0★ 15%,
-1★ 60%, 2★ 15%, 3★ 10%. College skill points 69 a season, college win % 37%, pro 64%, drafted 36%.
+1★ 60%, 2★ 15%, 3★ 10%. College Glory Cash 69 a season, college win % 37%, pro 64%, drafted 36%.
 College entered: Top 9%, Mid-major 60%, Small 30%.

@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Skill points, field goal / kickoff range, the range -> kick physics mapping,
+## Glory Cash, field goal / kickoff range, the range -> kick physics mapping,
 ## Coach and Team changes from kick results, coach doubt, and save version 4.
 
 var t := CareerTuning.get_default()
@@ -62,7 +62,7 @@ func test_full_flick_reaches_range_and_no_further() -> void:
 
 func test_range_physics_switch() -> void:
 	var kt := KickRange.kick_tuning()
-	check(t.sp_range_physics, "on by default for new careers")
+	check(t.range_physics, "on by default for new careers")
 	check(CareerData.create("Default", t).range_physics, "a new career copies the default")
 	for p in [30.0, 55.0, 100.0]:
 		var c := _career()
@@ -140,55 +140,55 @@ func test_touchback_check() -> void:
 	check(not KickRange.touchback_possible(64.0, col, t), "64 from the 35: short")
 
 
-# --- skill points ---------------------------------------------------------------------
+# --- Glory Cash ---------------------------------------------------------------------
 
 func test_upgrade_costs_and_purchase() -> void:
 	for lvl in [30, 50, 70, 90]:
-		eq(SkillPoints.cost_at(lvl, t), int(ceilf(t.sp_cost_base + t.sp_cost_scale
-			* pow(lvl / 100.0, t.sp_cost_exponent)
-			+ t.sp_cost_top_step * maxf(lvl - t.sp_cost_top_from + 1.0, 0.0))), "cost at %d" % lvl)
+		eq(GloryCash.cost_at(lvl, t), int(ceilf(t.gc_cost_base + t.gc_cost_scale
+			* pow(lvl / 100.0, t.gc_cost_exponent)
+			+ t.gc_cost_top_step * maxf(lvl - t.gc_cost_top_from + 1.0, 0.0))), "cost at %d" % lvl)
 	var t2 := CareerTuning.new()
-	t2.sp_cost_top_from = 85.0
-	t2.sp_cost_top_step = 0.0
-	var flat := SkillPoints.cost_at(95, t2)
-	t2.sp_cost_top_step = 2.0
-	eq(SkillPoints.cost_at(95, t2), flat + 22, "the top: +2 per level from 85 (11 levels at 95)")
-	eq(SkillPoints.cost_at(84, t2), SkillPoints.cost_at(84, CareerTuning.new()), "below the top: unchanged")
-	eq(SkillPoints.cost_at(50), SkillPoints.cost_at(50, t), "no tuning given: the game's")
-	check(SkillPoints.cost_at(90, t) > SkillPoints.cost_at(70, t) and SkillPoints.cost_at(70, t) > SkillPoints.cost_at(30, t),
+	t2.gc_cost_top_from = 85.0
+	t2.gc_cost_top_step = 0.0
+	var flat := GloryCash.cost_at(95, t2)
+	t2.gc_cost_top_step = 2.0
+	eq(GloryCash.cost_at(95, t2), flat + 22, "the top: +2 per level from 85 (11 levels at 95)")
+	eq(GloryCash.cost_at(84, t2), GloryCash.cost_at(84, CareerTuning.new()), "below the top: unchanged")
+	eq(GloryCash.cost_at(50), GloryCash.cost_at(50, t), "no tuning given: the game's")
+	check(GloryCash.cost_at(90, t) > GloryCash.cost_at(70, t) and GloryCash.cost_at(70, t) > GloryCash.cost_at(30, t),
 		"cost rises with the level")
 	var c := _career()
-	c.skill_points = SkillPoints.cost_at(c.stat("power"), t) + 1
+	c.glory_cash = GloryCash.cost_at(c.stat("power"), t) + 1
 	var before := c.stat("power")
-	check(SkillPoints.upgrade(c, "power", t), "affordable upgrade")
+	check(GloryCash.upgrade(c, "power", t), "affordable upgrade")
 	eq(c.stat("power"), before + 1.0, "one point")
-	eq(c.skill_points, 1, "paid the cost")
-	check(not SkillPoints.upgrade(c, "power", t), "can't afford the next")
-	eq(float(c.sp_upgrades.get("power", 0.0)), 1.0, "upgrade logged")
-	check(not SkillPoints.upgrade(c, "energy", t), "life stats can't be bought")
+	eq(c.glory_cash, 1, "paid the cost")
+	check(not GloryCash.upgrade(c, "power", t), "can't afford the next")
+	eq(float(c.gc_upgrades.get("power", 0.0)), 1.0, "upgrade logged")
+	check(not GloryCash.upgrade(c, "energy", t), "life stats can't be bought")
 	c.set_stat("accuracy", 100.0)
-	c.skill_points = 100
-	check(not SkillPoints.upgrade(c, "accuracy", t), "maxed")
-	eq(SkillPoints.cost(c, "accuracy", t), 0, "maxed: no cost")
+	c.glory_cash = 100
+	check(not GloryCash.upgrade(c, "accuracy", t), "maxed")
+	eq(GloryCash.cost(c, "accuracy", t), 0, "maxed: no cost")
 
 
 func test_upgrade_preview() -> void:
 	var c := _career()
-	var pv := SkillPoints.preview(c, "power", t)
+	var pv := GloryCash.preview(c, "power", t)
 	eq(pv.size(), 3, "power preview: Overall, FG and kickoff range")
 	eq(str(pv[0]["label"]), "Overall", "first line: the Overall (OverallRating)")
 	eq(str(pv[1]["label"]), "FG range", "then FG range")
 	check(str(pv[1]["now"]) != str(pv[1]["next"]), "shows a change")
 	for s in ["accuracy", "resilience", "toughness"]:
-		check(not SkillPoints.preview(c, s, t).is_empty(), s + " preview")
+		check(not GloryCash.preview(c, s, t).is_empty(), s + " preview")
 
 
-func test_scenario_skill_points_and_scale() -> void:
+func test_scenario_glory_cash_and_scale() -> void:
 	var c := _career()
-	SkillPoints.from_choice(c, 3, t)
-	eq(c.skill_points, 3, "choice SP")
-	SkillPoints.from_choice(c, -5, t)
-	eq(c.skill_points, 0, "never below 0")
+	GloryCash.from_choice(c, 3, t)
+	eq(c.glory_cash, 3, "choice GC")
+	GloryCash.from_choice(c, -5, t)
+	eq(c.glory_cash, 0, "never below 0")
 	var t2 := CareerTuning.new()
 	t2.scenario_football_scale = 0.5
 	var s := ScenarioEngine.scaled_stats({"football": {"power": 2.0}, "life": {"fun": 4.0}}, t2)
@@ -355,7 +355,7 @@ func test_v3_save_migrates_to_v4() -> void:
 	var raw := fixture("career_v3_college.json")
 	var c := CareerData.from_dict(CareerSave._migrate(raw.duplicate(true)))
 	eq(c.to_dict()["career_version"], CareerData.VERSION, "now version %d" % CareerData.VERSION)
-	eq(c.skill_points, t.sp_migrate_college, "college save: starting skill points")
+	eq(c.glory_cash, t.gc_migrate_college, "college save: starting Glory Cash")
 	check(c.people.has(Relationships.TEAM), "Team standing added")
 	var team := Relationships.value(c, Relationships.TEAM)
 	check(team >= 35.0 and team <= 65.0, "Team from the record")
@@ -366,25 +366,25 @@ func test_v3_save_migrates_to_v4() -> void:
 
 func test_v4_fields_round_trip() -> void:
 	var c := _career()
-	c.skill_points = 17
-	c.sp_season = 9
-	c.sp_career = 40
-	c.sp_upgrades = {"power": 3.0}
+	c.glory_cash = 17
+	c.gc_season = 9
+	c.gc_career = 40
+	c.gc_upgrades = {"power": 3.0}
 	c.recent_fg = [true, false, true]
 	c.coach_doubt = {"weeks_left": 2, "reason": "x"}
-	c.sp_week = [{"text": "Practice", "sp": 2}]
+	c.gc_week = [{"text": "Practice", "gc": 2}]
 	var back := CareerData.from_dict(CareerSave._migrate(c.to_dict()))
-	eq(back.skill_points, 17, "skill points")
+	eq(back.glory_cash, 17, "Glory Cash")
 	eq(back.recent_fg, [true, false, true], "window")
 	eq(int(back.coach_doubt.get("weeks_left", 0)), 2, "doubt")
-	eq(float(back.sp_upgrades.get("power", 0.0)), 3.0, "upgrades")
-	eq(back.sp_week.size(), 1, "week's SP lines")
+	eq(float(back.gc_upgrades.get("power", 0.0)), 3.0, "upgrades")
+	eq(back.gc_week.size(), 1, "week's GC lines")
 
 
 func test_frozen_v4_save_loads_unchanged() -> void:
 	var raw := fixture("career_v4_college.json")
 	var c := CareerData.from_dict(CareerSave._migrate(raw.duplicate(true)))
-	eq(c.skill_points, 23, "skill points kept")
+	eq(c.glory_cash, 23, "Glory Cash kept")
 	eq(c.recent_fg, [true, false, true, true, false], "kick window kept")
 	eq(int(c.coach_doubt.get("weeks_left", 0)), 2, "coach doubt kept")
 	check(c.flags.get("kicking_slump", false), "slump flag kept")
@@ -392,12 +392,12 @@ func test_frozen_v4_save_loads_unchanged() -> void:
 	check(people.has(Bench.BACKUP) and not bool(people[Bench.BACKUP]["known"]), "v5 adds the backup kicker, hidden")
 	people.erase(Bench.BACKUP)
 	eq(people_json(people), people_json(raw["people"]), "people kept exactly")
-	eq(JSON.stringify(c.to_dict()["sp_upgrades"]), JSON.stringify(raw["sp_upgrades"]), "upgrades kept")
+	eq(JSON.stringify(c.to_dict()["gc_upgrades"]), JSON.stringify(raw["gc_upgrades"]), "upgrades kept")
 	var again := CareerData.from_dict(CareerSave._migrate(c.to_dict()))
 	eq(JSON.stringify(again.to_dict()), JSON.stringify(c.to_dict()), "v4 round trip")
 
 
-# --- ported: coach limit in the game sim, bad stretch, Team drift, warmups, SP sources ---
+# --- ported: coach limit in the game sim, bad stretch, Team drift, warmups, GC sources ---
 
 func test_game_sim_respects_the_coach_limit() -> void:
 	var c := _career()
@@ -460,19 +460,19 @@ func test_team_social_drift() -> void:
 	eq(float(Relationships.weekly_growth(c, t).get("social", 0.0)), -t.rel_team_social, "Team at 0: -1")
 
 
-func test_warmup_sp_cap_and_sources() -> void:
+func test_warmup_gc_cap_and_sources() -> void:
 	var c := _career()
 	var m := CareerManager.new(c, t)
 	m._start_season(false)
 	m.data.phase = CareerManager.PHASE_GAME
-	var sp0 := c.skill_points
+	var gc0 := c.glory_cash
 	m.finish_game({"outcome": "W", "us": 14, "them": 7, "kicks": [], "warmups": ["pure", "pure"]})
-	eq(int(c.sp_sources.get("Sideline warmup", 0)), t.sp_warmup_max_per_game, "two pure warmups: capped at 1")
-	check(c.skill_points > sp0, "SP earned")
+	eq(int(c.gc_sources.get("Sideline warmup", 0)), t.gc_warmup_max_per_game, "two pure warmups: capped at 1")
+	check(c.glory_cash > gc0, "GC earned")
 	var total := 0
-	for k in c.sp_sources:
-		total += int(c.sp_sources[k])
-	eq(total, c.sp_season, "every SP this season has a source")
+	for k in c.gc_sources:
+		total += int(c.gc_sources[k])
+	eq(total, c.gc_season, "every GC this season has a source")
 
 
 
@@ -498,11 +498,11 @@ func test_power_100_kicks_70_and_perks_reach_the_74_cap() -> void:
 	check(prof.power_needed(prof.fg_range, kt) <= 1.0, "74 yd is reachable with a full flick")
 
 
-func test_warmup_sp_season_cap() -> void:
+func test_warmup_gc_season_cap() -> void:
 	var c := _career()
 	var m := CareerManager.new(c, t)
 	m._start_season(false)
 	for i in 8:
 		m.data.phase = CareerManager.PHASE_GAME
 		m.finish_game({"outcome": "W", "us": 14, "them": 7, "kicks": [], "warmups": ["pure", "pure"]})
-	eq(int(c.sp_sources.get("Sideline warmup", 0)), t.sp_warmup_max_per_season, "at most 5 a season from warmups")
+	eq(int(c.gc_sources.get("Sideline warmup", 0)), t.gc_warmup_max_per_season, "at most 5 a season from warmups")

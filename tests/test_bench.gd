@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Benching: the thin-ice warning, the trigger, the backup taking field goals,
-## no game skill points while benched, the audition, effects, and save v5.
+## no game Glory Cash while benched, the audition, effects, and save v5.
 
 var t := CareerTuning.get_default()
 
@@ -138,19 +138,19 @@ func test_backup_kicks_the_field_goals() -> void:
 		func(k: Dictionary) -> bool: return not k.get("backup", false)), "extra points are still yours")
 
 
-func test_benched_week_no_game_skill_points_and_no_stats() -> void:
+func test_benched_week_no_game_glory_cash_and_no_stats() -> void:
 	var m := _career()
 	var c := m.data
 	c.bench = {"weeks_left": 1, "this_week": true, "backup": Relationships.TYLER}
 	c.phase = CareerManager.PHASE_GAME
 	var before_fg := int(c.season_stats["fg_att"])
-	SkillPoints.tally = {}
+	GloryCash.tally = {}
 	m.finish_game({"outcome": "W", "us": 10, "them": 3, "kicks": [
 		{"kind": "fg", "made": true, "yards": 40, "backup": true},
 		{"kind": "pat", "made": true, "yards": 20}], "warmups": []})
-	var tally: Dictionary = SkillPoints.tally
-	SkillPoints.tally = null
-	check(not tally.has("Field goals made") and not tally.has("Perfect game"), "no game skill points")
+	var tally: Dictionary = GloryCash.tally
+	GloryCash.tally = null
+	check(not tally.has("Field goals made") and not tally.has("Perfect game"), "no game Glory Cash")
 	check(tally.has("Practice"), "practice still counts")
 	eq(int(c.season_stats["fg_att"]), before_fg, "the backup's kicks aren't yours")
 	eq(int(c.last_week["bench"]["made"]), 1, "Results: the backup's line")

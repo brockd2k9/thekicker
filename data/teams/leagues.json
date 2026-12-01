@@ -14,7 +14,7 @@
   },
   "college": {
    "name": "College",
-   "_strength_doc": "Team strengths from prestige are spread over strength_range within each division (TeamDatabase). 45-75 (was the default 35-80): the weakest programs, whose offer bars are also the lowest, won 0-3 games a season and dragged down college skill points and the draft.",
+   "_strength_doc": "Team strengths from prestige are spread over strength_range within each division (TeamDatabase). 45-75 (was the default 35-80): the weakest programs, whose offer bars are also the lowest, won 0-3 games a season and dragged down college Glory Cash and the draft.",
    "strength_range": [
     45,
     75

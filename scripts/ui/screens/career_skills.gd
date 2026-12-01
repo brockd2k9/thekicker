@@ -1,6 +1,6 @@
 extends CareerScreen
-## Skills: spend skill points. Two tabs:
-##   Attributes  the four football attributes (SkillPoints): level, cost of the
+## Skills: spend Glory Cash. Two tabs:
+##   Attributes  the four football attributes (GloryCash): level, cost of the
 ##               next point (rising with the level), what it changes, Upgrade
 ##               (confirmed with the same preview). From age 30 a Maintenance
 ##               section: each attribute's decline this season and the cost to
@@ -18,7 +18,7 @@ const ICONS := {"power": "power", "accuracy": "accuracy", "resilience": "resilie
 func _build(col: VBoxContainer) -> void:
 	var c := career.data
 	var t := career.tuning
-	col.add_child(UiKit.title_block("SKILLS", "Spend skill points"))
+	col.add_child(UiKit.title_block("SKILLS", "Spend Glory Cash"))
 	col.add_child(CareerUi.range_strip(c, t))
 	var owned := c.perks.size()
 	var tabs := CareerUi.button_row([
@@ -60,11 +60,11 @@ func _attributes(list: VBoxContainer) -> void:
 		if lost > 0.0:
 			list.add_child(UiKit.label("%d point%s lost to exhaustion: upgrade to win %s back." % [roundi(lost),
 				"" if roundi(lost) == 1 else "s", "it" if roundi(lost) == 1 else "them"], 22, UiKit.WARN))
-	list.add_child(UiKit.label("Earn skill points in games (longer makes earn more; misses cost points), "
+	list.add_child(UiKit.label("Earn Glory Cash in games (longer makes earn more; misses cost cash), "
 		+ "by winning, practicing every week, training in the offseason, good seasons, and choices "
 		+ "that work on your game. Each point costs more as an attribute climbs.", 22, UiKit.MUTED))
-	if StoreManager.is_available() and StoreManager.skill_point_store_enabled():
-		list.add_child(UiKit.button("Get Skill Points (Store)", StoreScreen.open.bind(Screens.CAREER_SKILLS),
+	if StoreManager.is_available() and StoreManager.glory_cash_store_enabled():
+		list.add_child(UiKit.button("Get Glory Cash (Store)", StoreScreen.open.bind(Screens.CAREER_SKILLS),
 			UiKit.SECONDARY, "skill"))
 
 
@@ -123,8 +123,8 @@ func _maintenance(list: VBoxContainer) -> void:
 		if not Aging.maintained(c, s) and d > 0.0:
 			var cost := Aging.maintain_cost(c, s, t)
 			var can := Aging.can_maintain(c, s, t)
-			var b := UiKit.button("Preserve  (%d SP)" % cost if can else "Preserve: %d SP (you have %d)"
-				% [cost, c.skill_points], _ask_maintain.bind(s), UiKit.PRIMARY if can else UiKit.SECONDARY, "check")
+			var b := UiKit.button("Preserve  (%d GC)" % cost if can else "Preserve: %d GC (you have %d)"
+				% [cost, c.glory_cash], _ask_maintain.bind(s), UiKit.PRIMARY if can else UiKit.SECONDARY, "check")
 			b.disabled = not can
 			v.add_child(b)
 		list.add_child(parts[0])
@@ -134,7 +134,7 @@ func _ask_maintain(stat: String) -> void:
 	var c := career.data
 	var t := career.tuning
 	var name := str(CareerData.STAT_NAMES[stat])
-	UiKit.confirm(self, "PRESERVE %s?" % name.to_upper(), "%s stays at %d this season instead of dropping %.1f. Costs %d skill points."
+	UiKit.confirm(self, "PRESERVE %s?" % name.to_upper(), "%s stays at %d this season instead of dropping %.1f. Costs %d Glory Cash."
 		% [name, roundi(c.stat(stat)), Aging.decline(c, stat, t), Aging.maintain_cost(c, stat, t)], "Preserve", func() -> void:
 			Aging.maintain(c, stat, t)
 			career.save()
@@ -145,7 +145,7 @@ func _ask_maintain(stat: String) -> void:
 
 func _perks(list: VBoxContainer) -> void:
 	var c := career.data
-	list.add_child(UiKit.label("Perks are small on-field edges bought with skill points. Each needs its "
+	list.add_child(UiKit.label("Perks are small on-field edges bought with Glory Cash. Each needs its "
 		+ "prerequisites first: attributes, other perks, a personality trait or a stage.", 22, UiKit.MUTED))
 	var groups := {"owned": [], "available": [], "locked": []}
 	for d in Perks.defs():
@@ -173,7 +173,7 @@ func _perk_card(d: Dictionary, state: String) -> PanelContainer:
 	var name := UiKit.label(str(d.get("name", id)), 32, UiKit.TEXT if state != "locked" else UiKit.MUTED, UiTokens.FONT_DISPLAY)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(name)
-	head.add_child(UiKit.chip("OWNED" if state == "owned" else "%d SP" % Perks.cost(d),
+	head.add_child(UiKit.chip("OWNED" if state == "owned" else "%d GC" % Perks.cost(d),
 		UiKit.GOOD if state == "owned" else col, state == "owned", "", 22))
 	v.add_child(head)
 	v.add_child(UiKit.label(str(d.get("description", "")), 24))
@@ -189,8 +189,8 @@ func _perk_card(d: Dictionary, state: String) -> PanelContainer:
 		v.add_child(reqs)
 	if state == "available":
 		var can := Perks.can_buy(c, id)
-		var b := UiKit.button("Get %s  (%d SP)" % [d.get("name", id), Perks.cost(d)] if can
-			else "Needs %d SP (you have %d)" % [Perks.cost(d), c.skill_points], _ask_perk.bind(id),
+		var b := UiKit.button("Get %s  (%d GC)" % [d.get("name", id), Perks.cost(d)] if can
+			else "Needs %d GC (you have %d)" % [Perks.cost(d), c.glory_cash], _ask_perk.bind(id),
 			UiKit.PRIMARY if can else UiKit.SECONDARY, "skill")
 		b.disabled = not can
 		v.add_child(b)
@@ -203,7 +203,7 @@ static func _cap(s: String) -> String:
 
 func _ask_perk(id: String) -> void:
 	var d := Perks.def(id)
-	UiKit.confirm(self, "GET %s?" % str(d.get("name", id)).to_upper(), "%s\n%s\nCosts %d skill points."
+	UiKit.confirm(self, "GET %s?" % str(d.get("name", id)).to_upper(), "%s\n%s\nCosts %d Glory Cash."
 		% [d.get("description", ""), _cap(Perks.effect_text(d)), Perks.cost(d)], "Get Perk", func() -> void:
 			Perks.buy(career.data, id)
 			career.save()
@@ -218,18 +218,18 @@ func _card(stat: String) -> PanelContainer:
 	var v: VBoxContainer = parts[1]
 	var bar := StatBar.new(stat, str(CareerData.STAT_NAMES[stat]), c.stat(stat), gc, 28)
 	v.add_child(bar)
-	var cost := SkillPoints.cost(c, stat, t)
+	var cost := GloryCash.cost(c, stat, t)
 	if cost == 0:
 		v.add_child(UiKit.label(Leveling.cap_reason(c, stat), 24, UiKit.MUTED))
 		return parts[0]
-	for line in SkillPoints.preview(c, stat, t):
+	for line in GloryCash.preview(c, stat, t):
 		v.add_child(_preview_row(line))
-	var can := SkillPoints.affordable(c, stat, t)
-	var b := UiKit.button("Upgrade  (%d SP)" % cost, _ask.bind(stat),
+	var can := GloryCash.affordable(c, stat, t)
+	var b := UiKit.button("Upgrade  (%d GC)" % cost, _ask.bind(stat),
 		UiKit.PRIMARY if can else UiKit.SECONDARY, "skill")
 	b.disabled = not can
 	if not can:
-		b.text = "Next point: %d SP  (you have %d)" % [cost, c.skill_points]
+		b.text = "Next point: %d GC  (you have %d)" % [cost, c.glory_cash]
 	v.add_child(b)
 	bar.preview(1.0 if can else 0.0)
 	return parts[0]
@@ -257,29 +257,29 @@ func _ask(stat: String) -> void:
 	var t := career.tuning
 	var name := str(CareerData.STAT_NAMES[stat])
 	var v := UiKit.modal(self, "UPGRADE %s?" % name.to_upper())
-	for line in SkillPoints.preview(c, stat, t):
+	for line in GloryCash.preview(c, stat, t):
 		v.add_child(_preview_row(line))
 	var root := UiKit.modal_root(v)
-	var one := SkillPoints.cost(c, stat, t)
-	v.add_child(UiKit.primary("+1 %s  (%d SP)" % [name.replace("Kicking ", ""), one], func() -> void:
+	var one := GloryCash.cost(c, stat, t)
+	v.add_child(UiKit.primary("+1 %s  (%d GC)" % [name.replace("Kicking ", ""), one], func() -> void:
 		root.queue_free()
 		_buy(stat, 1), "skill"))
 	var five := _cost_of(stat, 5)
-	if five > 0 and five <= c.skill_points:
-		v.add_child(UiKit.button("+5  (%d SP)" % five, func() -> void:
+	if five > 0 and five <= c.glory_cash:
+		v.add_child(UiKit.button("+5  (%d GC)" % five, func() -> void:
 			root.queue_free()
 			_buy(stat, 5)))
 	v.add_child(UiKit.button("Cancel", root.queue_free))
 
 
-## SP for the next n points (0 if it would pass a cap).
+## GC for the next n points (0 if it would pass a cap).
 func _cost_of(stat: String, n: int) -> int:
-	return SkillPoints.cost_of_next(career.data, stat, n, career.tuning)
+	return GloryCash.cost_of_next(career.data, stat, n, career.tuning)
 
 
 func _buy(stat: String, n: int) -> void:
 	for i in n:
-		if not SkillPoints.upgrade(career.data, stat, career.tuning):
+		if not GloryCash.upgrade(career.data, stat, career.tuning):
 			break
 	career.save()
 	Screens.go(Screens.CAREER_SKILLS)

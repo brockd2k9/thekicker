@@ -52,7 +52,7 @@
 							"leadership": -1
 						}
 					},
-					"skill_points": 3,
+					"glory_cash": 3,
 					"modifiers": [
 						"dialed_in"
 					]
@@ -104,7 +104,7 @@
 							"intelligence": 1
 						}
 					},
-					"skill_points": 2,
+					"glory_cash": 2,
 					"modifiers": [
 						"fresh_legs"
 					]
@@ -124,7 +124,7 @@
 							"intelligence": 1
 						}
 					},
-					"skill_points": 2,
+					"glory_cash": 2,
 					"modifiers": [
 						"dialed_in"
 					]
@@ -141,7 +141,7 @@
 							"intelligence": 2
 						}
 					},
-					"skill_points": 2,
+					"glory_cash": 2,
 					"modifiers": [
 						"focused"
 					]
@@ -161,7 +161,7 @@
 							"leadership": 1
 						}
 					},
-					"skill_points": 2,
+					"glory_cash": 2,
 					"modifiers": [
 						"confident"
 					]

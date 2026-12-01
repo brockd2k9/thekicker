@@ -4,7 +4,7 @@ extends KickMode
 ## camp, free agent), the bench audition (purpose "job") and scenario kick
 ## challenges (purpose "challenge"): field goals at fixed distances, then (kick
 ## challenges only, optional) kickoffs. Kicks are reported as career kicks
-## (they count in My Stats; never in season stats, skill points or trust).
+## (they count in My Stats; never in season stats, Glory Cash or trust).
 ##
 ## Resumable: CareerData.tryout["results"] holds every kick taken (true =
 ## made), saved after each kick, so a reload continues at the next kick. Each

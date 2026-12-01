@@ -266,8 +266,8 @@ static func _check_block(problems: PackedStringArray, where: String, blk: Dictio
 		var fid := str(fu.get("id", "")) if fu is Dictionary else str(fu)
 		if scenario(fid).is_empty():
 			problems.append("%s: follow_up '%s' doesn't exist" % [where, fid])
-	if blk.has("skill_points") and absf(float(blk["skill_points"])) > 6.0:
-		problems.append("%s: skill_points must be -2..6" % where)
+	if blk.has("glory_cash") and absf(float(blk["glory_cash"])) > 6.0:
+		problems.append("%s: glory_cash must be -2..6" % where)
 	_check_followers(problems, where, blk)
 
 
@@ -397,10 +397,10 @@ static func validate() -> PackedStringArray:
 					if kc.get(b) is Dictionary:
 						_check_block(problems, "scenario %s choice '%s' %s" % [id, ch.get("label", ""), b], kc[b])
 			var n_stats := ScenarioEngine.progress_changes(ch).size()
-			if ch.has("skill_points"):
-				var sp: Variant = ch["skill_points"]
-				if not (sp is float or sp is int) or float(sp) < -2.0 or float(sp) > 6.0 or float(sp) != floorf(float(sp)):
-					problems.append("scenario %s: choice '%s' skill_points must be a whole number -2..6" % [id, ch.get("label", "")])
+			if ch.has("glory_cash"):
+				var gc: Variant = ch["glory_cash"]
+				if not (gc is float or gc is int) or float(gc) < -2.0 or float(gc) > 6.0 or float(gc) != floorf(float(gc)):
+					problems.append("scenario %s: choice '%s' glory_cash must be a whole number -2..6" % [id, ch.get("label", "")])
 				n_stats += 1
 			for g in ch.get("stats", {}):
 				n_stats += (ch["stats"][g] as Dictionary).size() if ch["stats"][g] is Dictionary else 0

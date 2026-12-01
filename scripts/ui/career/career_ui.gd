@@ -423,11 +423,11 @@ static func result_banner(text: String, color: Color, size := 96) -> Control:
 	return row
 
 
-# --- range and skill points ------------------------------------------------------------
+# --- range and Glory Cash ------------------------------------------------------------
 
-## FG range, kickoff range and skill points in one strip (Hub, Skills, Stats).
+## FG range, kickoff range and Glory Cash in one strip (Hub, Skills, Stats).
 ## on_tap: makes the whole strip a tappable card (opens Skills); empty = display.
-static func range_strip(c: CareerData, t: CareerTuning, on_tap := Callable(), show_sp := true) -> PanelContainer:
+static func range_strip(c: CareerData, t: CareerTuning, on_tap := Callable(), show_gc := true) -> PanelContainer:
 	var parts: Array = card(on_tap) if on_tap.is_valid() else UiKit.card(UiKit.ACCENT, 0)
 	var p: PanelContainer = parts[0]
 	var h := HBoxContainer.new()
@@ -439,9 +439,9 @@ static func range_strip(c: CareerData, t: CareerTuning, on_tap := Callable(), sh
 	_range_tile(h, "FG RANGE", "%d yd" % floori(KickRange.fg_range(c, t) + 0.001), "range", UiKit.ACCENT)
 	_range_tile(h, "KICKOFF", "%d yd" % floori(ko + 0.001), "power", UiKit.TEXT,
 		"touchback" if KickRange.touchback_possible(ko, params, t) else "")
-	if show_sp:
-		_range_tile(h, "SKILL PTS", str(c.skill_points), "skill",
-			UiKit.GOOD if c.skill_points > 0 else UiKit.MUTED, "SKILLS  ›" if on_tap.is_valid() else "")
+	if show_gc:
+		_range_tile(h, "SKILL PTS", str(c.glory_cash), "skill",
+			UiKit.GOOD if c.glory_cash > 0 else UiKit.MUTED, "SKILLS  ›" if on_tap.is_valid() else "")
 	return p
 
 
@@ -469,21 +469,21 @@ static func _range_tile(parent: HBoxContainer, caption: String, value: String, i
 		v.add_child(n)
 
 
-## This week's skill points for Results: {total (net, what the balance really
-## moved), head ("+6 skill points" / "-3 skill points" / "" with no lines),
+## This week's Glory Cash for Results: {total (net, what the balance really
+## moved), head ("+6 Glory Cash" / "-3 Glory Cash" / "" with no lines),
 ## rows [{text, value ("+4" / "-5"), good (bool), floor (bool)}]} with one row
 ## per line (game lines first, then practice, warmups, choices...).
-static func sp_lines(c: CareerData) -> Dictionary:
+static func gc_lines(c: CareerData) -> Dictionary:
 	var total := 0
 	var rows: Array = []
-	for e in c.sp_week:
-		var sp := int(e.get("sp", 0))
-		total += sp
-		rows.append({"text": str(e.get("text", "")), "value": "%+d" % sp, "good": sp >= 0,
+	for e in c.gc_week:
+		var gc := int(e.get("gc", 0))
+		total += gc
+		rows.append({"text": str(e.get("text", "")), "value": "%+d" % gc, "good": gc >= 0,
 			"floor": bool(e.get("floor", false))})
 	var head := ""
 	if not rows.is_empty():
-		head = "%+d skill point%s" % [total, "" if absi(total) == 1 else "s"]
+		head = "%+d Glory Cash" % total
 	return {"total": total, "head": head, "rows": rows}
 
 
@@ -560,7 +560,7 @@ static func bench_banner_text(c: CareerData, t: CareerTuning, week_start: bool) 
 	if Reputation.suspended(c):
 		var left := int(c.suspension.get("weeks_left", 0))
 		title = "SUSPENDED"
-		body = "You sit out your next %d game%s%s. No kicks and no game skill points; practice still counts." % [
+		body = "You sit out your next %d game%s%s. No kicks and no game Glory Cash; practice still counts." % [
 			left, "" if left == 1 else "s", (" (%s)" % c.suspension["reason"]) if str(c.suspension.get("reason", "")) != "" else ""]
 	elif Bench.audition_due(c):
 		var dist: Array = Bench.audition_distances(c, t, KickRange.fg_range(c, t))
@@ -634,10 +634,10 @@ static func fatigue_text(t: CareerTuning) -> String:
 
 ## What this week's practice intensity does (the Hub's practice selector).
 static func practice_text(c: CareerData, t: CareerTuning) -> String:
-	return {"light": "Light: +%d Energy, no practice skill points." % roundi(t.practice_light_energy),
+	return {"light": "Light: +%d Energy, no practice Glory Cash." % roundi(t.practice_light_energy),
 		"normal": "Normal: the usual week.",
-		"hard": "Hard: %d Energy, +%d skill point, a little more injury risk." % [roundi(t.practice_hard_energy),
-			t.practice_hard_sp]}[Fatigue.practice(c)]
+		"hard": "Hard: %d Energy, +%d Glory Cash, a little more injury risk." % [roundi(t.practice_hard_energy),
+			t.practice_hard_gc]}[Fatigue.practice(c)]
 
 
 ## Weekly practice intensity (Hub): Light / Normal / Hard, with what each does.
@@ -652,10 +652,10 @@ static func practice_selector(c: CareerData, t: CareerTuning, on_change: Callabl
 		row.append(b)
 	v.add_child(UiKit.section("Practice this week"))
 	v.add_child(button_row(row))
-	var what: String = {"light": "Light: +%d Energy, no practice skill points." % roundi(t.practice_light_energy),
+	var what: String = {"light": "Light: +%d Energy, no practice Glory Cash." % roundi(t.practice_light_energy),
 		"normal": "Normal: the usual week.",
-		"hard": "Hard: %d Energy, +%d skill point, a little more injury risk." % [roundi(t.practice_hard_energy),
-			t.practice_hard_sp]}[cur]
+		"hard": "Hard: %d Energy, +%d Glory Cash, a little more injury risk." % [roundi(t.practice_hard_energy),
+			t.practice_hard_gc]}[cur]
 	v.add_child(UiKit.label(what, 22, UiKit.MUTED))
 	return v
 

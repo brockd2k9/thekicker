@@ -196,7 +196,7 @@ func _rows() -> void:
 		["hover", "Followers", "", "28.4K", "team"],
 		["focus", "Savings", "After taxes and agent", "$1.20M", "money"],
 		["pressed", "Season 5", "", "8-3", "calendar"],
-		["disabled", "Perks (locked)", "Unlock at 25 skill points", "0/15", "lock"],
+		["disabled", "Perks (locked)", "Unlock at 25 Glory Cash", "0/15", "lock"],
 		["normal", "Cape Girardeau Coastal University Thunderbirds", "Long names wrap, never cut off", "1,234,567", "trophy"]]
 	for d in data:
 		var r: BrandListRow = _make(ROW, {"title": d[1], "subtitle": d[2], "value": d[3], "icon_name": d[4]})
@@ -250,7 +250,7 @@ func _cards() -> void:
 func _banners() -> void:
 	var v := _section("Banners")
 	v.add_child(_make(BANNER, {"kind": "info", "title": "Offseason training",
-		"body": "+6 skill points. You have 24 to spend in Skills."}))
+		"body": "+6 Glory Cash. You have 24 to spend in Skills."}))
 	v.add_child(_make(BANNER, {"kind": "warning", "title": "On thin ice",
 		"body": "Coach Rourke is losing patience: 6 of your last 10 field goals missed. Two more misses this week and Tyler Brooks takes over."}))
 	v.add_child(_make(BANNER, {"kind": "warning", "title": "Suspended",

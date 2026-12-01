@@ -13,7 +13,7 @@ extends RefCounted
 ## scenario choice's "followers" field is buzz; "followers_exact" is a raw count.
 ##
 ## Tiers (CareerTuning.follower_tiers) unlock scenarios (requires.followers_tier
-## / max_followers_tier) and give small, capped effects: skill points and Team
+## / max_followers_tier) and give small, capped effects: Glory Cash and Team
 ## the first time you reach a tier, Fun / Social in a big week, a season-end
 ## progress bonus, pro salary, a little pressure in close 4th quarters (fans
 ## are watching), and brand deals (a choice's "deal").
@@ -24,10 +24,10 @@ const TIER_IDS := ["local", "hometown_hero", "rising_star", "campus_celebrity", 
 const TIER_NAMES := ["Local Name", "Hometown Hero", "Rising Star", "Campus Celebrity", "Verified",
 	"Fan Favorite", "Household Name"]
 const RISING_STAR := 2
-## Skill point sources (SkillPoints.earn text; the simulator's SP-by-source report).
-const SP_TIER := "Follower milestone"
-const SP_DEAL := "Brand deal"
-const DEAL_KINDS := ["sp", "range", "fun"]
+## Glory Cash sources (GloryCash.earn text; the simulator's GC-by-source report).
+const GC_TIER := "Follower milestone"
+const GC_DEAL := "Brand deal"
+const DEAL_KINDS := ["gc", "range", "fun"]
 
 ## Dev hooks for the balance simulator (never set in the game):
 ## effects_off: followers still count, but give nothing (tier rewards, weekly
@@ -173,7 +173,7 @@ static func add(c: CareerData, n: int, text: String, t: CareerTuning, buzz := 0.
 	return n
 
 
-## The first time at a tier: a notice, skill points (capped a season) and Team.
+## The first time at a tier: a notice, Glory Cash (capped a season) and Team.
 static func _check_tier(c: CareerData, t: CareerTuning) -> void:
 	var now := tier(c, t)
 	var best := int(c.social.get("best_tier", 0))
@@ -182,20 +182,20 @@ static func _check_tier(c: CareerData, t: CareerTuning) -> void:
 	c.social["best_tier"] = now
 	if effects_off:
 		return
-	var sp := 0
+	var gc := 0
 	for i in now - best:
-		sp += t.tier_up_sp
-	sp = _sp_room(c, sp, t)
-	SkillPoints.earn(c, sp, SP_TIER)
-	c.social["sp_season"] = int(c.social.get("sp_season", 0)) + sp
+		gc += t.tier_up_gc
+	gc = _gc_room(c, gc, t)
+	GloryCash.earn(c, gc, GC_TIER)
+	c.social["gc_season"] = int(c.social.get("gc_season", 0)) + gc
 	if c.people.has(Relationships.TEAM):
 		Relationships.apply(c, {Relationships.TEAM: t.tier_up_team * (now - best)})
 	_notice(c, "New follower milestone: %s, %s followers.%s" % [tier_name(now), short(c.followers),
-		(" Sponsors send gear: +%d skill points." % sp) if sp > 0 else ""])
+		(" Sponsors send gear: +%d Glory Cash." % gc) if gc > 0 else ""])
 
 
-static func _sp_room(c: CareerData, sp: int, t: CareerTuning) -> int:
-	return clampi(sp, 0, maxi(t.followers_sp_season_cap - int(c.social.get("sp_season", 0)), 0))
+static func _gc_room(c: CareerData, gc: int, t: CareerTuning) -> int:
+	return clampi(gc, 0, maxi(t.followers_gc_season_cap - int(c.social.get("gc_season", 0)), 0))
 
 
 static func _notice(c: CareerData, text: String) -> void:
@@ -324,7 +324,7 @@ static func choice_preview(c: CareerData, ch: Dictionary, t: CareerTuning) -> in
 
 # --- brand deals -------------------------------------------------------------------
 
-## deal: {id, name, kind: sp / range / fun, value, seasons}. At most deals_max at
+## deal: {id, name, kind: gc / range / fun, value, seasons}. At most deals_max at
 ## once; the same deal again just renews it.
 static func add_deal(c: CareerData, deal: Dictionary, t: CareerTuning) -> bool:
 	var kind := str(deal.get("kind", ""))
@@ -367,7 +367,7 @@ static func deal_yards(c: CareerData) -> float:
 
 # --- the week and the season ------------------------------------------------------
 
-## End of week (CareerManager.end_week): brand deals (skill points, Fun, an
+## End of week (CareerManager.end_week): brand deals (Glory Cash, Fun, an
 ## Energy cost), the week's Fun / Social from followers, then a fresh week.
 ## Returns the stat changes to apply.
 static func end_week(c: CareerData, t: CareerTuning) -> Dictionary:
@@ -377,10 +377,10 @@ static func end_week(c: CareerData, t: CareerTuning) -> Dictionary:
 		match str(d.get("kind", "")):
 			"fun":
 				ch["fun"] = float(ch.get("fun", 0.0)) + float(d.get("value", 1.0))
-			"sp":
-				var sp := _sp_room(c, roundi(float(d.get("value", 1.0))), t)
-				SkillPoints.earn(c, sp, SP_DEAL)
-				c.social["sp_season"] = int(c.social.get("sp_season", 0)) + sp
+			"gc":
+				var gc := _gc_room(c, roundi(float(d.get("value", 1.0))), t)
+				GloryCash.earn(c, gc, GC_DEAL)
+				c.social["gc_season"] = int(c.social.get("gc_season", 0)) + gc
 	var buzz := 0.0
 	for e in week_lines(c):
 		buzz += float(e.get("buzz", 0.0))
@@ -404,9 +404,9 @@ static func season_end(c: CareerData, t: CareerTuning) -> Dictionary:
 	var s := c.season_stats
 	if int(s.get("fg_att", 0)) >= t.poor_min_attempts:
 		var pct := Progression.fg_pct(s)
-		if pct >= t.sp_great_season_pct:
+		if pct >= t.gc_great_season_pct:
 			n = gain(c, t.buzz_great_season, "Great season", t)
-		elif pct >= t.sp_good_season_pct:
+		elif pct >= t.gc_good_season_pct:
 			n = gain(c, t.buzz_good_season, "Good season", t)
 	return {"followers": n, "progress": progress_bonus(c, t)}
 
@@ -430,7 +430,7 @@ static func new_season(c: CareerData) -> void:
 	c.social["deals"] = left
 	c.social["season_gain"] = 0
 	c.social["season_sources"] = {}
-	c.social["sp_season"] = 0
+	c.social["gc_season"] = 0
 	c.social["week"] = []
 
 

@@ -47,11 +47,11 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## Career Debug screen can flip it for a loaded career, then Save):
 ##   ON:  the launch speed comes from the range above, so a full flick reaches
 ##        exactly today's field goal range.
-##   OFF: the ball flies as it did before skill points: launch speed from Power
+##   OFF: the ball flies as it did before Glory Cash: launch speed from Power
 ##        on the old curve below (+ game-day yards / legacy_power_mult_yards).
 ## Either way the Hub, the Outlook and the coach use the range above, and a
 ## full kickoff carries exactly the kickoff range (CareerGameMode).
-@export var sp_range_physics: bool = true
+@export var range_physics: bool = true
 ## Physics OFF only: launch-speed multiplier at Power 0 / 100 (the pre-skill-
 ## points values). Swipe power needed (no wind) for 30 / 40 / 50 / 60 yd:
 ##   0.82 -> 47 / 66 / 83 / 99%    1.00 -> 33 / 46 / 58 / 69%    1.08 -> 29 / 41 / 51 / 61%
@@ -88,7 +88,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 
 @export_group("Aging")
 ## From this age on, football attributes decline at the end of every season
-## unless preserved with skill points (Skills screen, Maintenance).
+## unless preserved with Glory Cash (Skills screen, Maintenance).
 ## Decline (points) = (aging_base + aging_per_year * (age - aging_start_age))
 ## * the attribute's rate. Ages 30 / 33 / 36 / 38 -> 1.5 / 4.5 / 7.5 / 9.5 at rate 1
 ## (steep on purpose: buying lost points back costs more than preserving).
@@ -100,7 +100,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var aging_rate_accuracy: float = 0.6
 @export var aging_rate_resilience: float = 0.3
 ## Preserving an attribute for a season costs decline * (cost of its next
-## point) * this, rounded up. Power 85 at age 30 / 33 / 36 / 38: 12 / 35 / 57 / 72 SP.
+## point) * this, rounded up. Power 85 at age 30 / 33 / 36 / 38: 12 / 35 / 57 / 72 GC.
 @export var maintain_cost_mult: float = 0.28
 
 @export_group("Accuracy -> Aim")
@@ -216,8 +216,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var bye_scenarios: int = 2
 @export var offseason_scenarios: int = 2
 ## Applied at the end of every week (through the stat rules). Energy and
-## Health recover. (Football attributes only grow through skill points,
-## group "Skill Points", and scenario choices.)
+## Health recover. (Football attributes only grow through Glory Cash,
+## group "Glory Cash", and scenario choices.)
 @export var weekly_energy_recovery: float = 10.0
 @export var weekly_health_recovery: float = 2.0
 ## Every week each life stat also moves this fraction of the way back toward
@@ -336,7 +336,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var game_energy_cost: float = -12.0
 @export var game_health_cost: float = -3.0
 ## Your kicks change life and personality stats only; football attributes
-## grow through skill points (group "Skill Points").
+## grow through Glory Cash (group "Glory Cash").
 ## A make from this far or more, or within long_make_range_yd of your range,
 ## counts as a long make (followers).
 @export var long_make_yards: int = 45
@@ -576,12 +576,12 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## Teacher / academic advisor: GPA points added each season.
 @export var rel_teacher_gpa: float = 0.08
 ## Tyler Brooks (once you've met him). Friend side (above 50): pressure
-## sensitivity change at 100. Rival side (below 50): extra skill points per
+## sensitivity change at 100. Rival side (below 50): extra Glory Cash per
 ## week at 0 (he pushes you; rel_tyler_rival_growth, the old direct football
 ## growth, is 0). Each applies only on its own side.
 @export var rel_tyler_friend_pressure: float = -0.06
 @export var rel_tyler_rival_growth: float = 0.0
-@export var rel_tyler_rival_sp: float = 1.0
+@export var rel_tyler_rival_gc: float = 1.0
 ## Playing against Tyler's team: pressure_add at 0 (bitter rival) and the
 ## same amount off at 100 (friend). Linear through 50 like the rest.
 @export var rel_tyler_game_pressure: float = 0.06
@@ -726,61 +726,61 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export_range(0.0, 1.0) var ask_go_convert_chance: float = 0.45
 @export_range(0.0, 1.0) var ask_go_td_chance: float = 0.5
 
-@export_group("Skill Points")
-## GAME SKILL POINTS (SkillPoints.game_lines): every game you kick in pays
+@export_group("Glory Cash")
+## GAME GLORY CASH (GloryCash.game_lines): every game you kick in pays
 ## one Results line per item, the exact amounts below (not scaled by the
 ## season's length). Benched, suspended and grades weeks, kick challenges,
 ## tryouts and practice mode earn none. The balance never goes below 0.
 ## A field goal made, by distance: under 30 / 30-39 / 40-49 / 50-59 / 60+ yards.
-@export var sp_fg_under_30: int = 3
-@export var sp_fg_30s: int = 3
-@export var sp_fg_40s: int = 4
-@export var sp_fg_50s: int = 5
-@export var sp_fg_60_plus: int = 6
+@export var gc_fg_under_30: int = 3
+@export var gc_fg_30s: int = 3
+@export var gc_fg_40s: int = 4
+@export var gc_fg_50s: int = 5
+@export var gc_fg_60_plus: int = 6
 ## An extra point made.
-@export var sp_pat_made: int = 1
+@export var gc_pat_made: int = 1
 ## A missed kick, field goal or extra point (blocks count). Negative.
-@export var sp_miss: int = -5
+@export var gc_miss: int = -5
 ## Extra on a made kick in overtime, and on a made game-winning kick (a made
-## overtime game winner gets both). A missed one costs only sp_miss.
-@export var sp_overtime_make: int = 3
-@export var sp_game_winner: int = 3
-## A perfect game: no misses, at least sp_perfect_min_fg field goals tried.
-@export var sp_perfect_game: int = 5
-@export var sp_perfect_min_fg: int = 2
+## overtime game winner gets both). A missed one costs only gc_miss.
+@export var gc_overtime_make: int = 3
+@export var gc_game_winner: int = 3
+## A perfect game: no misses, at least gc_perfect_min_fg field goals tried.
+@export var gc_perfect_game: int = 5
+@export var gc_perfect_min_fg: int = 2
 ## One win line per game: a regular-season win / a postseason win (playoff,
 ## bowl, conference title game) / winning the bracket's final.
-@export var sp_team_win: int = 3
-@export var sp_playoff_win: int = 5
-@export var sp_championship_win: int = 10
+@export var gc_team_win: int = 3
+@export var gc_playoff_win: int = 5
+@export var gc_championship_win: int = 10
 ## Breaking a record (RecordBook "record" events: #1 on a list; ties and
-## "entered top N" don't count): sp_record a game, at most
-## sp_record_max_per_game records counted; and the same at season end
+## "entered top N" don't count): gc_record a game, at most
+## gc_record_max_per_game records counted; and the same at season end
 ## (records only the final check can set, e.g. FG%).
-@export var sp_record: int = 3
-@export var sp_record_max_per_game: int = 1
+@export var gc_record: int = 3
+@export var gc_record_max_per_game: int = 1
 ## ... and in practice: every week (game or bye); low Energy costs some.
-@export var sp_weekly_practice: int = 1
-@export var sp_weekly_practice_tired: int = 0
+@export var gc_weekly_practice: int = 1
+@export var gc_weekly_practice_tired: int = 0
 ## End of season: FG% at good_pct+ (at least poor_min_attempts tries) / great_pct+.
-@export var sp_good_season: int = 6
-@export var sp_great_season: int = 9
-@export_range(0.0, 1.0) var sp_good_season_pct: float = 0.8
-@export_range(0.0, 1.0) var sp_great_season_pct: float = 0.9
+@export var gc_good_season: int = 6
+@export var gc_great_season: int = 9
+@export_range(0.0, 1.0) var gc_good_season_pct: float = 0.8
+@export_range(0.0, 1.0) var gc_great_season_pct: float = 0.9
 ## Offseason training (once between seasons).
-@export var sp_offseason: int = 6
-## Sideline warmups (game_day.json "skill_points"): at most this many a game
+@export var gc_offseason: int = 6
+## Sideline warmups (game_day.json "glory_cash"): at most this many a game
 ## day, and this many a season.
-@export var sp_warmup_max_per_game: int = 1
-@export var sp_warmup_max_per_season: int = 5
-## Scenario choices' "skill_points" are multiplied by this.
-@export var sp_scenario_scale: float = 1.0
-## Scenario SP is awarded less often: at most this many choices a season pay
-## skill points (the offseason counts toward the season after it; kick
+@export var gc_warmup_max_per_game: int = 1
+@export var gc_warmup_max_per_season: int = 5
+## Scenario choices' "glory_cash" are multiplied by this.
+@export var gc_scenario_scale: float = 1.0
+## Scenario GC is awarded less often: at most this many choices a season pay
+## Glory Cash (the offseason counts toward the season after it; kick
 ## challenge results don't count, their rewards are shown up front). Later
-## choices still apply everything else. Lost SP (negative) always applies.
+## choices still apply everything else. Lost GC (negative) always applies.
 ## 0 = no limit.
-@export var sp_scenario_awards_per_season: int = 3
+@export var gc_scenario_awards_per_season: int = 3
 ## Scenario choices still change football stats directly ("stats": {"football"});
 ## those changes are multiplied by this (the simulator checks total growth).
 @export_range(0.0, 2.0) var scenario_football_scale: float = 0.5
@@ -788,30 +788,30 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## (the story graphs give many of them; the simulator checks pro / draft rates).
 @export_range(0.0, 2.0) var scenario_recruiting_scale: float = 0.28
 @export_range(0.0, 2.0) var scenario_draft_scale: float = 1.0
-## Upgrade cost (SkillPoints.cost_at), SP to raise an attribute from L to L + 1:
-##   ceil(sp_cost_base + sp_cost_scale * (L / 100) ^ sp_cost_exponent)
-## Defaults 2 / 28 / 1.6 with the top step 3 from 85: 7 SP at 30, 12 at 50, 18
+## Upgrade cost (GloryCash.cost_at), GC to raise an attribute from L to L + 1:
+##   ceil(gc_cost_base + gc_cost_scale * (L / 100) ^ gc_cost_exponent)
+## Defaults 2 / 28 / 1.6 with the top step 3 from 85: 7 GC at 30, 12 at 50, 18
 ## at 70, 22 at 80, 27 at 85, 44 at 90, 75 at 99 (dearer low down, where game
 ## income rose most; steep at the top so a 90% kicker reaches 70 yd rarely).
 ## The old curve 2 / 36 / 2.6: 4 / 8 / 17 / 23 / 30 / 38.
 ## Aging maintenance and buying back points lost to exhaustion use this price
 ## too. (The attribute caps stay in LevelingConfig, res://tuning/leveling.tres.)
-@export var sp_cost_base: float = 2.0
-@export var sp_cost_scale: float = 28.0
-@export_range(1.0, 5.0) var sp_cost_exponent: float = 1.6
-## The top of the curve is steeper: from level sp_cost_top_from up, each
-## point costs sp_cost_top_step more per level past it
-## (+ sp_cost_top_step * (L - sp_cost_top_from + 1)), so an elite kicker's last
+@export var gc_cost_base: float = 2.0
+@export var gc_cost_scale: float = 28.0
+@export_range(1.0, 5.0) var gc_cost_exponent: float = 1.6
+## The top of the curve is steeper: from level gc_cost_top_from up, each
+## point costs gc_cost_top_step more per level past it
+## (+ gc_cost_top_step * (L - gc_cost_top_from + 1)), so an elite kicker's last
 ## points stay dear and 70 yd stays rare. 0 = off.
-@export var sp_cost_top_from: float = 85.0
-@export var sp_cost_top_step: float = 3.0
+@export var gc_cost_top_from: float = 85.0
+@export var gc_cost_top_step: float = 3.0
 ## Perk prices: data/career/perks.json "cost" times this, rounded up (Perks.cost).
 @export var perk_cost_mult: float = 1.5
-## Saves from before skill points (version < 4) start with this many per
+## Saves from before Glory Cash (version < 4) start with this many per
 ## season played in high school / at college or junior college / in the pros.
-@export var sp_migrate_hs_per_season: int = 5
-@export var sp_migrate_college: int = 30
-@export var sp_migrate_pro: int = 50
+@export var gc_migrate_hs_per_season: int = 5
+@export var gc_migrate_college: int = 30
+@export var gc_migrate_pro: int = 50
 
 @export_group("Benching")
 ## On thin ice (the warning, shown on the Hub and the Game Day Outlook) at the
@@ -880,7 +880,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var buzz_game_winner: float = 8.0
 @export var buzz_perfect_game: float = 3.0
 @export var buzz_missed_game_winner: float = -6.0
-## End of season: FG% at sp_good_season_pct / sp_great_season_pct.
+## End of season: FG% at gc_good_season_pct / gc_great_season_pct.
 @export var buzz_good_season: float = 10.0
 @export var buzz_great_season: float = 20.0
 ## Benching: when it starts, each benched week; winning the audition.
@@ -911,11 +911,11 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var followers_week_fun: float = 1.0
 @export var followers_week_social: float = 1.0
 @export var followers_week_bad_fun: float = -2.0
-## First time at a tier: skill points (gear sponsors) and Team standing.
-@export var tier_up_sp: int = 2
+## First time at a tier: Glory Cash (gear sponsors) and Team standing.
+@export var tier_up_gc: int = 2
 @export var tier_up_team: float = 1.0
-## Skill points from followers (tiers, brand deals): at most this many a season.
-@export var followers_sp_season_cap: int = 5
+## Glory Cash from followers (tiers, brand deals): at most this many a season.
+@export var followers_gc_season_cap: int = 5
 ## End of season: recruiting (high school, junior college) / draft stock
 ## (college) / standing (pros) + followers_progress_per_tier per tier above
 ## Hometown Hero, at most followers_progress_cap (before the pros) or
@@ -962,16 +962,16 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var fatigue_loss_points: float = 1.0
 @export var fatigue_loss_season_cap: int = 3
 ## Weekly practice intensity (Hub): light / hard Energy change, hard's extra
-## skill points and injury chance (light gives no practice skill points).
+## Glory Cash and injury chance (light gives no practice Glory Cash).
 @export var practice_light_energy: float = 6.0
 @export var practice_hard_energy: float = -6.0
-@export var practice_hard_sp: int = 1
+@export var practice_hard_gc: int = 1
 @export_range(0.0, 0.1) var practice_hard_injury: float = 0.01
 ## Good habits: good_habits_weeks weeks in a row ending at good_habits_energy+
-## Energy pay good_habits_sp, at most good_habits_season_cap times a season.
+## Energy pay good_habits_gc, at most good_habits_season_cap times a season.
 @export var good_habits_energy: float = 70.0
 @export var good_habits_weeks: int = 3
-@export var good_habits_sp: int = 1
+@export var good_habits_gc: int = 1
 @export var good_habits_season_cap: int = 3
 
 @export_group("Savings")
@@ -1068,8 +1068,8 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var buzz_challenge_competition: float = 5.0
 @export var buzz_challenge_battle: float = 1.0
 @export var buzz_challenge_tryout: float = 2.0
-## Every kick made: skill points (source "Challenge") and followers (buzz).
-@export var sp_perfect_challenge: int = 1
+## Every kick made: Glory Cash (source "Challenge") and followers (buzz).
+@export var gc_perfect_challenge: int = 1
 @export var buzz_perfect_challenge: float = 2.0
 
 @export_group("Reputation")
@@ -1249,7 +1249,7 @@ func goal_width_for(stage: String) -> float:
 ## How much one game or game week counts this season: games_per_season (the
 ## 10-game high school season the per-game numbers were tuned on) / this
 ## stage's games. 1 in high school, 10/12 in college, 10/17 in pro. Per-game
-## and per-week amounts that add up over a season (skill points from games,
+## and per-week amounts that add up over a season (Glory Cash from games,
 ## practice and choices; the win-loss and game-winner terms of the draft and
 ## pro retention scores) are multiplied by it, so a season is worth the same
 ## whatever its length.
