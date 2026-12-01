@@ -103,6 +103,12 @@ func test_pro_bars_are_above_every_college_bar() -> void:
 		check(float(pair[1]) > top, "%s (%d) above the 1st-round bar (%d)" % [pair[0], int(pair[1]), int(top)])
 
 
+func test_pro_bars_take_fifteen_seasons() -> void:
+	# The balance simulator's best career under 15 pro seasons scored 4,970.
+	for pair in [["Ring of Honor", t.hof_ring_of_honor], ["Retired pro jersey", Trophies.config().pro_jersey_glory]]:
+		check(int(pair[1]) > 4970, "%s (%d) out of reach before 15 seasons" % [pair[0], int(pair[1])])
+
+
 func test_save_migration_adds_the_three_together() -> void:
 	var d := {"career_version": 16, "stage": CareerData.STAGE_COLLEGE, "recruiting_score": 500.0,
 		"draft_score": 300.0, "glory_points": 0.0, "flags": {},
