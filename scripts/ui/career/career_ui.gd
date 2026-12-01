@@ -325,8 +325,8 @@ static func team_stripe(t: Dictionary, width := 60.0, height := 8.0) -> HBoxCont
 
 # --- scoreboard ------------------------------------------------------------------------
 
-## Broadcast scoreboard: two team blocks in their colors with a big number
-## each, and a center box (clock / FINAL / VS). Returns
+## Broadcast scoreboard: two team blocks (team logo, abbreviation, a big
+## number, a team-color stripe) and a center box (clock / FINAL / VS). Returns
 ## {"root": Control, "us": Label, "them": Label, "mid": Label, "sub": Label}.
 static func scoreboard(us: Dictionary, them: Dictionary, us_text: String, them_text: String,
 		mid_text: String, sub_text := "", value_size := 64) -> Dictionary:
@@ -365,7 +365,8 @@ static func scoreboard(us: Dictionary, them: Dictionary, us_text: String, them_t
 	return out
 
 
-static func _score_block(parent: HBoxContainer, t: Dictionary, text: String, value_size := 64) -> Label:
+static func _score_block(parent: HBoxContainer, t: Dictionary, text: String, value_size := 64,
+		logo_size := TeamLogos.SIZE_BOARD) -> Label:
 	var cols: Array = t.get("colors", ["#444444", "#888888"])
 	var c1 := html_color(str(cols[0]), Color.DIM_GRAY)
 	var c2 := html_color(str(cols[1] if cols.size() > 1 else cols[0]), Color.GRAY)
@@ -384,6 +385,8 @@ static func _score_block(parent: HBoxContainer, t: Dictionary, text: String, val
 	v.add_theme_constant_override("separation", -6)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(v)
+	var logo := TeamLogos.view(t, logo_size)
+	v.add_child(logo)
 	var name := UiKit.line(str(t.get("short", t.get("mascot", "???"))).to_upper(), 28, Color.WHITE,
 		UiTokens.FONT_DISPLAY)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

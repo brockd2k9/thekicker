@@ -14,8 +14,9 @@ func _build(col: VBoxContainer) -> void:
 	var c := career.data
 	var w := c.last_week
 	var list: VBoxContainer
-	var opp := {"short": str(w.get("mascot", w.get("opponent", "OPP"))).left(12), "colors": w.get("colors", ["#3a3f4b", "#8a93a6"])}
-	var op_team := _opponent(str(w.get("opponent", "")))
+	var opp := {"short": str(w.get("mascot", w.get("opponent", "OPP"))).left(12), "colors": w.get("colors", ["#3a3f4b", "#8a93a6"]),
+		"id": str(w.get("opponent_id", "")), "name": str(w.get("opponent", ""))}
+	var op_team := _opponent(str(w.get("opponent", "")), str(w.get("opponent_id", "")))
 	if not op_team.is_empty():
 		opp = op_team
 	if w.get("type", "") == "benched":
@@ -212,14 +213,11 @@ func _banner(col: VBoxContainer, o: String) -> void:
 	UiKit.feedback(&"week_result")
 
 
-## The opponent's team (for its colors) from this season's schedule, by name.
-func _opponent(name: String) -> Dictionary:
-	for e in career.data.schedule:
-		var t: Dictionary = e.get("opponent", {})
-		if not t.is_empty() and (CareerScreen.team_name(t) == name or str(t.get("name", "")) == name
-				or str(t.get("town", "")) == name):
-			return t
-	return {}
+## The opponent's team (for its colors and logo): CareerScreen.schedule_opponent,
+## or {} when only the name is known.
+func _opponent(name: String, id := "") -> Dictionary:
+	var t := CareerScreen.schedule_opponent(career.data, name, id)
+	return {} if t.keys() == ["name"] else t
 
 
 static func _kick_row(k: Dictionary) -> PanelContainer:

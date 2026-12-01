@@ -101,7 +101,18 @@ func _build(col: VBoxContainer) -> void:
 	var s := TeamDatabase.start_team()
 	var parts := UiKit.card(CareerUi.html_color(str(s.get("colors", ["#7d838c"])[0])), 4)
 	(parts[0] as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var v: VBoxContainer = parts[1]
+	var school_row := HBoxContainer.new()
+	school_row.add_theme_constant_override("separation", UiTokens.GAP)
+	school_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(parts[1] as VBoxContainer).add_child(school_row)
+	var logo := TeamLogos.view(s, TeamLogos.SIZE_HERO)
+	logo.name = "SchoolLogo"
+	school_row.add_child(logo)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	school_row.add_child(v)
 	v.add_child(UiKit.label("%s %s" % [s.get("name", ""), s.get("nickname", "")], 30))
 	v.add_child(UiKit.label("%s  -  %s" % [s.get("city", ""), s.get("conference", "")], 22, UiKit.MUTED))
 	v.add_child(UiKit.label("Every career starts here: freshman kicker at %s." % s.get("name", ""), 22, UiKit.MUTED))

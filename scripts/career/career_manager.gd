@@ -658,12 +658,13 @@ func _bench_game() -> void:
 	var ot: Dictionary = sim.summary().get("ot", {})
 	entry()["result"] = {"us": sim.score_us, "them": sim.score_them, "outcome": outcome}
 	League.after_week(data, data.week)
-	data.recent_results.append({"week": data.week, "opponent": opp.get("name", ""), "us": sim.score_us,
+	data.recent_results.append({"week": data.week, "opponent": opp.get("name", ""),
+		"opponent_id": opp.get("id", ""), "us": sim.score_us,
 		"them": sim.score_them, "outcome": outcome, "line": why, "ot": ot})
 	while data.recent_results.size() > 5:
 		data.recent_results.pop_front()
 	data.last_week = {"type": "benched", "week": data.week, "opponent": opp.get("name", ""),
-		"mascot": opp.get("mascot", ""), "home": entry().get("home", true), "us": sim.score_us,
+		"opponent_id": opp.get("id", ""), "mascot": opp.get("mascot", ""), "home": entry().get("home", true), "us": sim.score_us,
 		"them": sim.score_them, "outcome": outcome, "kicks": [], "line": why,
 		"changes": applied, "ot": ot}
 	if suspended:
@@ -756,7 +757,8 @@ func finish_game(summary: Dictionary) -> void:
 	var line := _record_kicks(summary.get("kicks", []))
 	var e := entry()
 	e["result"] = {"us": summary.get("us", 0), "them": summary.get("them", 0), "outcome": outcome}
-	var result := {"week": data.week, "opponent": opp.get("name", ""), "us": summary.get("us", 0),
+	var result := {"week": data.week, "opponent": opp.get("name", ""), "opponent_id": opp.get("id", ""),
+		"us": summary.get("us", 0),
 		"them": summary.get("them", 0), "outcome": outcome, "line": line}
 	if summary.has("ot"):  # overtime (GameSim): rule, rounds, two_point
 		e["result"]["ot"] = summary["ot"]
@@ -767,7 +769,7 @@ func finish_game(summary: Dictionary) -> void:
 	while data.recent_results.size() > 5:
 		data.recent_results.pop_front()
 	data.last_week = {"type": "game", "week": data.week, "opponent": opp.get("name", ""),
-		"mascot": opp.get("mascot", ""), "home": e.get("home", true),
+		"opponent_id": opp.get("id", ""), "mascot": opp.get("mascot", ""), "home": e.get("home", true),
 		"us": summary.get("us", 0), "them": summary.get("them", 0),
 		"outcome": outcome, "kicks": summary.get("kicks", []), "warmups": summary.get("warmups", []),
 		"line": line, "changes": applied, "trust": trust, "bench": bench_info, "ot": summary.get("ot", {})}
