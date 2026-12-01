@@ -546,7 +546,4 @@ func test_contracts_pay_glory_cash() -> void:
 	var c := CareerData.from_dict(CareerSave._migrate(d))
 	eq(int(c.contract["salary"]), 45, "$750K -> 45 GC")
 	eq(int(c.contract["offer"]["salary"]), 156, "$2.6M -> 156 GC")
-	# Savings (the story's net worth) still counts the pay in dollars.
-	c.stage = CareerData.STAGE_PRO
-	eq(Savings.season_net(c, t), roundi(45.0 * t.dollars_per_gc * (1.0 - t.savings_tax_rate - t.savings_agent_fee)),
-		"Savings: 45 GC of pay is $750K before taxes")
+	check(not c.to_dict().has("savings"), "no dollars anywhere")

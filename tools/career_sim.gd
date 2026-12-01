@@ -456,12 +456,9 @@ func _play_career(strat: String, n: int) -> Dictionary:
 	out["pro_fg"] = float(pm) / pa if pa > 0 else -1.0
 	out["rep_end"] = Reputation.state(c)
 	out["fatigue_lost"] = float(c.fatigue.get("lost_total", 0.0))
-	out["savings"] = c.savings
 	var hof: Dictionary = c.retirement.get("hof", {})
 	out["hof_tier"] = str(hof.get("tier", "none"))
 	out["hof_score"] = int(hof.get("score", 0))
-	out["money_salary"] = int(c.money_log.get("salary", 0))
-	out["money_choices"] = int(c.money_log.get("choices_in", 0)) - int(c.money_log.get("choices_out", 0))
 	out["suspensions"] = c.suspensions_total
 	out["fg_pct"] = float(c.career_totals.get("fg_made", 0)) / maxf(float(c.career_totals.get("fg_att", 0)), 1.0)
 	var src := {}
@@ -1438,23 +1435,21 @@ func _count_fatigue(c: CareerData, t: CareerTuning, out: Dictionary, energy: flo
 	f["buckets"][b] = a
 
 
-## Savings at the end of the career, by pro seasons played (median, p10-p90).
+## Glory Cash from scenario money (ChoiceCash; net, the "Money" source) and pro
+## pay, by pro seasons played.
 func _savings_section(all: Array) -> PackedStringArray:
 	var L := PackedStringArray()
-	L.append("## Savings at career end (median, p10-p90)")
+	L.append("## Choice money and pro pay over a career (Glory Cash, median, p10-p90)")
 	L.append("")
-	L.append("| Pro seasons | Careers | Savings | From salary | From choices (net) | $1M+ | $5M+ |")
-	L.append("|---|---|---|---|---|---|---|")
+	L.append("| Pro seasons | Careers | From choices' money (net) | Pro salary |")
+	L.append("|---|---|---|---|")
 	for band in [[0, 0, "none"], [1, 2, "1-2"], [3, 5, "3-5"], [6, 9, "6-9"], [10, 99, "10+"]]:
 		var rows := all.filter(func(r): return int(r.get("pro_seasons", 0)) >= int(band[0]) and int(r.get("pro_seasons", 0)) <= int(band[1]))
 		if rows.is_empty():
 			continue
-		L.append("| %s | %d | %s | %s | %s | %s | %s |" % [band[2], rows.size(),
-			_money_spread(rows.map(func(r): return int(r.get("savings", 0)))),
-			Savings.text(roundi(_avgf(rows.map(func(r): return float(r.get("money_salary", 0)))))),
-			Savings.change_text(roundi(_avgf(rows.map(func(r): return float(r.get("money_choices", 0)))))),
-			_pct(rows.filter(func(r): return int(r.get("savings", 0)) >= 1000000).size(), rows.size()),
-			_pct(rows.filter(func(r): return int(r.get("savings", 0)) >= 5000000).size(), rows.size())])
+		L.append("| %s | %d | %s | %s |" % [band[2], rows.size(),
+			_money_spread(rows.map(func(r): return int(r["gc_src"].get(ChoiceCash.SOURCE, 0)))),
+			_money_spread(rows.map(func(r): return int(r["gc_src"].get(Lifestyle.SRC_SALARY, 0))))])
 	L.append("")
 	return L
 
@@ -1489,7 +1484,7 @@ static func _money_spread(xs: Array) -> String:
 	var v := xs.duplicate()
 	v.sort()
 	var at := func(q: float) -> int: return int(v[clampi(int(q * (v.size() - 1)), 0, v.size() - 1)])
-	return "%s (%s-%s)" % [Savings.text(at.call(0.5)), Savings.text(at.call(0.1)), Savings.text(at.call(0.9))]
+	return "%d (%d to %d)" % [at.call(0.5), at.call(0.1), at.call(0.9)]
 
 
 func _fatigue_section(all: Array) -> PackedStringArray:

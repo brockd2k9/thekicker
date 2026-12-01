@@ -1110,8 +1110,7 @@ func end_season() -> void:
 			else:
 				_begin_offseason()
 		CareerData.STAGE_PRO:
-			# The season's pay, after taxes and the agent's fee (Savings).
-			h["pay"] = Savings.pay_season(data, tuning)
+			h["pay"] = Lifestyle.salary_of(data)  # Glory Cash, paid entering the season summary
 			# The contract's Glory Points for this season (Hall of Fame).
 			var cg := Progression.contract_glory(data, tuning)
 			if cg > 0.0:
@@ -1130,7 +1129,6 @@ func end_season() -> void:
 			data.retention_score = Progression.retention(data, tuning)
 			h["retention"] = data.retention_score
 			_pro_season_end()
-	h["savings"] = data.savings
 	var res := career_result()
 	_event({"event": "season_end", "seasons": res["seasons"], "rank": res["rank"], "result_text": res["text"]})
 	save()

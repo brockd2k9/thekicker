@@ -869,11 +869,10 @@ calm, a neutral kicker) and records each swipe, so the simulator's swipe model c
 real thumb. Results: Copy on the last screen, also saved in `user://thumb_drill.json`. Details:
 `PLAYTEST.md`, "Thumb Drill".
 
-**Savings:** each pro season's pay (Glory Cash, counted as `dollars_per_gc` league dollars each),
-minus taxes and the agent's fee, goes into savings, and
-scenario choices can add or take money ("money" field). Savings show on the Hub, on choice cards
-and in the career summary, and scenarios can require a savings level. They're a score and a story
-hook: money never buys Glory Cash or performance. Details: `PLAYTEST.md`, "Savings".
+**No dollars (save version 18):** Glory Cash is the only currency. Pro contracts pay Glory Cash;
+a scenario choice's "money" field is Glory Cash gained or spent (never below 0), and scenarios can
+require Glory Cash in hand (`requires` "savings"). The old dollar savings are gone. Details:
+`docs/story_note_savings.md`.
 
 **Lifestyle shop (save version 16):** Hub -> Shop spends Glory Cash on your life (not the
 real-money Store, which sells Glory Cash packs): 17 rides, 6 homes, 3 home add-ons, 11 investments

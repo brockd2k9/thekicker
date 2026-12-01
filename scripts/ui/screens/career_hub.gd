@@ -458,8 +458,6 @@ func _player_chips() -> HFlowContainer:
 			f.add_child(_followers_chip())
 		_:
 			f.add_child(_followers_chip())
-	if c.savings > 0 or c.stage == CareerData.STAGE_PRO:
-		f.add_child(BrandUi.chip("%s saved" % Savings.text(c.savings), "neutral", "money"))
 	if Reputation.is_dismissed(c):
 		f.add_child(BrandUi.chip("Dismissed at season end", "red", "warning"))
 	else:

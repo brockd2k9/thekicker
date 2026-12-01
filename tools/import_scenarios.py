@@ -47,7 +47,7 @@ METRICS = ["recruiting", "draft", "retention", "gpa", "age",
            # Career state (docs/story_note_career_state.md): "right now" values and pro counts.
            "slump_now", "benched_now", "injured_now", "fg_streak", "season_fg_pct", "pro_seasons",
            "contract_years_left", "clubs",
-           # Savings in dollars (docs/story_note_savings.md).
+           # Glory Cash in hand (the key keeps its old name; docs/story_note_savings.md).
            "savings"]
 # Hard limits per choice (errors). Typical values are in the writing guide.
 STAT_RANGE = {"life": (-20, 15), "football": (-2, 5), "personality": (-4, 6)}
@@ -103,7 +103,7 @@ GLORY_CASH_RANGE = (-2, 6)
 # (engine: suspend_max_weeks / suspend_max_weeks_pro). Over 3 is for a serious step.
 SUSPEND_MAX = 3
 SUSPEND_MAX_PRO = 11
-MONEY_MAX = 50_000_000  # whole dollars, either way (docs/story_note_savings.md)
+MONEY_MAX = 1000  # whole Glory Cash, either way (docs/story_note_savings.md)
 PRO_STAGES = {"pro", "free_agent"}
 REL_RANGE = (-15, 15)
 STATS_PER_CHOICE_WARN = 7
@@ -483,7 +483,7 @@ def main(argv=None):
             if "money" in ch:
                 v = ch["money"]
                 if isinstance(v, bool) or not isinstance(v, int) or not -MONEY_MAX <= v <= MONEY_MAX:
-                    rep.add(sid, "ERROR", f"{w}: money {v} must be whole dollars within +-{MONEY_MAX:,}")
+                    rep.add(sid, "ERROR", f"{w}: money {v} must be whole Glory Cash within +-{MONEY_MAX:,}")
                 n_stats += 1  # a choice with only money counts as a change
             if "recast" in ch:
                 rc = ch["recast"]

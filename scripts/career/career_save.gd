@@ -142,13 +142,8 @@ static func _migrate(d: Dictionary) -> Dictionary:
 		d["followers"] = int(d.get("followers", n))
 		d["social"] = {"peak": n, "best_tier": Followers.tier_of(n, t)}
 		v = 7
-	# Version 7 -> 8: savings. Old saves start with an estimate from the pro
-	# seasons already played (Savings.migrate_start).
+	# Version 7 -> 8: savings (dollars). Removed in version 18: nothing to do.
 	if v < 8:
-		var t := CareerTuning.get_default()
-		var est := Savings.migrate_start(d, t)
-		d["savings"] = int(d.get("savings", est))
-		d["money_log"] = {"salary": est, "peak": est}
 		v = 8
 	# Version 8 -> 9: Daily Challenge claim ids (CareerData.daily_claims). No
 	# daily reward was ever added to an older career, so it starts empty.
@@ -203,6 +198,12 @@ static func _migrate(d: Dictionary) -> Dictionary:
 	if v < 17:
 		_migrate_contract_pay(d)
 		v = 17
+	# Version 17 -> 18: no more dollars. Savings (a net-worth score that could
+	# never be spent) and its log are dropped; Glory Cash is the only currency.
+	if v < 18:
+		d.erase("savings")
+		d.erase("money_log")
+		v = 18
 	if v > CareerData.VERSION:
 		push_warning("CareerSave: career is from a newer version (%d)" % v)
 	d["career_version"] = CareerData.VERSION

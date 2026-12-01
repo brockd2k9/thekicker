@@ -1,32 +1,29 @@
-# Savings and the `money` field (R3, for the story session)
+# The `money` field: Glory Cash, no dollars (for the story session)
 
-Gameplay side is on main (save version 8). Rules: `scripts/career/savings.gd`.
+Glory Cash is the game's only currency. There are no dollars and no savings any more (save
+version 18 drops old saves' dollar savings; they were a score that could never be spent). Rules:
+`scripts/career/choice_cash.gd`.
 
 ## What the game does
-- Each pro season's salary, minus taxes (37%) and the agent's fee (3%), goes into savings at the
-  season end: 60% of the salary (a $1M season saves $600K). Salaries run about $750K-$1.5M.
-- Savings never go below $0. A cost bigger than the savings takes what's there; the choice card
-  shows the capped amount.
-- Shown: a "$X saved" chip on the Hub, "+$250K" / "-$1.20M" chips on choice cards and results,
-  the season summary and the career summary.
-- Money never buys Glory Cash, attributes or anything that changes a kick.
+- Pro contracts pay Glory Cash at each season end (`data/career/progression.json` "contracts": the
+  league minimum 45 GC a season, a round-1 rookie 155, re-signs 48 + 2.4 per standing point past 50).
+- A choice's `money` is Glory Cash gained or spent. A gain is paid like any Glory Cash (source
+  "Money") and, unlike the choice's own `glory_cash` (effort rewards, a few a season), always
+  applies. A cost bigger than the balance takes what's there: the balance never goes below 0, and
+  the choice card shows the capped amount.
+- Shown: "+15 GC" / "-24 GC" chips on choice cards and results.
 
 ## Fields
 | Where | Field | Value |
 |---|---|---|
-| A choice, or a kick challenge's `on_pass` / `on_fail` | `money` | Whole dollars, positive or negative, -50,000,000 to 50,000,000. A choice with only `money` counts as a change. |
-| `requires` (`min` / `max`) | `savings` | Dollars. `{"min": {"savings": 1000000}}` locks with "Requires $1.00M saved"; `{"max": {"savings": 99999}}` reads "under $100K saved". |
+| A choice, or a kick challenge's `on_pass` / `on_fail` | `money` | Whole Glory Cash, positive or negative, -1,000 to 1,000. A choice with only `money` counts as a change. |
+| `requires` (`min` / `max`) | `savings` | Glory Cash in hand (the key keeps its old name). `{"min": {"savings": 120}}` locks with "Requires 120 GC in hand"; `{"max": {"savings": 59}}` reads "under 60 GC in hand". |
 
-Examples:
-- `"money": -400000` (the advisor's "investment"), `"money": 250000` (a signing bonus or an ad).
-- A scene for kickers with savings: `"requires": {"min": {"savings": 2000000}}`.
+Scale: a season of play earns about 70 GC; the shop's Used Truck costs 140 and a Mansion 6,200.
 
-## What you'll need to change on your side
-- `tools/import_scenarios.py`: add `"money"` to the allowed choice fields (line 99) and copy it
-  through where `suspend_weeks` / `recast` are copied (around line 152); validate a whole number
-  within +-50,000,000 if you like (the game's validator does).
-- `WRITING_GUIDE.md` "Money": the "don't write money fields yet" note can go. Amounts in the scene
-  text can still stay in words, since the card shows the number.
-
-Scale guide: a rookie's whole first season saves about $450K-$600K; a long careful career ends
-with several million (see PLAYTEST.md "Savings" for the simulator table).
+## The conversion
+The written scenes' dollar amounts were divided by 16,667 (the old league minimum, $750K, = 45 GC,
+the same rate as contracts) and rounded, never to 0: `python3 tools/convert_money_to_gc.py` (files
+get `"money_units": "gc"`, so they're never converted twice). The median choice moved -$60K and now
+costs 4 GC; the biggest are +150 and -96. Scene text that mentions dollars in passing ("twenty
+dollars a sheet", "top dollar") is flavor and was left as written.

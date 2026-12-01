@@ -1433,10 +1433,10 @@ func _money_shots() -> void:
 	var s := CareerContent.scenario(str(c.pending_scenarios[0]) if not c.pending_scenarios.is_empty()
 		else str(CareerContent.scenarios()[0]["id"]))
 	var orig: Array = (s["choices"] as Array).duplicate(true)
-	(s["choices"][0] as Dictionary)["money"] = 250000
+	(s["choices"][0] as Dictionary)["money"] = 15
 	if (s["choices"] as Array).size() > 1:
-		(s["choices"][1] as Dictionary)["money"] = -1500000
-	c.savings = 1200000
+		(s["choices"][1] as Dictionary)["money"] = -90
+	c.glory_cash = 72
 	c.pending_scenarios = [str(s["id"])]
 	c.phase = CareerManager.PHASE_SCENARIO
 	await _shot("money_card", Screens.CAREER_SCENARIO)

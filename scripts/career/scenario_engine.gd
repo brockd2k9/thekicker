@@ -83,10 +83,11 @@ static func requirement_text(req: Dictionary) -> String:
 			parts.append(Followers.tier_label(i, CareerTuning.get_default()))
 	if req.has("min") and (req["min"] as Dictionary).has("followers"):
 		parts.append("%s followers" % Followers.round_count(int(req["min"]["followers"])))
+	# "savings": Glory Cash in hand (ChoiceCash).
 	if req.has("min") and (req["min"] as Dictionary).has("savings"):
-		parts.append("%s saved" % Savings.text(int(req["min"]["savings"])))
+		parts.append("%s in hand" % ChoiceCash.text(int(req["min"]["savings"])))
 	if req.has("max") and (req["max"] as Dictionary).has("savings"):
-		parts.append("under %s saved" % Savings.text(int(req["max"]["savings"]) + 1))
+		parts.append("under %s in hand" % ChoiceCash.text(int(req["max"]["savings"]) + 1))
 	for t in req.get("traits", []):
 		parts.append(_trait_name(t))
 	var any_t: Array = req.get("any_traits", [])
@@ -356,7 +357,7 @@ static func apply_effects(c: CareerData, ch: Dictionary, tuning: CareerTuning, r
 		mods.append(str(m))
 	var rel := Relationships.apply(c, ch.get("rel", {}))
 	var fans := Followers.from_choice(c, ch, tuning)
-	var money := Savings.from_choice(c, ch)
+	var money := ChoiceCash.from_choice(c, ch)
 	var set_flags: Dictionary = ch.get("set_flags", {})
 	for f in set_flags:
 		c.flags[f] = set_flags[f]
@@ -549,10 +550,10 @@ static func stakes(c: CareerData, ch: Dictionary, imp: String, t: CareerTuning) 
 			continue
 		_add_stake(out, "rel", Relationships.name_of(c, str(p)),
 			str(Relationships.def(str(p)).get("icon", "social")), [d], "%+d" % roundi(d), hide)
-	var money := Savings.preview(c, ch)
+	var money := ChoiceCash.preview(c, ch)
 	if money != 0:
-		_add_stake(out, "money", "Money", "money", [float(money)],
-			("+" if money > 0 else "−") + Savings.text(absi(money)), hide)
+		_add_stake(out, "money", "Cash", "glory_cash", [float(money)],
+			("+" if money > 0 else "−") + ChoiceCash.text(money), hide)
 	var fans := Followers.choice_preview(c, ch, t)
 	if fans != 0:
 		_add_stake(out, "fans", "Fans", "social", [float(fans)],

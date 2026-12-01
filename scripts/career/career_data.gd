@@ -8,7 +8,7 @@ extends RefCounted
 ## Stats are floats 0..100 (gains can be fractional); screens show them rounded.
 ## When the layout changes: bump VERSION and add a step to CareerSave._migrate().
 
-const VERSION := 17
+const VERSION := 18
 
 ## Recruiting points: 0 and up, no cap (the x10 scale: 150 = one star, 750 =
 ## five stars). Draft points and pro standing stay 0-100. A value the engine shares between the
@@ -249,10 +249,6 @@ var followers: int = 0
 ## {text: followers}, week [{text, n, buzz}] (this week's Results lines),
 ## deals [{id, name, kind, value, seasons_left}], virals, gc_season}.
 var social: Dictionary = {}
-## Savings / net worth in dollars (Savings): a score and a story hook only.
-var savings: int = 0
-## Where it came from: {salary, choices_in, choices_out, peak}.
-var money_log: Dictionary = {}
 ## The last kick challenge's outcome, for the tryout screen's result:
 ## {passed, made, kicks, need, perfect, title, scenario, out}.
 var last_challenge: Dictionary = {}
@@ -386,8 +382,8 @@ func metric(key: String) -> float:
 			return float(int(contract.get("years_left", 0)))
 		"clubs":
 			return float(pro_clubs().size())
-		"savings":
-			return float(savings)
+		"savings":  # Glory Cash in hand (the key keeps its old name in scenario data)
+			return float(glory_cash)
 		# Postseason (career totals).
 		"playoff_appearances":
 			return float(int(postseason_career.get("appearances", 0)))
@@ -525,8 +521,6 @@ func to_dict() -> Dictionary:
 		"kick_log": kick_log.duplicate(true),
 		"followers": followers,
 		"social": social.duplicate(true),
-		"savings": savings,
-		"money_log": money_log.duplicate(true),
 		"last_challenge": last_challenge.duplicate(true),
 		"suspension": suspension.duplicate(),
 		"suspensions_total": suspensions_total,
@@ -653,8 +647,6 @@ static func from_dict(d: Dictionary) -> CareerData:
 	c.records = _dict(d, "records")
 	c.followers = maxi(_num(d, "followers"), 0)
 	c.social = _dict(d, "social")
-	c.savings = maxi(_num(d, "savings"), 0)
-	c.money_log = _dict(d, "money_log")
 	c.last_challenge = _dict(d, "last_challenge")
 	c.suspension = _dict(d, "suspension")
 	c.suspensions_total = maxi(_num(d, "suspensions_total"), 0)

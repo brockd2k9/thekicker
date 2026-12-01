@@ -270,10 +270,10 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## these (a minor scene never does, a major one always does): any flag set or
 ## cleared, any conduct tag, a suspension, draft points, recruiting points of
 ## at least result_recruiting_min, a money change of at least result_money_min
-## (either way), one relationship moving by result_rel_min or more, followers
+## Glory Cash (either way), one relationship moving by result_rel_min or more, followers
 ## buzz of result_followers_min or more (either way) or a new follower tier, a
 ## brand deal, a new trait, a follow-up scene, or a kick challenge.
-@export var result_money_min: int = 100000
+@export var result_money_min: int = 6
 @export var result_rel_min: float = 6.0
 @export var result_followers_min: float = 4.0
 @export var result_recruiting_min: float = 30.0
@@ -975,16 +975,11 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var good_habits_gc: int = 1
 @export var good_habits_season_cap: int = 3
 
-@export_group("Savings")
-## Savings (scripts/career/savings.gd): each pro season's salary goes in at the
-## season end, minus taxes and the agent's fee (shares of the salary).
-## Contracts pay Glory Cash (data/career/progression.json "contracts"); for
-## Savings, the story's net worth in league dollars, each GC of pay counts as
-## this many dollars (45 GC, the league minimum, = $750K). Old saves' dollar
-## contracts are divided by it (save version 17).
+@export_group("Currency")
+## No dollars: Glory Cash is the only currency. Old saves' dollar contracts are
+## divided by this (save version 17; $750K, the old league minimum, = 45 GC),
+## the rate tools/convert_money_to_gc.py used for scenario money.
 @export var dollars_per_gc: int = 16667
-@export_range(0.0, 0.8) var savings_tax_rate: float = 0.37
-@export_range(0.0, 0.2) var savings_agent_fee: float = 0.03
 
 @export_group("Lifestyle")
 ## The Glory Cash lifestyle shop (Lifestyle, Shop screen): vehicles, homes,

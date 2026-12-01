@@ -1,4 +1,5 @@
 {
+	"money_units": "gc",
 	"draft_units": 2500,
 	"recruiting_units": 1000,
 	"_doc": "Pro scenarios. Field reference: the _doc in scenarios_hs.json.",
@@ -2306,7 +2307,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"money": -450000,
+					"money": -27,
 					"rel": {
 						"coach": 1
 					}
@@ -2328,7 +2329,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"money": -400000,
+					"money": -24,
 					"rel": {
 						"sibling": 1
 					}
@@ -2352,7 +2353,7 @@
 						"stressed"
 					],
 					"followers": -3,
-					"money": -650000,
+					"money": -39,
 					"conduct": "scandal",
 					"rel": {
 						"coach": -3
@@ -2387,7 +2388,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"money": -400000
+					"money": -24
 				},
 				{
 					"label": "Hire a lawyer",
@@ -2404,7 +2405,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -550000
+					"money": -33
 				},
 				{
 					"label": "Blame your agent",
@@ -2422,7 +2423,7 @@
 						"stressed"
 					],
 					"followers": -3,
-					"money": -450000,
+					"money": -27,
 					"conduct": "scandal",
 					"rel": {
 						"coach": -3
@@ -2738,7 +2739,7 @@
 						"loose"
 					],
 					"followers": 2,
-					"money": -120000,
+					"money": -7,
 					"set_flags": {
 						"spent_rookie_check": true
 					}
@@ -2757,7 +2758,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -80000,
+					"money": -5,
 					"set_flags": {
 						"paid_family_debt": true
 					},
@@ -2786,7 +2787,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -60000,
+					"money": -4,
 					"set_flags": {
 						"saved_rookie_check": true
 					},
@@ -3178,7 +3179,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -120000,
+					"money": -7,
 					"set_flags": {
 						"lived_large": true
 					},
@@ -3201,7 +3202,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": 25000,
+					"money": 1,
 					"rel": {
 						"team": 1
 					}
@@ -4868,7 +4869,7 @@
 						"dialed_in"
 					],
 					"glory_cash": 3,
-					"money": -150000,
+					"money": -9,
 					"set_flags": {
 						"hired_private_coach": true
 					}
@@ -4934,7 +4935,7 @@
 						"dialed_in"
 					],
 					"glory_cash": 2,
-					"money": -120000,
+					"money": -7,
 					"set_flags": {
 						"hired_private_coach": true
 					}
@@ -6069,7 +6070,7 @@
 						"loose"
 					],
 					"retention": 2,
-					"money": -300000,
+					"money": -18,
 					"rel": {
 						"team": 2
 					}
@@ -6088,7 +6089,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -120000
+					"money": -7
 				},
 				{
 					"label": "Test the market next spring",
@@ -7480,7 +7481,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 600000,
+					"money": 36,
 					"set_flags": {
 						"saved_big_check": true
 					}
@@ -7500,7 +7501,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -200000,
+					"money": -12,
 					"set_flags": {
 						"spent_big_check": true
 					},
@@ -7523,7 +7524,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 400000,
+					"money": 24,
 					"set_flags": {
 						"saved_big_check": true
 					},
@@ -7576,7 +7577,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -10000,
+					"money": -1,
 					"set_flags": {
 						"honest_advisor": true
 					}
@@ -7593,7 +7594,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -10000,
+					"money": -1,
 					"set_flags": {
 						"honest_advisor": true
 					}
@@ -7610,7 +7611,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -20000
+					"money": -1
 				}
 			]
 		},
@@ -7742,7 +7743,7 @@
 					"trusted_flashy_advisor"
 				],
 				"min": {
-					"savings": 800000
+					"savings": 48
 				}
 			},
 			"expected_flags": [
@@ -7777,7 +7778,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -400000,
+					"money": -24,
 					"set_flags": {
 						"advisor_stole": true
 					}
@@ -7797,7 +7798,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -600000,
+					"money": -36,
 					"set_flags": {
 						"advisor_stole": true
 					},
@@ -7820,7 +7821,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"money": -800000,
+					"money": -48,
 					"set_flags": {
 						"advisor_stole": true,
 						"hid_the_loss": true
@@ -7851,7 +7852,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -300000,
+					"money": -18,
 					"set_flags": {
 						"advisor_stole": true
 					},
@@ -7904,7 +7905,7 @@
 						"stressed"
 					],
 					"followers": -1,
-					"money": 200000,
+					"money": 12,
 					"set_flags": {
 						"sued_advisor": true
 					}
@@ -7939,7 +7940,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": 150000,
+					"money": 9,
 					"set_flags": {
 						"sued_advisor": true
 					},
@@ -7982,7 +7983,7 @@
 					"result": "You sign the papers at his kitchen table. Your name goes up in lights in March, and you eat there twice a week because it's yours.",
 					"requires": {
 						"min": {
-							"savings": 500000
+							"savings": 30
 						}
 					},
 					"lock_text": "with enough saved",
@@ -7999,7 +8000,7 @@
 						"inspired"
 					],
 					"followers": 2,
-					"money": -500000,
+					"money": -30,
 					"set_flags": {
 						"opened_restaurant": true
 					}
@@ -8037,7 +8038,7 @@
 						"loose"
 					],
 					"followers": 1,
-					"money": 20000
+					"money": 1
 				},
 				{
 					"label": "Send it to your advisor",
@@ -8108,7 +8109,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"money": -100000,
+					"money": -6,
 					"set_flags": {
 						"bad_venture": true
 					}
@@ -8128,7 +8129,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -400000,
+					"money": -24,
 					"set_flags": {
 						"bad_venture": true
 					}
@@ -8147,7 +8148,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -150000,
+					"money": -9,
 					"set_flags": {
 						"bad_venture": true
 					}
@@ -8172,7 +8173,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -50000,
+					"money": -3,
 					"set_flags": {
 						"bad_venture": true
 					}
@@ -8212,7 +8213,7 @@
 					"result": "You sign. Your face goes up on the highway, and every teammate calls you about a deal. The dealership's books are the dealer's business, until they aren't.",
 					"requires": {
 						"min": {
-							"savings": 600000
+							"savings": 36
 						}
 					},
 					"lock_text": "with enough saved",
@@ -8229,7 +8230,7 @@
 						"spotlight"
 					],
 					"followers": 3,
-					"money": -600000,
+					"money": -36,
 					"set_flags": {
 						"dealership_partner": true
 					}
@@ -8247,7 +8248,7 @@
 						"focused"
 					],
 					"followers": 2,
-					"money": 150000
+					"money": 9
 				},
 				{
 					"label": "Keep your name off the lot",
@@ -8312,7 +8313,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -250000,
+					"money": -15,
 					"set_flags": {
 						"invested_in_friend": true
 					},
@@ -8332,7 +8333,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -50000,
+					"money": -3,
 					"set_flags": {
 						"invested_in_friend": true
 					},
@@ -8404,7 +8405,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": 1200000,
+					"money": 72,
 					"rel": {
 						"best_friend": 8
 					}
@@ -8423,7 +8424,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 400000,
+					"money": 24,
 					"rel": {
 						"best_friend": 2
 					}
@@ -8444,7 +8445,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 500000,
+					"money": 30,
 					"rel": {
 						"best_friend": 6
 					}
@@ -8470,7 +8471,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"money": 1200000,
+					"money": 72,
 					"rel": {
 						"best_friend": 6
 					}
@@ -8522,7 +8523,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -60000
+					"money": -4
 				},
 				{
 					"label": "Ignore the letters",
@@ -8539,7 +8540,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"money": -150000
+					"money": -9
 				},
 				{
 					"label": "Ask the veterans at lunch",
@@ -8556,7 +8557,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -60000
+					"money": -4
 				},
 				{
 					"label": "Pay it from the account you never touch",
@@ -8578,7 +8579,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -60000
+					"money": -4
 				}
 			]
 		},
@@ -8617,7 +8618,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -50000,
+					"money": -3,
 					"rel": {
 						"sibling": 5
 					}
@@ -8634,7 +8635,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -40000,
+					"money": -2,
 					"set_flags": {
 						"honest_advisor": true
 					},
@@ -8656,7 +8657,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"money": -20000,
+					"money": -1,
 					"rel": {
 						"sibling": -1,
 						"parent": 2
@@ -8792,7 +8793,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -250000,
+					"money": -15,
 					"rel": {
 						"parent": 6
 					}
@@ -8814,7 +8815,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -100000,
+					"money": -6,
 					"rel": {
 						"parent": 3
 					}
@@ -8834,7 +8835,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -10000
+					"money": -1
 				},
 				{
 					"label": "Do it the way that worked before",
@@ -8856,7 +8857,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -200000,
+					"money": -12,
 					"rel": {
 						"parent": 5
 					}
@@ -8906,7 +8907,7 @@
 						"inspired"
 					],
 					"glory_cash": 1,
-					"money": -50000,
+					"money": -3,
 					"set_flags": {
 						"started_foundation": true
 					},
@@ -8928,7 +8929,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -40000,
+					"money": -2,
 					"set_flags": {
 						"started_foundation": true
 					}
@@ -8945,7 +8946,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -150000
+					"money": -9
 				}
 			]
 		},
@@ -8993,7 +8994,7 @@
 						"spotlight"
 					],
 					"followers": 2,
-					"money": -200000
+					"money": -12
 				},
 				{
 					"label": "Opt out with a joke",
@@ -9052,7 +9053,7 @@
 					"age": 30
 				},
 				"max": {
-					"savings": 1500000,
+					"savings": 90,
 					"age": 33
 				}
 			},
@@ -9079,7 +9080,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 50000,
+					"money": 3,
 					"set_flags": {
 						"honest_advisor": true
 					}
@@ -13558,7 +13559,7 @@
 						"stressed"
 					],
 					"retention": -2,
-					"money": -400000,
+					"money": -24,
 					"conduct": "bad",
 					"set_flags": {
 						"pro_gambling_debt": true
@@ -13656,7 +13657,7 @@
 						"drained"
 					],
 					"retention": -1,
-					"money": -25000,
+					"money": -1,
 					"set_flags": {
 						"stayed_out_pro": false,
 						"pro_night_out": false,
@@ -13700,7 +13701,7 @@
 						"stressed"
 					],
 					"retention": -3,
-					"money": -50000,
+					"money": -3,
 					"set_flags": {
 						"stayed_out_pro": false,
 						"pro_night_out": false,
@@ -13751,7 +13752,7 @@
 						"confident"
 					],
 					"retention": -1,
-					"money": -25000,
+					"money": -1,
 					"set_flags": {
 						"stayed_out_pro": false,
 						"pro_night_out": false,
@@ -13846,7 +13847,7 @@
 					],
 					"retention": -2,
 					"suspend_weeks": 2,
-					"money": -100000,
+					"money": -6,
 					"conduct": "bad",
 					"set_flags": {
 						"stayed_out_pro": false,
@@ -13892,7 +13893,7 @@
 					"retention": -4,
 					"followers": -3,
 					"suspend_weeks": 2,
-					"money": -150000,
+					"money": -9,
 					"conduct": "scandal",
 					"set_flags": {
 						"stayed_out_pro": false,
@@ -14900,7 +14901,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 40000,
+					"money": 2,
 					"rel": {
 						"love_interest": 1
 					}
@@ -17477,7 +17478,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"money": -1000000,
+					"money": -60,
 					"set_flags": {
 						"divorced": true,
 						"married": false,
@@ -17509,7 +17510,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -1600000,
+					"money": -96,
 					"set_flags": {
 						"divorced": true,
 						"married": false,
@@ -17539,7 +17540,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -20000,
+					"money": -1,
 					"rel": {
 						"love_interest": 4
 					}
@@ -18414,7 +18415,7 @@
 					"retention": -4,
 					"followers": -4,
 					"suspend_weeks": 6,
-					"money": -250000,
+					"money": -15,
 					"conduct": "scandal",
 					"set_flags": {
 						"pro_character_concerns": true
@@ -18441,7 +18442,7 @@
 					"retention": -5,
 					"followers": -5,
 					"suspend_weeks": 8,
-					"money": -350000,
+					"money": -21,
 					"conduct": "scandal",
 					"set_flags": {
 						"pro_character_concerns": true
@@ -18463,7 +18464,7 @@
 					"retention": -6,
 					"followers": -7,
 					"suspend_weeks": 11,
-					"money": -500000,
+					"money": -30,
 					"conduct": "scandal",
 					"set_flags": {
 						"pro_character_concerns": true
@@ -18488,7 +18489,7 @@
 					"retention": -4,
 					"followers": -5,
 					"suspend_weeks": 6,
-					"money": -250000,
+					"money": -15,
 					"conduct": "scandal",
 					"set_flags": {
 						"pro_character_concerns": true
@@ -24310,7 +24311,7 @@
 						"spotlight"
 					],
 					"followers": 3,
-					"money": 250000,
+					"money": 15,
 					"rel": {
 						"best_friend": 2
 					}
@@ -24345,7 +24346,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 50000,
+					"money": 3,
 					"set_flags": {
 						"life_after_football": true
 					}
@@ -24366,7 +24367,7 @@
 					"dealership_partner"
 				],
 				"min": {
-					"savings": 500000
+					"savings": 30
 				}
 			},
 			"expected_flags": [
@@ -24396,7 +24397,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -200000,
+					"money": -12,
 					"set_flags": {
 						"business_fraud_victim": true
 					}
@@ -24416,7 +24417,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -400000,
+					"money": -24,
 					"set_flags": {
 						"business_fraud_victim": true
 					}
@@ -24435,7 +24436,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -500000,
+					"money": -30,
 					"set_flags": {
 						"business_fraud_victim": true
 					}
@@ -24460,7 +24461,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -150000,
+					"money": -9,
 					"set_flags": {
 						"business_fraud_victim": true
 					}
@@ -24512,7 +24513,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -400000,
+					"money": -24,
 					"set_flags": {
 						"franchise_owner": true
 					}
@@ -24532,7 +24533,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -300000,
+					"money": -18,
 					"set_flags": {
 						"franchise_owner": true
 					},
@@ -24596,7 +24597,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": 2500000
+					"money": 150
 				},
 				{
 					"label": "Keep it",
@@ -24625,7 +24626,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 1000000,
+					"money": 60,
 					"rel": {
 						"sibling": 1
 					}
@@ -26673,7 +26674,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -100000,
+					"money": -6,
 					"set_flags": {
 						"honest_advisor": true
 					}
@@ -26692,7 +26693,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"money": -250000,
+					"money": -15,
 					"rel": {
 						"parent": 1
 					}
@@ -26715,7 +26716,7 @@
 					],
 					"retention": -3,
 					"followers": -3,
-					"money": 150000,
+					"money": 9,
 					"conduct": "scandal",
 					"set_flags": {
 						"pro_business_fraud": true
@@ -26744,7 +26745,7 @@
 					"age": 34
 				},
 				"max": {
-					"savings": 1000000,
+					"savings": 60,
 					"age": 37
 				}
 			},
@@ -26783,7 +26784,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -150000,
+					"money": -9,
 					"set_flags": {
 						"honest_advisor": true
 					}
@@ -26803,7 +26804,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"money": -100000,
+					"money": -6,
 					"rel": {
 						"parent": 5
 					}
@@ -26826,7 +26827,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": 80000
+					"money": 5
 				},
 				{
 					"label": "Give him the money and the games",
@@ -26847,7 +26848,7 @@
 					"retention": -6,
 					"followers": -6,
 					"suspend_weeks": 11,
-					"money": -250000,
+					"money": -15,
 					"conduct": "scandal",
 					"set_flags": {
 						"pro_betting_scandal": true
@@ -27195,7 +27196,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -20000
+					"money": -1
 				},
 				{
 					"label": "Ask the union's lawyer",
@@ -27230,7 +27231,7 @@
 					],
 					"retention": -3,
 					"followers": -3,
-					"money": 200000,
+					"money": 12,
 					"conduct": "scandal",
 					"set_flags": {
 						"pro_insurance_fraud": true
@@ -27417,7 +27418,7 @@
 					],
 					"retention": -3,
 					"suspend_weeks": 4,
-					"money": -200000,
+					"money": -12,
 					"conduct": "bad",
 					"set_flags": {
 						"stayed_out_pro": false,
@@ -27463,7 +27464,7 @@
 					"retention": -5,
 					"followers": -4,
 					"suspend_weeks": 8,
-					"money": -400000,
+					"money": -24,
 					"conduct": "scandal",
 					"set_flags": {
 						"stayed_out_pro": false,
@@ -27509,7 +27510,7 @@
 					],
 					"retention": -3,
 					"suspend_weeks": 4,
-					"money": -200000,
+					"money": -12,
 					"conduct": "bad",
 					"set_flags": {
 						"stayed_out_pro": false,
@@ -29123,7 +29124,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -25000,
+					"money": -1,
 					"rel": {
 						"parent": 3
 					}
@@ -30377,7 +30378,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -60000,
+					"money": -4,
 					"rel": {
 						"best_friend": 1
 					}
@@ -30396,7 +30397,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -100000,
+					"money": -6,
 					"rel": {
 						"team": 2
 					}
@@ -30956,7 +30957,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": 300000,
+					"money": 18,
 					"rel": {
 						"coach": -1
 					}
@@ -30975,7 +30976,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": 150000,
+					"money": 9,
 					"rel": {
 						"coach": 1
 					}
@@ -30994,7 +30995,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": 150000,
+					"money": 9,
 					"rel": {
 						"parent": 2
 					}
@@ -32162,7 +32163,7 @@
 						"spotlight"
 					],
 					"followers": 3,
-					"money": 15000
+					"money": 1
 				},
 				{
 					"label": "Ask your agent first",
@@ -32180,7 +32181,7 @@
 						"focused"
 					],
 					"followers": 2,
-					"money": 25000
+					"money": 1
 				},
 				{
 					"label": "Keep your weeks clear",
@@ -32241,7 +32242,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -20000,
+					"money": -1,
 					"rel": {
 						"best_friend": 3
 					}
@@ -32261,7 +32262,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -12000,
+					"money": -1,
 					"rel": {
 						"best_friend": 2
 					}
@@ -33235,7 +33236,7 @@
 						"dialed_in"
 					],
 					"glory_cash": 3,
-					"money": -40000
+					"money": -2
 				},
 				{
 					"label": "Use what the club has",
@@ -33473,7 +33474,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -50000,
+					"money": -3,
 					"rel": {
 						"parent": 3
 					}
@@ -33494,7 +33495,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -200000,
+					"money": -12,
 					"rel": {
 						"parent": 4,
 						"sibling": 3
@@ -33559,7 +33560,7 @@
 					"modifiers": [
 						"tired"
 					],
-					"money": -8000,
+					"money": -1,
 					"rel": {
 						"team": 1
 					}
@@ -33579,7 +33580,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -90000
+					"money": -5
 				},
 				{
 					"label": "Ride with a teammate",
@@ -34211,7 +34212,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -60000,
+					"money": -4,
 					"rel": {
 						"parent": 3
 					}
@@ -34227,7 +34228,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -25000,
+					"money": -1,
 					"rel": {
 						"parent": 1
 					}
@@ -34837,7 +34838,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -90000,
+					"money": -5,
 					"rel": {
 						"parent": 3
 					}
@@ -34859,7 +34860,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -25000
+					"money": -1
 				},
 				{
 					"label": "Wait one more year",
@@ -34921,7 +34922,7 @@
 						"spotlight"
 					],
 					"followers": 3,
-					"money": 500000,
+					"money": 30,
 					"rel": {
 						"sibling": 2
 					}
@@ -34939,7 +34940,7 @@
 						"focused"
 					],
 					"followers": 2,
-					"money": 350000
+					"money": 21
 				},
 				{
 					"label": "Keep your weekends",
@@ -35035,7 +35036,7 @@
 						"stressed"
 					],
 					"glory_cash": 1,
-					"money": -300000,
+					"money": -18,
 					"set_flags": {
 						"bad_venture": true
 					}
@@ -35410,7 +35411,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -40000
+					"money": -2
 				},
 				{
 					"label": "Ask {parent} to oversee it",
@@ -35427,7 +35428,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -25000,
+					"money": -1,
 					"rel": {
 						"parent": 3
 					}
@@ -35447,7 +35448,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"money": -5000
+					"money": -1
 				}
 			]
 		},
@@ -35893,7 +35894,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -150000
+					"money": -9
 				},
 				{
 					"label": "Tell {parent} everything",
@@ -35910,7 +35911,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"money": -200000,
+					"money": -12,
 					"rel": {
 						"parent": 2
 					}
@@ -35933,7 +35934,7 @@
 						"dialed_in"
 					],
 					"glory_cash": 2,
-					"money": -250000
+					"money": -15
 				},
 				{
 					"label": "Call the advisor you trust",
@@ -35956,7 +35957,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -100000
+					"money": -6
 				}
 			]
 		},
@@ -36088,7 +36089,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -200000,
+					"money": -12,
 					"set_flags": {
 						"family_business": true
 					},
@@ -36110,7 +36111,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -200000,
+					"money": -12,
 					"set_flags": {
 						"family_business": true
 					}
@@ -36179,7 +36180,7 @@
 					"modifiers": [
 						"tired"
 					],
-					"money": 60000
+					"money": 4
 				},
 				{
 					"label": "Add a hundred for charity",
@@ -36197,7 +36198,7 @@
 						"inspired"
 					],
 					"followers": 2,
-					"money": 60000
+					"money": 4
 				},
 				{
 					"label": "Sign for kids at the fence",
@@ -36365,7 +36366,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -50000
+					"money": -3
 				}
 			]
 		},
@@ -36975,7 +36976,7 @@
 						"dialed_in"
 					],
 					"glory_cash": 3,
-					"money": -120000
+					"money": -7
 				},
 				{
 					"label": "Ask for a trial week",
@@ -36995,7 +36996,7 @@
 						"focused"
 					],
 					"glory_cash": 1,
-					"money": -60000
+					"money": -4
 				},
 				{
 					"label": "Train the way you always have",
@@ -38246,7 +38247,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 60000
+					"money": 4
 				},
 				{
 					"label": "Make a plan at home",
@@ -38262,7 +38263,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": 40000,
+					"money": 2,
 					"rel": {
 						"parent": 1
 					}
@@ -38279,7 +38280,7 @@
 					"modifiers": [
 						"distracted"
 					],
-					"money": -120000
+					"money": -7
 				}
 			]
 		},
@@ -38323,7 +38324,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -30000,
+					"money": -2,
 					"set_flags": {
 						"honest_advisor": true
 					}
@@ -38343,7 +38344,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -60000,
+					"money": -4,
 					"rel": {
 						"parent": 3
 					}
@@ -38363,7 +38364,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -250000
+					"money": -15
 				}
 			]
 		},
@@ -39931,7 +39932,7 @@
 					"result": "Their decision, fully. It's the right call, and you know it the first weekend you sit on the dock together.",
 					"requires": {
 						"min": {
-							"savings": 600000
+							"savings": 36
 						}
 					},
 					"lock_text": "with enough saved",
@@ -39944,7 +39945,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -600000,
+					"money": -36,
 					"rel": {
 						"love_interest": 4
 					}
@@ -40589,7 +40590,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -150000,
+					"money": -9,
 					"set_flags": {
 						"business_owner": true
 					}
@@ -40606,7 +40607,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -300000,
+					"money": -18,
 					"set_flags": {
 						"business_owner": true
 					},
@@ -40840,7 +40841,7 @@
 						"inspired"
 					],
 					"retention": 2,
-					"money": -200000,
+					"money": -12,
 					"rel": {
 						"team": 2
 					}
@@ -40857,7 +40858,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -70000
+					"money": -4
 				},
 				{
 					"label": "Look elsewhere",
@@ -41913,7 +41914,7 @@
 					"modifiers": [
 						"confident"
 					],
-					"money": -250000,
+					"money": -15,
 					"set_flags": {
 						"business_owner": true
 					}
@@ -41932,7 +41933,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -150000,
+					"money": -9,
 					"set_flags": {
 						"business_owner": true
 					}
@@ -42720,7 +42721,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -200000,
+					"money": -12,
 					"set_flags": {
 						"family_business": true
 					},
@@ -43334,7 +43335,7 @@
 					"result": "The facility, built over two years, with a kicking field and a gym and your name over the door. It's the biggest bet you've ever made, and it feels like a future.",
 					"requires": {
 						"min": {
-							"savings": 1500000
+							"savings": 90
 						}
 					},
 					"lock_text": "with enough saved",
@@ -43350,7 +43351,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -1500000,
+					"money": -90,
 					"set_flags": {
 						"business_owner": true
 					}
@@ -43369,7 +43370,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -100000
+					"money": -6
 				},
 				{
 					"label": "Keep your money safe",
@@ -45100,7 +45101,7 @@
 							},
 							{
 								"min": {
-									"savings": 3000000
+									"savings": 180
 								}
 							}
 						]
@@ -45166,7 +45167,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -300000,
+					"money": -18,
 					"set_flags": {
 						"business_owner": true
 					}
@@ -45185,7 +45186,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": 30000
+					"money": 2
 				},
 				{
 					"label": "Say no kindly",
@@ -45219,7 +45220,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -200000,
+					"money": -12,
 					"set_flags": {
 						"business_owner": true
 					}
@@ -45262,7 +45263,7 @@
 					"result": "You buy the field, fix the scoreboard and hire two coaches. The first summer camp has forty kids, half of them on scholarships, and the noise is wonderful.",
 					"requires": {
 						"min": {
-							"savings": 800000
+							"savings": 48
 						}
 					},
 					"lock_text": "with enough saved",
@@ -45278,7 +45279,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -800000,
+					"money": -48,
 					"set_flags": {
 						"business_owner": true
 					}
@@ -45295,7 +45296,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -40000
+					"money": -2
 				},
 				{
 					"label": "Wait until you're done playing",
@@ -45320,7 +45321,7 @@
 							"reported_tampering"
 						],
 						"min": {
-							"savings": 700000
+							"savings": 42
 						}
 					},
 					"lock_text": "having reported tampering in college",
@@ -45333,7 +45334,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -700000,
+					"money": -42,
 					"set_flags": {
 						"business_owner": true
 					}
@@ -46733,7 +46734,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -100000
+					"money": -6
 				},
 				{
 					"label": "Hand it to someone you trust",
@@ -46763,7 +46764,7 @@
 							},
 							{
 								"min": {
-									"savings": 3000000
+									"savings": 180
 								}
 							}
 						]
@@ -47333,7 +47334,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -250000,
+					"money": -15,
 					"set_flags": {
 						"started_foundation": true
 					}
@@ -47352,7 +47353,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -150000,
+					"money": -9,
 					"set_flags": {
 						"started_foundation": true
 					}
@@ -47390,7 +47391,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -200000,
+					"money": -12,
 					"set_flags": {
 						"started_foundation": true
 					}
@@ -49138,7 +49139,7 @@
 							},
 							{
 								"min": {
-									"savings": 4000000
+									"savings": 240
 								}
 							}
 						]
@@ -50865,7 +50866,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 10000
+					"money": 1
 				},
 				{
 					"label": "Take the rookies out",
@@ -50948,7 +50949,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -10000
+					"money": -1
 				},
 				{
 					"label": "Ask a veteran at lunch",
@@ -50965,7 +50966,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -10000,
+					"money": -1,
 					"rel": {
 						"team": 2
 					}
@@ -50987,7 +50988,7 @@
 					"modifiers": [
 						"drained"
 					],
-					"money": -20000
+					"money": -1
 				}
 			]
 		},
@@ -51033,7 +51034,7 @@
 					],
 					"glory_cash": 1,
 					"followers": 2,
-					"money": 20000
+					"money": 1
 				},
 				{
 					"label": "Test them for a week",
@@ -51052,7 +51053,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 20000
+					"money": 1
 				},
 				{
 					"label": "Keep your old cleats",
@@ -51760,7 +51761,7 @@
 						"tired"
 					],
 					"glory_cash": 1,
-					"money": 40000
+					"money": 2
 				},
 				{
 					"label": "Sign some for charity",
@@ -51778,7 +51779,7 @@
 						"inspired"
 					],
 					"followers": 2,
-					"money": 8000
+					"money": 1
 				},
 				{
 					"label": "Pass on the cards",
@@ -53814,7 +53815,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -8000,
+					"money": -1,
 					"rel": {
 						"team": 2
 					}
@@ -53834,7 +53835,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -2000,
+					"money": -1,
 					"rel": {
 						"backup": 1
 					}
@@ -54868,7 +54869,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 5000
+					"money": 1
 				},
 				{
 					"label": "Pay it and forget it",
@@ -54882,7 +54883,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -15000
+					"money": -1
 				},
 				{
 					"label": "Ask a veteran at lunch",
@@ -56930,7 +56931,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -50000
+					"money": -3
 				},
 				{
 					"label": "Help the ones who need it",
@@ -56947,7 +56948,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": -100000,
+					"money": -6,
 					"rel": {
 						"parent": 3
 					}
@@ -57029,7 +57030,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -10000,
+					"money": -1,
 					"rel": {
 						"parent": 2,
 						"sibling": 2
@@ -58142,7 +58143,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": 40000,
+					"money": 2,
 					"rel": {
 						"team": 3
 					}
@@ -58161,7 +58162,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 10000,
+					"money": 1,
 					"set_flags": {
 						"honest_advisor": true
 					},
@@ -58227,7 +58228,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -25000
+					"money": -1
 				},
 				{
 					"label": "Give the old one to {sibling}",
@@ -58260,7 +58261,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -40000
+					"money": -2
 				}
 			]
 		},
@@ -58833,7 +58834,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -40000
+					"money": -2
 				}
 			]
 		},
@@ -59124,7 +59125,7 @@
 						"spotlight"
 					],
 					"followers": 3,
-					"money": 600000
+					"money": 36
 				},
 				{
 					"label": "Sign for one year",
@@ -59141,7 +59142,7 @@
 						"focused"
 					],
 					"followers": 2,
-					"money": 200000
+					"money": 12
 				},
 				{
 					"label": "Pass on the cleat",
@@ -59200,7 +59201,7 @@
 						"inspired"
 					],
 					"followers": 2,
-					"money": 120000
+					"money": 7
 				},
 				{
 					"label": "Do the dates near home",
@@ -59220,7 +59221,7 @@
 						"focused"
 					],
 					"glory_cash": 1,
-					"money": 45000,
+					"money": 3,
 					"rel": {
 						"parent": 1
 					}
@@ -59608,7 +59609,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 250000
+					"money": 15
 				},
 				{
 					"label": "Treat the specialists",
@@ -59622,7 +59623,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": 150000,
+					"money": 9,
 					"rel": {
 						"holder": 3
 					}
@@ -59640,7 +59641,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": 200000
+					"money": 12
 				}
 			]
 		},
@@ -63410,7 +63411,7 @@
 					"modifiers": [
 						"stressed"
 					],
-					"money": -400000,
+					"money": -24,
 					"set_flags": {
 						"business_owner": true
 					}
@@ -63473,7 +63474,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -300000
+					"money": -18
 				},
 				{
 					"label": "Ask {parent}",
@@ -63551,7 +63552,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 500000
+					"money": 30
 				},
 				{
 					"label": "Share some of it",
@@ -63567,7 +63568,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": 250000,
+					"money": 15,
 					"rel": {
 						"parent": 4
 					}
@@ -63584,7 +63585,7 @@
 					"modifiers": [
 						"rested"
 					],
-					"money": -100000
+					"money": -6
 				}
 			]
 		},
@@ -63631,7 +63632,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -60000,
+					"money": -4,
 					"set_flags": {
 						"honest_advisor": true
 					}
@@ -63655,7 +63656,7 @@
 						"drained"
 					],
 					"glory_cash": 1,
-					"money": -100000
+					"money": -6
 				},
 				{
 					"label": "Sort receipts with {parent}",
@@ -63669,7 +63670,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": -40000,
+					"money": -2,
 					"rel": {
 						"parent": 3
 					}
@@ -63867,7 +63868,7 @@
 					"modifiers": [
 						"inspired"
 					],
-					"money": 75000
+					"money": 4
 				},
 				{
 					"label": "Tell stories and laugh",
@@ -63881,7 +63882,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": 75000
+					"money": 4
 				},
 				{
 					"label": "Turn the speech down",
@@ -63942,7 +63943,7 @@
 						"inspired"
 					],
 					"glory_cash": 1,
-					"money": 40000,
+					"money": 2,
 					"rel": {
 						"parent": 1
 					}
@@ -63959,7 +63960,7 @@
 					"modifiers": [
 						"loose"
 					],
-					"money": 25000,
+					"money": 1,
 					"rel": {
 						"holder": 3
 					}
@@ -69012,7 +69013,7 @@
 						"spotlight"
 					],
 					"followers": 4,
-					"money": 500000
+					"money": 30
 				},
 				{
 					"label": "Make it about the kids",
@@ -69027,7 +69028,7 @@
 						"inspired"
 					],
 					"followers": 2,
-					"money": 250000
+					"money": 15
 				},
 				{
 					"label": "Turn it down",
@@ -69178,7 +69179,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": 40000
+					"money": 2
 				},
 				{
 					"label": "Earn a raise",
@@ -70404,7 +70405,7 @@
 					"modifiers": [
 						"focused"
 					],
-					"money": -150000,
+					"money": -9,
 					"set_flags": {
 						"family_business": true
 					},
