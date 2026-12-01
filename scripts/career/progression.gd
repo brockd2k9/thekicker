@@ -64,17 +64,17 @@ static func recruiting_gain(c: CareerData, t: CareerTuning) -> float:
 	return w * g + trait_bonus(c, "recruiting") + coach_rec(c, t)
 
 
-## Recruiting points from one high school / junior college game you kicked in:
-## {"total": points, "parts": [[label, points], ...]} (CareerTuning
-## "Recruiting per game", times rec_hs_scale). Your kicks only (not the backup's); kickoffs don't
-## count. postseason / final: a playoff game / the championship game.
-## Pros (and free agents with games) get the same as Glory Points, with the pro
-## playoff values (round_name: "Conference Championship" pays the conference title).
+## Points from one game you kicked in: {"total": points, "parts": [[label,
+## points], ...]} (CareerTuning "Recruiting per game"). Every stage pays the
+## same values: recruiting points (high school, junior college), Draft Points
+## (college) or Glory Points (pros, free agents with games). Your kicks only
+## (not the backup's); kickoffs don't count. postseason / final: a playoff game
+## / the championship game (pros: round_name "Conference Championship" is a
+## playoff win, the league final the championship).
 static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcome: String,
-		postseason: bool, final: bool, round_name := "") -> Dictionary:
+		postseason: bool, final: bool, round_name := "", warmups: Array = [], rivalry := false) -> Dictionary:
 	var out := {"total": 0.0, "parts": []}
-	var pro := c.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]
-	if not (c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]) and not pro:
+	if game_currency(c.stage) == "":
 		return out
 	var xp := 0
 	var fg := 0.0
@@ -91,44 +91,92 @@ static func game_recruiting(c: CareerData, t: CareerTuning, kicks: Array, outcom
 			xp += 1
 		else:
 			fg_n += 1
-			var band := clampi(int(k.get("yards", 0)) / 10 - 2, 0, t.rec_fg_by_band.size() - 1)
-			fg += float(t.rec_fg_by_band[band])
+			fg += float(t.rec_hs_fg_by_band[clampi(int(k.get("yards", 0)) / 10 - 2, 0,
+				t.rec_hs_fg_by_band.size() - 1)])
 			if "GAME WINNER" in str(k.get("label", "")) or k.get("ot", false):
 				clutch += 1
 	var parts: Array = []
 	if xp > 0:
-		parts.append(["Extra points (%d)" % xp, xp * t.rec_xp])
+		parts.append(["Extra points (%d)" % xp, xp * rec_pay(t, t.rec_xp)])
 	if fg_n > 0:
 		parts.append(["Field goals (%d)" % fg_n, fg])
 	if clutch > 0:
-		parts.append(["Game-winning / overtime field goals (%d)" % clutch, clutch * t.rec_clutch_fg])
+		parts.append(["Game-winning / overtime field goals (%d)" % clutch, clutch * rec_pay(t, t.rec_clutch_fg)])
 	if miss > 0:
-		parts.append(["Misses (%d)" % miss, miss * t.rec_miss])
+		parts.append(["Misses (%d)" % miss, miss * rec_pay(t, t.rec_miss)])
 	if miss == 0 and xp + fg_n > 0:
-		parts.append(["Perfect game", t.rec_perfect_game])
+		parts.append(["Perfect game", rec_pay(t, t.rec_perfect_game)])
+	var warm := warmups.filter(func(w: Variant) -> bool: return str(w) in ["pure", "loose"]).size()
+	if warm > 0:
+		parts.append(["Warmups (%d)" % warm, warm * t.rec_warmup])
 	if outcome == "W":
-		if pro and final:
-			parts.append(["League championship", t.glory_league_title])
-		elif pro and postseason and "Conference Championship" in round_name:
-			parts.append(["Conference championship", t.glory_conference_title])
-		elif pro and postseason:
-			parts.append(["Playoff win", t.glory_playoff_win])
-		elif final:
-			parts.append(["Championship", t.rec_title_win])
+		if final:
+			parts.append(["Championship", rec_pay(t, t.rec_title_win)])
 		elif postseason:
-			parts.append(["Playoff win", t.rec_playoff_win])
+			parts.append(["Playoff win", rec_pay(t, t.rec_playoff_win)])
 		else:
-			parts.append(["Win", t.rec_win])
-	# Recruiting (high school, junior college): rec_hs_scale of the Glory values.
-	if not pro:
-		for p in parts:
-			p[1] = float(p[1]) * t.rec_hs_scale
+			parts.append(["Win", rec_pay(t, t.rec_win)])
 	var total := 0.0
 	for p in parts:
 		total += float(p[1])
+	# The game's multiplier (the biggest one): its extra points as one more line.
+	var mult := game_multiplier(t, postseason, final, rivalry)
+	if not parts.is_empty() and mult[1] > 1.0:
+		var extra := total * (float(mult[1]) - 1.0)
+		parts.append(["%s x%d" % [mult[0], roundi(float(mult[1]))], extra])
+		total += extra
 	out["total"] = total
 	out["parts"] = parts
 	return out
+
+
+## [label, multiplier] for a game: the championship game, a playoff game or a
+## rivalry game (CareerTuning mult_*; only the biggest), else ["", 1.0].
+static func game_multiplier(t: CareerTuning, postseason: bool, final: bool, rivalry: bool) -> Array:
+	if final:
+		return ["Championship game", t.mult_championship]
+	if postseason:
+		return ["Playoff game", t.mult_playoff]
+	if rivalry:
+		return ["Rivalry game", t.mult_rivalry]
+	return ["", 1.0]
+
+
+## A rivalry game: either team names the other as its rival in the team data.
+static func is_rivalry(us: Dictionary, them: Dictionary) -> bool:
+	var a := str(us.get("id", ""))
+	var b := str(them.get("id", ""))
+	if a == "" or b == "":
+		return false
+	return _rival_id(a) == b or _rival_id(b) == a
+
+
+static func _rival_id(id: String) -> String:
+	var rv: Variant = TeamDatabase.team(id).get("rival", {})
+	return str((rv as Dictionary).get("id", "")) if rv is Dictionary else ""
+
+
+## Individual awards (Trophy Room ids) that pay glory_award points.
+static func is_individual_award(id: String) -> bool:
+	if id == Trophies.GAME_BALL:
+		return true
+	for stage in Trophies.HONORS:
+		if id in Trophies.HONORS[stage]:
+			return true
+	return false
+
+
+## Which points a game pays at this stage: "recruiting", "draft", "glory" or "".
+static func game_currency(stage: String) -> String:
+	return milestone_currency(stage)
+
+
+## One achievement's recruiting points (high school, junior college): the
+## Glory value times rec_hs_scale, rounded to a whole number per achievement so
+## every line on the Results screen is exactly what was added and the lines
+## add up to the total. Every stage uses it (Draft and Glory Points too).
+static func rec_pay(t: CareerTuning, v: float) -> float:
+	return roundf(v * t.rec_hs_scale)
 
 
 ## Overall milestones (CareerTuning overall_milestone_*): the first time the

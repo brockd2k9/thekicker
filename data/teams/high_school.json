@@ -282,6 +282,10 @@
    "stadium": {
     "name": "Rebel Field"
    },
+   "rival": {
+    "name": "Timber Creek High School",
+    "id": "timber_creek_hs"
+   },
    "abbr": "HOB"
   },
   {
@@ -468,6 +472,10 @@
    "stadium": {
     "name": "Warrior Field"
    },
+   "rival": {
+    "name": "Hoboken High School",
+    "id": "hoboken_hs"
+   },
    "abbr": "OKE"
   },
   {
@@ -591,6 +599,10 @@
    },
    "stadium": {
     "name": "The Hive"
+   },
+   "rival": {
+    "name": "Hoboken High School",
+    "id": "hoboken_hs"
    },
    "abbr": "TIM"
   },

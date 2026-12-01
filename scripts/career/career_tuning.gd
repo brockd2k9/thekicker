@@ -440,8 +440,10 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var juco_recruiting_weight: float = 1.4
 
 @export_group("Recruiting per game")
-## Recruiting points straight from each high school / junior college game you
-## kick in (Progression.game_recruiting), on top of the season formula: every
+## Points straight from each game you kick in (Progression.game_recruiting),
+## the same values at every stage: recruiting points (high school, junior
+## college), Draft Points (college), Glory Points (pros); on top of the season
+## formula: every
 ## made extra point, every made field goal by distance (rec_fg_by_band:
 ## 20-29, 30-39, 40-49, 50-59, 60+), every miss (field goal or extra point), a
 ## perfect game (every field goal and extra point made, at least one), a
@@ -458,11 +460,26 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var rec_title_win: float = 10.0
 @export var rec_record: float = 3.0
 @export var rec_clutch_fg: float = 3.0
-## High school and junior college pay the per-game values above (and records
-## broken) times this, as recruiting points; the pros pay them in full as
-## Glory Points. 0.75 with the recruiting points retune (most careers end at
-## 2-3 stars).
+## Every stage pays the per-game values above (and records broken) times
+## this. 0.75 with the recruiting points retune (most careers end at
+## 2-3 stars). Each achievement is scaled then rounded to a whole number
+## (Progression.rec_pay), so at 0.75: extra point 1, miss -4, perfect game 4, win 2, playoff win 4, championship 8, clutch
+## field goal 2, record 2.
 @export var rec_hs_scale: float = 0.75
+## Field goals pay these points as is at every stage (not times
+## rec_hs_scale): under 40 yd (10, 20 and 30 yd all count the same), 40-49,
+## 50-59, 60+. (rec_fg_by_band above is no longer used per game.)
+@export var rec_hs_fg_by_band: PackedFloat32Array = PackedFloat32Array([3.0, 3.0, 4.0, 5.0, 6.0])
+## Points for each sideline warmup you take (pure or loose; not a skipped
+## one), as is, at every stage.
+@export var rec_warmup: float = 1.0
+## Every stage: a game's points (Progression.game_recruiting, before awards)
+## are multiplied in a rivalry game (your team's or the opponent's "rival" in
+## the team data), a playoff game, or the championship game. Only the biggest
+## one applies (a playoff game against your rival is x3, not x6).
+@export var mult_rivalry: float = 2.0
+@export var mult_playoff: float = 3.0
+@export var mult_championship: float = 5.0
 ## High school only: recruiting points the first time your shown Overall
 ## reaches each value (Progression.overall_recruiting), once per career.
 @export var rec_overall_milestones: Dictionary = {40: 9.0, 45: 9.0, 50: 18.0, 55: 18.0}
@@ -475,12 +492,15 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## college still pays as a pro.
 @export var overall_milestone_first: int = 40
 ## Glory Points (pros, Hall of Fame): every pro game pays like a high school
-## game pays recruiting points (the rec_* kick, perfect-game, win, record and
-## clutch values above), except the playoffs: a playoff win glory_playoff_win,
-## the conference championship glory_conference_title, the league championship
-## glory_league_title. A contract pays each pro season from glory_contract_min
+## game pays exactly what a high school game pays in recruiting points (the
+## rec_* values above; the conference championship counts as a playoff win, the
+## league championship as the championship). glory_playoff_win,
+## glory_conference_title and glory_league_title are no longer used per game. A contract pays each pro season from glory_contract_min
 ## (the minimum salary) to glory_contract_max (glory_contract_max_salary or more).
-## Individual awards pay glory_award each (no awards exist yet).
+## Individual awards pay glory_award each, at every stage, in that stage's
+## points: Kicker of the Week, Pro Bowl, All-Pro, the Game Ball and the season
+## honors in the Trophy Room (All-Region, All-State, All-Conference,
+## All-American, Golden Boot, All-Star, First-Team All-Pro, Kicker of the Year).
 @export var glory_playoff_win: float = 5.0
 @export var glory_conference_title: float = 10.0
 @export var glory_league_title: float = 15.0
