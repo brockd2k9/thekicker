@@ -14,3 +14,18 @@ The tool matches file names to team ids, removes stray bits of neighboring logos
 logo on a transparent square (512 px max, never upscaled) and writes its `.import` (lossless,
 mipmaps on: crisp when drawn small). `.png.import` files here are committed on purpose
 (`.gitignore` exception) so those settings travel with the repo.
+
+## What's in here
+
+- `high_school/`: all 21 teams.
+- `college/`: Division II, 134 of 160 teams, from the D2 emblem packs via
+  `tools/logos/maps/college_d2.csv` (which file is which team; `skip` rows are generic letter
+  monograms that didn't match their school, so those 26 schools keep the drawn initials shield).
+  The D2 nicknames were renamed to fit the emblem art (`data/teams/source/college_d2.csv`).
+  Rebuild with:
+
+      python3 tools/logos/normalize_logos.py college <D2 emblem folder> --map-file tools/logos/maps/college_d2.csv --fill-see-through --apply
+
+  `--fill-see-through` refills dark fill the generator erased with the background (those
+  emblems looked fine on black but showed holes on lighter rows and panels).
+- FBS, FCS, JUCO and pro: none yet (drawn fallback).

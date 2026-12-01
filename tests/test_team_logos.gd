@@ -84,3 +84,39 @@ func test_ui_uses_the_helper_only() -> void:
 			if f.ends_with(".gd"):
 				var src := FileAccess.get_file_as_string(d + "/" + f)
 				check(not src.contains("assets/logos"), "%s/%s: logos only through TeamLogos" % [d, f])
+
+
+## D2 emblems (tools/logos/maps/college_d2.csv): every D2 team has its logo
+## except the ones the map skips on purpose (generic letter monograms: those
+## keep the drawn fallback, which shows the school's own initials).
+func test_d2_logos_follow_the_map() -> void:
+	TeamDatabase.load_files()
+	TeamLogos.clear_cache()
+	var f := FileAccess.open("res://tools/logos/maps/college_d2.csv", FileAccess.READ)
+	check(f != null, "the D2 map is there")
+	if f == null:
+		return
+	f.get_csv_line()  # header
+	var mapped := {}
+	var skipped := 0
+	while not f.eof_reached():
+		var row := f.get_csv_line()
+		if row.size() < 2 or row[0] == "":
+			continue
+		if row[1] == "skip":
+			skipped += 1
+		else:
+			mapped[row[1]] = true
+	eq(mapped.size() + skipped, 160, "every D2 emblem file is in the map")
+	var d2 := TeamDatabase.colleges().filter(func(t: Dictionary) -> bool: return t.get("division", "") == "D2")
+	eq(d2.size(), 160, "160 D2 teams")
+	for t in d2:
+		var id := str(t["id"])
+		eq(TeamLogos.has_logo(id, "college"), mapped.has(id), "%s: logo exactly when the map gives it one" % id)
+		if mapped.has(id):
+			var tex := TeamLogos.get_team_logo(id, "college")
+			check(tex.get_width() == tex.get_height() and tex.get_width() <= 512 and tex.get_width() >= 128,
+				"%s: square, 128-512 px" % id)
+	var r := TeamLogos.audit("college")
+	eq(r["orphans"], [], "no college logo file without a team")
+	eq(r["with_logo"].size(), mapped.size(), "only D2 teams have college logos so far")
