@@ -74,6 +74,10 @@ const DEFS := [
 		"desc": "Kicker of the Year: the best kicker in the league that season."},
 	{"id": "pro_game_ball", "short": "Late go-ahead FG in a win", "shelf": SHELF_PRO, "name": "Game Ball", "repeatable": true,
 		"desc": "A go-ahead or game-winning field goal in the final two minutes or overtime, in a win."},
+	{"id": "pro_community_award", "short": "Own a Charity Foundation", "shelf": SHELF_PRO, "name": "Community Champion", "repeatable": true,
+		"desc": "Honored for your charity foundation's work in the community."},
+	{"id": "pro_motorsports_title", "short": "Win with your race team", "shelf": SHELF_PRO, "name": "Motorsports Champions", "repeatable": true,
+		"desc": "Your motorsports team won its championship."},
 	{"id": "legacy_jersey_hs", "short": "Legendary HS career", "shelf": SHELF_LEGACY, "name": "Jersey Retired – High School", "repeatable": false,
 		"desc": "Your high school retired your number."},
 	{"id": "legacy_jersey_col", "short": "Legendary college career", "shelf": SHELF_LEGACY, "name": "Jersey Retired – College", "repeatable": false,
@@ -156,6 +160,10 @@ static func hint(id: String) -> String:
 			return "Win the conference championship game in the pro playoffs."
 		"pro_league_champs":
 			return "Win the pro championship game."
+		"pro_community_award":
+			return "Own a Charity Foundation (Shop, Investments) and keep a clean record: some seasons the community honors you."
+		"pro_motorsports_title":
+			return "Own a Motorsports Team (Shop, Investments): its best race seasons win the championship."
 		"pro_game_ball":
 			return "Make a go-ahead or game-winning field goal in the final %d:%02d of the 4th quarter or in overtime, and win the game." \
 				% [int(cfg.game_ball_seconds) / 60, int(cfg.game_ball_seconds) % 60]

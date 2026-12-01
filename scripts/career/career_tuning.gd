@@ -980,6 +980,165 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export_range(0.0, 0.8) var savings_tax_rate: float = 0.37
 @export_range(0.0, 0.2) var savings_agent_fee: float = 0.03
 
+@export_group("Lifestyle")
+## The Glory Cash lifestyle shop (Lifestyle, Shop screen): vehicles, homes,
+## add-ons, investments and staff bought with Glory Cash. Items (price,
+## upkeep, income, staff cost, effects, S / M / L sizes): data/shop/items.json,
+## built by tools/shop/make_items.py at the game's real economy (the design's
+## numbers x 0.45: players earn ~67 GC a season, not the 150 the design assumed).
+## Every amount below that is Glory Cash is already at that scale.
+@export var lifestyle_items_path: String = "res://data/shop/items.json"
+## PRO GC SALARY (on top of what games pay), by contract tier: paid at the
+## season end (Income & Expenses); the signing bonus when a contract is signed.
+## The tier comes from the contract's salary (league dollars): below
+## ls_mid_deal_salary = camp / minimum deal; from ls_top_deal_salary = top deal.
+@export var ls_salary_min_deal: int = 45
+@export var ls_salary_mid_deal: int = 90
+@export var ls_salary_top_deal: int = 180
+@export var ls_bonus_mid_deal: int = 70
+@export var ls_bonus_top_deal: int = 140
+@export var ls_mid_deal_salary: int = 1000000
+@export var ls_top_deal_salary: int = 2000000
+## Selling back: share of the price paid. Investments that are failing (a
+## failed season on record) sell for ls_sell_failing. Staff are let go for free.
+@export_range(0.0, 1.0) var ls_sell_vehicle: float = 0.5
+@export_range(0.0, 1.0) var ls_sell_home: float = 0.8
+@export_range(0.0, 1.0) var ls_sell_addon: float = 0.5
+@export_range(0.0, 1.0) var ls_sell_investment: float = 0.6
+@export_range(0.0, 1.0) var ls_sell_failing: float = 0.3
+## Buying the new version of a used item (Golf Cart over Used Golf Cart, ATV
+## over Used ATV) trades the used one in for this share of its price.
+@export_range(0.0, 1.0) var ls_trade_in: float = 0.5
+## Investments owned at once (0 = no cap).
+@export var ls_max_businesses: int = 0
+## EFFECT SIZES: [Small, Medium, Large] per effect type, sized to each system.
+## Energy (per week; the weekly loop settles Energy where recovery + drift
+## (10% a week toward 60) meet the game's cost, so +1 a week moves a typical
+## week's Energy up ~10 points): the commute (daily driver tiers 1 / 2 / 3, the
+## best vehicle only, or a Condo as the primary home), the primary home, a
+## recovery room on game weeks, a Luxury SUV after road games.
+@export var ls_commute_energy: PackedFloat32Array = PackedFloat32Array([0.3, 0.6, 0.9])
+@export var ls_home_energy: PackedFloat32Array = PackedFloat32Array([0.5, 1.0, 1.5])
+@export var ls_game_energy: PackedFloat32Array = PackedFloat32Array([0.5, 1.0, 1.5])
+@export var ls_road_energy: PackedFloat32Array = PackedFloat32Array([0.5, 1.0, 1.5])
+## All lifestyle Energy in one week, at most this much.
+@export var ls_energy_week_cap: float = 3.0
+## Life stats (Fun, Social, Health per week) and morale (Fun per week), each
+## stat at most ls_life_week_cap a week from lifestyle.
+@export var ls_life: PackedFloat32Array = PackedFloat32Array([0.3, 0.6, 1.0])
+@export var ls_morale: PackedFloat32Array = PackedFloat32Array([0.4, 0.8, 1.2])
+@export var ls_life_week_cap: float = 1.5
+## Offseason (once, when the next season starts): recovery (Energy and
+## Health) and morale (Fun). The offseason already moves life stats halfway
+## back to 70.
+@export var ls_offseason_recovery: PackedFloat32Array = PackedFloat32Array([4.0, 7.0, 10.0])
+@export var ls_offseason_morale: PackedFloat32Array = PackedFloat32Array([3.0, 5.0, 8.0])
+## Followers: buzz a season (Followers: buzz x the stage's followers per buzz;
+## a good season is 10, a great one 20). "Flex" items stack with diminishing
+## returns: the biggest counts fully, each next one x ls_flex_falloff more.
+## Steady growth (a podcast studio) doesn't count as flex.
+@export var ls_followers: PackedFloat32Array = PackedFloat32Array([3.0, 6.0, 10.0])
+@export var ls_follower_growth: PackedFloat32Array = PackedFloat32Array([2.0, 4.0, 7.0])
+@export_range(0.0, 1.0) var ls_flex_falloff: float = 0.5
+## Reputation has no number of its own: it is the stage's standing. Pros:
+## retention points a season (release below 35, re-signed from 50; a
+## preserved attribute is worth 3). Before the pros: x ls_rep_before_pro, in
+## recruiting / draft points (x10 / x15, CareerData.progress_unit). Flex
+## stacking as followers; at most ls_rep_season_cap a season.
+@export var ls_reputation: PackedFloat32Array = PackedFloat32Array([0.5, 1.0, 1.5])
+@export var ls_rep_season_cap: float = 2.5
+@export_range(0.0, 1.0) var ls_rep_before_pro: float = 0.5
+## Reputation hits from lifestyle events (and unpaid bills), same units.
+@export var ls_rep_hit: PackedFloat32Array = PackedFloat32Array([1.0, 2.0, 4.0])
+## In a slump (coach doubt or a nerves slump) a Lambo makes reputation hits
+## this much bigger; a Charity Foundation makes scandal hits (lifestyle events
+## and character concerns' standing penalty) this much smaller.
+@export var ls_slump_rep_mult: float = 1.5
+@export_range(0.0, 1.0) var ls_charity_shield: float = 0.5
+## Relationships: family and friends (Dad, Little Brother, Best Friend,
+## Someone Special; 0-100, drifting 2% a week toward 50) gain this a week; the
+## primary home keeps them from falling below a floor.
+@export var ls_relationships: PackedFloat32Array = PackedFloat32Array([0.25, 0.5, 0.8])
+@export var ls_rel_floor: PackedFloat32Array = PackedFloat32Array([40.0, 45.0, 50.0])
+## Event hits to the coach (trust) and to family (relationships), points.
+@export var ls_trust_hit: PackedFloat32Array = PackedFloat32Array([2.0, 4.0, 6.0])
+@export var ls_rel_hit: PackedFloat32Array = PackedFloat32Array([2.0, 4.0, 6.0])
+## Aging (Aging.decline): each source slows the decline by this share (all
+## four attributes; "aging_accuracy" Accuracy only), at most ls_aging_cap in all.
+@export var ls_aging: PackedFloat32Array = PackedFloat32Array([0.08, 0.12, 0.18])
+@export_range(0.0, 1.0) var ls_aging_cap: float = 0.3
+## Practice-week gains: extra practice Glory Cash a week (normal practice
+## pays 1; season-length scaled like practice).
+@export var ls_practice: PackedFloat32Array = PackedFloat32Array([0.15, 0.3, 0.5])
+## Kicking Coach: attribute upgrades cost this much less (maintenance doesn't).
+@export_range(0.0, 0.5) var ls_coach_discount: float = 0.1
+## Sports Psychologist: a nerves slump needs this many fewer clean kicks to
+## end, coach doubt lasts this many fewer weeks, and a missed kick after
+## telling the coach "I'm good" costs this share less trust.
+@export var ls_psych_slump_clean: int = 1
+@export var ls_psych_doubt_weeks: int = 1
+@export_range(0.0, 1.0) var ls_psych_ask_soften: float = 0.35
+## Recovery Room: the low-Energy and exhausted kick penalties x (1 - this).
+@export_range(0.0, 1.0) var ls_fatigue_soften: float = 0.25
+## Risk events: chance per season (in-season ones roll each week at
+## chance / regular-season weeks, at most once a season per item; offseason
+## ones roll once when the next season starts). Key: the risk kind, or
+## "item_id:kind" for one item. Event sizes below.
+@export var ls_risk_chances: Dictionary = {
+	"joyride": 0.1, "joyride_low": 0.05, "offseason_injury": 0.08, "breakdown": 0.05,
+	"ticket": 0.12, "arrest": 0.08, "crash": 0.05, "viper:crash": 0.1, "hot_take": 0.15,
+	"bar_fight": 0.1, "controversy": 0.15, "skip_workouts": 0.3,
+}
+## A podcast hot take upsets the coach with this chance (else the press:
+## a reputation hit).
+@export_range(0.0, 1.0) var ls_hot_take_coach_share: float = 0.5
+## Injuries from lifestyle events: minor (offseason) / a crash.
+@export var ls_injury_minor_weeks: int = 1
+@export var ls_injury_crash_weeks: int = 2
+@export_range(0.0, 1.0) var ls_injury_severity: float = 0.3
+## An arrest: suspended this many games.
+@export var ls_arrest_games: int = 1
+## Lake House: skipping offseason workouts costs this much of the offseason
+## training Glory Cash. Kicking Camp: this much Energy every offseason.
+@export var ls_lake_skip_gc: int = 3
+@export var ls_camp_fatigue: float = 4.0
+## Restaurant: failure chance a season (higher when reputation is low:
+## character concerns, or pro standing under resign_min). A failed season pays
+## 0; ls_close_after_fails in a row and it closes (sold at ls_sell_failing).
+@export_range(0.0, 1.0) var ls_restaurant_fail: float = 0.12
+@export_range(0.0, 1.0) var ls_restaurant_fail_low_rep: float = 0.3
+@export var ls_close_after_fails: int = 2
+## Clothing Line: income from its income_range low to high as followers go
+## from ls_clothing_followers_lo to ls_clothing_followers_hi (log scale);
+## with low reputation it flops: income x ls_clothing_flop_mult.
+@export var ls_clothing_followers_lo: int = 25000
+@export var ls_clothing_followers_hi: int = 2000000
+@export_range(0.0, 1.0) var ls_clothing_flop_mult: float = 0.1
+## Motorsports Team: each season's race result (Glory Cash) is one of these,
+## by weight (mean ~+110: losing seasons happen, the average is positive). The
+## top result wins the team championship trophy.
+@export var ls_motorsports_results: PackedInt32Array = PackedInt32Array([-90, 0, 70, 180, 320, 460])
+@export var ls_motorsports_weights: PackedFloat32Array = PackedFloat32Array([0.2, 0.15, 0.25, 0.2, 0.12, 0.08])
+## Charity Foundation: the community award (trophy) each pro season with this
+## chance (a clean record needed). Professional Podcast Studio: a sponsor deal
+## offer each season with this chance (Followers brand deals, ls_endorsement_gc
+## a week for a season); with no room for another deal, ls_endorsement_income
+## Glory Cash instead.
+@export_range(0.0, 1.0) var ls_community_award_chance: float = 0.35
+@export_range(0.0, 1.0) var ls_endorsement_chance: float = 0.5
+@export var ls_endorsement_gc: float = 1.0
+## Seasons a sponsor deal lasts (counted down at each new season, so 2 = the
+## next season).
+@export var ls_endorsement_seasons: int = 2
+@export var ls_endorsement_income: int = 20
+## Trophy Room display (the primary home): earned trophies on show with no
+## home / Tiny / Starter / Condo (a small shelf) and an Upper Class Home (a
+## medium room); a Mansion shows them all, with the x2 / x3 counts. The rest
+## wait in storage. Off: every trophy on show with counts.
+@export var ls_trophy_room_limits: bool = true
+@export var ls_trophy_shelf_small: int = 6
+@export var ls_trophy_shelf_medium: int = 12
+
 @export_group("Hall of Fame")
 ## The Hall of Fame vote at retirement (scripts/career/hall_of_fame.gd). The
 ## tier thresholds are provisional until the kick retune settles FG%.

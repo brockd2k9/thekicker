@@ -65,6 +65,8 @@ func _build(col: VBoxContainer) -> void:
 	list.add_child(nav)
 	var st := CareerRecords.this_season(c)
 	for r in [["Skills", "%d Glory Cash to spend" % c.glory_cash, "", "trend", Screens.CAREER_SKILLS],
+			["Shop", "Rides, homes, investments and staff", "%d owned" % Lifestyle.owned_items(c).size()
+				if not Lifestyle.owned_items(c).is_empty() else "", "money", Screens.CAREER_SHOP],
 			["Kicking stats", "This season, career and records", "FG %d/%d" % [int(st["fg_made"]), int(st["fg_att"])],
 				"football", Screens.CAREER_KICKING],
 			["Recruiting", "Who's watching, offers", "", "school", Screens.CAREER_RECRUITING_BOARD],

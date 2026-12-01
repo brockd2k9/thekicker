@@ -41,12 +41,28 @@ func _build(col: VBoxContainer) -> void:
 		list.add_child(UiKit.label("A rough season: field goal percentage under %d%%. Another one or two like it "
 			% roundi(career.tuning.poor_fg_pct * 100.0) + "and your options start to dry up.", 24, UiKit.BAD))
 	_aging_rows(list)
+	ledger(list, c)
 	var b := UiKit.button(_next_text(), func() -> void:
 		career.end_season()
 		go_to_current(), UiKit.PRIMARY)
 	col.add_child(b)
 	if not OS.has_feature("mobile"):
 		b.grab_focus.call_deferred()
+
+
+## The season's Income & Expenses (Lifestyle.season_end): pro salary,
+## investment income, upkeep and staff, one line each, and the net.
+static func ledger(list: VBoxContainer, c: CareerData) -> void:
+	var rep: Dictionary = Lifestyle.state(c)["report"]
+	var lines: Array = rep.get("lines", []) if rep.get("lines") is Array else []
+	if int(rep.get("season", -1)) != c.season or lines.is_empty():
+		return
+	list.add_child(UiKit.section("INCOME & EXPENSES"))
+	var net := 0
+	for r in lines:
+		list.add_child(CareerUi.ledger_row(r))
+		net += int(r.get("gc", 0))
+	list.add_child(UiKit.stat_row("Net", "%+d GC" % net, UiKit.GOOD if net >= 0 else UiKit.BAD, "money"))
 
 
 func _next_text() -> String:

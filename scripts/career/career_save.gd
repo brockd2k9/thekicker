@@ -192,6 +192,11 @@ static func _migrate(d: Dictionary) -> Dictionary:
 	if v < 15:
 		_migrate_glory_cash(d)
 		v = 15
+	# Version 15 -> 16: the Glory Cash lifestyle shop (CareerData.lifestyle).
+	# Old saves own nothing.
+	if v < 16:
+		d["lifestyle"] = {}
+		v = 16
 	if v > CareerData.VERSION:
 		push_warning("CareerSave: career is from a newer version (%d)" % v)
 	d["career_version"] = CareerData.VERSION

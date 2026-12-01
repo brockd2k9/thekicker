@@ -27,6 +27,8 @@ const CAREER_DIVISIONS := "res://scenes/screens/career_divisions.tscn"
 const CAREER_RECORDS := "res://scenes/screens/career_records.tscn"
 ## Hub / career summary → Trophy Room: the career's trophies, shelf by shelf.
 const CAREER_TROPHIES := "res://scenes/screens/career_trophies.tscn"
+## Hub → Shop: the Glory Cash lifestyle shop (Lifestyle); not the real-money Store.
+const CAREER_SHOP := "res://scenes/screens/career_shop.tscn"
 const CAREER_RECRUITING := "res://scenes/screens/career_recruiting.tscn"
 const CAREER_TRYOUT := "res://scenes/screens/career_tryout.tscn"
 const CAREER_DRAFT := "res://scenes/screens/career_draft.tscn"

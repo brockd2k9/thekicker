@@ -124,7 +124,7 @@ static func after_game(c: CareerData, kicks: Array, t: CareerTuning) -> String:
 				n["slump"] = true
 				n["clean_run"] = 0
 				change = "entered"
-		elif int(n["clean_run"]) >= t.nerves_slump_exit_clean:
+		elif int(n["clean_run"]) >= Lifestyle.slump_exit_clean(c, t):
 			# Out, with a fresh start (so the old misses can't drag you straight back in).
 			n["slump"] = false
 			n["clean_run"] = 0
@@ -134,7 +134,7 @@ static func after_game(c: CareerData, kicks: Array, t: CareerTuning) -> String:
 	n["recent"] = recent
 	match change:
 		"entered":
-			_notice(c, "You're in a slump: crooked swipes cost you more. String %d straight makes together to shake it, and look after your energy." % t.nerves_slump_exit_clean)
+			_notice(c, "You're in a slump: crooked swipes cost you more. String %d straight makes together to shake it, and look after your energy." % Lifestyle.slump_exit_clean(c, t))
 		"left":
 			_notice(c, "You're out of the slump.")
 	return change

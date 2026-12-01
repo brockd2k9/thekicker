@@ -78,7 +78,8 @@ static func retention_adjust(c: CareerData, t: CareerTuning) -> float:
 		return 0.0
 	match state(c):
 		"concerns":
-			return t.rep_concerns_retention
+			# A Charity Foundation softens it (Lifestyle.scandal_mult).
+			return t.rep_concerns_retention * Lifestyle.scandal_mult(c, t)
 		"rebuilt":
 			return t.rep_rebuilt_retention
 	return 0.0

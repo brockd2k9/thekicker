@@ -4,7 +4,9 @@ extends RefCounted
 ## the end of every season, a little more every year:
 ##   decline = (aging_base + aging_per_year * (age - aging_start_age)) * rate
 ## Power and Toughness fade fastest, Accuracy slower, Resilience slowest
-## (experience). Perks can slow one attribute (Iron Leg: Power at half).
+## (experience). Perks can slow one attribute (Iron Leg: Power at half);
+## lifestyle items slow them a little (Lifestyle.aging_change: Lake House,
+## Home Gym, Nutritionist, Kicking Camp for Accuracy).
 ## On the Skills screen (Maintenance) you can preserve an attribute for the
 ## season with Glory Cash: decline * (cost of its next point) * maintain_cost_mult.
 ## Preserved attributes skip that season's decline. A careful player can hold
@@ -36,7 +38,7 @@ static func decline(c: CareerData, stat: String, t: CareerTuning) -> float:
 	if not active(c, t):
 		return 0.0
 	var d := (t.aging_base + t.aging_per_year * float(c.age - t.aging_start_age)) * rate(stat, t)
-	d *= maxf(1.0 + Perks.aging_change(c, stat), 0.0)
+	d *= maxf(1.0 + Perks.aging_change(c, stat) + Lifestyle.aging_change(c, stat, t), 0.0)
 	return snappedf(minf(d, c.stat(stat)), 0.1)
 
 

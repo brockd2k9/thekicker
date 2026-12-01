@@ -99,11 +99,18 @@ static func cost_at(level: float, t: CareerTuning = null) -> int:
 	return maxi(int(ceilf(g.gc_cost_base + g.gc_cost_scale * pow(l / 100.0, g.gc_cost_exponent) + top)), 1)
 
 
-## Cost of the next point of `stat` for this career (0 = maxed).
+## Cost of the next point of `stat` for this career (0 = maxed). A Kicking
+## Coach (Lifestyle.upgrade_discount) takes a share off.
 static func cost(c: CareerData, stat: String, t: CareerTuning) -> int:
 	if not can_raise(c, stat, t):
 		return 0
-	return cost_at(c.stat(stat), t)
+	return discounted(c, cost_at(c.stat(stat), t), t)
+
+
+## An upgrade price after this career's discount (Kicking Coach), at least 1.
+static func discounted(c: CareerData, gc: int, t: CareerTuning = null) -> int:
+	var off := Lifestyle.upgrade_discount(c, t)
+	return maxi(int(ceilf(gc * (1.0 - off) - 0.000001)), 1) if off > 0.0 else gc
 
 
 ## False at the attribute max or the stage's caps (Leveling.cap_reason says which).
@@ -119,7 +126,7 @@ static func cost_of_next(c: CareerData, stat: String, n: int, t: CareerTuning = 
 		return 0
 	var total := 0
 	for i in n:
-		total += cost_at(lvl + i, t)
+		total += discounted(c, cost_at(lvl + i, t), t)
 	return total
 
 

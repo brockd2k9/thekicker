@@ -31,7 +31,8 @@ static func view(c: CareerData) -> Dictionary:
 		"made": int(c.season_stats.get("fg_made", 0)), "doubt": not c.coach_doubt.is_empty(),
 		"slump": false, "res": c.stat("resilience"), "lead": c.stat("leadership"),
 		"miss_mult": maxf(1.0 + Perks.total(c, "trust_miss"), 0.0),
-		"team_mult": maxf(1.0 + Perks.total(c, "team_miss"), 0.0), "stage": c.stage}
+		"team_mult": maxf(1.0 + Perks.total(c, "team_miss"), 0.0), "stage": c.stage,
+		"ask_miss_mult": Lifestyle.ask_miss_mult(c, CareerTuning.get_default())}
 
 
 ## One kick. Updates `v` and returns {coach, team, reason, slump} (changes as
@@ -83,6 +84,8 @@ static func step(v: Dictionary, k: Dictionary, range: float, t: CareerTuning) ->
 	var ask_d := 0.0
 	if str(ask.get("said", "")) == "yes":
 		ask_d = CoachAsk.yes_delta(ask, made, was_doubt or bool(ask.get("slump", false)), t)
+		if ask_d < 0.0:
+			ask_d *= float(v.get("ask_miss_mult", 1.0))  # a Sports Psychologist (Lifestyle)
 		coach += ask_d
 		out["reason"] = CoachAsk.reason(ask, made)
 	if kind == "fg":
@@ -294,7 +297,7 @@ static func start_doubt(c: CareerData, t: CareerTuning) -> void:
 	var why := "%d of your last %d field goals missed" % [miss, c.recent_fg.size()] \
 		if c.recent_fg.size() >= t.kick_window and miss >= t.kick_window_misses \
 		else "%d%% on field goals this season" % roundi(Progression.fg_pct(c.season_stats) * 100.0)
-	c.coach_doubt = {"weeks_left": t.doubt_weeks, "reason": why}
+	c.coach_doubt = {"weeks_left": Lifestyle.doubt_weeks(c, t), "reason": why}
 	c.flags["kicking_slump"] = true
 	c.flags["kick_slumps"] = int(c.flags.get("kick_slumps", 0)) + 1
 

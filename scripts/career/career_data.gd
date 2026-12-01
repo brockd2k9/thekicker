@@ -8,7 +8,7 @@ extends RefCounted
 ## Stats are floats 0..100 (gains can be fractional); screens show them rounded.
 ## When the layout changes: bump VERSION and add a step to CareerSave._migrate().
 
-const VERSION := 15
+const VERSION := 16
 
 ## Recruiting points: 0 and up, no cap (the x10 scale: 150 = one star, 750 =
 ## five stars). Draft points and pro standing stay 0-100. A value the engine shares between the
@@ -278,6 +278,12 @@ var trophies: Dictionary = {}
 ## Career checks already made once ("exit:high_school", "exit:college", "retired").
 var trophy_checks: Array = []
 
+# --- lifestyle shop (save version 16) ---
+## The Glory Cash lifestyle shop (Lifestyle): owned items, add-on placement,
+## hired staff, failure counters, this season's Income & Expenses. Old saves:
+## nothing owned. Ownership also sets flags owns_<id> (Lifestyle._sync_flags).
+var lifestyle: Dictionary = {}
+
 
 ## A fresh career with starting stats from the tuning file.
 static func create(player_name: String, tuning: CareerTuning) -> CareerData:
@@ -529,6 +535,7 @@ func to_dict() -> Dictionary:
 		"nerves": nerves.duplicate(true),
 		"trophies": trophies.duplicate(true),
 		"trophy_checks": trophy_checks.duplicate(),
+		"lifestyle": lifestyle.duplicate(true),
 	}
 
 
@@ -657,6 +664,7 @@ static func from_dict(d: Dictionary) -> CareerData:
 	c.trophies = Trophies.sanitize(_dict(d, "trophies"))
 	for k in _array(d, "trophy_checks"):
 		c.trophy_checks.append(str(k))
+	c.lifestyle = _lifestyle(_dict(d, "lifestyle"))
 	for id in _dict(d, "people"):
 		var p: Variant = d["people"][id]
 		if p is Dictionary and not Relationships.def(str(id)).is_empty():
@@ -677,6 +685,39 @@ static func from_dict(d: Dictionary) -> CareerData:
 	if d.has("_team_start") and c.people.has(Relationships.TEAM):
 		c.people[Relationships.TEAM]["value"] = clampf(float(d["_team_start"]), 0.0, 100.0)
 	return c
+
+
+## The lifestyle state from a save: unknown item ids dropped, add-ons only in
+## homes still owned. Lifestyle.state() fills in any missing part.
+static func _lifestyle(src: Dictionary) -> Dictionary:
+	var out := {}
+	for key in ["owned", "staff"]:
+		var m := {}
+		var v: Variant = src.get(key, {})
+		if v is Dictionary:
+			for id in v:
+				if not Lifestyle.item(str(id)).is_empty() and v[id] is Dictionary:
+					m[str(id)] = (v[id] as Dictionary).duplicate()
+		out[key] = m
+	var a := {}
+	var av: Variant = src.get("addons", {})
+	if av is Dictionary:
+		for id in av:
+			if out["owned"].has(str(id)) and out["owned"].has(str(av[id])):
+				a[str(id)] = str(av[id])
+	out["addons"] = a
+	var f := {}
+	var fv: Variant = src.get("failures", {})
+	if fv is Dictionary:
+		for id in fv:
+			f[str(id)] = maxi(int(fv[id]), 0)
+	out["failures"] = f
+	for key in ["events", "report"]:
+		out[key] = (src[key] as Dictionary).duplicate(true) if src.get(key) is Dictionary else {}
+	for key in ["ledger", "week"]:
+		out[key] = (src[key] as Array).duplicate(true) if src.get(key) is Array else []
+	out["practice_carry"] = float(src.get("practice_carry", 0.0))
+	return out
 
 
 ## A whole number from a save field; 0 if it's missing or not a number.

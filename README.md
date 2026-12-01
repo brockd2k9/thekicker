@@ -688,6 +688,7 @@ dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career
 | Scenarios (80 standalone: HS, college, pro, bye/offseason, trait-gated; plus the story graphs, all written: 150 high school, 154 college (COL_*), and 828 pro (PRO_*, six eras by age plus a cross-era pool) with 12 retirement closing scenes (PRO_E01-E12)) | `data/career/scenarios_*.json` (field reference: `_doc` in `scenarios_hs.json`; graphs: `scenarios_hs_graph.json`, COL_* in `scenarios_college.json`, PRO_* in `scenarios_pro.json`; pro design: `tools/pro_graph/PRO_DESIGN.md`) |
 | Relationships: the cast (8 people + Team standing), roles, tiers, name lists | `data/career/people.json` (rules: `scripts/career/relationships.gd`; numbers: `career_tuning.tres` "Relationships") |
 | Glory Cash, attribute upgrades (Skills screen) | `scripts/career/glory_cash.gd` (game lines, earn amounts and the cost curve: `career_tuning.tres` "Glory Cash") |
+| Lifestyle shop (Hub -> Shop): 40 vehicles, homes, add-ons, investments and staff bought with Glory Cash; pro GC salary and signing bonuses | `data/shop/items.json` (built by `tools/shop/make_items.py`), rules `scripts/career/lifestyle.gd`, every number `career_tuning.tres` "Lifestyle"; pictures `assets/shop/items/<id>.png` |
 | Overall rating (Hub, Skills, Stats, career summary): attribute list and weights, perk bonus, stage ceilings 55 / 80 / 99, re-rate | `career_tuning.tres` "Overall" (rules and the ceiling proof: `scripts/career/overall_rating.gd`; tests: `tests/test_overall.gd`) |
 | Leveling: attribute average, upgrade cost curve, per-stage caps (HS attribute average 55) | `tuning/leveling.tres` (defaults + docs in `scripts/config/leveling_config.gd`; rules: `scripts/career/leveling.gd`) |
 | Postseason: rounds, bowl names, opponent strength, pressure, rewards (and the record-only fallback) | `tuning/postseason.tres` (defaults + docs in `scripts/config/postseason_config.gd`; rules: `scripts/career/postseason.gd`) |
@@ -744,8 +745,9 @@ sideline pad is gone.
 **Balance simulator:** `godot --headless res://tools/career_sim.tscn -- careers=40 seed=1` plays
 many careers with different choice strategies through the real systems and writes
 `user://career_sim_report.md` (trait unlock rates, personality / football / life stat
-distributions, scenario frequencies; each career also spends Glory Cash one of four ways, and the
-report covers range, slumps by kicker quality, the Glory Cash economy, aging and perk usage).
+distributions, scenario frequencies; each career also spends Glory Cash one of five ways, and the
+report covers range, slumps by kicker quality, the Glory Cash economy, aging, perk usage and the
+lifestyle shop). `spend=lifestyle` (or any style) makes every career spend one way, for comparisons.
 It ends with an aging probe (the same pro from 30, preserving vs not); `probe=1 income=50` runs only
 that, in a second. `tools/career_sim_baseline.md` is the current baseline.
 It also reports followers (by stage, season, kicker quality and spending style; tier shares by
@@ -871,6 +873,24 @@ real thumb. Results: Copy on the last screen, also saved in `user://thumb_drill.
 scenario choices can add or take money ("money" field). Savings show on the Hub, on choice cards
 and in the career summary, and scenarios can require a savings level. They're a score and a story
 hook: money never buys Glory Cash or performance. Details: `PLAYTEST.md`, "Savings".
+
+**Lifestyle shop (save version 16):** Hub -> Shop spends Glory Cash on your life (not the
+real-money Store, which sells Glory Cash packs): 17 rides, 6 homes, 3 home add-ons, 11 investments
+(pros) and 3 staff, each with a price, a stage lock (high school / college / pro, cumulative) and an
+Overall lock (checked only when buying), upkeep or income or a cost per season, effects, a pitch and
+a catch. Effects feed the existing systems, never the kick itself: Energy (the commute from your one
+best vehicle, the primary home, a recovery room), life stats, offseason recovery, followers and
+reputation (pro standing; recruiting / draft points before the pros), relationships, aging, practice
+Glory Cash, a Kicking Coach's 10% off upgrades, a Sports Psychologist's shorter slumps, the Trophy
+Room's display space (a Mansion shows every trophy with its counts). Risk events (breakdowns,
+tickets, an arrest, crashes, hot takes...) roll once a season per item and set story flags; every
+item owned sets `owns_<id>`. Pros also earn a GC salary by contract tier (minimum / mid / top) and a
+signing bonus for mid and top deals. The season end pays salary, then investment income, then
+upkeep and staff ("Income & Expenses" on the season summary); short of Glory Cash, staff go first,
+then the most expensive car or home is repossessed. Prices are the design's x 0.45 (players earn
+~67 GC a season, not the 150 it assumed). Pictures: `assets/shop/items/<id>.png`, a placeholder
+(category icon and name) until they exist. Rules: `scripts/career/lifestyle.gd`; tests:
+`tests/test_lifestyle.gd`.
 
 **Stadiums:** each Career game is at the home team's stadium, with tiers by stage (high school
 bleachers to a two-deck field, always at night; junior college bleachers; college one deck to a
