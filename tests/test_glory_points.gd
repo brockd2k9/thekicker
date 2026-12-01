@@ -90,6 +90,19 @@ func test_hall_of_fame_counts_every_stage() -> void:
 	check(HallOfFame.pace_text(c, t) != "", "Hub pace text")
 
 
+func test_pro_bars_are_above_every_college_bar() -> void:
+	# Glory Points only add up: a pro bar at or below a draft bar would be
+	# cleared on draft day.
+	var d: Dictionary = Progression.rules()["draft"]
+	var top := float(d["udfa_min"])
+	for r in d["rounds"]:
+		top = maxf(top, float(r["min"]))
+	for pair in [["Ring of Honor", t.hof_ring_of_honor], ["Finalist", t.hof_finalist],
+			["Hall of Fame", t.hof_inducted], ["First ballot", t.hof_first_ballot],
+			["Retired pro jersey", Trophies.config().pro_jersey_glory]]:
+		check(float(pair[1]) > top, "%s (%d) above the 1st-round bar (%d)" % [pair[0], int(pair[1]), int(top)])
+
+
 func test_save_migration_adds_the_three_together() -> void:
 	var d := {"career_version": 16, "stage": CareerData.STAGE_COLLEGE, "recruiting_score": 500.0,
 		"draft_score": 300.0, "glory_points": 0.0, "flags": {},

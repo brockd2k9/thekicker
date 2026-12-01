@@ -709,9 +709,10 @@ stage has its own bar on the total:
   5th 1,800, 6th 1,600, 7th 1,400; from 1,000 undrafted with a training camp invite; below 1,000
   "Unwanted". High school points count, so there is no head start for the college you sign with.
 - **Hall of Fame** (`CareerTuning` hof_*): the pro stat lines plus every Glory Point; Ring of
-  Honor 3,100, Finalist 3,600, Hall of Fame 4,150, First ballot 5,250. The retired pro jersey needs
-  1,900 (`TrophyConfig.pro_jersey_glory`).
-The bars were set with the balance simulator so the same share of careers clears each one as
+  Honor 3,500, Finalist 4,000, Hall of Fame 4,500, First ballot 5,500. The retired pro jersey needs
+  3,500 (`TrophyConfig.pro_jersey_glory`). Glory Points only add up, so every pro bar is above the
+  1st-round bar (`tests/test_glory_points.gd` checks it).
+The draft bars were set with the balance simulator so the same share of careers clears each one as
 before the merge (`PLAYTEST.md`, "Glory Points merge"). `recruiting_score` / `draft_score` remain as
 old names for the same number. Saves before version 17 add the three together on load.
 **Glory Points after each game** are that game's own points only (`Progression.game_recruiting`:
