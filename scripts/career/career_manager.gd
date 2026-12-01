@@ -138,23 +138,22 @@ func _records(final: bool) -> Array:
 		if str(e["kind"]) == "record":
 			broken += 1
 			_event({"event": "record", "level": e["level"], "scope": e["scope_kind"], "cat": e["cat"]})
-	# A pro record broken: Glory Points.
-	if broken > 0 and data.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
-		Progression.add_glory(data, broken * tuning.rec_record, "Records")
+	# Each record you break pays rec_record (scaled, like every game value) in
+	# this stage's currency: recruiting, Draft or Glory Points.
+	var rec := broken * Progression.rec_pay(tuning, tuning.rec_record)
+	if broken > 0 and Progression.game_currency(data.stage) != "":
+		var d := rec
+		match Progression.game_currency(data.stage):
+			"recruiting":
+				d = Progression.add_recruiting(data, rec)
+			"draft":
+				var before := data.draft_score
+				data.draft_score = maxf(data.draft_score + rec, 0.0)
+				d = data.draft_score - before
+			"glory":
+				Progression.add_glory(data, rec, "Records")
 		if not final and data.phase == PHASE_RESULTS:
-			data.last_week["glory"] = float(data.last_week.get("glory", 0.0)) + broken * tuning.rec_record
-			var gp: Array = data.last_week.get("glory_parts", [])
-			gp.append(["Records broken (%d)" % broken, broken * tuning.rec_record])
-			data.last_week["glory_parts"] = gp
-	# Each record you break is worth recruiting points (high school / junior college).
-	if broken > 0 and data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]:
-		var rec := broken * Progression.rec_pay(tuning, tuning.rec_record)
-		var d := Progression.add_recruiting(data, rec)
-		if not final and data.phase == PHASE_RESULTS:
-			data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + d, 0.01)
-			var parts: Array = data.last_week.get("recruiting_parts", [])
-			parts.append(["Records broken (%d)" % broken, rec])
-			data.last_week["recruiting_parts"] = parts
+			_add_week_points(d, [["Records broken (%d)" % broken, rec]])
 	return events
 
 
@@ -675,32 +674,47 @@ func _bench_game() -> void:
 	data.phase = PHASE_RESULTS
 
 
-## Recruiting points straight from the game you kicked in (Progression.game_recruiting):
-## added now and shown on the Results screen with the week's change.
+## Points straight from the game you kicked in (Progression.game_recruiting):
+## recruiting points, Draft Points (college) or Glory Points (pros), added now
+## and shown on the Results screen with the week's change.
 func _game_recruiting(kicks: Array, outcome: String, warmups: Array = []) -> void:
 	var g := Progression.game_recruiting(data, tuning, kicks, outcome, is_postseason(),
 		bool(entry().get("final", false)), str(entry().get("round_name", "")), warmups)
-	if (g["parts"] as Array).is_empty():
+	var parts: Array = g["parts"]
+	var total := float(g["total"])
+	if parts.is_empty():
 		return
 	if data.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
-		# Pros: Glory Points (Hall of Fame).
-		var parts: Array = g["parts"]
-		var total := float(g["total"])
-		Progression.add_glory(data, total, "Games")
+		# Pros: Glory Points (Hall of Fame), plus Kicker of the Week.
 		if Progression.kicker_of_the_week(data, tuning, kicks):
-			Progression.add_glory(data, tuning.glory_award, "Awards")
 			parts.append(["Kicker of the Week", tuning.glory_award])
 			total += tuning.glory_award
+			Progression.add_glory(data, tuning.glory_award, "Awards")
 			var aw: Dictionary = data.flags.get("awards", {})
 			aw["Kicker of the Week"] = int(aw.get("Kicker of the Week", 0)) + 1
 			data.flags["awards"] = aw
 			data.last_week["award"] = "Kicker of the Week"
-		data.last_week["glory"] = total
-		data.last_week["glory_parts"] = parts
+		Progression.add_glory(data, float(g["total"]), "Games")
+		_add_week_points(total, parts)
 		return
-	var d := Progression.add_recruiting(data, float(g["total"]))
-	data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + d, 0.01)
-	data.last_week["recruiting_parts"] = g["parts"]
+	if data.stage == CareerData.STAGE_COLLEGE:
+		var before := data.draft_score
+		data.draft_score = maxf(data.draft_score + total, 0.0)
+		_add_week_points(data.draft_score - before, parts)
+		return
+	_add_week_points(Progression.add_recruiting(data, total), parts)
+
+
+## This game's points on the Results screen, in this stage's currency
+## (last_week "recruiting" / "draft" / "glory" and its "<key>_parts").
+func _add_week_points(change: float, parts: Array) -> void:
+	var key := Progression.game_currency(data.stage)
+	if key == "":
+		return
+	data.last_week[key] = snappedf(float(data.last_week.get(key, 0.0)) + change, 0.01)
+	var all: Array = data.last_week.get(key + "_parts", [])
+	all.append_array(parts)
+	data.last_week[key + "_parts"] = all
 
 
 func _tag_postseason() -> void:
@@ -776,11 +790,8 @@ func finish_game(summary: Dictionary) -> void:
 	if not sat:
 		_game_recruiting(summary.get("kicks", []), outcome, summary.get("warmups", []))
 	var ov := Progression.overall_recruiting(data, tuning)
-	if ov > 0.0 and data.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]:
-		data.last_week["recruiting"] = snappedf(float(data.last_week.get("recruiting", 0.0)) + ov, 0.01)
-		var parts: Array = data.last_week.get("recruiting_parts", [])
-		parts.append(["Overall milestone", ov])
-		data.last_week["recruiting_parts"] = parts
+	if ov > 0.0:
+		_add_week_points(ov, [["Overall milestone", ov]])
 	_tag_postseason()
 	# Game Ball: a late go-ahead / winning field goal in a win (Trophies).
 	_trophies(Trophies.check_game(data, summary.get("kicks", []), outcome, str(opp.get("name", ""))))

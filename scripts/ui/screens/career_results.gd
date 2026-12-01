@@ -174,6 +174,15 @@ func _build(col: VBoxContainer) -> void:
 			gparts.append("%s %+d" % [str(p[0]), roundi(float(p[1]))])
 		if not gparts.is_empty():
 			list.add_child(UiKit.label("This game: " + ",  ".join(gparts) + ".", 22, UiKit.MUTED))
+	if w.has("draft"):
+		var dp := float(w["draft"])
+		list.add_child(UiKit.stat_row("Draft Points", "%s%d  (now %d)" % ["+" if dp >= 0.0 else "", roundi(dp),
+			roundi(c.draft_score)], UiKit.GOOD if dp > 0.0 else (UiKit.BAD if dp < 0.0 else UiKit.MUTED), "career"))
+		var dparts := PackedStringArray()
+		for p in w.get("draft_parts", []):
+			dparts.append("%s %+d" % [str(p[0]), roundi(float(p[1]))])
+		if not dparts.is_empty():
+			list.add_child(UiKit.label("This game: " + ",  ".join(dparts) + ".", 22, UiKit.MUTED))
 	if w.has("recruiting"):
 		var rp := float(w["recruiting"])
 		list.add_child(UiKit.stat_row("Recruiting points", "%s%d  (now %d)" % ["+" if rp >= 0.0 else "", roundi(rp),
