@@ -8,7 +8,7 @@ extends RefCounted
 ## Stats are floats 0..100 (gains can be fractional); screens show them rounded.
 ## When the layout changes: bump VERSION and add a step to CareerSave._migrate().
 
-const VERSION := 16
+const VERSION := 17
 
 ## Recruiting points: 0 and up, no cap (the x10 scale: 150 = one star, 750 =
 ## five stars). Draft points and pro standing stay 0-100. A value the engine shares between the

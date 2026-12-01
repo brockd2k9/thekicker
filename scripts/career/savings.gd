@@ -3,8 +3,9 @@ extends RefCounted
 ## Savings / net worth: a score and a story hook. It never buys Glory Cash,
 ## attributes or anything that changes a kick.
 ##
-##   Each pro season: the salary minus taxes (savings_tax_rate) and the agent's
-##     fee (savings_agent_fee) goes in at the season end.
+##   Each pro season: the contract's pay (Glory Cash, counted as
+##     dollars_per_gc dollars each) minus taxes (savings_tax_rate) and the
+##     agent's fee (savings_agent_fee) goes in at the season end.
 ##   A scenario choice's "money" field (whole dollars, + or -) adds or takes
 ##     away, at any stage (a summer job, a fine, a bad investment).
 ##   Savings never go below $0: a cost bigger than your savings takes what's there.
@@ -21,7 +22,7 @@ const MAX_CHOICE := 50000000
 static func season_net(c: CareerData, t: CareerTuning) -> int:
 	if c.stage != CareerData.STAGE_PRO:
 		return 0
-	var salary := float(int(c.contract.get("salary", 0)))
+	var salary := float(int(c.contract.get("salary", 0))) * t.dollars_per_gc
 	return roundi(salary * maxf(1.0 - t.savings_tax_rate - t.savings_agent_fee, 0.0))
 
 

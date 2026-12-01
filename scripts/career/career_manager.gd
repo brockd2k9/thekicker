@@ -1387,7 +1387,7 @@ func finish_tryout(made: int) -> void:
 				data.flags["last_exit"] = ""
 				data.contract["salary"] = Followers.salary(data, int(data.contract["salary"]), tuning)
 				_enter_stage(CareerData.STAGE_PRO, Progression.team_from(team, CareerData.STAGE_PRO),
-					"Signed with the %s (%d year, %s)" % [team.get("name", ""), int(data.contract["years_left"]),
+					"Signed with the %s (%d year, %s a season)" % [team.get("name", ""), int(data.contract["years_left"]),
 					Progression.money(int(data.contract["salary"]))])
 				Lifestyle.on_signed(data, tuning)
 	else:
@@ -1426,7 +1426,7 @@ func sign_drafted() -> void:
 	_event({"event": "drafted", "round": int(d["round"])})
 	var team := TeamDatabase.team(str(d["team"]))
 	_enter_stage(CareerData.STAGE_PRO, Progression.team_from(team, CareerData.STAGE_PRO),
-		"Drafted in round %d by the %s (%d years, %s)" % [int(d["round"]), team.get("name", ""),
+		"Drafted in round %d by the %s (%d years, %s a season)" % [int(d["round"]), team.get("name", ""),
 		int(data.contract["years_left"]), Progression.money(int(data.contract["salary"]))])
 	Lifestyle.on_signed(data, tuning)
 	save()
@@ -1558,7 +1558,7 @@ func contract_continue() -> void:
 			data.contract["years_left"] = int(off.get("years", 1))
 			data.contract["salary"] = int(off.get("salary", 0))
 			data.contract.erase("offer")
-			data.add_route("Re-signed with the %s (%d years, %s)" % [data.contract.get("team_name", ""),
+			data.add_route("Re-signed with the %s (%d years, %s a season)" % [data.contract.get("team_name", ""),
 				int(off.get("years", 1)), Progression.money(int(off.get("salary", 0)))])
 			_begin_offseason()
 			Lifestyle.on_signed(data, tuning)

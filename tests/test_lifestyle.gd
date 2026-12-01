@@ -33,7 +33,7 @@ func _manager(stage := CareerData.STAGE_PRO, football := 60.0) -> CareerManager:
 	return m
 
 
-func _pro(salary := 750000, football := 60.0) -> CareerData:
+func _pro(salary := 45, football := 60.0) -> CareerData:
 	var c := _career(CareerData.STAGE_PRO, football)
 	c.contract = {"team": "x", "team_name": "Test", "years_left": 2, "salary": salary}
 	c.social["best_tier"] = 99  # no follower-milestone Glory Cash in the sums below
@@ -65,12 +65,13 @@ func test_item_data_is_complete() -> void:
 	eq(Lifestyle.item("speedboat")["requires"], "lake_house", "the speedboat docks at the Lake House")
 	eq(Lifestyle.item("yacht")["requires"], "lake_house", "so does the yacht")
 	eq(Lifestyle.item("home_gym")["requires"], "addon_home", "add-ons need a home with a slot")
-	# Prices keep the design's ratios at the game's scale (x 0.45), rounded clean.
-	eq(int(Lifestyle.item("lambo")["price"]), 450, "Lambo 1000 x 0.45")
-	eq(int(Lifestyle.item("yacht")["upkeep_per_season"]), 70, "Yacht upkeep 150 x 0.45 = 67.5, a clean 70")
-	eq(int(Lifestyle.item("car_dealership")["income_per_season"]), 340, "dealership income 750 x 0.45 = 337.5 -> 340")
-	eq(int(Lifestyle.item("kicking_coach")["cost_per_season"]), 15, "kicking coach 30 x 0.45 = 13.5 -> 15")
-	eq(float(Lifestyle.data().get("scale", 0.0)), 0.45, "the scale")
+	# Prices keep the design's ratios at the game's scale (x 0.45, then x 5 = x 2.25), rounded clean.
+	eq(int(Lifestyle.item("used_truck")["price"]), 140, "Used Truck 60 x 2.25 = 135 -> 140")
+	eq(int(Lifestyle.item("lambo")["price"]), 2250, "Lambo 1000 x 2.25")
+	eq(int(Lifestyle.item("yacht")["upkeep_per_season"]), 340, "Yacht upkeep 150 x 2.25 = 337.5 -> 340")
+	eq(int(Lifestyle.item("car_dealership")["income_per_season"]), 1700, "dealership income 750 x 2.25 = 1687.5 -> 1700")
+	eq(int(Lifestyle.item("kicking_coach")["cost_per_season"]), 70, "kicking coach 30 x 2.25 = 67.5 -> 70")
+	eq(float(Lifestyle.data().get("scale", 0.0)), 2.25, "the scale")
 
 
 func test_pictures_fall_back_to_a_placeholder() -> void:
@@ -101,14 +102,14 @@ func test_stage_locks_are_cumulative() -> void:
 
 
 func test_overall_locks_only_when_buying() -> void:
-	var low := _pro(750000, 0.0)
+	var low := _pro(45, 0.0)
 	check(OverallRating.display(low, t) < 85, "a weak kicker")
 	eq(Lifestyle.lock_reason(low, "lambo", t), "Pro · 85+ OVR", "the lock names stage and Overall")
 	check(Lifestyle.locked(low, "hummer", t), "75+ OVR item locked")
-	var star := _pro(750000, 100.0)
+	var star := _pro(45, 100.0)
 	check(OverallRating.display(star, t) >= 90, "a star (%d)" % OverallRating.display(star, t))
 	check(not Lifestyle.locked(star, "lambo", t), "a star can buy a Lambo")
-	star.glory_cash = 1000
+	star.glory_cash = 5000
 	check(Lifestyle.buy(star, "lambo", t), "bought")
 	for k in CareerData.GROUP_KEYS[CareerData.FOOTBALL]:
 		star.football[k] = 0.0
@@ -117,7 +118,7 @@ func test_overall_locks_only_when_buying() -> void:
 
 
 func test_lake_house_docks_boats() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	c.glory_cash = 5000
 	eq(Lifestyle.lock_reason(c, "speedboat", t), "Needs Lake House", "no dock, no boat")
 	check(not Lifestyle.buy(c, "speedboat", t), "can't buy it")
@@ -130,7 +131,7 @@ func test_lake_house_docks_boats() -> void:
 
 
 func test_addons_need_a_home_with_a_free_slot() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	c.glory_cash = 5000
 	eq(Lifestyle.lock_reason(c, "home_gym", t), "Needs Upper Class Home or better", "no home")
 	Lifestyle.grant(c, "starter_home")
@@ -168,7 +169,7 @@ func test_affordability() -> void:
 
 func test_trade_in() -> void:
 	var c := _career(CareerData.STAGE_COLLEGE)
-	c.glory_cash = 100
+	c.glory_cash = 500
 	check(Lifestyle.buy(c, "used_golf_cart", t), "used cart")
 	var used := int(Lifestyle.item("used_golf_cart")["price"])
 	var price := int(Lifestyle.item("golf_cart")["price"])
@@ -183,7 +184,7 @@ func test_trade_in() -> void:
 
 
 func test_sell_back_rates() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	for id in ["sports_car", "starter_home", "upper_class_home", "home_gym", "car_wash", "restaurant", "kicking_coach"]:
 		Lifestyle.grant(c, id)
 	eq(Lifestyle.sell_value(c, "sports_car", t), roundi(int(Lifestyle.item("sports_car")["price"]) * 0.5), "vehicles 50%")
@@ -200,7 +201,7 @@ func test_sell_back_rates() -> void:
 
 
 func test_selling_a_home_moves_or_sells_its_addons() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	Lifestyle.grant(c, "upper_class_home")
 	Lifestyle.grant(c, "home_gym")
 	Lifestyle.grant(c, "lake_house")
@@ -224,13 +225,13 @@ func test_selling_a_home_moves_or_sells_its_addons() -> void:
 # --- the season end -------------------------------------------------------------------------
 
 func test_season_end_order_salary_income_then_costs() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	c.glory_cash = 0
 	Lifestyle.grant(c, "car_wash")
 	Lifestyle.grant(c, "lambo")
 	Lifestyle.grant(c, "sports_psychologist")
 	var due := int(Lifestyle.item("lambo")["upkeep_per_season"]) + int(Lifestyle.item("sports_psychologist")["cost_per_season"])
-	var pay := t.ls_salary_min_deal + int(Lifestyle.item("car_wash")["income_per_season"])
+	var pay := 45 + int(Lifestyle.item("car_wash")["income_per_season"])
 	check(pay >= due, "salary + income cover the costs")
 	Lifestyle.season_end(c, t, _rng())
 	var lines: Array = Lifestyle.state(c)["report"]["lines"]
@@ -255,11 +256,11 @@ func test_repossession_staff_first() -> void:
 	var rec := c.recruiting_score
 	Lifestyle.grant(c, "used_car")
 	Lifestyle.grant(c, "kicking_coach")
-	c.glory_cash = 5  # used car upkeep 1 + coach 15: short
+	c.glory_cash = 10  # used car upkeep 2 + coach 70: short
 	Lifestyle.season_end(c, t, _rng())
 	check(not Lifestyle.owns(c, "kicking_coach"), "the coach is let go first")
 	check(Lifestyle.owns(c, "used_car"), "then it's covered: the car stays")
-	eq(c.glory_cash, 5 - int(Lifestyle.item("used_car")["upkeep_per_season"]), "the car's upkeep paid")
+	eq(c.glory_cash, 10 - int(Lifestyle.item("used_car")["upkeep_per_season"]), "the car's upkeep paid")
 	var texts := _texts(Lifestyle.state(c)["report"]["lines"])
 	check(texts.any(func(x: String) -> bool: return x.begins_with("Let go: Kicking Coach")), "a Results line says so")
 	check(Relationships.value(c, "parent") < dad, "family worries")
@@ -268,7 +269,7 @@ func test_repossession_staff_first() -> void:
 
 
 func test_repossession_takes_the_most_expensive() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	c.contract = {}  # no salary this season
 	for id in ["used_car", "sports_car", "starter_home"]:
 		Lifestyle.grant(c, id)
@@ -283,8 +284,8 @@ func test_repossession_takes_the_most_expensive() -> void:
 
 
 func test_pro_salary_and_signing_bonus() -> void:
-	for row in [[750000, "min", t.ls_salary_min_deal, 0], [1100000, "mid", t.ls_salary_mid_deal, t.ls_bonus_mid_deal],
-			[2600000, "top", t.ls_salary_top_deal, t.ls_bonus_top_deal]]:
+	# Contracts pay Glory Cash: the contract's own pay each season, a bonus by tier.
+	for row in [[45, "min", 45, 0], [65, "mid", 65, t.ls_bonus_mid_deal], [155, "top", 155, t.ls_bonus_top_deal]]:
 		var c := _pro(int(row[0]))
 		eq(Lifestyle.contract_tier(int(row[0]), t), row[1], "tier for %d" % row[0])
 		c.glory_cash = 0
@@ -314,7 +315,7 @@ func test_signing_pays_through_the_manager() -> void:
 
 
 func test_income_ranges() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	var cl := Lifestyle.item("clothing_line")
 	var rr: Array = cl["income_range"]
 	c.followers = 0
@@ -347,7 +348,7 @@ func test_income_ranges() -> void:
 
 
 func test_restaurant_closes_after_two_failed_seasons() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	c.contract = {}
 	Lifestyle.grant(c, "restaurant")
 	var keep := t.ls_restaurant_fail
@@ -365,7 +366,7 @@ func test_restaurant_closes_after_two_failed_seasons() -> void:
 # --- stacking -----------------------------------------------------------------------------
 
 func test_daily_driver_does_not_stack() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	Lifestyle.grant(c, "used_car")
 	eq(Lifestyle.commute_tier(c), 1, "tier 1")
 	Lifestyle.grant(c, "lifted_truck")
@@ -375,7 +376,7 @@ func test_daily_driver_does_not_stack() -> void:
 	eq(float(g.get("energy", 0.0)), t.ls_commute_energy[2], "one commute's Energy, not three")
 	var away := Lifestyle.weekly_growth(c, t, true, true)
 	eq(float(away["energy"]), t.ls_commute_energy[2] + t.ls_road_energy[1], "the SUV after a road game")
-	var c2 := _pro(750000, 100.0)
+	var c2 := _pro(45, 100.0)
 	Lifestyle.grant(c2, "condo")
 	eq(Lifestyle.commute_tier(c2), 3, "a condo as the primary home commutes like tier 3")
 	Lifestyle.grant(c2, "mansion")
@@ -383,7 +384,7 @@ func test_daily_driver_does_not_stack() -> void:
 
 
 func test_primary_home_and_the_lake_house() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	Lifestyle.grant(c, "tiny_home")
 	Lifestyle.grant(c, "upper_class_home")
 	eq(Lifestyle.primary_home(c), "upper_class_home", "the best home is primary")
@@ -396,7 +397,7 @@ func test_primary_home_and_the_lake_house() -> void:
 
 
 func test_flex_diminishing_returns() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	Lifestyle.grant(c, "lifted_truck")
 	eq(Lifestyle._flex(c, "followers", t.ls_followers, t), t.ls_followers[0], "one item counts fully")
 	Lifestyle.grant(c, "muscle_car")
@@ -408,7 +409,7 @@ func test_flex_diminishing_returns() -> void:
 
 
 func test_hooks_into_existing_systems() -> void:
-	var c := _pro(750000, 70.0)
+	var c := _pro(45, 70.0)
 	var cost := GloryCash.cost(c, "power", t)
 	Lifestyle.grant(c, "kicking_coach")
 	check(GloryCash.cost(c, "power", t) < cost, "a kicking coach makes upgrades cheaper")
@@ -446,7 +447,7 @@ func test_week_and_offseason_effects() -> void:
 
 
 func test_risk_events_fire_and_set_flags() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	Relationships.seed_cast(c, t)
 	Lifestyle.grant(c, "street_racing_car")
 	var keep := t.ls_risk_chances.duplicate()
@@ -462,7 +463,7 @@ func test_risk_events_fire_and_set_flags() -> void:
 
 
 func test_trophy_room_space_comes_from_the_home() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	var room := Lifestyle.trophy_room(c, t)
 	eq(room["capacity"], t.ls_trophy_shelf_small, "no home: a small shelf")
 	check(not room["counts"], "no counts")
@@ -501,7 +502,7 @@ func test_old_saves_load_with_nothing_owned() -> void:
 
 
 func test_save_round_trip() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	for id in ["upper_class_home", "home_gym", "restaurant", "kicking_coach", "lambo"]:
 		Lifestyle.grant(c, id)
 	Lifestyle.state(c)["failures"]["restaurant"] = 1
@@ -518,7 +519,7 @@ func test_save_round_trip() -> void:
 
 
 func test_repossessed_home_sells_stranded_addons() -> void:
-	var c := _pro(750000, 100.0)
+	var c := _pro(45, 100.0)
 	c.contract = {}
 	Lifestyle.grant(c, "mansion")
 	Lifestyle.grant(c, "home_gym")
@@ -530,3 +531,22 @@ func test_repossessed_home_sells_stranded_addons() -> void:
 	check(texts.has("Sold: Home Gym (no room left)"), "the gym is sold, not repossessed")
 	check(not texts.has("Repossessed: Home Gym"), "one line for the gym")
 	eq(c.glory_cash, roundi(int(Lifestyle.item("home_gym")["price"]) * t.ls_sell_addon), "the gym's sale money (nothing left owed)")
+
+
+func test_contracts_pay_glory_cash() -> void:
+	var k: Dictionary = Progression.rules().get("contracts", {})
+	eq(int(k["min_salary"]), 45, "the league minimum: 45 GC a season")
+	eq(int(Progression.contract("", "drafted", 1)["salary"]), 155, "a round-1 rookie: 155 GC")
+	eq(Progression.money(155), "155 GC", "shown in Glory Cash")
+	# An old save's dollar contract (and re-sign offer) arrives in Glory Cash.
+	var d := fixture("career_v8_midseason.json")
+	d["career_version"] = 16
+	d["contract"] = {"team": "x", "team_name": "X", "years_left": 2, "salary": 750000,
+		"offer": {"years": 2, "salary": 2600000}}
+	var c := CareerData.from_dict(CareerSave._migrate(d))
+	eq(int(c.contract["salary"]), 45, "$750K -> 45 GC")
+	eq(int(c.contract["offer"]["salary"]), 156, "$2.6M -> 156 GC")
+	# Savings (the story's net worth) still counts the pay in dollars.
+	c.stage = CareerData.STAGE_PRO
+	eq(Savings.season_net(c, t), roundi(45.0 * t.dollars_per_gc * (1.0 - t.savings_tax_rate - t.savings_agent_fee)),
+		"Savings: 45 GC of pay is $750K before taxes")

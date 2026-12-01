@@ -869,7 +869,8 @@ calm, a neutral kicker) and records each swipe, so the simulator's swipe model c
 real thumb. Results: Copy on the last screen, also saved in `user://thumb_drill.json`. Details:
 `PLAYTEST.md`, "Thumb Drill".
 
-**Savings:** each pro season's salary, minus taxes and the agent's fee, goes into savings, and
+**Savings:** each pro season's pay (Glory Cash, counted as `dollars_per_gc` league dollars each),
+minus taxes and the agent's fee, goes into savings, and
 scenario choices can add or take money ("money" field). Savings show on the Hub, on choice cards
 and in the career summary, and scenarios can require a savings level. They're a score and a story
 hook: money never buys Glory Cash or performance. Details: `PLAYTEST.md`, "Savings".
@@ -884,11 +885,12 @@ reputation (pro standing; recruiting / draft points before the pros), relationsh
 Glory Cash, a Kicking Coach's 10% off upgrades, a Sports Psychologist's shorter slumps, the Trophy
 Room's display space (a Mansion shows every trophy with its counts). Risk events (breakdowns,
 tickets, an arrest, crashes, hot takes...) roll once a season per item and set story flags; every
-item owned sets `owns_<id>`. Pros also earn a GC salary by contract tier (minimum / mid / top) and a
-signing bonus for mid and top deals. The season end pays salary, then investment income, then
+item owned sets `owns_<id>`. Pro contracts pay Glory Cash (`data/career/progression.json`
+"contracts": the league minimum 45 a season, a round-1 rookie 155, re-signs 48 + 2.4 per standing
+point past 50), plus a signing bonus for mid and top deals. The season end pays salary, then investment income, then
 upkeep and staff ("Income & Expenses" on the season summary); short of Glory Cash, staff go first,
-then the most expensive car or home is repossessed. Prices are the design's x 0.45 (players earn
-~67 GC a season, not the 150 it assumed). Pictures: `assets/shop/items/<id>.png`, a placeholder
+then the most expensive car or home is repossessed. Prices are the design's x 2.25 (x 0.45 because
+players earn ~67 GC a season, not the 150 it assumed, then x 5 so items cost like real purchases). Pictures: `assets/shop/items/<id>.png`, a placeholder
 (category icon and name) until they exist. Rules: `scripts/career/lifestyle.gd`; tests:
 `tests/test_lifestyle.gd`.
 

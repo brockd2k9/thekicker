@@ -23,7 +23,7 @@ func _build(col: VBoxContainer) -> void:
 	var main: Button
 	match status:
 		"continue":
-			list.add_child(UiKit.stat_row("Contract", "%d year%s left, %s" % [int(k["years_left"]),
+			list.add_child(UiKit.stat_row("Contract", "%d year%s left, %s / season" % [int(k["years_left"]),
 				"" if int(k["years_left"]) == 1 else "s", Progression.money(int(k.get("salary", 0)))]))
 			list.add_child(UiKit.label("You're under contract. Release risk below %d standing." % roundi(t.release_below),
 				24, UiKit.MUTED))

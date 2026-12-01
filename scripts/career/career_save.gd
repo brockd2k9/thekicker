@@ -197,6 +197,12 @@ static func _migrate(d: Dictionary) -> Dictionary:
 	if v < 16:
 		d["lifestyle"] = {}
 		v = 16
+	# Version 16 -> 17: contracts pay Glory Cash, not league dollars. A saved
+	# contract (and a re-sign offer) is divided by CareerTuning.dollars_per_gc
+	# ($750K, the old league minimum, = 45 GC).
+	if v < 17:
+		_migrate_contract_pay(d)
+		v = 17
 	if v > CareerData.VERSION:
 		push_warning("CareerSave: career is from a newer version (%d)" % v)
 	d["career_version"] = CareerData.VERSION
@@ -245,6 +251,19 @@ static func _migrate_glory_cash(d: Dictionary) -> void:
 	var lc: Variant = d.get("last_challenge", {})
 	if lc is Dictionary and lc.get("out") is Dictionary:
 		_rename_keys(lc["out"], {"skill_points": "glory_cash"})
+
+
+## Dollar contracts -> Glory Cash a season (save version 17).
+static func _migrate_contract_pay(d: Dictionary) -> void:
+	var per := float(maxi(CareerTuning.get_default().dollars_per_gc, 1))
+	var k: Variant = d.get("contract", {})
+	if not (k is Dictionary):
+		return
+	if (k as Dictionary).has("salary") and float(k["salary"]) >= 1000.0:
+		k["salary"] = maxi(roundi(float(k["salary"]) / per), 1)
+	var off: Variant = k.get("offer", {})
+	if off is Dictionary and (off as Dictionary).has("salary") and float(off["salary"]) >= 1000.0:
+		off["salary"] = maxi(roundi(float(off["salary"]) / per), 1)
 
 
 ## Moves each old key's value to its new key (kept if the new key is already there).

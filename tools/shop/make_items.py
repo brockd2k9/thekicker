@@ -4,10 +4,10 @@ table below.
 
 The base numbers assume a player earns about 150 Glory Cash a season from
 play. The game pays less (tools/career_sim.gd), so every price, upkeep, income
-and salary is multiplied by SCALE (actual GC per season / 150) and rounded to a
-clean number. The same scale is applied to the pro GC salary, signing bonuses
-and the motorsports results in tuning/career_tuning.tres (CareerTuning
-"Lifestyle"); keep them in step when SCALE changes.
+is multiplied by SCALE (0.45 = actual GC per season / 150, then x 5) and rounded
+to a clean number. The same scale is applied to the motorsports results and the
+sponsor income in CareerTuning "Lifestyle"; keep them in step when SCALE
+changes. (Contract pay is in data/career/progression.json "contracts".)
 
     python3 tools/shop/make_items.py            # writes data/shop/items.json
     python3 tools/shop/make_items.py --table    # prints base vs scaled (Markdown)
@@ -17,8 +17,10 @@ import os
 import sys
 
 # Actual GC per season / 150 (see tools/career_sim_baseline.md, "Glory Cash
-# economy"). Measured: 67 GC a season across all stages -> 0.45.
-SCALE = 0.45
+# economy"). Measured: 67 GC a season across all stages -> 0.45. Then x 5 so
+# items cost like real purchases (a used truck: a few seasons of high school
+# play): 0.45 x 5 = 2.25.
+SCALE = 2.25
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "data", "shop", "items.json")
@@ -261,7 +263,7 @@ def main():
     doc = {
         "_doc": "Glory Cash lifestyle shop (Career Mode). Built by tools/shop/make_items.py: edit the "
                 "base table there and rerun. Prices, upkeep, income and staff costs are the design "
-                "numbers x %.2f (the game's real GC per season / 150). Effects: S / M / L magnitudes "
+                "numbers x %.2f (the game's real GC per season / 150 = 0.45, then x 5). Effects: S / M / L magnitudes "
                 "per effect type in CareerTuning \"Lifestyle\" (tuning/career_tuning.tres); rules: "
                 "scripts/career/lifestyle.gd." % SCALE,
         "scale": SCALE,

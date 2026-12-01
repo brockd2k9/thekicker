@@ -17,13 +17,13 @@ func _career(stage := CareerData.STAGE_HIGH_SCHOOL) -> CareerManager:
 	if stage == CareerData.STAGE_PRO:
 		c.stage = stage
 		c.team = Progression.team_from(CareerContent.pro_clubs()[0], stage)
-		c.contract = {"team": c.team["id"], "years_left": 3, "salary": 1000000, "how": "drafted"}
+		c.contract = {"team": c.team["id"], "years_left": 3, "salary": 60, "how": "drafted"}  # Glory Cash a season
 	return m
 
 
 func test_pro_pay_after_taxes_and_agent() -> void:
 	var pro := _career(CareerData.STAGE_PRO).data
-	var expect := roundi(1000000 * (1.0 - t.savings_tax_rate - t.savings_agent_fee))
+	var expect := roundi(60.0 * t.dollars_per_gc * (1.0 - t.savings_tax_rate - t.savings_agent_fee))
 	eq(Savings.season_net(pro, t), expect, "salary minus taxes and the agent's fee")
 	eq(Savings.pay_season(pro, t), expect, "paid")
 	eq(pro.savings, expect, "into savings")
