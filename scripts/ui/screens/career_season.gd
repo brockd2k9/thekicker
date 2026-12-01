@@ -14,8 +14,15 @@ func _play_music() -> void:
 func _build(col: VBoxContainer) -> void:
 	var c := career.data
 	col.add_child(UiKit.title_block("SEASON %d COMPLETE" % c.season))
-	col.add_child(UiKit.label("%s  -  %s" % [career.class_year(), CareerScreen.team_name(c.team)],
-		28, UiKit.MUTED))
+	var team_row := HBoxContainer.new()
+	team_row.add_theme_constant_override("separation", UiTokens.GAP)
+	team_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	team_row.add_child(TeamLogos.view(c.team, TeamLogos.SIZE_CARD, c.stage))
+	var team_l := UiKit.label("%s  -  %s" % [career.class_year(), CareerScreen.team_name(c.team)], 28, UiKit.MUTED)
+	team_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	team_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	team_row.add_child(team_l)
+	col.add_child(team_row)
 	var list := UiKit.scroll_list(col)
 	list.add_child(UiKit.stat_row("Record", "%d-%d%s" % [int(c.record["w"]), int(c.record["l"]),
 		("-%d" % int(c.record["t"])) if int(c.record["t"]) > 0 else ""], UiKit.ACCENT))

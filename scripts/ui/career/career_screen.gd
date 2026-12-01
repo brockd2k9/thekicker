@@ -68,6 +68,25 @@ static func team_name(t: Dictionary) -> String:
 	return "%s %s" % [t.get("town", t.get("name", "")), t.get("mascot", "")]
 
 
+## A past opponent as a team dictionary (for its logo and colors), found in
+## this season's schedule by id (results saved since team logos), else by
+## name; else the team database by id; else just {"name": name} (the logo
+## falls back to initials).
+static func schedule_opponent(c: CareerData, name: String, id := "") -> Dictionary:
+	for e in c.schedule:
+		var t: Dictionary = e.get("opponent", {})
+		if id != "" and str(t.get("id", "")) == id:
+			return t
+	for e in c.schedule:
+		var t: Dictionary = e.get("opponent", {})
+		if not t.is_empty() and name != "" and (team_name(t) == name or str(t.get("name", "")) == name
+				or str(t.get("town", "")) == name):
+			return t
+	if id != "" and TeamDatabase.has_team(id):
+		return TeamDatabase.team(id)
+	return {"name": name}
+
+
 ## The opponent's record and conference from this season's league:
 ## {"record": "4-1", "conference": "Great Lakes Conference"}; "" when the
 ## league doesn't know them (no league, or a team from outside it). (Hub,

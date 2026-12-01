@@ -4,8 +4,8 @@ extends Control
 ## on the game screen and over the kick):
 ##
 ##   [■ 2ND 13:56            ]   clock tab (red square = live)
-##   [▌RID  ▶            14  ]   team rows: a small team-color stripe, the
-##   [▌BAY                7  ]   abbreviation, the ball (red) and the score
+##   [▌◆ RID  ▶          14  ]   team rows: a small team-color stripe, the
+##   [▌◆ BAY              7  ]   logo (TeamLogos), abbreviation, ball (red), score
 ##   [ #7  FG 2/3 · XP 3/3 · LNG 44 · 9 PTS ]   your line, white on red
 ##
 ## bind(state) connects it to a ScoreBugState (the same state as before); a
@@ -14,6 +14,8 @@ extends Control
 
 ## Fixed width (base viewport px): clear of the pause button in the top center.
 const WIDTH := 296.0
+## Team logo size in the team rows (fits the row's text height).
+const LOGO := TeamLogos.SIZE_ROW
 ## Compact: no "your line" strip (over the kick, where the HUD keeps only
 ## SCORE_BUG_ROOM clear).
 @export var compact := false
@@ -112,6 +114,8 @@ func _row(side: String) -> PanelContainer:
 	stripe.custom_minimum_size = Vector2(Brand.STRIPE, 0)
 	stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(stripe)
+	var logo := TeamLogos.view({}, LOGO)
+	h.add_child(logo)
 	var abbr := BrandTheme.label("", "Subhead", Brand.WHITE)
 	h.add_child(abbr)
 	var poss := BrandIcons.rect("play", Brand.RED, 30)
@@ -129,7 +133,7 @@ func _row(side: String) -> PanelContainer:
 	pad.custom_minimum_size.x = Brand.SPACE_2
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(pad)
-	_rows[side] = {"panel": p, "abbr": abbr, "score": score, "poss": poss, "stripe": stripe}
+	_rows[side] = {"panel": p, "abbr": abbr, "score": score, "poss": poss, "stripe": stripe, "logo": logo}
 	return p
 
 
@@ -153,6 +157,8 @@ func _refresh_all() -> void:
 		var t: Dictionary = state.away if side == "away" else state.home
 		var r: Dictionary = _rows[side]
 		(r["abbr"] as Label).text = str(t.get("abbr", ""))
+		(r["logo"] as TextureRect).texture = TeamLogos.for_team(t.get("team", {"id": t.get("id", ""),
+			"name": t.get("abbr", "")}), str(t.get("level", "")))
 		(r["stripe"] as ColorRect).color = Brand.team_accent(t.get("color", Brand.GREY))
 		(r["score"] as Label).text = str(state.away_score if side == "away" else state.home_score)
 	_on_clock()

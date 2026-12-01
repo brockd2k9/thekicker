@@ -9,6 +9,9 @@ extends Button
 @export var value := ""
 @export var icon_name := ""
 @export var chevron := true
+## Optional control shown in the icon's place (e.g. a team logo,
+## TeamLogos.view); set before the row enters the tree.
+var leading: Control = null
 
 var _title: Label
 var _sub: Label
@@ -35,6 +38,9 @@ func _ready() -> void:
 		var ic := BrandIcons.rect(icon_name, Brand.GREY, 40)
 		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(ic)
+	elif leading != null:
+		leading.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(leading)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
