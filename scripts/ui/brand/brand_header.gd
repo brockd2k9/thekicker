@@ -14,7 +14,7 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 0)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if eyebrow != "":
-		add_child(BrandTheme.label(eyebrow, "Eyebrow"))
+		add_child(BrandIcons.coin_label(BrandTheme.label(eyebrow, "Eyebrow")))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Brand.SPACE_3)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE

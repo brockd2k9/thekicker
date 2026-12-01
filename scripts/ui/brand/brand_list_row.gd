@@ -35,7 +35,8 @@ func _ready() -> void:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(h)
 	if icon_name != "":
-		var ic := BrandIcons.rect(icon_name, Brand.GREY, 40)
+		# A row about Glory Cash ("24 Glory Cash to spend") shows the coin.
+		var ic := BrandIcons.rect(BrandIcons.coin_or("%s %s %s" % [title, subtitle, value], icon_name), Brand.GREY, 40)
 		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(ic)
 	elif leading != null:

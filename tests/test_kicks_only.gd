@@ -74,3 +74,30 @@ func test_saved_with_the_week() -> void:
 	var back := CareerData.from_dict(JSON.parse_string(JSON.stringify(m.data.to_dict())))
 	check(back.kicks_only_week, "survives a save (quit mid-game)")
 	check(not CareerData.from_dict({}).kicks_only_week, "older saves: a full week")
+
+
+## Kicks Only games skip the coach's call popup, so the kick scene waits on
+## the field ("TAP WHEN READY") until the player taps; then the snap runs.
+func test_kick_waits_for_tap_when_ready() -> void:
+	begin()
+	var tree := Engine.get_main_loop() as SceneTree
+	var host := tree.root.get_child(tree.root.get_child_count() - 1)
+	var game: Node = load("res://scenes/field_goal.tscn").instantiate()
+	game.hold_until_tap = true
+	host.add_child(game)
+	await tree.create_timer(game.tuning.snap_delay + 1.0).timeout
+	eq(game.phase, game.Phase.SETUP, "still waiting: no snap without a tap")
+	check(game._waiting_ready, "waiting for the tap")
+	game._on_pressed(Vector2.ZERO)
+	check(not game._waiting_ready, "the tap is taken")
+	await tree.create_timer(game.tuning.snap_delay + 0.3).timeout
+	check(game.phase != game.Phase.SETUP, "after the tap: the snap")
+	game.queue_free()
+	# Without it, the snap comes on its own (everything else in the game).
+	var plain: Node = load("res://scenes/field_goal.tscn").instantiate()
+	host.add_child(plain)
+	await tree.create_timer(plain.tuning.snap_delay + 0.3).timeout
+	check(plain.phase != plain.Phase.SETUP, "normal kicks snap by themselves")
+	plain.queue_free()
+	await tree.process_frame
+	end()

@@ -8,6 +8,8 @@ extends RefCounted
 ##   {"type": "warmup", "spot", "elapsed"}     offense in range: warm up on the net?
 ##   {"type": "call", "kind": "fg"/"pat"/"kickoff"/"onside", "yards",
 ##    "pressure", "label", "wind", "gust", "elapsed"}  coach sends you in
+##    (field goals / extra points also "spot" (a BallSpot spec), "spot_x" (m,
+##    + = right) and "spot_label"; extra points are always in the middle)
 ##   {"type": "end"}
 ## A field goal "call" may carry "ask" (CoachAsk: the coach asks if you're
 ## good from there; career games pass "ask_max_range" in params).
@@ -61,6 +63,14 @@ var ot: Dictionary = {}
 
 var _t: CareerTuning
 var _rng := RandomNumberGenerator.new()
+## Ball spots (BallSpot): the seed parts (the game's saved seed: the career
+## save's game checkpoint, kept through a quit or a replay; season; week), the hash
+## marks' distance from the middle and half the uprights' gap for this level,
+## and how many field goal spots this game has rolled (the attempt number).
+var _spot_seed := [0, 0, 0]
+var _hash_m := 0.0
+var _half_width := GoalPosts.INNER_WIDTH * 0.5
+var _spot_n := 0
 var _max_fg_yards: int = 60
 ## Coach doubt (KickTrust): field goal drives happen this much as often.
 var _fg_chance_mult: float = 1.0
@@ -97,6 +107,9 @@ func setup(c: CareerData, week_entry: Dictionary, tuning: CareerTuning, seed: in
 		"pat": tuning.hs_pat_yards, "pressure_bonus": 0.0}
 	_p.merge(params, true)
 	_rng.seed = seed
+	_spot_seed = [seed, c.season, c.week]
+	_hash_m = BallSpotConfig.get_default().hash_offset(BallSpotConfig.level_for_stage(c.stage))
+	_half_width = float(_p.get("width", GoalPosts.INNER_WIDTH)) * 0.5
 	us = c.team
 	them = week_entry.get("opponent", {})
 	home = bool(week_entry.get("home", true))
@@ -176,6 +189,9 @@ func resolve_call(result: Dictionary) -> void:
 		"pressure": float(call.get("pressure", 0.0)), "label": str(call.get("label", "")),
 		"us": int(call.get("us", 0)), "them": int(call.get("them", 0)), "q": int(call.get("q", 1)),
 		"left": float(call.get("left", 0.0)), "ot": in_overtime()}
+	if call.has("spot_x"):
+		entry["spot_x"] = float(call["spot_x"])
+		entry["spot_label"] = str(call.get("spot_label", ""))
 	if backup or (kind == "fg" and backup_fg):
 		entry["backup"] = true
 	if in_overtime():
@@ -368,18 +384,19 @@ func _our_drive(start: float, dur: float) -> void:
 			_push_call("pat")
 		else:
 			var yards := _fg_distance()
+			var sx := _roll_spot()
 			# The coach's limit moves +/- call_random_yd per chance, never past
 			# your range (call_cap_yd); both optional (career games set them).
 			var limit := _max_fg_yards
 			var r := int(_p.get("call_random_yd", 0))
 			if r > 0:
 				limit = mini(limit + _rng.randi_range(-r, r), int(_p.get("call_cap_yd", limit + r)))
-			if _maybe_ask(yards):
+			if _maybe_ask(yards, {}, sx):
 				pass  # the coach asks you first (CoachAsk)
-			elif yards > limit:
+			elif BallSpot.true_yards(yards, sx) > limit + 0.001:
 				_line("coach_no_trust", {"yards": yards})
 			else:
-				_push_call("fg", yards)
+				_push_call("fg", yards, {}, sx)
 	elif _rng.randf() < 0.3:
 		elapsed = start + dur * 0.8
 		_line("turnover_us")
@@ -425,10 +442,11 @@ func _their_drive(start: float, dur: float) -> void:
 
 ## Coach asks (CoachAsk): is this kick in a band he might ask about? "" = no
 ## (off, the backup kicks, or the kick is short of / too far past your range).
-func _ask_band(yards: int) -> String:
+## spot_x: the ball's spot; the range is measured to the posts (BallSpot.true_yards).
+func _ask_band(yards: int, spot_x := 0.0) -> String:
 	if _ask_max_range <= 0.0 or backup_fg or backup:
 		return ""
-	return CoachAsk.band(yards, _ask_max_range, _clock_rule(), _t)
+	return CoachAsk.band(BallSpot.true_yards(yards, spot_x), _ask_max_range, _clock_rule(), _t)
 
 
 ## The clock rule: final ask_clock_window_sec of the 2nd / 4th quarter (not overtime).
@@ -440,18 +458,29 @@ func _clock_rule() -> bool:
 ## Maybe ask instead of calling the kick: rolls the chance (only for kicks in
 ## a band, so other games keep their script), at most once per drive. True =
 ## the ask is queued (a "call" with "ask"); false = the normal rules apply.
-func _maybe_ask(yards: int, over: Dictionary = {}) -> bool:
-	var b := _ask_band(yards)
+func _maybe_ask(yards: int, over: Dictionary = {}, spot_x := 0.0) -> bool:
+	var b := _ask_band(yards, spot_x)
 	if b == "" or _asked_on_drive == _our_drives:
 		return false
-	var p := CoachAsk.chance(yards, _ask_max_range, b, _ask_trust, _t)
+	var p := CoachAsk.chance(BallSpot.true_yards(yards, spot_x), _ask_max_range, b, _ask_trust, _t)
 	if _rng.randf() >= p:
 		return false
 	_asked_on_drive = _our_drives
-	_push_call("fg", yards, over)
+	_push_call("fg", yards, over, spot_x)
 	var e: Dictionary = _queue.back()
 	e["ask"] = CoachAsk.make(yards, _ask_max_range, b, _clock_rule(), p, _ask_trust)
 	return true
+
+
+## This field goal's spot (BallSpot.roll_fg), seeded from the save, season,
+## week and the attempt's number this game: the same kick gets the same spot
+## after a reload or a replay. Its own generator: the game script never moves.
+func _roll_spot() -> float:
+	_spot_n += 1
+	if _hash_m <= 0.0:
+		return 0.0
+	return BallSpot.roll_fg(BallSpot.seed_for(int(_spot_seed[0]), int(_spot_seed[1]), int(_spot_seed[2]), _spot_n),
+		_hash_m)
 
 
 func _fg_distance() -> int:
@@ -471,7 +500,8 @@ func _push_kickoff_after_score() -> void:
 
 
 ## over: {"pressure", "label"} for overtime kicks (else the situation's).
-func _push_call(kind: String, yards: int = 0, over: Dictionary = {}) -> void:
+## spot_x: field goals: the ball's spot (_roll_spot); extra points: the middle.
+func _push_call(kind: String, yards: int = 0, over: Dictionary = {}, spot_x := 0.0) -> void:
 	# Your kick: your team is on the field.
 	var e := {"type": "call", "kind": kind, "elapsed": elapsed, "us": score_us, "them": score_them, "poss": "us",
 		"q": quarter(), "left": maxf(_quarter_sec() * 4.0 - elapsed, 0.0)}
@@ -486,6 +516,10 @@ func _push_call(kind: String, yards: int = 0, over: Dictionary = {}) -> void:
 		# Gusts grow with the wind: 2-7 mph on a breezy day, far more in a gale.
 		e["gust"] = roundf(_rng.randf_range(2.0, 7.0) * (1.0 + absf(e["wind"]) / 25.0)) \
 			if _gusty and absf(e["wind"]) > 0.5 else 0.0
+		var sx := spot_x if kind == "fg" else 0.0
+		e["spot"] = BallSpot.spec_m(sx)
+		e["spot_x"] = sx
+		e["spot_label"] = BallSpot.label(sx, _hash_m)
 	else:
 		e["pressure"] = 0.0
 		e["label"] = kind.to_upper()
@@ -494,9 +528,17 @@ func _push_call(kind: String, yards: int = 0, over: Dictionary = {}) -> void:
 	if kind == "fg" and backup_fg:
 		_text("%s jogs on for the field goal." % backup_name, "fg_backup", {"yards": yards})
 		_waiting = e
-		resolve_call({"made": _rng.randf() < backup_make})
+		resolve_call({"made": _rng.randf() < backup_spot_make(yards, spot_x)})
 		return
 	_queue.append(e)
+
+
+## The backup's make chance from this spot: backup_make, less
+## BallSpotConfig.sim_make_cost_per_yard for every yard the angle adds
+## (BallSpot.equivalent_yards). Same random draw either way.
+func backup_spot_make(yards: int, spot_x: float) -> float:
+	var extra := BallSpot.equivalent_yards(yards, spot_x, _half_width) - yards
+	return clampf(backup_make - extra * BallSpotConfig.get_default().sim_make_cost_per_yard, 0.0, 1.0)
 
 
 func _situation_pressure(kind: String) -> Dictionary:
@@ -674,7 +716,7 @@ func _ot_round_step() -> void:
 		var ties := second and need == 3
 		var label := "%s - %s" % [clock_text(), "GAME WINNER" if wins else ("TO TIE" if ties else "FIELD GOAL")]
 		_push_call("fg", fg_yards + _rng.randi_range(-2, 2),
-			{"pressure": _t.game_winner_pressure if wins else _t.ot_pressure, "label": label})
+			{"pressure": _t.game_winner_pressure if wins else _t.ot_pressure, "label": label}, _roll_spot())
 	else:
 		if _rng.randf() < _t.opponent_fg_chance:
 			score_them += 3
@@ -737,12 +779,13 @@ func _ot_pro_step() -> void:
 			var ties := behind == 3
 			var label := "%s - %s" % [clock_text(), "GAME WINNER" if wins else ("TO TIE" if ties else "FIELD GOAL")]
 			var over := {"pressure": _t.game_winner_pressure if wins else _t.ot_pressure, "label": label}
-			if _maybe_ask(yards, over):
+			var sx := _roll_spot()
+			if _maybe_ask(yards, over, sx):
 				return  # the coach asks you first (CoachAsk)
-			if yards > limit:
+			if BallSpot.true_yards(yards, sx) > limit + 0.001:
 				_line("coach_no_trust", {"yards": yards})
 				return
-			_push_call("fg", yards, over)
+			_push_call("fg", yards, over, sx)
 		else:
 			if _rng.randf() < _t.opponent_fg_chance:
 				score_them += 3

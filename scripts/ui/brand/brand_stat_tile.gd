@@ -32,6 +32,11 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", Brand.SPACE_2)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(row)
+	# A Glory Cash tile: the coin beside the number (the caption stays one line).
+	if BrandIcons.mentions_glory_cash(caption):
+		var coin := BrandIcons.rect(BrandIcons.GLORY_CASH, Brand.WHITE, 48)
+		coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(coin)
 	_num = BrandTheme.label(BrandMotion.number_text(value, number_format), "Display")
 	row.add_child(_num)
 	_row = row
