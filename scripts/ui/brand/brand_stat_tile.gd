@@ -25,7 +25,7 @@ func _ready() -> void:
 	v.add_theme_constant_override("separation", 0)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(v)
-	var cap := BrandTheme.label(caption, "Eyebrow")
+	var cap := BrandIcons.coin_label(BrandTheme.label(caption, "Eyebrow"))
 	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(cap)
 	var row := HBoxContainer.new()

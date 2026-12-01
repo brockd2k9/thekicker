@@ -140,7 +140,9 @@ func _build(col: VBoxContainer) -> void:
 			if r["floor"]:
 				list.add_child(UiKit.label("%s: %s" % [r["text"], r["value"]], 22, UiKit.MUTED))
 			else:
-				list.add_child(UiKit.stat_row(str(r["text"]), str(r["value"]), UiKit.GOOD if r["good"] else UiKit.BAD))
+				# Each earning (or loss) line carries the coin.
+				list.add_child(UiKit.stat_row(str(r["text"]), str(r["value"]), UiKit.GOOD if r["good"] else UiKit.BAD,
+					BrandIcons.GLORY_CASH))
 		list.add_child(UiKit.stat_row(str(gc["head"]) if str(gc["head"]) != "" else "Glory Cash",
 			"%d to spend" % c.glory_cash, UiKit.GOOD if int(gc["total"]) > 0 else
 			(UiKit.BAD if int(gc["total"]) < 0 else UiKit.MUTED), "glory_cash"))

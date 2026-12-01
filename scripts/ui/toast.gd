@@ -65,7 +65,7 @@ func _ready() -> void:
 
 ## icon: a UiIcons id ("achievements", "charisma"...).
 func show_message(title: String, body: String, icon := "info") -> void:
-	_queue.append([title, body, icon, null, SHOW_TIME])
+	_queue.append([title, body, BrandIcons.coin_or(title + " " + body, icon), null, SHOW_TIME])
 	if not _busy:
 		_next()
 
@@ -73,7 +73,7 @@ func show_message(title: String, body: String, icon := "info") -> void:
 ## A toast with something under the body (e.g. a minor scenario choice's
 ## stat chips), held for `hold` seconds. `extra` is freed when it's done.
 func show_with(title: String, body: String, extra: Control, icon := "info", hold := SHOW_TIME) -> void:
-	_queue.append([title, body, icon, extra, hold])
+	_queue.append([title, body, BrandIcons.coin_or(title + " " + body, icon), extra, hold])
 	if not _busy:
 		_next()
 

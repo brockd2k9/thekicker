@@ -76,6 +76,53 @@ const RASTER := {"glory_cash": "res://assets/ui/glory_cash.png"}
 
 static var _cache := {}
 
+## The currency's coin (a RASTER icon).
+const GLORY_CASH := "glory_cash"
+static var _gc_re: RegEx = null
+
+
+## True when `text` names the currency: "Glory Cash" (any case) or the unit "GC".
+## Widgets use it to put the coin beside every mention (coin_or, coin_label).
+static func mentions_glory_cash(text: String) -> bool:
+	if _gc_re == null:
+		_gc_re = RegEx.create_from_string("(?i:glory cash)|\\bGC\\b")
+	return _gc_re.search(text) != null
+
+
+## The coin's icon name when `text` names the currency, else `icon`.
+static func coin_or(text: String, icon: String) -> String:
+	return GLORY_CASH if mentions_glory_cash(text) else icon
+
+
+## Puts a small coin in front of a label's text when it names the currency.
+## The label stays a Label: its text moves right by the coin's width (a left
+## margin) and the coin sits on the first line, so wrapping text keeps its
+## shape. Left-aligned labels only. Returns `l`.
+static func coin_label(l: Label) -> Label:
+	if not mentions_glory_cash(l.text) or l.horizontal_alignment != HORIZONTAL_ALIGNMENT_LEFT \
+			or l.has_meta("gc_coin"):
+		return l
+	l.set_meta("gc_coin", true)
+	var coin := TextureRect.new()
+	coin.name = "GloryCashCoin"
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_child(coin)
+	var place := func() -> void:
+		var line := float(l.get_line_height())
+		var px := roundi(clampf(line * 0.8, 16.0, 64.0))
+		coin.texture = texture(GLORY_CASH, Brand.WHITE, px)
+		coin.size = Vector2(px, px)
+		var box: StyleBox = l.get_theme_stylebox("normal")
+		var top := box.content_margin_top if box != null and box.content_margin_top > 0.0 else 0.0
+		coin.position = Vector2(0.0, top + (line - px) / 2.0)
+		var pad := (box.duplicate() as StyleBox) if box != null else StyleBoxEmpty.new()
+		pad.content_margin_left = px + roundf(px * 0.35)
+		l.add_theme_stylebox_override("normal", pad)
+	l.ready.connect(place, CONNECT_ONE_SHOT)
+	return l
+
 
 ## The icon `name` drawn at `px` pixels in `color` (cached). A RASTER icon
 ## keeps its own colors.
