@@ -6,8 +6,14 @@ extends "res://tests/test_case.gd"
 var t := CareerTuning.get_default()
 
 
+## A fixed creation time: the league's schedule is seeded from it (League.create),
+## so with the clock every run (and every second) got a different schedule.
+const CREATED := 1700000000
+
+
 func _hs() -> CareerManager:
 	var c := CareerData.create("Recruit Test", t)
+	c.created = CREATED
 	c.team = Progression.team_from(TeamDatabase.start_team(), CareerData.STAGE_HIGH_SCHOOL)
 	c.season_in_stage = 3  # junior year: full weight
 	var m := CareerManager.new(c)
@@ -16,15 +22,24 @@ func _hs() -> CareerManager:
 	return m
 
 
+## Moves to the first week that is a game with no multiplier: not a bye, and
+## not a rivalry game (x2, Progression.game_multiplier), which these tests
+## don't expect. The multipliers have their own tests (test_game_multipliers,
+## test_rivalry_from_team_data).
+func _to_plain_game(m: CareerManager) -> void:
+	var c := m.data
+	while m.is_bye() or Progression.is_rivalry(c.team, m.entry().get("opponent", {})):
+		c.week += 1
+	c.phase = CareerManager.PHASE_GAME
+
+
 func test_a_game_pays_only_its_own_points() -> void:
 	var m := _hs()
 	var c := m.data
 	c.set_stat("power", 80.0)
 	c.set_stat("accuracy", 80.0)
 	c.flags["overall_recruit"] = [40, 45, 50, 55]  # Overall milestones already paid: only the game moves points
-	while m.is_bye():
-		c.week += 1
-	c.phase = CareerManager.PHASE_GAME
+	_to_plain_game(m)
 	var before := c.recruiting_score
 	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [
 		{"kind": "fg", "yards": 44, "made": true, "pressure": 0.3, "label": ""},
@@ -46,9 +61,7 @@ func test_a_miss_costs_only_the_miss() -> void:
 	var m := _hs()
 	var c := m.data
 	c.flags["overall_recruit"] = [40, 45, 50, 55]
-	while m.is_bye():
-		c.week += 1
-	c.phase = CareerManager.PHASE_GAME
+	_to_plain_game(m)
 	c.recruiting_score = 400.0
 	m.finish_game({"outcome": "W", "us": 21, "them": 7, "kicks": [
 		{"kind": "fg", "yards": 35, "made": true, "pressure": 0.3, "label": ""},
@@ -65,9 +78,7 @@ func test_benched_week_moves_nothing() -> void:
 	c.season_stats = {"fg_att": 6, "fg_made": 6, "pat_att": 10, "pat_made": 10, "long": 50, "games": 5,
 		"points": 28, "game_winners": 0}
 	c.flags["overall_recruit"] = [40, 45, 50, 55]
-	while m.is_bye():
-		c.week += 1
-	c.phase = CareerManager.PHASE_GAME
+	_to_plain_game(m)
 	m._bench_game()  # the week's game played without you
 	eq(c.recruiting_score, 400.0, "a game you sat out moves no recruiting points")
 	check(not c.last_week.has("recruiting"), "nothing to show on Results")
@@ -292,9 +303,7 @@ func test_college_games_pay_draft_points() -> void:
 	var c := m.data
 	c.stage = CareerData.STAGE_COLLEGE
 	c.flags["overall_milestones"] = range(40, 101, 5)  # milestones already paid
-	while m.is_bye():
-		c.week += 1
-	c.phase = CareerManager.PHASE_GAME
+	_to_plain_game(m)
 	var rec_before := c.recruiting_score
 	var before := c.draft_score
 	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [_k("fg", 44, true), _k("pat", 20, true)],
@@ -324,9 +333,7 @@ func test_playoff_and_title_points() -> void:
 func test_game_points_added_after_a_game() -> void:
 	var m := _hs()
 	var c := m.data
-	while m.is_bye():
-		c.week += 1
-	c.phase = CareerManager.PHASE_GAME
+	_to_plain_game(m)
 	var before := c.recruiting_score
 	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [_k("fg", 44, true), _k("pat", 20, true)]})
 	var parts: Array = c.last_week.get("recruiting_parts", [])
@@ -408,9 +415,7 @@ func test_overall_milestone_in_a_game_shows_on_results() -> void:
 	var c := m.data
 	c.stage = CareerData.STAGE_HIGH_SCHOOL
 	_set_overall(c, 40)
-	while m.is_bye():
-		c.week += 1
-	c.phase = CareerManager.PHASE_GAME
+	_to_plain_game(m)
 	var before := c.recruiting_score
 	m.finish_game({"outcome": "L", "us": 7, "them": 10, "kicks": [_k("pat", 20, true)]})
 	var parts: Array = c.last_week.get("recruiting_parts", [])
@@ -423,9 +428,7 @@ func test_overall_milestone_in_a_junior_college_game_shows_on_results() -> void:
 	var c := m.data
 	c.stage = CareerData.STAGE_JUCO
 	_set_overall(c, 40)
-	while m.is_bye():
-		c.week += 1
-	c.phase = CareerManager.PHASE_GAME
+	_to_plain_game(m)
 	var before := c.recruiting_score
 	m.finish_game({"outcome": "L", "us": 7, "them": 10, "kicks": [_k("pat", 20, true)]})
 	var parts: Array = c.last_week.get("recruiting_parts", [])
@@ -578,9 +581,7 @@ func test_glory_in_a_pro_game_and_the_hall() -> void:
 	var c := m.data
 	c.stage = CareerData.STAGE_PRO
 	c.flags["overall_milestones"] = [40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
-	while m.is_bye():
-		c.week += 1
-	c.phase = CareerManager.PHASE_GAME
+	_to_plain_game(m)
 	var rec := c.recruiting_score
 	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [_k("fg", 52, true), _k("pat", 20, true)]})
 	eq(c.glory_points, 5.0 + _p(1.0) + _p(5.0) + _p(3.0) + t.glory_award, "Glory Points from the game (a 50+ make: Kicker of the Week too)")
@@ -615,9 +616,7 @@ func test_kicker_of_the_week_in_a_game() -> void:
 	var c := m.data
 	c.stage = CareerData.STAGE_PRO
 	c.flags["overall_milestones"] = [40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
-	while m.is_bye():
-		c.week += 1
-	c.phase = CareerManager.PHASE_GAME
+	_to_plain_game(m)
 	m.finish_game({"outcome": "L", "us": 9, "them": 10, "kicks": [_k("fg", 30, true), _k("fg", 35, true),
 		_k("fg", 40, true)]})
 	eq(str(c.last_week.get("award", "")), "Kicker of the Week", "named")
