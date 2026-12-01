@@ -28,4 +28,11 @@ mipmaps on: crisp when drawn small). `.png.import` files here are committed on p
 
   `--fill-see-through` refills dark fill the generator erased with the background (those
   emblems looked fine on black but showed holes on lighter rows and panels).
-- FBS, FCS, JUCO and pro: none yet (drawn fallback).
+- `college/`: FCS, all 128 teams, from the FCS RESTART emblem packs via
+  `tools/logos/maps/college_fcs.csv` (the first 48 files are numbered only, in program-guide order).
+  The emblems are generic mascots, so 123 FCS nicknames were renamed to fit them
+  (`data/teams/source/college_fcs.csv`; regional prefixes such as "Bluegrass" kept). Rebuild with:
+
+      python3 tools/logos/normalize_logos.py college <FCS emblem folder> --map-file tools/logos/maps/college_fcs.csv --fill-see-through --apply
+
+- FBS, JUCO and pro: none yet (drawn fallback).

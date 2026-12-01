@@ -14656,7 +14656,7 @@
    "id": "appalachian_valley_university",
    "level": "college",
    "name": "Appalachian Valley University",
-   "nickname": "Highland Guard",
+   "nickname": "Eagles",
    "city": "Johnson City",
    "state": "TN",
    "region": "Southeast",
@@ -14677,7 +14677,7 @@
     }
    },
    "stadium": {
-    "name": "Johnson City Highland Stadium",
+    "name": "Johnson City Eagles Stadium",
     "capacity": 32000
    },
    "ratings": {
@@ -14704,7 +14704,7 @@
    "id": "charleston_harbor_university",
    "level": "college",
    "name": "Charleston Harbor University",
-   "nickname": "Palmetto Fleet",
+   "nickname": "Palmetto Wildcats",
    "city": "Charleston",
    "state": "SC",
    "region": "Southeast",
@@ -14752,7 +14752,7 @@
    "id": "cullowhee_mountain_university",
    "level": "college",
    "name": "Cullowhee Mountain University",
-   "nickname": "Ramparts",
+   "nickname": "Stags",
    "city": "Cullowhee",
    "state": "NC",
    "region": "Southeast",
@@ -14773,7 +14773,7 @@
     }
    },
    "stadium": {
-    "name": "Cullowhee Ramparts Stadium",
+    "name": "Cullowhee Stags Stadium",
     "capacity": 8000
    },
    "ratings": {
@@ -14800,7 +14800,7 @@
    "id": "lexington_military_university",
    "level": "college",
    "name": "Lexington Military University",
-   "nickname": "Vanguard",
+   "nickname": "Vipers",
    "city": "Lexington",
    "state": "VA",
    "region": "Mid-Atlantic",
@@ -14821,7 +14821,7 @@
     }
    },
    "stadium": {
-    "name": "Lexington Vanguard Stadium",
+    "name": "Lexington Vipers Stadium",
     "capacity": 8000
    },
    "ratings": {
@@ -14848,7 +14848,7 @@
    "id": "macon_heritage_university",
    "level": "college",
    "name": "Macon Heritage University",
-   "nickname": "Torchbearers",
+   "nickname": "Pelicans",
    "city": "Macon",
    "state": "GA",
    "region": "Southeast",
@@ -14869,7 +14869,7 @@
     }
    },
    "stadium": {
-    "name": "Macon Torchbearers Stadium",
+    "name": "Macon Pelicans Stadium",
     "capacity": 9000
    },
    "ratings": {
@@ -14896,7 +14896,7 @@
    "id": "spartanburg_university",
    "level": "college",
    "name": "Spartanburg University",
-   "nickname": "Ironhounds",
+   "nickname": "Boars",
    "city": "Spartanburg",
    "state": "SC",
    "region": "Southeast",
@@ -14917,7 +14917,7 @@
     }
    },
    "stadium": {
-    "name": "Spartanburg Ironhounds Stadium",
+    "name": "Spartanburg Boars Stadium",
     "capacity": 31000
    },
    "ratings": {
@@ -14944,7 +14944,7 @@
    "id": "tennessee_river_university",
    "level": "college",
    "name": "Tennessee River University",
-   "nickname": "River Pilots",
+   "nickname": "Mountain Goats",
    "city": "Chattanooga",
    "state": "TN",
    "region": "Southeast",
@@ -14965,7 +14965,7 @@
     }
    },
    "stadium": {
-    "name": "Chattanooga River Stadium",
+    "name": "Chattanooga Mountain Stadium",
     "capacity": 33000
    },
    "ratings": {
@@ -14992,7 +14992,7 @@
    "id": "upstate_carolina_university",
    "level": "college",
    "name": "Upstate Carolina University",
-   "nickname": "Foxfire",
+   "nickname": "Gorillas",
    "city": "Greenville",
    "state": "SC",
    "region": "Southeast",
@@ -15013,7 +15013,7 @@
     }
    },
    "stadium": {
-    "name": "Greenville Foxfire Stadium",
+    "name": "Greenville Gorillas Stadium",
     "capacity": 34000
    },
    "ratings": {
@@ -15040,7 +15040,7 @@
    "id": "baltimore_county_university",
    "level": "college",
    "name": "Baltimore County University",
-   "nickname": "Nightwatch",
+   "nickname": "Lions",
    "city": "Towson",
    "state": "MD",
    "region": "Mid-Atlantic",
@@ -15061,7 +15061,7 @@
     }
    },
    "stadium": {
-    "name": "Towson Stadium",
+    "name": "Towson Lions Stadium",
     "capacity": 11000
    },
    "ratings": {
@@ -15088,7 +15088,7 @@
    "id": "brandywine_university",
    "level": "college",
    "name": "Brandywine University",
-   "nickname": "Peregrines",
+   "nickname": "Patriots",
    "city": "Newark",
    "state": "DE",
    "region": "Mid-Atlantic",
@@ -15109,7 +15109,7 @@
     }
    },
    "stadium": {
-    "name": "Newark Peregrines Stadium",
+    "name": "Newark Patriots Stadium",
     "capacity": 16000
    },
    "ratings": {
@@ -15136,7 +15136,7 @@
    "id": "cape_fear_university",
    "level": "college",
    "name": "Cape Fear University",
-   "nickname": "Trailhawks",
+   "nickname": "Cardinals",
    "city": "Buies Creek",
    "state": "NC",
    "region": "Southeast",
@@ -15157,7 +15157,7 @@
     }
    },
    "stadium": {
-    "name": "Buies Creek Trailhawks Stadium",
+    "name": "Buies Creek Cardinals Stadium",
     "capacity": 21000
    },
    "ratings": {
@@ -15184,7 +15184,7 @@
    "id": "granite_coast_university",
    "level": "college",
    "name": "Granite Coast University",
-   "nickname": "Frostwolves",
+   "nickname": "Eagles",
    "city": "Durham",
    "state": "NH",
    "region": "Northeast",
@@ -15205,7 +15205,7 @@
     }
    },
    "stadium": {
-    "name": "Durham Frostwolves Stadium",
+    "name": "Durham Eagles Stadium",
     "capacity": 29000
    },
    "ratings": {
@@ -15232,7 +15232,7 @@
    "id": "hudson_capital_university",
    "level": "college",
    "name": "Hudson Capital University",
-   "nickname": "Capital Forge",
+   "nickname": "Bears",
    "city": "Albany",
    "state": "NY",
    "region": "Northeast",
@@ -15253,7 +15253,7 @@
     }
    },
    "stadium": {
-    "name": "Albany Capital Stadium",
+    "name": "Albany Bears Stadium",
     "capacity": 17000
    },
    "ratings": {
@@ -15280,7 +15280,7 @@
    "id": "long_island_coastal_university",
    "level": "college",
    "name": "Long Island Coastal University",
-   "nickname": "Shoremen",
+   "nickname": "Bulldogs",
    "city": "Stony Brook",
    "state": "NY",
    "region": "Northeast",
@@ -15301,7 +15301,7 @@
     }
    },
    "stadium": {
-    "name": "Stony Brook Shoremen Stadium",
+    "name": "Stony Brook Bulldogs Stadium",
     "capacity": 14000
    },
    "ratings": {
@@ -15328,7 +15328,7 @@
    "id": "main_line_university",
    "level": "college",
    "name": "Main Line University",
-   "nickname": "Griffon Guard",
+   "nickname": "Blue Jays",
    "city": "Villanova",
    "state": "PA",
    "region": "Mid-Atlantic",
@@ -15349,7 +15349,7 @@
     }
    },
    "stadium": {
-    "name": "Villanova Griffon Stadium",
+    "name": "Villanova Blue Stadium",
     "capacity": 29000
    },
    "ratings": {
@@ -15376,7 +15376,7 @@
    "id": "narragansett_university",
    "level": "college",
    "name": "Narragansett University",
-   "nickname": "Tide Runners",
+   "nickname": "Bobcats",
    "city": "Kingston",
    "state": "RI",
    "region": "Northeast",
@@ -15397,7 +15397,7 @@
     }
    },
    "stadium": {
-    "name": "Kingston Tide Stadium",
+    "name": "Kingston Bobcats Stadium",
     "capacity": 14000
    },
    "ratings": {
@@ -15424,7 +15424,7 @@
    "id": "northern_pines_university",
    "level": "college",
    "name": "Northern Pines University",
-   "nickname": "Pine Wardens",
+   "nickname": "Bison",
    "city": "Orono",
    "state": "ME",
    "region": "Northeast",
@@ -15445,7 +15445,7 @@
     }
    },
    "stadium": {
-    "name": "Orono Pine Stadium",
+    "name": "Orono Bison Stadium",
     "capacity": 33000
    },
    "ratings": {
@@ -15472,7 +15472,7 @@
    "id": "richmond_heritage_university",
    "level": "college",
    "name": "Richmond Heritage University",
-   "nickname": "Dominion Foxes",
+   "nickname": "Dominion Rams",
    "city": "Richmond",
    "state": "VA",
    "region": "Mid-Atlantic",
@@ -15520,7 +15520,7 @@
    "id": "triad_piedmont_university",
    "level": "college",
    "name": "Triad Piedmont University",
-   "nickname": "Piedmont Vipers",
+   "nickname": "Piedmont Hornets",
    "city": "Elon",
    "state": "NC",
    "region": "Southeast",
@@ -15568,7 +15568,7 @@
    "id": "williamsburg_university",
    "level": "college",
    "name": "Williamsburg University",
-   "nickname": "Tidewatch",
+   "nickname": "Wolves",
    "city": "Williamsburg",
    "state": "VA",
    "region": "Mid-Atlantic",
@@ -15589,7 +15589,7 @@
     }
    },
    "stadium": {
-    "name": "Williamsburg Tidewatch Stadium",
+    "name": "Williamsburg Wolves Stadium",
     "capacity": 31000
    },
    "ratings": {
@@ -15616,7 +15616,7 @@
    "id": "chesapeake_state_university",
    "level": "college",
    "name": "Chesapeake State University",
-   "nickname": "Eastern Shore Admiralty",
+   "nickname": "Eastern Shore Red Hawks",
    "city": "Salisbury",
    "state": "MD",
    "region": "Mid-Atlantic",
@@ -15664,7 +15664,7 @@
    "id": "daytona_coastal_university",
    "level": "college",
    "name": "Daytona Coastal University",
-   "nickname": "Coastal Loggerheads",
+   "nickname": "Jaguars",
    "city": "Fort Pierce",
    "state": "FL",
    "region": "Southeast",
@@ -15685,7 +15685,7 @@
     }
    },
    "stadium": {
-    "name": "Fort Pierce Coastal Stadium",
+    "name": "Fort Pierce Jaguars Stadium",
     "capacity": 25000
    },
    "ratings": {
@@ -15712,7 +15712,7 @@
    "id": "dover_university",
    "level": "college",
    "name": "Dover University",
-   "nickname": "First State Falcons",
+   "nickname": "First State Tritons",
    "city": "Dover",
    "state": "DE",
    "region": "Mid-Atlantic",
@@ -15760,7 +15760,7 @@
    "id": "eastern_carolina_university",
    "level": "college",
    "name": "Eastern Carolina University",
-   "nickname": "Oak City Watch",
+   "nickname": "Oak City Wolves",
    "city": "Wilson",
    "state": "NC",
    "region": "Southeast",
@@ -15808,7 +15808,7 @@
    "id": "greensboro_metropolitan_university",
    "level": "college",
    "name": "Greensboro Metropolitan University",
-   "nickname": "Gate City Founders",
+   "nickname": "Gate City Polar Bears",
    "city": "Greensboro",
    "state": "NC",
    "region": "Southeast",
@@ -15856,7 +15856,7 @@
    "id": "norfolk_metropolitan_university",
    "level": "college",
    "name": "Norfolk Metropolitan University",
-   "nickname": "Tidewater Privateers",
+   "nickname": "Tidewater Blue Devils",
    "city": "Chesapeake",
    "state": "VA",
    "region": "Mid-Atlantic",
@@ -15904,7 +15904,7 @@
    "id": "orangeburg_university",
    "level": "college",
    "name": "Orangeburg University",
-   "nickname": "Edisto River Rattlers",
+   "nickname": "Edisto River Vikings",
    "city": "Orangeburg",
    "state": "SC",
    "region": "Southeast",
@@ -15952,7 +15952,7 @@
    "id": "triangle_metropolitan_university",
    "level": "college",
    "name": "Triangle Metropolitan University",
-   "nickname": "Bull City Blaze",
+   "nickname": "Bull City Panthers",
    "city": "Cary",
    "state": "NC",
    "region": "Southeast",
@@ -16000,7 +16000,7 @@
    "id": "carlisle_military_university",
    "level": "college",
    "name": "Carlisle Military University",
-   "nickname": "Cumberland Command",
+   "nickname": "Cumberland Shamrocks",
    "city": "Carlisle",
    "state": "PA",
    "region": "Mid-Atlantic",
@@ -16048,7 +16048,7 @@
    "id": "chestertown_university",
    "level": "college",
    "name": "Chestertown University",
-   "nickname": "Sea Kings",
+   "nickname": "Beavers",
    "city": "Chestertown",
    "state": "MD",
    "region": "Mid-Atlantic",
@@ -16069,7 +16069,7 @@
     }
    },
    "stadium": {
-    "name": "Chestertown Sea Stadium",
+    "name": "Chestertown Beavers Stadium",
     "capacity": 9000
    },
    "ratings": {
@@ -16096,7 +16096,7 @@
    "id": "easton_university",
    "level": "college",
    "name": "Easton University",
-   "nickname": "Lehigh Firebirds",
+   "nickname": "Polar Bears",
    "city": "Easton",
    "state": "PA",
    "region": "Mid-Atlantic",
@@ -16117,7 +16117,7 @@
     }
    },
    "stadium": {
-    "name": "Easton Lehigh Stadium",
+    "name": "Easton Polar Stadium",
     "capacity": 30000
    },
    "ratings": {
@@ -16144,7 +16144,7 @@
    "id": "geneva_valley_university",
    "level": "college",
    "name": "Geneva Valley University",
-   "nickname": "Forge",
+   "nickname": "Eagles",
    "city": "Beaver Falls",
    "state": "PA",
    "region": "Mid-Atlantic",
@@ -16165,7 +16165,7 @@
     }
    },
    "stadium": {
-    "name": "Beaver Falls Beaver Stadium",
+    "name": "Beaver Falls Eagles Stadium",
     "capacity": 14000
    },
    "ratings": {
@@ -16192,7 +16192,7 @@
    "id": "lewisburg_university",
    "level": "college",
    "name": "Lewisburg University",
-   "nickname": "Armored",
+   "nickname": "Hornets",
    "city": "Lewisburg",
    "state": "PA",
    "region": "Mid-Atlantic",
@@ -16213,7 +16213,7 @@
     }
    },
    "stadium": {
-    "name": "Lewisburg Armored Stadium",
+    "name": "Lewisburg Hornets Stadium",
     "capacity": 25000
    },
    "ratings": {
@@ -16240,7 +16240,7 @@
    "id": "northfield_military_university",
    "level": "college",
    "name": "Northfield Military University",
-   "nickname": "Green Mountain Guard",
+   "nickname": "Green Mountain Stags",
    "city": "Northfield",
    "state": "VT",
    "region": "Northeast",
@@ -16288,7 +16288,7 @@
    "id": "worcester_technical_university",
    "level": "college",
    "name": "Worcester Technical University",
-   "nickname": "Machinists",
+   "nickname": "Sharks",
    "city": "Worcester",
    "state": "MA",
    "region": "Northeast",
@@ -16309,7 +16309,7 @@
     }
    },
    "stadium": {
-    "name": "Worcester Stadium",
+    "name": "Worcester Sharks Stadium",
     "capacity": 13000
    },
    "ratings": {
@@ -16336,7 +16336,7 @@
    "id": "blue_ridge_university",
    "level": "college",
    "name": "Blue Ridge University",
-   "nickname": "Appalachian Summit",
+   "nickname": "Rattlers",
    "city": "Asheville",
    "state": "NC",
    "region": "Southeast",
@@ -16357,7 +16357,7 @@
     }
    },
    "stadium": {
-    "name": "Asheville Appalachian Stadium",
+    "name": "Asheville Rattlers Stadium",
     "capacity": 22000
    },
    "ratings": {
@@ -16384,7 +16384,7 @@
    "id": "cumberland_ridge_university",
    "level": "college",
    "name": "Cumberland Ridge University",
-   "nickname": "Cumberland Trailblazers",
+   "nickname": "Cumberland Cardinals",
    "city": "Williamsburg",
    "state": "KY",
    "region": "Southeast",
@@ -16432,7 +16432,7 @@
    "id": "golden_isles_university",
    "level": "college",
    "name": "Golden Isles University",
-   "nickname": "Coastal Marshals",
+   "nickname": "Blue Jays",
    "city": "Brunswick",
    "state": "GA",
    "region": "Southeast",
@@ -16453,7 +16453,7 @@
     }
    },
    "stadium": {
-    "name": "Brunswick Coastal Stadium",
+    "name": "Brunswick Blue Stadium",
     "capacity": 32000
    },
    "ratings": {
@@ -16480,7 +16480,7 @@
    "id": "red_rock_university",
    "level": "college",
    "name": "Red Rock University",
-   "nickname": "Canyon Wolves",
+   "nickname": "Hawks",
    "city": "Prescott",
    "state": "AZ",
    "region": "Southwest",
@@ -16501,7 +16501,7 @@
     }
    },
    "stadium": {
-    "name": "Prescott Canyon Stadium",
+    "name": "Prescott Hawks Stadium",
     "capacity": 26000
    },
    "ratings": {
@@ -16528,7 +16528,7 @@
    "id": "abilene_university",
    "level": "college",
    "name": "Abilene University",
-   "nickname": "Westward Riders",
+   "nickname": "Huskies",
    "city": "Abilene",
    "state": "TX",
    "region": "Southwest",
@@ -16549,7 +16549,7 @@
     }
    },
    "stadium": {
-    "name": "Abilene Westward Stadium",
+    "name": "Abilene Huskies Stadium",
     "capacity": 29000
    },
    "ratings": {
@@ -16576,7 +16576,7 @@
    "id": "cedar_city_university",
    "level": "college",
    "name": "Cedar City University",
-   "nickname": "Red Peaks",
+   "nickname": "Patriots",
    "city": "Cedar City",
    "state": "UT",
    "region": "West",
@@ -16597,7 +16597,7 @@
     }
    },
    "stadium": {
-    "name": "Cedar City Red Stadium",
+    "name": "Cedar City Patriots Stadium",
     "capacity": 27000
    },
    "ratings": {
@@ -16624,7 +16624,7 @@
    "id": "clarksville_university",
    "level": "college",
    "name": "Clarksville University",
-   "nickname": "Rivet Kings",
+   "nickname": "Peaks",
    "city": "Clarksville",
    "state": "TN",
    "region": "Southeast",
@@ -16645,7 +16645,7 @@
     }
    },
    "stadium": {
-    "name": "Clarksville Rivet Stadium",
+    "name": "Clarksville Peaks Stadium",
     "capacity": 19000
    },
    "ratings": {
@@ -16672,7 +16672,7 @@
    "id": "conway_university",
    "level": "college",
    "name": "Conway University",
-   "nickname": "Arkansas Thunder",
+   "nickname": "Arkansas Tornadoes",
    "city": "Conway",
    "state": "AR",
    "region": "Southwest",
@@ -16816,7 +16816,7 @@
    "id": "st_george_university",
    "level": "college",
    "name": "St. George University",
-   "nickname": "Sun Runners",
+   "nickname": "Gators",
    "city": "St. George",
    "state": "UT",
    "region": "West",
@@ -16837,7 +16837,7 @@
     }
    },
    "stadium": {
-    "name": "St. George Sun Stadium",
+    "name": "St. George Gators Stadium",
     "capacity": 8000
    },
    "ratings": {
@@ -16864,7 +16864,7 @@
    "id": "stephenville_state_university",
    "level": "college",
    "name": "Stephenville State University",
-   "nickname": "Longhorn Raiders",
+   "nickname": "Buffaloes",
    "city": "Stephenville",
    "state": "TX",
    "region": "Southwest",
@@ -16885,7 +16885,7 @@
     }
    },
    "stadium": {
-    "name": "Stephenville Longhorn Stadium",
+    "name": "Stephenville Buffaloes Stadium",
     "capacity": 22000
    },
    "ratings": {
@@ -16912,7 +16912,7 @@
    "id": "bluegrass_valley_university",
    "level": "college",
    "name": "Bluegrass Valley University",
-   "nickname": "Bluegrass Renegades",
+   "nickname": "Bluegrass Miners",
    "city": "Morehead",
    "state": "KY",
    "region": "Southeast",
@@ -16960,7 +16960,7 @@
    "id": "central_iowa_university",
    "level": "college",
    "name": "Central Iowa University",
-   "nickname": "Prairie Nightwatch",
+   "nickname": "Express",
    "city": "Des Moines",
    "state": "IA",
    "region": "Midwest",
@@ -16981,7 +16981,7 @@
     }
    },
    "stadium": {
-    "name": "Des Moines Prairie Stadium",
+    "name": "Des Moines Express Stadium",
     "capacity": 21000
    },
    "ratings": {
@@ -17008,7 +17008,7 @@
    "id": "davidson_valley_university",
    "level": "college",
    "name": "Davidson Valley University",
-   "nickname": "Piedmont Wildcats",
+   "nickname": "Piedmont Rams",
    "city": "Davidson",
    "state": "NC",
    "region": "Southeast",
@@ -17056,7 +17056,7 @@
    "id": "dayton_valley_university",
    "level": "college",
    "name": "Dayton Valley University",
-   "nickname": "Gem City Aviators",
+   "nickname": "Gem City Bulls",
    "city": "Dayton",
    "state": "OH",
    "region": "Midwest",
@@ -17104,7 +17104,7 @@
    "id": "indianapolis_metropolitan_university",
    "level": "college",
    "name": "Indianapolis Metropolitan University",
-   "nickname": "Circle City Mechanics",
+   "nickname": "Circle City Huskies",
    "city": "Indianapolis",
    "state": "IN",
    "region": "Midwest",
@@ -17152,7 +17152,7 @@
    "id": "jacksonville_metropolitan_university",
    "level": "college",
    "name": "Jacksonville Metropolitan University",
-   "nickname": "Sun Bears",
+   "nickname": "Pirates",
    "city": "Jacksonville",
    "state": "FL",
    "region": "Southeast",
@@ -17173,7 +17173,7 @@
     }
    },
    "stadium": {
-    "name": "Jacksonville Sun Stadium",
+    "name": "Jacksonville Pirates Stadium",
     "capacity": 25000
    },
    "ratings": {
@@ -17200,7 +17200,7 @@
    "id": "milwaukee_university",
    "level": "college",
    "name": "Milwaukee University",
-   "nickname": "Lakefront Foundry",
+   "nickname": "Black Bears",
    "city": "Milwaukee",
    "state": "WI",
    "region": "Midwest",
@@ -17221,7 +17221,7 @@
     }
    },
    "stadium": {
-    "name": "Milwaukee Lakefront Stadium",
+    "name": "Milwaukee Black Stadium",
     "capacity": 11000
    },
    "ratings": {
@@ -17248,7 +17248,7 @@
    "id": "porter_county_university",
    "level": "college",
    "name": "Porter County University",
-   "nickname": "Lakefront Beacons",
+   "nickname": "Foxes",
    "city": "Valparaiso",
    "state": "IN",
    "region": "Midwest",
@@ -17269,7 +17269,7 @@
     }
    },
    "stadium": {
-    "name": "Valparaiso Lakefront Stadium",
+    "name": "Valparaiso Foxes Stadium",
     "capacity": 9000
    },
    "ratings": {
@@ -17296,7 +17296,7 @@
    "id": "san_diego_metropolitan_university",
    "level": "college",
    "name": "San Diego Metropolitan University",
-   "nickname": "Pacific Orcas",
+   "nickname": "Lions",
    "city": "Chula Vista",
    "state": "CA",
    "region": "West",
@@ -17317,7 +17317,7 @@
     }
    },
    "stadium": {
-    "name": "Chula Vista Pacific Stadium",
+    "name": "Chula Vista Lions Stadium",
     "capacity": 12000
    },
    "ratings": {
@@ -17344,7 +17344,7 @@
    "id": "summit_city_university",
    "level": "college",
    "name": "Summit City University",
-   "nickname": "Summit City Rivet Kings",
+   "nickname": "Summit City Bulldogs",
    "city": "Fort Wayne",
    "state": "IN",
    "region": "Midwest",
@@ -17440,7 +17440,7 @@
    "id": "abbeville_university",
    "level": "college",
    "name": "Abbeville University",
-   "nickname": "Vermilion Bayoucats",
+   "nickname": "Vermilion Bears",
    "city": "Abbeville",
    "state": "LA",
    "region": "Southeast",
@@ -17488,7 +17488,7 @@
    "id": "beaumont_university",
    "level": "college",
    "name": "Beaumont University",
-   "nickname": "Golden Triangle Roughnecks",
+   "nickname": "Golden Triangle Foxes",
    "city": "Beaumont",
    "state": "TX",
    "region": "Southwest",
@@ -17536,7 +17536,7 @@
    "id": "hammond_university",
    "level": "college",
    "name": "Hammond University",
-   "nickname": "Tangipahoa Trackers",
+   "nickname": "Tangipahoa Mustangs",
    "city": "Hammond",
    "state": "LA",
    "region": "Southeast",
@@ -17584,7 +17584,7 @@
    "id": "lafayette_metropolitan_university",
    "level": "college",
    "name": "Lafayette Metropolitan University",
-   "nickname": "Cajun Cavaliers",
+   "nickname": "Cajun Gators",
    "city": "Lafayette",
    "state": "LA",
    "region": "Southeast",
@@ -17632,7 +17632,7 @@
    "id": "lake_charles_university",
    "level": "college",
    "name": "Lake Charles University",
-   "nickname": "Calcasieu Storm",
+   "nickname": "Calcasieu Panthers",
    "city": "Lake Charles",
    "state": "LA",
    "region": "Southeast",
@@ -17680,7 +17680,7 @@
    "id": "nacogdoches_university",
    "level": "college",
    "name": "Nacogdoches University",
-   "nickname": "Piney Woods Outlaws",
+   "nickname": "Piney Woods Peaks",
    "city": "Nacogdoches",
    "state": "TX",
    "region": "Southwest",
@@ -17728,7 +17728,7 @@
    "id": "ouachita_valley_university",
    "level": "college",
    "name": "Ouachita Valley University",
-   "nickname": "Delta Kings",
+   "nickname": "Delta Eagles",
    "city": "Alexandria",
    "state": "LA",
    "region": "Southeast",
@@ -17776,7 +17776,7 @@
    "id": "texarkana_university",
    "level": "college",
    "name": "Texarkana University",
-   "nickname": "Twin City Tides",
+   "nickname": "Twin City Warriors",
    "city": "Texarkana",
    "state": "TX",
    "region": "Southwest",
@@ -17824,7 +17824,7 @@
    "id": "thibodaux_university",
    "level": "college",
    "name": "Thibodaux University",
-   "nickname": "Lafourche Swampcats",
+   "nickname": "Lafourche Knights",
    "city": "Thibodaux",
    "state": "LA",
    "region": "Southeast",
@@ -17872,7 +17872,7 @@
    "id": "cedar_valley_university",
    "level": "college",
    "name": "Cedar Valley University",
-   "nickname": "Foundry Wolves",
+   "nickname": "Hawks",
    "city": "Cedar Falls",
    "state": "IA",
    "region": "Midwest",
@@ -17893,7 +17893,7 @@
     }
    },
    "stadium": {
-    "name": "Cedar Falls Foundry Stadium",
+    "name": "Cedar Falls Hawks Stadium",
     "capacity": 10000
    },
    "ratings": {
@@ -17920,7 +17920,7 @@
    "id": "central_illinois_university",
    "level": "college",
    "name": "Central Illinois University",
-   "nickname": "Red Comets",
+   "nickname": "Mustangs",
    "city": "Normal",
    "state": "IL",
    "region": "Midwest",
@@ -17941,7 +17941,7 @@
     }
    },
    "stadium": {
-    "name": "Normal Red Stadium",
+    "name": "Normal Mustangs Stadium",
     "capacity": 24000
    },
    "ratings": {
@@ -17968,7 +17968,7 @@
    "id": "dakota_prairie_university",
    "level": "college",
    "name": "Dakota Prairie University",
-   "nickname": "Dakota Prairie Brawlers",
+   "nickname": "Dakota Prairie Pirates",
    "city": "Brookings",
    "state": "SD",
    "region": "Midwest",
@@ -18016,7 +18016,7 @@
    "id": "fargo_state_university",
    "level": "college",
    "name": "Fargo State University",
-   "nickname": "Frosthawks",
+   "nickname": "Dragons",
    "city": "Fargo",
    "state": "ND",
    "region": "Midwest",
@@ -18037,7 +18037,7 @@
     }
    },
    "stadium": {
-    "name": "Fargo Frosthawks Stadium",
+    "name": "Fargo Dragons Stadium",
     "capacity": 26000
    },
    "ratings": {
@@ -18064,7 +18064,7 @@
    "id": "murray_valley_university",
    "level": "college",
    "name": "Murray Valley University",
-   "nickname": "Bluegrass Outlaws",
+   "nickname": "Bluegrass Cougars",
    "city": "Murray",
    "state": "KY",
    "region": "Southeast",
@@ -18112,7 +18112,7 @@
    "id": "ozark_state_university",
    "level": "college",
    "name": "Ozark State University",
-   "nickname": "Grizzly Guard",
+   "nickname": "Lumberjacks",
    "city": "Springfield",
    "state": "MO",
    "region": "Midwest",
@@ -18133,7 +18133,7 @@
     }
    },
    "stadium": {
-    "name": "Springfield Grizzly Stadium",
+    "name": "Springfield Lumberjacks Stadium",
     "capacity": 23000
    },
    "ratings": {
@@ -18160,7 +18160,7 @@
    "id": "red_river_university",
    "level": "college",
    "name": "Red River University",
-   "nickname": "Northwind",
+   "nickname": "Scotties",
    "city": "Grand Forks",
    "state": "ND",
    "region": "Midwest",
@@ -18181,7 +18181,7 @@
     }
    },
    "stadium": {
-    "name": "Grand Forks Northwind Stadium",
+    "name": "Grand Forks Scotties Stadium",
     "capacity": 14000
    },
    "ratings": {
@@ -18208,7 +18208,7 @@
    "id": "southern_illinois_tech",
    "level": "college",
    "name": "Southern Illinois Tech",
-   "nickname": "Embercats",
+   "nickname": "Golden Bears",
    "city": "Carbondale",
    "state": "IL",
    "region": "Midwest",
@@ -18229,7 +18229,7 @@
     }
    },
    "stadium": {
-    "name": "Carbondale Embercats Stadium",
+    "name": "Carbondale Golden Bears Stadium",
     "capacity": 10000
    },
    "ratings": {
@@ -18256,7 +18256,7 @@
    "id": "vermillion_plains_university",
    "level": "college",
    "name": "Vermillion Plains University",
-   "nickname": "Stormriders",
+   "nickname": "Knights",
    "city": "Vermillion",
    "state": "SD",
    "region": "Midwest",
@@ -18277,7 +18277,7 @@
     }
    },
    "stadium": {
-    "name": "Vermillion Stormriders Stadium",
+    "name": "Vermillion Knights Stadium",
     "capacity": 28000
    },
    "ratings": {
@@ -18304,7 +18304,7 @@
    "id": "western_prairie_university",
    "level": "college",
    "name": "Western Prairie University",
-   "nickname": "Rivetmen",
+   "nickname": "Tigers",
    "city": "Macomb",
    "state": "IL",
    "region": "Midwest",
@@ -18325,7 +18325,7 @@
     }
    },
    "stadium": {
-    "name": "Macomb Rivetmen Stadium",
+    "name": "Macomb Tigers Stadium",
     "capacity": 13000
    },
    "ratings": {
@@ -18352,7 +18352,7 @@
    "id": "youngstown_metropolitan_university",
    "level": "college",
    "name": "Youngstown Metropolitan University",
-   "nickname": "Furnace Kings",
+   "nickname": "Spartans",
    "city": "Youngstown",
    "state": "OH",
    "region": "Midwest",
@@ -18373,7 +18373,7 @@
     }
    },
    "stadium": {
-    "name": "Youngstown Furnace Stadium",
+    "name": "Youngstown Spartans Stadium",
     "capacity": 16000
    },
    "ratings": {
@@ -18400,7 +18400,7 @@
    "id": "baltimore_harbor_university",
    "level": "college",
    "name": "Baltimore Harbor University",
-   "nickname": "Chesapeake Harbor Watch",
+   "nickname": "Chesapeake Panthers",
    "city": "Frederick",
    "state": "MD",
    "region": "Mid-Atlantic",
@@ -18448,7 +18448,7 @@
    "id": "cayuga_university",
    "level": "college",
    "name": "Cayuga University",
-   "nickname": "Blue Lanterns",
+   "nickname": "Wolves",
    "city": "Ithaca",
    "state": "NY",
    "region": "Northeast",
@@ -18469,7 +18469,7 @@
     }
    },
    "stadium": {
-    "name": "Ithaca Blue Stadium",
+    "name": "Ithaca Wolves Stadium",
     "capacity": 8000
    },
    "ratings": {
@@ -18496,7 +18496,7 @@
    "id": "charles_river_university",
    "level": "college",
    "name": "Charles River University",
-   "nickname": "Scholars",
+   "nickname": "Cougars",
    "city": "Cambridge",
    "state": "MA",
    "region": "Northeast",
@@ -18517,7 +18517,7 @@
     }
    },
    "stadium": {
-    "name": "Cambridge Scholars Stadium",
+    "name": "Cambridge Cougars Stadium",
     "capacity": 12000
    },
    "ratings": {
@@ -18544,7 +18544,7 @@
    "id": "elm_city_university",
    "level": "college",
    "name": "Elm City University",
-   "nickname": "Elm City Wardens",
+   "nickname": "Tritons",
    "city": "New Haven",
    "state": "CT",
    "region": "Northeast",
@@ -18565,7 +18565,7 @@
     }
    },
    "stadium": {
-    "name": "New Haven Elm Stadium",
+    "name": "New Haven Tritons Stadium",
     "capacity": 13000
    },
    "ratings": {
@@ -18592,7 +18592,7 @@
    "id": "hanover_university",
    "level": "college",
    "name": "Hanover University",
-   "nickname": "Granite Mountain Rams",
+   "nickname": "Granite Mountain Knights",
    "city": "Hanover",
    "state": "NH",
    "region": "Northeast",
@@ -18640,7 +18640,7 @@
    "id": "lehigh_valley_university",
    "level": "college",
    "name": "Lehigh Valley University",
-   "nickname": "Steelmen",
+   "nickname": "Twisters",
    "city": "Bethlehem",
    "state": "PA",
    "region": "Mid-Atlantic",
@@ -18661,7 +18661,7 @@
     }
    },
    "stadium": {
-    "name": "Bethlehem Steelmen Stadium",
+    "name": "Bethlehem Twisters Stadium",
     "capacity": 14000
    },
    "ratings": {
@@ -18736,7 +18736,7 @@
    "id": "providence_metropolitan_university",
    "level": "college",
    "name": "Providence Metropolitan University",
-   "nickname": "Mariners",
+   "nickname": "Warriors",
    "city": "Providence",
    "state": "RI",
    "region": "Northeast",
@@ -18757,7 +18757,7 @@
     }
    },
    "stadium": {
-    "name": "Providence Stadium",
+    "name": "Providence Warriors Stadium",
     "capacity": 17000
    },
    "ratings": {
@@ -18784,7 +18784,7 @@
    "id": "brooklyn_metropolitan_university",
    "level": "college",
    "name": "Brooklyn Metropolitan University",
-   "nickname": "Borough Knights",
+   "nickname": "Tigers",
    "city": "Brooklyn",
    "state": "NY",
    "region": "Northeast",
@@ -18805,7 +18805,7 @@
     }
    },
    "stadium": {
-    "name": "Brooklyn Borough Stadium",
+    "name": "Brooklyn Tigers Stadium",
     "capacity": 31000
    },
    "ratings": {
@@ -18832,7 +18832,7 @@
    "id": "emmitsburg_university",
    "level": "college",
    "name": "Emmitsburg University",
-   "nickname": "Catoctin Ridgebacks",
+   "nickname": "Catoctin Eagles",
    "city": "Emmitsburg",
    "state": "MD",
    "region": "Mid-Atlantic",
@@ -18880,7 +18880,7 @@
    "id": "loretto_university",
    "level": "college",
    "name": "Loretto University",
-   "nickname": "Laurel Mountain Stags",
+   "nickname": "Laurel Mountain Mustangs",
    "city": "Loretto",
    "state": "PA",
    "region": "Mid-Atlantic",
@@ -18928,7 +18928,7 @@
    "id": "new_britain_university",
    "level": "college",
    "name": "New Britain University",
-   "nickname": "Hardware City Anvils",
+   "nickname": "Hardware City Cardinals",
    "city": "New Britain",
    "state": "CT",
    "region": "Northeast",
@@ -18976,7 +18976,7 @@
    "id": "richmond_county_university",
    "level": "college",
    "name": "Richmond County University",
-   "nickname": "Harbor Wolves",
+   "nickname": "Blue Jays",
    "city": "Staten Island",
    "state": "NY",
    "region": "Northeast",
@@ -18997,7 +18997,7 @@
     }
    },
    "stadium": {
-    "name": "Staten Island Harbor Stadium",
+    "name": "Staten Island Blue Stadium",
     "capacity": 22000
    },
    "ratings": {
@@ -19024,7 +19024,7 @@
    "id": "smithfield_university",
    "level": "college",
    "name": "Smithfield University",
-   "nickname": "Narragansett Aviators",
+   "nickname": "Narragansett Red Wolves",
    "city": "Smithfield",
    "state": "RI",
    "region": "Northeast",
@@ -19072,7 +19072,7 @@
    "id": "sound_shore_university",
    "level": "college",
    "name": "Sound Shore University",
-   "nickname": "Sounders",
+   "nickname": "Dragons",
    "city": "Fairfield",
    "state": "CT",
    "region": "Northeast",
@@ -19093,7 +19093,7 @@
     }
    },
    "stadium": {
-    "name": "Fairfield Sounders Stadium",
+    "name": "Fairfield Dragons Stadium",
     "capacity": 11000
    },
    "ratings": {
@@ -19120,7 +19120,7 @@
    "id": "teaneck_university",
    "level": "college",
    "name": "Teaneck University",
-   "nickname": "Garden State Comets",
+   "nickname": "Garden State Cobras",
    "city": "Teaneck",
    "state": "NJ",
    "region": "Mid-Atlantic",
@@ -19168,7 +19168,7 @@
    "id": "bannock_state_university",
    "level": "college",
    "name": "Bannock State University",
-   "nickname": "Mountain Forge",
+   "nickname": "Firebirds",
    "city": "Pocatello",
    "state": "ID",
    "region": "Northwest",
@@ -19189,7 +19189,7 @@
     }
    },
    "stadium": {
-    "name": "Pocatello Mountain Stadium",
+    "name": "Pocatello Firebirds Stadium",
     "capacity": 13000
    },
    "ratings": {
@@ -19216,7 +19216,7 @@
    "id": "coconino_university",
    "level": "college",
    "name": "Coconino University",
-   "nickname": "High Country",
+   "nickname": "Mariners",
    "city": "Flagstaff",
    "state": "AZ",
    "region": "Southwest",
@@ -19237,7 +19237,7 @@
     }
    },
    "stadium": {
-    "name": "Flagstaff High Stadium",
+    "name": "Flagstaff Mariners Stadium",
     "capacity": 18000
    },
    "ratings": {
@@ -19264,7 +19264,7 @@
    "id": "davis_agricultural_university",
    "level": "college",
    "name": "Davis Agricultural University",
-   "nickname": "Golden Chargers",
+   "nickname": "Riverboats",
    "city": "Davis",
    "state": "CA",
    "region": "West",
@@ -19285,7 +19285,7 @@
     }
    },
    "stadium": {
-    "name": "Davis Golden Stadium",
+    "name": "Davis Riverboats Stadium",
     "capacity": 13000
    },
    "ratings": {
@@ -19312,7 +19312,7 @@
    "id": "front_range_university",
    "level": "college",
    "name": "Front Range University",
-   "nickname": "Range Runners",
+   "nickname": "Howlers",
    "city": "Greeley",
    "state": "CO",
    "region": "West",
@@ -19333,7 +19333,7 @@
     }
    },
    "stadium": {
-    "name": "Greeley Range Stadium",
+    "name": "Greeley Howlers Stadium",
     "capacity": 8000
    },
    "ratings": {
@@ -19360,7 +19360,7 @@
    "id": "inland_empire_university",
    "level": "college",
    "name": "Inland Empire University",
-   "nickname": "Red Talons",
+   "nickname": "Cougars",
    "city": "Cheney",
    "state": "WA",
    "region": "Northwest",
@@ -19381,7 +19381,7 @@
     }
    },
    "stadium": {
-    "name": "Cheney Red Stadium",
+    "name": "Cheney Cougars Stadium",
     "capacity": 12000
    },
    "ratings": {
@@ -19408,7 +19408,7 @@
    "id": "missoula_mountain_university",
    "level": "college",
    "name": "Missoula Mountain University",
-   "nickname": "Timber Raiders",
+   "nickname": "Beavers",
    "city": "Missoula",
    "state": "MT",
    "region": "Northwest",
@@ -19429,7 +19429,7 @@
     }
    },
    "stadium": {
-    "name": "Missoula Timber Stadium",
+    "name": "Missoula Beavers Stadium",
     "capacity": 19000
    },
    "ratings": {
@@ -19456,7 +19456,7 @@
    "id": "montana_capital_university",
    "level": "college",
    "name": "Montana Capital University",
-   "nickname": "Glacier Guard",
+   "nickname": "Sea Kings",
    "city": "Helena",
    "state": "MT",
    "region": "Northwest",
@@ -19477,7 +19477,7 @@
     }
    },
    "stadium": {
-    "name": "Helena Glacier Stadium",
+    "name": "Helena Sea Stadium",
     "capacity": 22000
    },
    "ratings": {
@@ -19504,7 +19504,7 @@
    "id": "portland_valley_university",
    "level": "college",
    "name": "Portland Valley University",
-   "nickname": "Cascaders",
+   "nickname": "Gators",
    "city": "Portland",
    "state": "OR",
    "region": "West",
@@ -19525,7 +19525,7 @@
     }
    },
    "stadium": {
-    "name": "Portland Cascaders Stadium",
+    "name": "Portland Gators Stadium",
     "capacity": 16000
    },
    "ratings": {
@@ -19552,7 +19552,7 @@
    "id": "san_luis_coast_university",
    "level": "college",
    "name": "San Luis Coast University",
-   "nickname": "Pacific Breakers",
+   "nickname": "Eagles",
    "city": "San Luis Obispo",
    "state": "CA",
    "region": "West",
@@ -19573,7 +19573,7 @@
     }
    },
    "stadium": {
-    "name": "San Luis Obispo Pacific Stadium",
+    "name": "San Luis Obispo Eagles Stadium",
     "capacity": 32000
    },
    "ratings": {
@@ -19600,7 +19600,7 @@
    "id": "snake_river_university",
    "level": "college",
    "name": "Snake River University",
-   "nickname": "Snake River Talons",
+   "nickname": "Outlaws",
    "city": "Twin Falls",
    "state": "ID",
    "region": "Northwest",
@@ -19621,7 +19621,7 @@
     }
    },
    "stadium": {
-    "name": "Twin Falls Snake Stadium",
+    "name": "Twin Falls Outlaws Stadium",
     "capacity": 28000
    },
    "ratings": {
@@ -19648,7 +19648,7 @@
    "id": "treasure_valley_university",
    "level": "college",
    "name": "Treasure Valley University",
-   "nickname": "Copper Kings",
+   "nickname": "Foxes",
    "city": "Nampa",
    "state": "ID",
    "region": "Northwest",
@@ -19669,7 +19669,7 @@
     }
    },
    "stadium": {
-    "name": "Nampa Copper Stadium",
+    "name": "Nampa Foxes Stadium",
     "capacity": 25000
    },
    "ratings": {
@@ -19696,7 +19696,7 @@
    "id": "wasatch_valley_university",
    "level": "college",
    "name": "Wasatch Valley University",
-   "nickname": "Summit Rangers",
+   "nickname": "Miners",
    "city": "Ogden",
    "state": "UT",
    "region": "West",
@@ -19717,7 +19717,7 @@
     }
    },
    "stadium": {
-    "name": "Ogden Summit Stadium",
+    "name": "Ogden Miners Stadium",
     "capacity": 22000
    },
    "ratings": {
@@ -19744,7 +19744,7 @@
    "id": "cape_girardeau_university",
    "level": "college",
    "name": "Cape Girardeau University",
-   "nickname": "Mississippi Rivals",
+   "nickname": "Mississippi Clippers",
    "city": "Cape Girardeau",
    "state": "MO",
    "region": "Midwest",
@@ -19792,7 +19792,7 @@
    "id": "charleston_illinois_university",
    "level": "college",
    "name": "Charleston Illinois University",
-   "nickname": "Blue Storm",
+   "nickname": "Swordsmen",
    "city": "Charleston",
    "state": "IL",
    "region": "Midwest",
@@ -19813,7 +19813,7 @@
     }
    },
    "stadium": {
-    "name": "Charleston Blue Stadium",
+    "name": "Charleston Swordsmen Stadium",
     "capacity": 20000
    },
    "ratings": {
@@ -19840,7 +19840,7 @@
    "id": "cookeville_university",
    "level": "college",
    "name": "Cookeville University",
-   "nickname": "Cumberland Thunder",
+   "nickname": "Cumberland Blue Devils",
    "city": "Cookeville",
    "state": "TN",
    "region": "Southeast",
@@ -19888,7 +19888,7 @@
    "id": "evansville_university",
    "level": "college",
    "name": "Evansville University",
-   "nickname": "Ohio River Pilots",
+   "nickname": "Ohio River Bulldogs",
    "city": "Evansville",
    "state": "IN",
    "region": "Midwest",
@@ -19936,7 +19936,7 @@
    "id": "jackson_valley_university",
    "level": "college",
    "name": "Jackson Valley University",
-   "nickname": "West Tennessee Rangers",
+   "nickname": "West Tennessee Hawks",
    "city": "Jackson",
    "state": "TN",
    "region": "Southeast",
@@ -19984,7 +19984,7 @@
    "id": "owensboro_university",
    "level": "college",
    "name": "Owensboro University",
-   "nickname": "Bluegrass Ironmen",
+   "nickname": "Bluegrass Boars",
    "city": "Owensboro",
    "state": "KY",
    "region": "Southeast",
@@ -20032,7 +20032,7 @@
    "id": "paducah_university",
    "level": "college",
    "name": "Paducah University",
-   "nickname": "Four Rivers Aces",
+   "nickname": "Four Rivers Storm",
    "city": "Paducah",
    "state": "KY",
    "region": "Southeast",
@@ -20080,7 +20080,7 @@
    "id": "pennyrile_university",
    "level": "college",
    "name": "Pennyrile University",
-   "nickname": "Mammoth City Marauders",
+   "nickname": "Mammoth City Kings",
    "city": "Hopkinsville",
    "state": "KY",
    "region": "Southeast",
@@ -20128,7 +20128,7 @@
    "id": "richmond_kentucky_university",
    "level": "college",
    "name": "Richmond Kentucky University",
-   "nickname": "Bluegrass Mustangs",
+   "nickname": "Bluegrass Cougars",
    "city": "Richmond",
    "state": "KY",
    "region": "Southeast",
@@ -20176,7 +20176,7 @@
    "id": "bayou_coast_university",
    "level": "college",
    "name": "Bayou Coast University",
-   "nickname": "Red Stick Rougarou",
+   "nickname": "Red Stick Patriots",
    "city": "Houma",
    "state": "LA",
    "region": "Southeast",
@@ -20224,7 +20224,7 @@
    "id": "bayou_pines_university",
    "level": "college",
    "name": "Bayou Pines University",
-   "nickname": "Goldrush",
+   "nickname": "Wolves",
    "city": "Grambling",
    "state": "LA",
    "region": "Southeast",
@@ -20245,7 +20245,7 @@
     }
    },
    "stadium": {
-    "name": "Grambling Stadium",
+    "name": "Grambling Wolves Stadium",
     "capacity": 23000
    },
    "ratings": {
@@ -20272,7 +20272,7 @@
    "id": "birmingham_metropolitan_university",
    "level": "college",
    "name": "Birmingham Metropolitan University",
-   "nickname": "Vulcan Forge",
+   "nickname": "Vulcan Rams",
    "city": "Hoover",
    "state": "AL",
    "region": "Southeast",
@@ -20320,7 +20320,7 @@
    "id": "brazos_prairie_university",
    "level": "college",
    "name": "Brazos Prairie University",
-   "nickname": "Phantoms",
+   "nickname": "Boars",
    "city": "Prairie View",
    "state": "TX",
    "region": "Southwest",
@@ -20341,7 +20341,7 @@
     }
    },
    "stadium": {
-    "name": "Prairie View Prairie Stadium",
+    "name": "Prairie View Boars Stadium",
     "capacity": 33000
    },
    "ratings": {
@@ -20368,7 +20368,7 @@
    "id": "daytona_university",
    "level": "college",
    "name": "Daytona University",
-   "nickname": "Atlantic Coast Surge",
+   "nickname": "Atlantic Coast Hawks",
    "city": "Daytona Beach",
    "state": "FL",
    "region": "Southeast",
@@ -20416,7 +20416,7 @@
    "id": "delta_bluff_university",
    "level": "college",
    "name": "Delta Bluff University",
-   "nickname": "Arkansas River Runners",
+   "nickname": "Arkansas River Tigers",
    "city": "Pine Bluff",
    "state": "AR",
    "region": "Southwest",
@@ -20464,7 +20464,7 @@
    "id": "huntsville_alabama_university",
    "level": "college",
    "name": "Huntsville Alabama University",
-   "nickname": "Rocket City Pioneers",
+   "nickname": "Rocket City Lumberjacks",
    "city": "Huntsville",
    "state": "AL",
    "region": "Southeast",
@@ -20512,7 +20512,7 @@
    "id": "jackson_metropolitan_university",
    "level": "college",
    "name": "Jackson Metropolitan University",
-   "nickname": "Magnolia Marauders",
+   "nickname": "Magnolia Hornets",
    "city": "Jackson",
    "state": "MS",
    "region": "Southeast",
@@ -20560,7 +20560,7 @@
    "id": "lorman_university",
    "level": "college",
    "name": "Lorman University",
-   "nickname": "Mississippi Delta Watch",
+   "nickname": "Mississippi Miners",
    "city": "Lorman",
    "state": "MS",
    "region": "Southeast",
@@ -20608,7 +20608,7 @@
    "id": "mobile_bay_university",
    "level": "college",
    "name": "Mobile Bay University",
-   "nickname": "Mobile Bay Buccaneers",
+   "nickname": "Mobile Bay Bulldogs",
    "city": "Daphne",
    "state": "AL",
    "region": "Southeast",
@@ -20656,7 +20656,7 @@
    "id": "montgomery_university",
    "level": "college",
    "name": "Montgomery University",
-   "nickname": "Capitol Wardens",
+   "nickname": "Tornadoes",
    "city": "Montgomery",
    "state": "AL",
    "region": "Southeast",
@@ -20677,7 +20677,7 @@
     }
    },
    "stadium": {
-    "name": "Montgomery Capitol Stadium",
+    "name": "Montgomery Tornadoes Stadium",
     "capacity": 12000
    },
    "ratings": {
@@ -20704,7 +20704,7 @@
    "id": "new_orleans_metropolitan_university",
    "level": "college",
    "name": "New Orleans Metropolitan University",
-   "nickname": "Crescent City Krewe",
+   "nickname": "Crescent City Bucks",
    "city": "Metairie",
    "state": "LA",
    "region": "Southeast",
