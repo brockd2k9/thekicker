@@ -156,9 +156,17 @@ func _range_tiles() -> HBoxContainer:
 	var t := career.tuning
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Brand.SPACE_3)
-	row.add_child(_tile("Glory Points", c.glory_points, "", "", true))
-	row.add_child(_tile("Overall", float(OverallRating.display(c, t)), "", ""))
-	row.add_child(_tile("Glory Cash", float(c.glory_cash), "", ""))
+	var tiles: Array = [_tile("Glory Points", c.glory_points, "", "", true),
+		_tile("Overall", float(OverallRating.display(c, t)), "", ""),
+		_tile("Glory Cash", float(c.glory_cash), "", "")]
+	# Sized for big totals from the start (the widest the currencies ever read:
+	# 9,999 then 88.8K / 888K / 8.8M), all three the same: the row never shifts
+	# as the totals grow.
+	for tile in tiles:
+		tile.fit_samples = PackedStringArray(["9,999", "88.8K", "888K", "8.8M"])
+		tile.fit_coin_room = true
+		tile.group = tiles
+		row.add_child(tile)
 	return row
 
 
