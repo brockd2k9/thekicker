@@ -65,7 +65,7 @@ static func header(title: String, eyebrow := "") -> BrandHeader:
 static func button(text: String, on_pressed: Callable, kind := "secondary", icon := "") -> BrandButton:
 	var b: BrandButton = (PRIMARY if kind == "primary" else SECONDARY).instantiate()
 	b.text = text
-	b.icon_name = icon
+	b.icon_name = BrandIcons.coin_or(text, icon)
 	if on_pressed.is_valid():
 		b.pressed.connect(on_pressed)
 	return b
@@ -95,7 +95,7 @@ static func section(text: String) -> HBoxContainer:
 	var l := BrandTheme.label(text, "Eyebrow", Brand.WHITE)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(l)
+	h.add_child(BrandIcons.coin_label(l))  # a GLORY CASH section: the coin after the tick
 	return h
 
 
@@ -113,7 +113,7 @@ static func chip(text: String, kind := "neutral", icon := "", team := Color(0, 0
 	var c: BrandChip = CHIP.instantiate()
 	c.text = text
 	c.kind = kind
-	c.icon_name = icon
+	c.icon_name = BrandIcons.coin_or(text, icon)
 	c.team_color = team
 	return c
 
@@ -195,4 +195,4 @@ static func modal(host: Node, title: String) -> VBoxContainer:
 static func text(t: String, variation := "Body", color := Color(0, 0, 0, 0)) -> Label:
 	var l := BrandTheme.label(t, variation, color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return l
+	return BrandIcons.coin_label(l)

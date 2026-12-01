@@ -331,7 +331,15 @@ static func type_size(px: int) -> int:
 
 ## font: UiTokens.FONT_BODY (default), FONT_DISPLAY, FONT_BANNER, FONT_CONDENSED.
 ## size snaps to the type scale.
+## A text label; one that names Glory Cash gets the coin in front of it
+## (BrandIcons.coin_label).
 static func label(text: String, size: int = 32, color := Color(0, 0, 0, 0),
+		font: StringName = UiTokens.FONT_BODY) -> Label:
+	return BrandIcons.coin_label(plain_label(text, size, color, font))
+
+
+## The same label without the coin (for a caption that already sits beside one).
+static func plain_label(text: String, size: int = 32, color := Color(0, 0, 0, 0),
 		font: StringName = UiTokens.FONT_BODY) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -353,9 +361,11 @@ static func line(text: String, size: int = 32, color := Color(0, 0, 0, 0),
 
 
 ## kind: PRIMARY (red), SECONDARY (default), DANGER_KIND; or a Color (a red
-## or white fill). icon: a UiIcons id.
+## or white fill). icon: a UiIcons id (a button that names Glory Cash or GC
+## shows the coin instead).
 static func button(text: String, on_pressed: Callable, kind: Variant = SECONDARY,
 		icon := "") -> Button:
+	icon = BrandIcons.coin_or(text, icon)
 	var b := Button.new()
 	b.text = text.to_upper()
 	b.custom_minimum_size.y = BUTTON_HEIGHT
@@ -398,9 +408,11 @@ static func add_press_feedback(b: BaseButton) -> void:
 
 
 ## A row with a name on the left and a value on the right; a hairline under
-## it. A long value wraps on the right instead of squeezing the name.
+## it. A long value wraps on the right instead of squeezing the name. A row
+## about Glory Cash (its name or value says so) shows the coin as its icon.
 static func stat_row(name: String, value: String, value_color := Color(0, 0, 0, 0),
 		icon := "") -> PanelContainer:
+	icon = BrandIcons.coin_or(name + " " + value, icon)
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box := _box(Brand.INK_1, 0)
@@ -415,10 +427,10 @@ static func stat_row(name: String, value: String, value_color := Color(0, 0, 0, 
 	p.add_child(h)
 	if icon != "":
 		h.add_child(UiIcons.rect(icon, Brand.GREY, 32))
-	var n := label(name, 32, Brand.WHITE)
+	var n := plain_label(name, 32, Brand.WHITE)
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(n)
-	var v := label(value, 40, Brand.WHITE if value_color.a == 0.0 else _text_color(value_color), UiTokens.FONT_DISPLAY)
+	var v := plain_label(value, 40, Brand.WHITE if value_color.a == 0.0 else _text_color(value_color), UiTokens.FONT_DISPLAY)
 	v.autowrap_mode = TextServer.AUTOWRAP_OFF
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if value.length() > 12:
@@ -448,6 +460,7 @@ static func section(text: String, _color := Color(0, 0, 0, 0)) -> Control:
 ## Small tag ("HOME", "+3 Accuracy"). filled: a solid block (red for red
 ## colors, else black); otherwise outlined. Text stays readable either way.
 static func chip(text: String, color: Color, filled := false, icon := "", size := 22) -> PanelContainer:
+	icon = BrandIcons.coin_or(text, icon)  # "+3 Glory Cash", "18 GC": the coin
 	var red := _text_color(color) == Brand.RED_HOT
 	var kind := ("red" if red else "neutral") if filled else "outline"
 	# Game icon names ("fun", "ball", "health") -> the brand icon set's names.
