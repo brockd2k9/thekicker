@@ -483,7 +483,7 @@ func _injury_roll() -> void:
 	var p := KickProfile.build(data, tuning)
 	if rng.randf() < p.injury_risk:
 		data.injury = {"weeks_left": maxi(rng.randi_range(tuning.injury_weeks_min, tuning.injury_weeks_max)
-				+ int(Perks.total(data, "injury_weeks")), 1),
+				+ int(Perks.total(data, "injury_weeks")) + Aging.injury_extra_weeks(data.age, tuning), 1),
 			"severity": snappedf(rng.randf_range(tuning.injury_severity_min, tuning.injury_severity_max), 0.05)}
 		data.notice = "You tweaked your hip flexor in practice. You'll be playing hurt for %d week(s)." \
 			% int(data.injury["weeks_left"])

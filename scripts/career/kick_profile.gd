@@ -124,6 +124,11 @@ static func build(data: CareerData, tuning: CareerTuning, ctx: Dictionary = {}) 
 	if f > 0.0:
 		p._add_state("low_health", {"range_yd": -t.low_health_range_yd * f,
 			"accuracy_spread_deg": t.low_health_spread * f, "injury_risk": t.low_health_injury * f})
+	# Veteran body (Aging.injury_risk): from 40, injuries come more often
+	# unless Toughness is 90+ and Energy stays up.
+	var vet := Aging.injury_risk(data, t)
+	if vet > 0.0:
+		p._add_state("veteran_body", {"injury_risk": vet})
 	f = CareerTuning.lowness(data.stat("social"), t.low_social_threshold)
 	if f > 0.0:
 		p._add_state("low_social", {"pressure_sensitivity": t.low_social_pressure * f})

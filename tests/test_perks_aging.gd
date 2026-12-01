@@ -262,3 +262,36 @@ func test_late_aging_ramps_up_after_35() -> void:
 	check(Aging.decline(c, "power", t) > 15.0, "Power drops 15+ a season at 40")
 	c.age = 45
 	check(Aging.maintain_cost(c, "power", t) > 200, "preserving Power at 45 costs a lot (%d GC)" % Aging.maintain_cost(c, "power", t))
+
+
+func test_veteran_body_injuries_after_40() -> void:
+	var c := CareerData.create("Veteran", t)
+	c.stage = CareerData.STAGE_PRO
+	c.football["toughness"] = 80.0
+	c.life["energy"] = 55.0
+	c.age = t.aging_injury_start_age - 1
+	eq(Aging.injury_risk(c, t), 0.0, "nothing extra before 40")
+	c.age = t.aging_injury_start_age
+	var at40 := Aging.injury_risk(c, t)
+	check(at40 > 0.0, "from 40")
+	c.age = 45
+	var at45 := Aging.injury_risk(c, t)
+	c.age = 50
+	check(Aging.injury_risk(c, t) - at45 > at45 - at40, "and it ramps up")
+	c.age = 45
+	check(at45 > 0.08, "45, Toughness 80, average Energy: ~10%% a week (%.3f)" % at45)
+	c.football["toughness"] = 90.0
+	c.life["energy"] = 75.0
+	var kept := Aging.injury_risk(c, t)
+	eq(kept, at45 * t.aging_injury_tough_mult * t.aging_injury_rested_mult, "Toughness 90+ and Energy up keep it small")
+	c.life["energy"] = 30.0
+	c.football["toughness"] = 80.0
+	eq(Aging.injury_risk(c, t), at45 * t.aging_injury_tired_mult, "tired makes it worse")
+	var p := KickProfile.build(c, t)
+	check(p.outlook.any(func(o: Dictionary) -> bool: return str(o.get("label", "")) == "Veteran Body"), "shown on the Outlook")
+	c.age = 30
+	check(not KickProfile.build(c, t).outlook.any(func(o: Dictionary) -> bool: return str(o.get("label", "")) == "Veteran Body"),
+		"not before 40")
+	eq(Aging.injury_extra_weeks(39, t), 0, "no extra weeks before 40")
+	eq(Aging.injury_extra_weeks(43, t), 1, "a week longer at 43")
+	eq(Aging.injury_extra_weeks(49, t), 3, "three at 49")

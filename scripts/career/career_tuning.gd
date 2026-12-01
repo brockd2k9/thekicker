@@ -104,6 +104,23 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var aging_late_start_age: int = 35
 @export var aging_late_per_year: float = 0.5
 @export_range(1.0, 3.0) var aging_late_exponent: float = 1.5
+## Veteran body: from aging_injury_start_age on, a weekly injury chance on top
+## of the usual one: aging_injury_per_year * (age - aging_injury_start_age + 1)
+## ^ aging_injury_exponent (~1% at 40, ~10% at 45, ~23% at 50 a week), x
+## aging_injury_tough_mult with Toughness at aging_injury_toughness or more and
+## x aging_injury_rested_mult with Energy at aging_injury_energy or more (both:
+## ~1% at 45, ~3% at 50); x aging_injury_tired_mult with Energy under
+## low_energy_threshold. Injuries also last a week longer for every
+## aging_injury_weeks_every years past the start age.
+@export var aging_injury_start_age: int = 40
+@export var aging_injury_per_year: float = 0.012
+@export_range(1.0, 3.0) var aging_injury_exponent: float = 1.3
+@export var aging_injury_toughness: float = 90.0
+@export_range(0.0, 1.0) var aging_injury_tough_mult: float = 0.25
+@export var aging_injury_energy: float = 70.0
+@export_range(0.0, 1.0) var aging_injury_rested_mult: float = 0.5
+@export var aging_injury_tired_mult: float = 1.5
+@export var aging_injury_weeks_every: int = 3
 @export var aging_rate_power: float = 1.0
 @export var aging_rate_toughness: float = 1.0
 @export var aging_rate_accuracy: float = 0.6
