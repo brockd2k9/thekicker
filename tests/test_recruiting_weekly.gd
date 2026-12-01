@@ -256,6 +256,16 @@ func test_rivalry_from_team_data() -> void:
 	check(not Progression.is_rivalry(a, other), "not a rival")
 
 
+func test_hoboken_rivals() -> void:
+	var hob := TeamDatabase.team("hoboken_hs")
+	for id in ["timber_creek_hs", "okefenokee_ridge_hs"]:
+		check(Progression.is_rivalry(hob, TeamDatabase.team(id)), "Hoboken vs %s: a rivalry game" % id)
+		check(Progression.is_rivalry(TeamDatabase.team(id), hob), "%s vs Hoboken too" % id)
+	for e in TeamDatabase.high_schools():
+		if not (str(e["id"]) in ["hoboken_hs", "timber_creek_hs", "okefenokee_ridge_hs"]):
+			check(not Progression.is_rivalry(hob, e), "Hoboken vs %s: not a rivalry" % e["id"])
+
+
 func test_individual_awards_pay_five() -> void:
 	eq(float(t.glory_award), 5.0, "an individual award is 5")
 	for id in ["hs_all_region", "hs_all_state", "col_all_conference", "col_all_american", "col_golden_boot",
