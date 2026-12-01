@@ -290,17 +290,30 @@ static func success(sc: Dictionary, made: bool, tee_result: Dictionary) -> bool:
 
 # --- text --------------------------------------------------------------------------------
 
-## "47-YARD FIELD GOAL" / "EXTRA POINT" / "KICKOFF FROM THE 35"
+## "47-YARD FIELD GOAL" / "EXTRA POINT" / "KICKOFF FROM THE 35"; a scenario
+## with a "spot" (BallSpot spec, optional) adds it: "... - LEFT HASH".
 static func headline(sc: Dictionary) -> String:
 	var k := str(sc.get("kick", "fg"))
 	match k:
 		"fg":
-			return "%d-YARD FIELD GOAL" % int(sc["yards"])
+			return "%d-YARD FIELD GOAL%s" % [int(sc["yards"]), spot_suffix(sc)]
 		"xp":
-			return "%d-YARD EXTRA POINT" % int(sc["yards"])
+			return "%d-YARD EXTRA POINT%s" % [int(sc["yards"]), spot_suffix(sc)]
 		"kickoff":
 			return "KICKOFF FROM THE %d" % int(sc["yards"])
 	return "ONSIDE KICK FROM THE %d" % int(sc["yards"])
+
+
+## " - LEFT HASH" for a scenario with a spot off the middle, else "". Named
+## against the practice field's hashes (Daily kicks use Challenge's field).
+static func spot_suffix(sc: Dictionary) -> String:
+	if sc.get("spot") == null:
+		return ""
+	var hash_m := StadiumSpec.new().hash_x
+	var x := BallSpot.resolve(sc["spot"], hash_m)
+	if absf(x) < BallSpot.SNAP_M:
+		return ""
+	return " - " + BallSpot.label(x, hash_m).to_upper()
 
 
 ## "12 MPH  <-  gusts to 18" / "Calm"

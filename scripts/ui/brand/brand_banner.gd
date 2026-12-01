@@ -16,7 +16,9 @@ func _ready() -> void:
 	h.add_theme_constant_override("separation", Brand.SPACE_3)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(h)
-	var ic := BrandIcons.rect("warning" if warn else "info", Brand.RED_HOT if warn else Brand.WHITE, 44)
+	# An info notice about Glory Cash ("+6 Glory Cash", a signing bonus) shows the coin.
+	var ic := BrandIcons.rect("warning" if warn else BrandIcons.coin_or(title + " " + body, "info"),
+		Brand.RED_HOT if warn else Brand.WHITE, 44)
 	ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	h.add_child(ic)
 	var v := VBoxContainer.new()

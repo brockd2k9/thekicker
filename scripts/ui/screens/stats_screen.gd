@@ -24,6 +24,11 @@ func _build(col: VBoxContainer) -> void:
 	list.add_child(UiKit.stat_row("Short", str(s.misses_by_type.get("short", 0))))
 	list.add_child(UiKit.stat_row("Blocked", str(s.misses_by_type.get("blocked", 0))))
 
+	list.add_child(UiKit.section("BALL SPOT (FIELD GOALS)"))
+	list.add_child(UiKit.stat_row("Left Hash", _accuracy(s.left_hash_made, s.left_hash_att)))
+	list.add_child(UiKit.stat_row("Middle", _accuracy(s.middle_made, s.middle_att)))
+	list.add_child(UiKit.stat_row("Right Hash", _accuracy(s.right_hash_made, s.right_hash_att)))
+
 	list.add_child(UiKit.section("WEATHER (FIELD GOALS)"))
 	list.add_child(UiKit.stat_row("In Rain", _accuracy(s.rain_made, s.rain_att)))
 	list.add_child(UiKit.stat_row("In Snow", _accuracy(s.snow_made, s.snow_att)))

@@ -342,6 +342,43 @@ Reference numbers with the defaults (from a quick sim, center aim, no wind):
 
 Uprights are 2.82 m either side of center. More power means less hang time and therefore less drift.
 
+## Ball spot (hash marks)
+
+Field goals are spotted across the field like real football: left hash, right hash, or anywhere
+between. Every number is in **`tuning/ball_spot.tres`** (defaults and docs:
+`scripts/config/ball_spot_config.gd`); the code is `scripts/kick/ball_spot.gd` (`BallSpot`).
+
+- **Hashes by level** (the field is 160 ft wide): high school 53 ft 4 in apart (8.128 m from the
+  middle), college 40 ft (6.096 m), pro 18 ft 6 in (2.819 m). The stadiums paint their hash marks
+  from the same numbers (`StadiumSpec.hash_x`). The practice field (Practice, Challenge, Daily) keeps
+  its original 3.12 m hashes. Upright widths per level stay in `CareerTuning` "Goalposts"
+  (high school 7.11 m, college 5.64 m, pro 5.30 m: narrowed on purpose for difficulty).
+- **Career field goals:** 35% middle, 40% between the middle and a hash, 25% on a hash (even split
+  left / right). Rolled by `GameSim` before the coach's range check, from the game's saved seed +
+  season + week + the attempt's number, on its own generator: a reload or replay gives the same spot
+  and the game script never moves. The spot rides on the call (`"spot"`, `"spot_x"`, `"spot_label"`)
+  and on the kick entry. **Extra points are always in the middle.**
+- **Challenge / Daily:** `ChallengeRules.SPOTS` (per kick) and a Daily scenario's optional `"spot"`
+  take a spec: `"CENTER"`, `"LEFT_HASH"`, `"RIGHT_HASH"`, `{"offset_ft": -12}` or `{"offset_m": 3}`.
+  None = the middle. Practice is always the middle (unless the debug override is on).
+- **Real geometry, no flat penalty:** the kick scene moves the ball, the holder and both lines
+  sideways; the posts stay in the middle. The camera stands behind the ball on the line to the posts,
+  and a straight swipe goes along that line, so from a hash the opening between the uprights looks
+  narrower (more so for short kicks) and the ball carries a little farther. The "42 YD" distance,
+  stats and records stay the yard-line distance. From a high school hash a 20-yarder's window is
+  about 16% narrower (it plays like a 24-yarder); a 50-yarder's only 3% (like 51.6); pro hashes
+  barely matter.
+- **Coach and sims:** the coach's call limit and "are you good?" bands measure to the posts
+  (`BallSpot.true_yards`). The benched backup loses `sim_make_cost_per_yard` per yard the angle adds
+  (`BallSpot.equivalent_yards`); `tools/career_sim.gd`'s stand-in uses the same geometry.
+- **UI / stats:** the pre-kick line under the distance ("42 YD FG · LEFT HASH"), the result line,
+  the coach's ask, and **My Stats > Ball Spot**: field goals from the Left Hash / Middle / Right Hash
+  (a between spot counts as the hash past `stats_hash_frac` of the way there).
+- **Debug:** Career Debug > **Ball Spot & Level**: Level (practice field / high school / college / pro
+  stadium) and Ball spot (middle, a random roll each kick, left / right hash, or an exact offset),
+  used by Try Kicks (`BallSpot.debug_force`). `tools/kick_sample.gd` takes `spot=LEFT_HASH` and
+  `stages=hs,college,pro`. Tests: `tests/test_ball_spot.gd`.
+
 ## Look (no art files)
 
 Everything is drawn with primitives plus procedural shaders in `shaders/`:
@@ -627,7 +664,9 @@ career summary. A long run of poor seasons and failed tryouts ends a career earl
 **Kicks Only, game by game:** the Hub's "Kicks Only: Skip to My Kicks" button (game weeks,
 above Play Week) plays that week with no off-field scenarios and no Game Day Outlook, straight into
 the game; the Game Day Outlook has the same button above Play Game. Either way the game skips ahead
-to each kick (warmups count as "loose", a coach call or ask is kicked right away). Only that week:
+to each kick (warmups count as "loose", a coach call or ask is kicked right away), and each kick
+holds on the field with "TAP WHEN READY" (distance, wind and pressure showing) until you tap,
+then snaps as usual (`field_goal_game.gd` `hold_until_tap`). Only that week:
 `CareerData.kicks_only_week`, cleared by `end_week` (queued story scenes wait for the next full
 week). Rules: `CareerManager.begin_week(kicks_only)`, `start_game(kicks_only)`, `_pick_scenarios`,
 `_after_scenarios`; `career_game.gd` `_kicks_only()`. Tests: `tests/test_kicks_only.gd`.

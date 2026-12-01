@@ -78,7 +78,7 @@ func _fill() -> void:
 func _card(p: Dictionary) -> Control:
 	var parts := UiKit.card()
 	var v: VBoxContainer = parts[1]
-	var title := UiKit.label(str(p["title"]).to_upper(), 36, UiKit.TEXT, UiTokens.FONT_DISPLAY)
+	var title := UiKit.plain_label(str(p["title"]).to_upper(), 36, UiKit.TEXT, UiTokens.FONT_DISPLAY)  # the big coin is beside it
 	if int(p["glory_cash"]) > 0:
 		# Glory Cash packs: the coin beside the name.
 		var head := HBoxContainer.new()

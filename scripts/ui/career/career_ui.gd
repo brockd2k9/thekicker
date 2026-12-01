@@ -459,7 +459,7 @@ static func _range_tile(parent: HBoxContainer, caption: String, value: String, i
 	top.add_theme_constant_override("separation", 6)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(UiIcons.rect(icon, UiKit.MUTED, 20))
-	var cap := UiKit.label(caption, 20, UiKit.MUTED, UiTokens.FONT_CONDENSED)
+	var cap := UiKit.plain_label(caption, 20, UiKit.MUTED, UiTokens.FONT_CONDENSED)  # the icon is beside it
 	cap.autowrap_mode = TextServer.AUTOWRAP_OFF
 	top.add_child(cap)
 	v.add_child(top)

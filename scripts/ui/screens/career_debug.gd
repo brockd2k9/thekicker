@@ -17,6 +17,14 @@ static var slot: int = 1
 ## stadium) and night.
 static var stadium_id := ""
 static var stadium_night := false
+## "Try Kicks" ball spot (BallSpot.debug_force): "" = the middle (as Practice),
+## "ROLL" = a random field goal spot each kick, "LEFT_HASH" / "RIGHT_HASH",
+## "EXACT" = spot_exact_ft from the middle (+ = right), clamped to the hashes.
+static var spot_mode := ""
+static var spot_exact_ft := 0.0
+const SPOT_MODES := ["", "ROLL", "LEFT_HASH", "RIGHT_HASH", "EXACT"]
+## The level buttons: one stadium per level (its hashes and posts).
+const LEVEL_STADIUMS := ["", "hs_2", "college_mid", "pro_2"]
 
 var _tuning := CareerTuning.get_default()
 var _kick_tuning: KickTuning
@@ -89,6 +97,34 @@ static func stadium_label() -> String:
 	return "Stadium: " + (stadium_id if stadium_id != "" else "original")
 
 
+static func spot_label() -> String:
+	match spot_mode:
+		"":
+			return "Ball spot: middle (normal)"
+		"ROLL":
+			return "Ball spot: random each kick (FG roll)"
+		"EXACT":
+			return "Ball spot: exact, %+.1f ft" % spot_exact_ft
+	return "Ball spot: " + spot_mode.replace("_", " ").to_lower()
+
+
+static func level_label() -> String:
+	var lvl := StadiumSpec.preset(stadium_id).level if stadium_id != "" else ""
+	return "Level: %s (hashes %.2f m, stadium %s)" % [lvl if lvl != "" else "practice field",
+		(StadiumSpec.preset(stadium_id) if stadium_id != "" else StadiumSpec.new()).hash_x,
+		stadium_id if stadium_id != "" else "original"]
+
+
+## The BallSpot spec "Try Kicks" forces on its field goals (null: off).
+static func spot_spec() -> Variant:
+	match spot_mode:
+		"":
+			return null
+		"EXACT":
+			return {"offset_ft": spot_exact_ft}
+	return spot_mode
+
+
 ## The stadium "Try Kicks" plays in (null: the original).
 static func preview_stadium() -> StadiumSpec:
 	if stadium_id == "" and not stadium_night:
@@ -136,10 +172,29 @@ func _fill_list() -> void:
 	var ids: Array[String] = [""]
 	ids.append_array(StadiumSpec.preset_ids())
 	var st_b := UiKit.button(stadium_label(), func() -> void: pass)
+	var lvl_b := UiKit.button(level_label(), func() -> void: pass)
 	st_b.pressed.connect(func() -> void:
 		stadium_id = ids[(ids.find(stadium_id) + 1) % ids.size()]
-		st_b.text = stadium_label())
+		st_b.text = stadium_label()
+		lvl_b.text = level_label())
 	_list.add_child(st_b)
+
+	_list.add_child(UiKit.section("BALL SPOT & LEVEL (Try Kicks)"))
+	lvl_b.pressed.connect(func() -> void:
+		var i := LEVEL_STADIUMS.find(stadium_id)
+		stadium_id = LEVEL_STADIUMS[(i + 1) % LEVEL_STADIUMS.size()]
+		lvl_b.text = level_label()
+		st_b.text = stadium_label())
+	_list.add_child(lvl_b)
+	var spot_b := UiKit.button(spot_label(), func() -> void: pass)
+	spot_b.pressed.connect(func() -> void:
+		spot_mode = SPOT_MODES[(SPOT_MODES.find(spot_mode) + 1) % SPOT_MODES.size()]
+		spot_b.text = spot_label())
+	_list.add_child(spot_b)
+	_list.add_child(CareerUi.slider_row("Exact spot ft (+ = right; when Exact)", spot_exact_ft,
+		func(x: float) -> void:
+			spot_exact_ft = x
+			spot_b.text = spot_label(), -27.0, 27.0, 0.5))
 	_list.add_child(CareerUi.toggle_row("Night", stadium_night, func(on: bool) -> void:
 		stadium_night = on))
 
