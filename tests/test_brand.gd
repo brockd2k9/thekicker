@@ -96,3 +96,37 @@ func test_count_up_text() -> void:
 	eq(BrandMotion.number_text(1234567.0, "%s"), "1,234,567", "commas")
 	eq(BrandMotion.number_text(52.4, "%d yd"), "52 yd", "rounded")
 	eq(BrandMotion.commas(-1200), "-1,200", "negative")
+
+
+## Glory Cash on a narrow tile: commas to 9,999, then 12.3K / 123K / 1.2M,
+## never rounded up past the real balance.
+func test_compact_numbers() -> void:
+	eq(BrandMotion.compact(54), "54", "small")
+	eq(BrandMotion.compact(1234), "1,234", "commas to 9,999")
+	eq(BrandMotion.compact(9999), "9,999", "still exact")
+	eq(BrandMotion.compact(10000), "10K", "no trailing .0")
+	eq(BrandMotion.compact(12345), "12.3K", "one decimal")
+	eq(BrandMotion.compact(12399), "12.3K", "rounds down, never up")
+	eq(BrandMotion.compact(123456), "123K", "no decimal from 100K")
+	eq(BrandMotion.compact(1234567), "1.2M", "millions")
+	eq(BrandMotion.compact(-12345), "-12.3K", "negative")
+	eq(BrandMotion.number_text(12345.0, "%k"), "12.3K", "the tile format")
+
+
+func test_glory_cash_tile_uses_compact_numbers() -> void:
+	begin()
+	var tile: BrandStatTile = load("res://scenes/ui/brand/stat_tile.tscn").instantiate()
+	tile.caption = "Glory Cash"
+	tile.value = 12345.0
+	tile.count_up = false
+	var tree := Engine.get_main_loop() as SceneTree
+	# Under the test runner (the root's last child), like the other UI tests:
+	# never left on the root, where later tests look for the runner.
+	var host := tree.root.get_child(tree.root.get_child_count() - 1)
+	host.add_child(tile)  # runs _ready
+	await tree.process_frame
+	check(tile._coin != null, "a coin beside the number")
+	eq(tile._num.text if tile._num != null else "", "12.3K", "a 5-digit balance reads 12.3K")
+	tile.queue_free()
+	await tree.process_frame
+	end()
