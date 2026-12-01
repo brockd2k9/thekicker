@@ -65,8 +65,8 @@ const SPEND := {
 }
 ## The lifestyle style's shopping list, in order: the next item that is open
 ## (not owned, not locked by stage / Overall / requirements) is the one it
-## saves for. Practical first (a coach, a car, a home, income), flex last.
-const LIFESTYLE_WISHLIST := ["kicking_coach", "used_car", "tiny_home", "nutritionist", "car_wash",
+## saves for. Practical first (a coach, a car, a home, a better truck, income), flex last.
+const LIFESTYLE_WISHLIST := ["kicking_coach", "used_car", "tiny_home", "nutritionist", "truck", "car_wash",
 	"luxury_suv", "starter_home", "gym", "sports_psychologist", "upper_class_home", "recovery_room",
 	"home_gym", "restaurant", "movie_theater", "car_dealership", "sports_bar", "pro_podcast_studio",
 	"kicking_camp", "charity_foundation", "lake_house", "mansion", "clothing_line", "motorsports_team",
@@ -686,6 +686,7 @@ func _shop(c: CareerData, t: CareerTuning, out: Dictionary) -> int:
 		if not Lifestyle.buy(c, next, t):
 			break
 		out["spent"]["lifestyle"] += price
+		(out.get_or_add("bought", []) as Array).append(next)
 		var cat := str(d.get("category", ""))
 		var key := str({Lifestyle.VEHICLES: "first_car", Lifestyle.HOMES: "first_home",
 			Lifestyle.INVESTMENTS: "first_investment"}.get(cat, ""))
@@ -2305,5 +2306,21 @@ func _lifestyle_section(all: Array, t: CareerTuning) -> PackedStringArray:
 	if not owned_mid.is_empty():
 		L.append("Lifestyle stars owned %.0f items (median, max %d) of %d at mid-career." % [_median(owned_mid),
 			owned_mid.max(), Lifestyle.items().size()])
+	var bought := {}
+	for r in ls:
+		for id in _unique(r.get("bought", []) as Array):
+			bought[id] = int(bought.get(id, 0)) + 1
+	var ids := bought.keys()
+	ids.sort_custom(func(x, y): return int(bought[x]) > int(bought[y]))
+	L.append("Bought (careers, of %d): %s." % [ls.size(), ", ".join(PackedStringArray(ids.map(
+		func(id): return "%s %d" % [str(Lifestyle.item(id).get("name", id)), int(bought[id])]))) if not ids.is_empty() else "nothing"])
 	L.append("")
 	return L
+
+
+static func _unique(a: Array) -> Array:
+	var out: Array = []
+	for x in a:
+		if not out.has(x):
+			out.append(x)
+	return out
