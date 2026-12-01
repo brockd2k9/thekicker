@@ -204,10 +204,8 @@ static func new_season(c: CareerData) -> void:
 
 static func _progress(c: CareerData, v: float) -> void:
 	match c.stage:
-		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
-			c.recruiting_score = maxf(c.recruiting_score + v, 0.0)
-		CareerData.STAGE_COLLEGE:
-			c.draft_score = maxf(c.draft_score + v, 0.0)
+		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO, CareerData.STAGE_COLLEGE:
+			Progression.add_glory(c, v, "Benched")
 		CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT:
 			c.retention_bonus += v
 

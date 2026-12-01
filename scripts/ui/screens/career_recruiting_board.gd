@@ -1,5 +1,5 @@
 extends CareerScreen
-## Recruiting (Hub → Recruiting): your recruiting points and every college
+## Recruiting (Hub → Recruiting): your Glory Points and every college
 ## (FBS / FCS / D2 tabs), most interested first, with each school's interest
 ## level and any offer it has made. Points move after every game. Interest comes from the same rules that
 ## make offers (CareerRecords.school_interest): your points against each
@@ -28,7 +28,7 @@ func _build(col: VBoxContainer) -> void:
 		list.add_child(done[0])
 	else:
 		_all_schools(col, list)
-	list.add_child(UiKit.label("Recruiting points move after every game with your kicking (accuracy, long "
+	list.add_child(UiKit.label("Glory Points move after every game with your kicking (accuracy, long "
 		+ "makes), your team's record, your leg and range, and choices like camps, highlight films and visits; "
 		+ "the coach's word, your followers and the playoffs add theirs after the season. Schools start "
 		+ "offering at 50 interest, after the season, the most interested school in each tier first (one new "
@@ -45,22 +45,22 @@ func _points_card(active: bool) -> PanelContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	v.add_child(h)
-	h.add_child(UiIcons.rect("school", UiKit.ACCENT, 48))
+	h.add_child(BrandIcons.rect(BrandIcons.GLORY_POINTS, Brand.WHITE, 56))
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", -4)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(left)
-	left.add_child(UiKit.label("RECRUITING POINTS", 22, UiKit.MUTED, UiTokens.FONT_CONDENSED))
+	left.add_child(UiKit.plain_label("GLORY POINTS", 22, UiKit.MUTED, UiTokens.FONT_CONDENSED))
 	left.add_child(UiKit.label(CareerScreen.recruit_word(c), 28, UiKit.TEXT, UiTokens.FONT_DISPLAY))
-	h.add_child(UiKit.line("%d" % roundi(c.recruiting_score), 64, UiKit.ACCENT, UiTokens.FONT_BANNER))
+	h.add_child(UiKit.line("%d" % roundi(c.glory_points), 64, UiKit.ACCENT, UiTokens.FONT_BANNER))
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
 	# No cap on points: the bar runs to the hardest school's bar (or further, if you passed it).
 	var hardest := 0.0
 	for s in TeamDatabase.colleges():
 		hardest = maxf(hardest, Progression.school_bar(str(s["id"]), str(s.get("tier", ""))))
-	bar.max_value = maxf(hardest, c.recruiting_score)
-	bar.value = c.recruiting_score
+	bar.max_value = maxf(hardest, c.glory_points)
+	bar.value = c.glory_points
 	bar.custom_minimum_size.y = 12
 	v.add_child(bar)
 	var chips := HFlowContainer.new()
@@ -213,8 +213,18 @@ func _signed_text() -> String:
 	for h in c.history:
 		var st := str(h.get("stage", ""))
 		if st == CareerData.STAGE_COLLEGE:
-			return "You signed with %s. Final recruiting points: %d." % [h.get("team", ""), roundi(c.recruiting_score)]
+			return "You signed with %s with %d Glory Points." % [h.get("team", ""), _signing_points()]
 	if c.stage == CareerData.STAGE_COLLEGE:
-		return "You signed with %s. Final recruiting points: %d." % [CareerScreen.team_name(c.team),
-			roundi(c.recruiting_score)]
-	return "Final recruiting points: %d." % roundi(c.recruiting_score)
+		return "You signed with %s with %d Glory Points." % [CareerScreen.team_name(c.team), _signing_points()]
+	return "Glory Points when recruiting ended: %d." % _signing_points()
+
+
+## Glory Points at the end of your last high school / junior college season
+## (the total keeps growing after that).
+func _signing_points() -> int:
+	var c := career.data
+	for i in range(c.history.size() - 1, -1, -1):
+		var h: Dictionary = c.history[i]
+		if str(h.get("stage", "")) in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO] and h.has("recruiting"):
+			return roundi(float(h["recruiting"]))
+	return roundi(c.glory_points)

@@ -1,0 +1,102 @@
+extends "res://tests/test_case.gd"
+## One currency: recruiting points, Draft Points and Glory Points are one
+## Glory Points total that carries over from high school to retirement, with
+## its own bars for college offers, the draft and the Hall of Fame.
+
+var t := CareerTuning.get_default()
+
+
+func _hs() -> CareerManager:
+	var c := CareerData.create("Glory Test", t)
+	c.team = Progression.team_from(TeamDatabase.start_team(), CareerData.STAGE_HIGH_SCHOOL)
+	var m := CareerManager.new(c)
+	m.rng.seed = 5
+	m._start_season(false)
+	return m
+
+
+func test_old_names_are_the_same_total() -> void:
+	var c := CareerData.create("Alias", t)
+	c.glory_points = 120.0
+	eq(c.recruiting_score, 120.0, "recruiting points read the total")
+	eq(c.draft_score, 120.0, "Draft Points read the total")
+	c.draft_score = 300.0
+	eq(c.glory_points, 300.0, "and write it")
+
+
+func test_add_glory_tracks_sources_and_never_goes_below_zero() -> void:
+	var c := CareerData.create("Sources", t)
+	eq(Progression.add_glory(c, 50.0, "Games"), 50.0, "+50")
+	eq(Progression.add_glory(c, -80.0, "Benched"), -50.0, "only what there was")
+	eq(c.glory_points, 0.0, "never below 0")
+	var src: Dictionary = c.flags["glory_sources"]
+	eq(float(src["Games"]), 50.0, "games")
+	eq(float(src["Benched"]), -50.0, "benched: the change made")
+
+
+func test_high_school_points_carry_into_college() -> void:
+	var m := _hs()
+	var c := m.data
+	c.glory_points = 640.0
+	var offer := {"school": str(TeamDatabase.colleges()[0]["id"]), "tier": "mid", "type": Progression.OFFER_FULL,
+		"name": "Test U"}
+	c.offers = [offer]
+	c.phase = CareerManager.PHASE_COLLEGE_CHOICE
+	m.choose_college({"kind": "offer", "offer": offer})
+	eq(c.stage, CareerData.STAGE_COLLEGE, "signed")
+	eq(c.glory_points, 640.0, "the total carries over (no reset, no head start)")
+	eq(float(c.flags.get("gp_stage_start", -1.0)), 640.0, "college counts from here for the draft metric")
+	eq(c.metric("draft"), 0.0, "scenario 'draft' metric: this stage's points")
+	c.glory_points = 700.0
+	eq(c.metric("draft"), 60.0, "60 earned in college")
+	eq(c.metric("recruiting"), 700.0, "scenario 'recruiting' metric: the total")
+
+
+func test_every_stage_pays_glory_points() -> void:
+	for st in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO, CareerData.STAGE_COLLEGE, CareerData.STAGE_PRO]:
+		eq(Progression.game_currency(st), "glory", st)
+	eq(Progression.game_currency(CareerData.STAGE_RETIRED), "", "retired: none")
+
+
+func test_draft_uses_the_career_total() -> void:
+	var c := CareerData.create("Draft", t)
+	c.stage = CareerData.STAGE_COLLEGE
+	var rounds: Array = Progression.rules()["draft"]["rounds"]
+	var first := float(rounds[0]["min"])
+	c.glory_points = first
+	eq(int(Progression.draft(c, RandomNumberGenerator.new())["round"]), 1, "first-round bar on the total")
+	c.glory_points = float(Progression.rules()["draft"]["udfa_min"]) - 1.0
+	eq(str(Progression.draft(c, RandomNumberGenerator.new())["kind"]), "unwanted", "under the camp bar")
+
+
+func test_hall_of_fame_counts_every_stage() -> void:
+	var c := CareerData.create("Hall", t)
+	Progression.add_glory(c, 400.0, "Seasons")  # high school / college seasons
+	Progression.add_glory(c, 30.0, "Choices")
+	Progression.add_glory(c, 200.0, "Games")
+	c.history.append({"stage": CareerData.STAGE_PRO, "team": "Club", "stats": {"games": 17, "fg_made": 30,
+		"fg_att": 35, "game_winners": 1, "long": 52}})
+	var hof := HallOfFame.evaluate(c, t)
+	var labels: Array = (hof["lines"] as Array).map(func(l: Dictionary) -> String: return str(l["label"]))
+	for want in ["Seasons", "Choices", "Games"]:
+		check(want in labels, "lists %s (%s)" % [want, labels])
+	var gp := 0.0
+	for l in hof["lines"]:
+		if str(l["label"]) in ["Seasons", "Choices", "Games"]:
+			gp += float(l["points"])
+	eq(gp, 630.0, "every Glory Point counts")
+	check(t.hof_ring_of_honor < t.hof_finalist and t.hof_finalist < t.hof_inducted
+		and t.hof_inducted < t.hof_first_ballot, "tiers in order")
+	check(HallOfFame.pace_text(c, t) != "", "Hub pace text")
+
+
+func test_save_migration_adds_the_three_together() -> void:
+	var d := {"career_version": 16, "stage": CareerData.STAGE_COLLEGE, "recruiting_score": 500.0,
+		"draft_score": 300.0, "glory_points": 0.0, "flags": {},
+		"last_week": {"draft": 12.0, "draft_parts": [["Win", 2.0]]}}
+	CareerSave._migrate_glory_points(d)
+	eq(float(d["glory_points"]), 800.0, "recruiting + draft + glory")
+	check(not d.has("recruiting_score") and not d.has("draft_score"), "old keys gone")
+	eq(float(d["flags"]["gp_stage_start"]), 500.0, "college counts from the recruiting total")
+	eq(float(d["last_week"]["glory"]), 12.0, "the last week's points move to glory")
+	eq((d["last_week"]["glory_parts"] as Array).size(), 1, "with their breakdown")

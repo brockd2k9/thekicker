@@ -105,18 +105,24 @@ static func opponent_info(c: CareerData, opp: Dictionary) -> Dictionary:
 	return out
 
 
-## "Top-program interest" etc. from the recruiting score and the tier minimums.
+## "Top-program interest" etc. from Glory Points and the tier minimums.
 static func recruit_word(c: CareerData) -> String:
 	for tier_id in Progression.TIERS:
-		if Progression.offer_type(c.recruiting_score, tier_id) in [Progression.OFFER_FULL, Progression.OFFER_PARTIAL]:
+		if Progression.offer_type(c.glory_points, tier_id) in [Progression.OFFER_FULL, Progression.OFFER_PARTIAL]:
 			return "%s level" % Progression.tier(tier_id).get("name", "")
-	if Progression.offer_type(c.recruiting_score, "small") == Progression.OFFER_WALK_ON:
+	if Progression.offer_type(c.glory_points, "small") == Progression.OFFER_WALK_ON:
 		return "Walk-on interest"
 	return "Not on radars yet"
 
 
+## The draft tier your Glory Points are on pace for now.
 static func draft_word(c: CareerData) -> String:
-	return Progression.draft_tier_name(c.draft_score)
+	return Progression.draft_tier_name(c.glory_points)
+
+
+## Where your Glory Points stand against the Hall of Fame bars (pros).
+static func hall_word(c: CareerData, t: CareerTuning) -> String:
+	return HallOfFame.pace_text(c, t)
 
 
 static func standing_word(score: float, t: CareerTuning) -> String:

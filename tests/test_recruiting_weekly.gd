@@ -32,12 +32,12 @@ func test_a_game_pays_only_its_own_points() -> void:
 	# 40-49 field goal 4 + extra point 1 + perfect game 5 + win 3 (scaled and rounded), nothing else.
 	var want := 4.0 + _p(1.0) + _p(5.0) + _p(3.0)
 	eq(c.recruiting_score - before, want, "exactly this game's points")
-	eq(float(c.last_week["recruiting"]), want, "Results shows the change made")
+	eq(float(c.last_week["glory"]), want, "Results shows the change made")
 	var sum := 0.0
-	for p in c.last_week.get("recruiting_parts", []):
+	for p in c.last_week.get("glory_parts", []):
 		sum += float(p[1])
 	eq(sum, want, "the breakdown adds up to the number shown")
-	for p in c.last_week.get("recruiting_parts", []):
+	for p in c.last_week.get("glory_parts", []):
 		eq(float(p[1]), roundf(float(p[1])), "each line is a whole number (%s)" % [p])
 	eq(float(c.flags.get("_recruit_credit", 0.0)), 0.0, "no season projection during the season")
 
@@ -295,18 +295,16 @@ func test_college_games_pay_draft_points() -> void:
 	while m.is_bye():
 		c.week += 1
 	c.phase = CareerManager.PHASE_GAME
-	var rec_before := c.recruiting_score
-	var before := c.draft_score
+	var before := c.glory_points
 	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [_k("fg", 44, true), _k("pat", 20, true)],
 		"warmups": ["pure"]})
 	var want := 4.0 + _p(1.0) + _p(5.0) + _p(3.0) + 1.0
-	var parts: Array = c.last_week.get("draft_parts", [])
+	var parts: Array = c.last_week.get("glory_parts", [])
 	var sum := 0.0
 	for p in parts:
 		sum += float(p[1])
 	check(sum >= want - 0.001, "this game's Draft Points (%s)" % [parts])
-	eq(snappedf(c.draft_score - before, 0.01), float(c.last_week["draft"]), "Results shows the whole change")
-	eq(c.recruiting_score, rec_before, "no recruiting points in college")
+	eq(snappedf(c.glory_points - before, 0.01), float(c.last_week["glory"]), "Results shows the whole change")
 
 
 func test_playoff_and_title_points() -> void:
@@ -329,12 +327,12 @@ func test_game_points_added_after_a_game() -> void:
 	c.phase = CareerManager.PHASE_GAME
 	var before := c.recruiting_score
 	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [_k("fg", 44, true), _k("pat", 20, true)]})
-	var parts: Array = c.last_week.get("recruiting_parts", [])
+	var parts: Array = c.last_week.get("glory_parts", [])
 	var game := 0.0
 	for p in parts:
 		game += float(p[1])
 	check(game >= 4.0 + _p(1.0) + _p(5.0) + _p(3.0) - 0.001, "kick, extra point, perfect game and win counted (%s)" % [parts])
-	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["recruiting"]), "Results shows the whole change")
+	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["glory"]), "Results shows the whole change")
 
 
 func test_game_winner_and_overtime_field_goals() -> void:
@@ -413,9 +411,9 @@ func test_overall_milestone_in_a_game_shows_on_results() -> void:
 	c.phase = CareerManager.PHASE_GAME
 	var before := c.recruiting_score
 	m.finish_game({"outcome": "L", "us": 7, "them": 10, "kicks": [_k("pat", 20, true)]})
-	var parts: Array = c.last_week.get("recruiting_parts", [])
+	var parts: Array = c.last_week.get("glory_parts", [])
 	check(parts.any(func(p: Array) -> bool: return str(p[0]) == "Overall milestone"), "milestone in the breakdown (%s)" % [parts])
-	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["recruiting"]), "Results shows the whole change")
+	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["glory"]), "Results shows the whole change")
 
 
 func test_overall_milestone_in_a_junior_college_game_shows_on_results() -> void:
@@ -428,30 +426,31 @@ func test_overall_milestone_in_a_junior_college_game_shows_on_results() -> void:
 	c.phase = CareerManager.PHASE_GAME
 	var before := c.recruiting_score
 	m.finish_game({"outcome": "L", "us": 7, "them": 10, "kicks": [_k("pat", 20, true)]})
-	var parts: Array = c.last_week.get("recruiting_parts", [])
+	var parts: Array = c.last_week.get("glory_parts", [])
 	check(parts.any(func(p: Array) -> bool: return str(p[0]) == "Overall milestone"), "milestone in the breakdown (%s)" % [parts])
-	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["recruiting"]), "Results shows the whole change")
+	eq(snappedf(c.recruiting_score - before, 0.01), float(c.last_week["glory"]), "Results shows the whole change")
 
 
 # --- draft points (x15, no cap) ------------------------------------------------------------
 
 func test_draft_tiers() -> void:
 	eq(Progression.draft_tier_name(0.0), "Unwanted", "nothing: unwanted")
-	eq(Progression.draft_tier_name(549.0), "Unwanted", "under 550")
-	eq(Progression.draft_tier_name(550.0), "Undrafted Free Agent", "550")
-	eq(Progression.draft_tier_name(1000.0), "7th Round", "1000")
-	eq(Progression.draft_tier_name(1150.0), "6th Round", "1150")
-	eq(Progression.draft_tier_name(1300.0), "5th Round", "1300")
-	eq(Progression.draft_tier_name(1500.0), "4th Round", "1500")
-	eq(Progression.draft_tier_name(1700.0), "3rd Round", "1700")
-	eq(Progression.draft_tier_name(2000.0), "2nd Round", "2000")
-	eq(Progression.draft_tier_name(2500.0), "1st Round", "2500")
+	# Glory Points on draft day (the career total, high school included).
+	eq(Progression.draft_tier_name(999.0), "Unwanted", "under 1,000")
+	eq(Progression.draft_tier_name(1000.0), "Undrafted Free Agent", "1,000")
+	eq(Progression.draft_tier_name(1400.0), "7th Round", "1,400")
+	eq(Progression.draft_tier_name(1600.0), "6th Round", "1,600")
+	eq(Progression.draft_tier_name(1800.0), "5th Round", "1,800")
+	eq(Progression.draft_tier_name(2100.0), "4th Round", "2,100")
+	eq(Progression.draft_tier_name(2400.0), "3rd Round", "2,400")
+	eq(Progression.draft_tier_name(2900.0), "2nd Round", "2,900")
+	eq(Progression.draft_tier_name(3250.0), "1st Round", "3,250")
 	eq(Progression.draft_tier_name(9000.0), "1st Round", "no cap")
 	var c := CareerData.create("Draft", t)
 	c.stage = CareerData.STAGE_COLLEGE
 	var rng := RandomNumberGenerator.new()
-	for pair in [[2600.0, "drafted", 1], [2100.0, "drafted", 2], [1000.0, "drafted", 7], [700.0, "camp", 0],
-			[400.0, "unwanted", 0]]:
+	for pair in [[3300.0, "drafted", 1], [3000.0, "drafted", 2], [1400.0, "drafted", 7], [1200.0, "camp", 0],
+			[700.0, "unwanted", 0]]:
 		c.draft_score = float(pair[0])
 		var d := Progression.draft(c, rng)
 		eq(str(d["kind"]), str(pair[1]), "%d points: %s" % [int(pair[0]), pair[1]])
@@ -508,9 +507,8 @@ func test_college_overall_milestones_pay_draft_points() -> void:
 		if shown >= k:
 			want += float(k)
 	eq(Progression.overall_recruiting(c, t), want, "Draft Points = each milestone's number (Overall %d)" % shown)
-	eq(c.draft_score, 500.0 + want, "added to Draft Points")
-	eq(c.recruiting_score, rec, "not to recruiting")
-	check(str(c.flags.get("overall_recruit_note", "")).contains("Draft Points"), "Hub note says Draft Points")
+	eq(c.glory_points, 500.0 + want, "added to Glory Points")
+	check(str(c.flags.get("overall_recruit_note", "")).contains("Glory Points"), "Hub note says Glory Points")
 	eq(Progression.overall_recruiting(c, t), 0.0, "paid once")
 
 
@@ -581,11 +579,9 @@ func test_glory_in_a_pro_game_and_the_hall() -> void:
 	while m.is_bye():
 		c.week += 1
 	c.phase = CareerManager.PHASE_GAME
-	var rec := c.recruiting_score
 	m.finish_game({"outcome": "W", "us": 24, "them": 7, "kicks": [_k("fg", 52, true), _k("pat", 20, true)]})
 	eq(c.glory_points, 5.0 + _p(1.0) + _p(5.0) + _p(3.0) + t.glory_award, "Glory Points from the game (a 50+ make: Kicker of the Week too)")
 	eq(float(c.last_week["glory"]), c.glory_points, "Results shows it")
-	eq(c.recruiting_score, rec, "no recruiting points as a pro")
 	var hof := HallOfFame.evaluate(c, t)
 	check((hof["lines"] as Array).any(func(l: Dictionary) -> bool: return str(l["label"]) == "Games"),
 		"the Hall of Fame lists Glory from games")

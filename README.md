@@ -690,33 +690,43 @@ that range. Any scope with kicks from before the log (older saves, or the season
 the save was upgraded) shows "-" for those numbers instead of guessing; a season counts as logged
 when its logged kicks match its saved attempts.
 **School interest** (Recruiting screen; `Progression.school_interest`) is computed, not saved:
-50 = the recruiting points at which that school's tier starts offering, about 2.5 per 10 points near
+50 = the Glory Points at which that school's tier starts offering, about 2.5 per 10 points near
 there and leveling off toward 6..94, plus a fixed -6..+6 lean per school; at least the matching
 level once a school has offered, and capped when your GPA is below the tier's minimum. Each tier's
 offer goes to its most interested school without one, so a school without an offer never outranks
 an offering school of its tier; schools at offer-level interest (50+) that are still waiting (one
 new offer per tier a season, none as a freshman) say "could offer after the season". The screen lists
 every four-year college (FBS / FCS / D2 tabs, `CareerRecords.all_schools`), most interested first.
-**Recruiting points after each game** are that game's own points only (`Progression.game_recruiting`:
-kicks, misses, a perfect game, the result, records broken); Results lists them and they add up to the
-number shown. Benched weeks move nothing. The season formula (FG%, longest kick, record, leg, range)
-is paid once at season end, with the coach's word, followers and the postseason, each shown on the
-Recruiting Update screen.
-**Recruiting points: 0 and up, no cap** (the x10 scale; 150 = one star, 750 = five stars;
-each college's own offer bar in `data/recruiting/school_bars.json`, 245-1,225: Small schools from 245,
-Mid-majors from 455 (3 stars), Top programs from 630 (4 stars); most careers end at 2-3 stars, see
-`PLAYTEST.md` "Recruiting points retune"). College choice cards show each team's projected record in its
-conference (`Progression.projected_record`). Draft points and
-pro standing stay 0-100. A scenario file marked `"recruiting_units": 1000` is read as written; an
-unmarked file is at the old 0-100 scale and its recruiting values are multiplied by 10 on load
-(`CareerContent.to_recruiting_units`). Engine amounts shared by every stage (a benched week, a stretch
-of misses, followers) are written at 0-100 and count x10 toward recruiting (`CareerData.progress_unit`).
-Saves before version 13 have their recruiting points multiplied by 10 on load.
-**Draft Points (college) have no cap either** (x15 the old 0-100 draft score, `CareerData.DRAFT_SCALE`).
-Draft day (`progression.json` "draft"): 1st round 2,500, 2nd 2,000, 3rd 1,700, 4th 1,500, 5th 1,300,
-6th 1,150, 7th 1,000; from 550 undrafted with a training camp invite; below 550 "Unwanted": no pro team
-is interested and the career ends after college. Scenario files marked `"draft_units": 2500` are read
-as written, unmarked ones x15 (`CareerContent.to_draft_units`); saves before version 14 x15 on load.
+**Glory Points: one currency for the whole career** (`CareerData.glory_points`, the emblem
+`assets/ui/glory_points.png`, shown beside every "Glory Points" mention like the Glory Cash coin:
+`BrandIcons.currency_icon`). Recruiting points, Draft Points and the pros' Glory Points merged into
+one total that keeps growing from freshman year to retirement (`Progression.add_glory`, one source
+label per kind: Games, Seasons, Records, Awards, Contracts, Overall milestones, Choices, ...). Each
+stage has its own bar on the total:
+- **College offers**: each school's bar in `data/recruiting/school_bars.json` (245-1,225: Small
+  schools from 245, Mid-majors from 455, Top programs from 630). Only high school points exist then.
+- **Draft day** (`progression.json` "draft"): 1st round 3,250, 2nd 2,900, 3rd 2,400, 4th 2,100,
+  5th 1,800, 6th 1,600, 7th 1,400; from 1,000 undrafted with a training camp invite; below 1,000
+  "Unwanted". High school points count, so there is no head start for the college you sign with.
+- **Hall of Fame** (`CareerTuning` hof_*): the pro stat lines plus every Glory Point; Ring of
+  Honor 3,100, Finalist 3,600, Hall of Fame 4,150, First ballot 5,250. The retired pro jersey needs
+  1,900 (`TrophyConfig.pro_jersey_glory`).
+The bars were set with the balance simulator so the same share of careers clears each one as
+before the merge (`PLAYTEST.md`, "Glory Points merge"). `recruiting_score` / `draft_score` remain as
+old names for the same number. Saves before version 17 add the three together on load.
+**Glory Points after each game** are that game's own points only (`Progression.game_recruiting`:
+kicks, misses, a perfect game, the result, records broken, the game's multiplier); Results lists them
+and they add up to the number shown. Benched weeks move nothing. The season formula (FG%, longest
+kick, record, leg, range) is paid once at season end, with the coach's word, followers and the
+postseason (high school / junior college: on the Recruiting Update screen).
+A scenario file marked `"recruiting_units": 1000` is read as written; an unmarked file is at the old
+0-100 scale and its recruiting values are multiplied by 10 on load (`CareerContent.to_recruiting_units`);
+`"draft_units": 2500` likewise (x15). Scenario "recruiting" and "draft" values both pay Glory Points;
+as requirements, "recruiting" reads the total and "draft" this stage's points (flags
+`gp_stage_start`). Engine amounts shared by every stage (a benched week, a stretch of misses,
+followers) are written at 0-100 and count x10 in high school, x15 in college
+(`CareerData.progress_unit`). College choice cards show each team's projected record in its
+conference (`Progression.projected_record`).
 Old career saves load and are upgraded (format versions and steps in
 `scripts/career/career_save.gd`); content that was renamed or removed since a save was made is
 dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career Mode".
@@ -749,7 +759,7 @@ dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career
 | Weekly loop / saves | `scripts/career/career_manager.gd`, `career_save.gd` (3 slots: `user://career_slot_N.json`) |
 | Stats + traits -> kick | `scripts/career/kick_profile.gd` (`KickProfile.build()` -> `KickModifiers`) |
 | Scenario engine | `scripts/career/scenario_engine.gd` |
-| Hub → **Stats** (kicking record: Season view; Career view with HS / College / Pro / Career Total tabs, season rows and totals; distance, extra point, streak and misc sections; per-kick log `CareerData.kick_log`) and Hub → **Recruiting** (recruiting points, every college by level with its interest and offers) | `scripts/career/career_records.gd` (`CareerRecords`, read-only), screens `career_kicking.gd`, `career_recruiting_board.gd` |
+| Hub → **Stats** (kicking record: Season view; Career view with HS / College / Pro / Career Total tabs, season rows and totals; distance, extra point, streak and misc sections; per-kick log `CareerData.kick_log`) and Hub → **Recruiting** (Glory Points, every college by level with its interest and offers) | `scripts/career/career_records.gd` (`CareerRecords`, read-only), screens `career_kicking.gd`, `career_recruiting_board.gd` |
 | Hub → **Trophy Room** (also on the retired career summary): 21 trophies on four shelves (High School, College, Pro, Legacy), locked as silhouettes with "how to earn", x2 / x3 badges on repeat wins, a detail panel per trophy listing every season won, and an unlock banner (Toast) the moment one is earned. Team trophies come from the league standings and the postseason; season honors and career bars are thresholds; the pro jersey and the Hall of Fame use the Hall of Fame vote and are only awarded after retirement. Per career (save field `trophies`, no version bump: older saves load with an empty room). Debug builds: "Debug: Grant trophy" at the bottom of the room. Art: `assets/trophies/<trophy id>.png` (+ `pro_league_ring.png`), a placeholder until then; see `assets/trophies/README.md` | rules `scripts/career/trophies.gd` (`Trophies`), every threshold `scripts/config/trophy_config.gd` (`TrophyConfig`; optional `tuning/trophies.tres`), images `scripts/ui/career/trophy_art.gd` + `shaders/trophy_silhouette.gdshader`, screen `scripts/ui/screens/career_trophies.gd`; the balance simulator's report has a Trophies table (how often each is won) |
 | Hub → **Records** (Records Book: High School / College / Pro, then League / Conference / Division / Team with a team picker, Single Season / Career (all tabs are the shared `BrandSegmented` toggle), ◀ category ▶; your entries highlighted and "Your best" with the gap to the next rank and to #1). New records, ties and lists entered show on the Results and Season screens | `scripts/ui/screens/career_records.gd`, row scene `scenes/ui/record_row.tscn`, `CareerUi.record_events` |
 

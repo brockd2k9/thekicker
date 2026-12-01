@@ -71,7 +71,7 @@ extends Resource
 	"honors": {"col_all_american": 2}, "titles": 0}
 ## Retired by the club he played the most pro seasons for: Hall of Fame vote
 ## Glory Points (HallOfFame) and seasons with that club.
-@export var pro_jersey_glory: int = 240
+@export var pro_jersey_glory: int = 1900
 @export var pro_jersey_club_seasons: int = 7
 
 @export_group("Character")

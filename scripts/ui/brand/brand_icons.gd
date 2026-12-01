@@ -71,14 +71,18 @@ const PATHS := {
 }
 
 ## Full-color picture icons: drawn as they are (the color is ignored), scaled
-## to `px`. The Glory Cash coin marks the currency everywhere it's shown.
-const RASTER := {"glory_cash": "res://assets/ui/glory_cash.png"}
+## to `px`. The Glory Cash coin and the Glory Points emblem mark their
+## currencies everywhere they're shown.
+const RASTER := {"glory_cash": "res://assets/ui/glory_cash.png", "glory_points": "res://assets/ui/glory_points.png"}
 
 static var _cache := {}
 
 ## The currency's coin (a RASTER icon).
 const GLORY_CASH := "glory_cash"
+## The Glory Points emblem (a RASTER icon).
+const GLORY_POINTS := "glory_points"
 static var _gc_re: RegEx = null
+static var _gp_re: RegEx = null
 
 
 ## True when `text` names the currency: "Glory Cash" (any case) or the unit "GC".
@@ -89,9 +93,25 @@ static func mentions_glory_cash(text: String) -> bool:
 	return _gc_re.search(text) != null
 
 
-## The coin's icon name when `text` names the currency, else `icon`.
+## True when `text` names Glory Points: "Glory Point(s)" (any case) or the unit "GP".
+static func mentions_glory_points(text: String) -> bool:
+	if _gp_re == null:
+		_gp_re = RegEx.create_from_string("(?i:glory points?)|\\bGP\\b")
+	return _gp_re.search(text) != null
+
+
+## The currency icon `text` names (the Glory Cash coin first, then the Glory
+## Points emblem), or "" for neither.
+static func currency_icon(text: String) -> String:
+	if mentions_glory_cash(text):
+		return GLORY_CASH
+	return GLORY_POINTS if mentions_glory_points(text) else ""
+
+
+## The currency's icon name when `text` names one, else `icon`.
 static func coin_or(text: String, icon: String) -> String:
-	return GLORY_CASH if mentions_glory_cash(text) else icon
+	var cur := currency_icon(text)
+	return cur if cur != "" else icon
 
 
 ## Puts a small coin in front of a label's text when it names the currency.
@@ -99,7 +119,8 @@ static func coin_or(text: String, icon: String) -> String:
 ## margin) and the coin sits on the first line, so wrapping text keeps its
 ## shape. Left-aligned labels only. Returns `l`.
 static func coin_label(l: Label) -> Label:
-	if not mentions_glory_cash(l.text) or l.horizontal_alignment != HORIZONTAL_ALIGNMENT_LEFT \
+	var cur := currency_icon(l.text)
+	if cur == "" or l.horizontal_alignment != HORIZONTAL_ALIGNMENT_LEFT \
 			or l.has_meta("gc_coin"):
 		return l
 	l.set_meta("gc_coin", true)
@@ -112,7 +133,7 @@ static func coin_label(l: Label) -> Label:
 	var place := func() -> void:
 		var line := float(l.get_line_height())
 		var px := roundi(clampf(line * 0.8, 16.0, 64.0))
-		coin.texture = texture(GLORY_CASH, Brand.WHITE, px)
+		coin.texture = texture(cur, Brand.WHITE, px)
 		coin.size = Vector2(px, px)
 		var box: StyleBox = l.get_theme_stylebox("normal")
 		var top := box.content_margin_top if box != null and box.content_margin_top > 0.0 else 0.0

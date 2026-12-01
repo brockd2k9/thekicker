@@ -345,8 +345,10 @@ static func apply_effects(c: CareerData, ch: Dictionary, tuning: CareerTuning, r
 	if progress_tally is Dictionary:
 		for k in progress:
 			progress_tally[k] = float(progress_tally.get(k, 0.0)) + float(progress[k])
-	c.recruiting_score = maxf(c.recruiting_score + float(progress.get("recruiting", 0.0)), 0.0)
-	c.draft_score = maxf(c.draft_score + float(progress.get("draft", 0.0)), 0.0)
+	# Scenario "recruiting" / "draft" values are Glory Points now (one total).
+	var gp := float(progress.get("recruiting", 0.0)) + float(progress.get("draft", 0.0))
+	if not is_zero_approx(gp):
+		Progression.add_glory(c, gp, "Choices")
 	c.retention_bonus += float(progress.get("retention", 0.0))
 	c.gpa = clampf(c.gpa + float(progress.get("grades", 0.0)), 0.0, 4.0)
 	var mods: Array = []

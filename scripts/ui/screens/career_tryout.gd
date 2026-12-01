@@ -164,8 +164,8 @@ func _challenge_end() -> void:
 	var prog: Dictionary = out.get("progress", {})
 	for k in prog:
 		if k in ["recruiting", "draft", "retention"]:
-			f.add_child(CareerUi.chip("%+d %s" % [roundi(float(prog[k])), {"recruiting": "Recruiting",
-				"draft": "Draft Points", "retention": "Standing"}[k]], float(prog[k]) > 0.0))
+			f.add_child(CareerUi.chip("%+d %s" % [roundi(float(prog[k])), {"recruiting": "Glory Points",
+				"draft": "Glory Points", "retention": "Standing"}[k]], float(prog[k]) > 0.0))
 	if f.get_child_count() > 0:
 		v.add_child(f)
 	if not (out.get("relationships", {}) as Dictionary).is_empty():

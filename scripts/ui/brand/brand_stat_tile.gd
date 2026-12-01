@@ -18,6 +18,7 @@ var _num: Label
 var _row: HBoxContainer
 ## The Glory Cash coin beside the number (a Glory Cash tile only).
 var _coin: TextureRect
+var _currency := ""  ## BrandIcons.currency_icon of the caption ("" = no coin)
 
 
 func _ready() -> void:
@@ -37,7 +38,8 @@ func _ready() -> void:
 	# A Glory Cash tile: the coin beside the number (the caption stays one line),
 	# sized with the number (_fit). Balances from 10,000 up read 12.3K / 1.2M,
 	# so the tile never squeezes them; the full amount is on Skills and Stats.
-	if BrandIcons.mentions_glory_cash(caption):
+	_currency = BrandIcons.currency_icon(caption)
+	if _currency != "":
 		_coin = TextureRect.new()
 		_coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -91,7 +93,7 @@ func _size_coin(px: int) -> void:
 	if _coin == null:
 		return
 	var c := roundi(px * 0.55)
-	_coin.texture = BrandIcons.texture(BrandIcons.GLORY_CASH, Brand.WHITE, c)
+	_coin.texture = BrandIcons.texture(_currency, Brand.WHITE, c)
 	_coin.custom_minimum_size = Vector2(c, c)
 
 

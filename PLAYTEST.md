@@ -1276,3 +1276,42 @@ high school at 5 stars, college teams won 16% of their games and college Glory C
 Stars at the end of high school: 0★ 3%, 1★ 13%, 2★ 29%, 3★ 42%, 4★ 12%, 5★ 1%. Barely plays: 0★ 15%,
 1★ 60%, 2★ 15%, 3★ 10%. College Glory Cash 69 a season, college win % 37%, pro 64%, drafted 36%.
 College entered: Top 9%, Mid-major 60%, Small 30%.
+
+### Glory Points merge: one currency, new draft and Hall of Fame bars
+
+Recruiting points, Draft Points and Glory Points are one Glory Points total for the whole career
+(`CareerData.glory_points`), so high school points carry into college and the pros. College offer
+bars stay as they were (only high school points exist then); the draft and the Hall of Fame got new
+bars on the total. The old `start_draft` head start (60-180 Draft Points by the college you signed
+with) is gone: your high school points now do that job.
+
+Bars set with the balance simulator (careers=40, seed 1: 360 careers each run, `tools/career_sim.gd`
+`dump=` writes every career's numbers) so the same share of careers clears each bar as before.
+
+| Glory Points on draft day | p10 | median | p90 |
+|---|---|---|---|
+| Before (Draft Points only) | 539 | 1,214 | 1,788 |
+| After (career total) | 929 | 1,710 | 2,532 |
+
+| Draft bar | Before | After | Careers clearing it |
+|---|---|---|---|
+| 1st round | 2,500 | 3,250 | 0.6% |
+| 2nd | 2,000 | 2,900 | 3% |
+| 3rd | 1,700 | 2,400 | 13% |
+| 4th | 1,500 | 2,100 | 26% |
+| 5th | 1,300 | 1,800 | 44% |
+| 6th | 1,150 | 1,600 | 56% |
+| 7th | 1,000 | 1,400 | 67% |
+| Camp invite | 550 | 1,000 | 89% |
+
+| Hall of Fame tier | Before | After | Share of all careers |
+|---|---|---|---|
+| Ring of Honor | 1,500 | 3,100 | 26% |
+| Finalist | 2,250 | 3,600 | 22% |
+| Hall of Fame | 3,000 | 4,150 | 17% |
+| First ballot | 3,750 | 5,250 | 10% |
+
+Retired pro jersey (`TrophyConfig.pro_jersey_glory`): 240 -> 1,900 (the same share of careers).
+
+Check run with the new bars: drafted 230 of 360 (before 235), camp invites 68 (71), unwanted 60
+(52), pro careers 281 (285). Hall of Fame score among pros: median 2,566 (p10 1,573, p90 5,868).

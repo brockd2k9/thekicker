@@ -31,12 +31,10 @@ func _build(col: VBoxContainer) -> void:
 	if c.notice != "":
 		list.add_child(BrandUi.banner("info", "Update", c.notice))
 		c.notice = ""
-	# High school Overall milestones paid recruiting points (Progression.overall_recruiting).
+	# Overall milestones paid Glory Points (Progression.overall_recruiting).
 	Progression.overall_recruiting(c, career.tuning)
 	if str(c.flags.get("overall_recruit_note", "")) != "":
-		list.add_child(BrandUi.banner("info", {"draft": "Draft Points", "glory": "Glory Points"}.get(
-			Progression.milestone_currency(c.stage), "Recruiting"),
-			str(c.flags["overall_recruit_note"])))
+		list.add_child(BrandUi.banner("info", "Glory Points", str(c.flags["overall_recruit_note"])))
 		c.flags.erase("overall_recruit_note")
 		career.save()
 	# New stage scale: the Overall re-rates once (OverallRating.on_stage_change).
@@ -438,14 +436,14 @@ func _player_chips() -> HFlowContainer:
 	var t := career.tuning
 	match c.stage:
 		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
-			f.add_child(_tap_chip(BrandUi.chip("Recruiting %d  ·  %s" % [roundi(c.recruiting_score),
+			f.add_child(_tap_chip(BrandUi.chip("%d Glory Points  ·  %s" % [roundi(c.glory_points),
 				CareerScreen.recruit_word(c)], "neutral", "school"), Screens.CAREER_RECRUITING_BOARD))
 			f.add_child(BrandUi.chip("GPA %.2f" % c.gpa, "neutral"))
 			f.add_child(_followers_chip())
 			if c.offers.size() > 0:
 				f.add_child(BrandUi.chip("%d offer%s" % [c.offers.size(), "" if c.offers.size() == 1 else "s"], "red"))
 		CareerData.STAGE_COLLEGE:
-			f.add_child(BrandUi.chip("Draft Points %d  ·  %s" % [roundi(c.draft_score), CareerScreen.draft_word(c)],
+			f.add_child(BrandUi.chip("%d Glory Points  ·  %s" % [roundi(c.glory_points), CareerScreen.draft_word(c)],
 				"neutral", "trend"))
 			var bad_gpa := c.gpa < t.college_min_gpa
 			f.add_child(BrandUi.chip("GPA %.2f%s" % [c.gpa, "  ineligible" if bad_gpa else ""], "red" if bad_gpa else "neutral"))
@@ -453,6 +451,8 @@ func _player_chips() -> HFlowContainer:
 		CareerData.STAGE_PRO:
 			f.add_child(BrandUi.chip("%s  ·  %d yr left" % [Progression.money(int(c.contract.get("salary", 0))),
 				int(c.contract.get("years_left", 0))], "neutral", "money"))
+			f.add_child(BrandUi.chip("%d Glory Points  ·  %s" % [roundi(c.glory_points),
+				CareerScreen.hall_word(c, t)], "neutral", "cup"))
 			f.add_child(BrandUi.chip("Standing: %s" % CareerScreen.standing_word(
 				c.retention_score if c.season_in_stage > 1 else 50.0, t), "outline"))
 			f.add_child(_followers_chip())
