@@ -275,14 +275,22 @@ func _scale_recruiting(formula: float, game: float, choices: float, milestones: 
 
 # --- one career -----------------------------------------------------------------------
 
-func _play_career(strat: String, n: int) -> Dictionary:
+## A new sim career, everything random in it taken from the run's seed (_rng),
+## so the same seed gives the same careers and the same report.
+func _new_career(n: int) -> CareerData:
 	# Every career starts at Hoboken High School, as in the game.
 	var c := CareerData.create("Sim %d" % n, CareerTuning.get_default())
 	c.team = Progression.team_from(TeamDatabase.start_team(), CareerData.STAGE_HIGH_SCHOOL)
-	# The creation time seeds the league, relationships and recruiting interest:
-	# take it from the run's seed, not the clock, so the same seed gives the
-	# same careers (and the same report).
+	# The creation time seeds the league, relationships and recruiting interest.
 	c.created = 1_700_000_000 + (_rng.randi() % 100_000_000)
+	# Game-day weather (WeatherRoll): CareerData.create draws it from the global,
+	# unseeded RNG, so without this every run had different weather.
+	c.weather_seed = _rng.randi()
+	return c
+
+
+func _play_career(strat: String, n: int) -> Dictionary:
+	var c := _new_career(n)
 	var m := CareerManager.new(c)
 	m.rng.seed = _rng.randi()
 	m._start_season(false)
