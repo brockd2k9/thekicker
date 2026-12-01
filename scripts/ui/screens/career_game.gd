@@ -361,6 +361,9 @@ func _coach_ask(e: Dictionary) -> void:
 	# label: "Q4 1:42 - DOWN 2 - GAME WINNER") and the score.
 	var f := BrandUi.chip_flow()
 	f.add_child(BrandUi.chip("%d YD" % int(a.get("yards", 0)), "red" if outside else "outline"))
+	# Where the ball is spotted (BallSpot): from a hash the posts are farther away.
+	if str(e.get("spot_label", "")) != "":
+		f.add_child(BrandUi.chip(str(e["spot_label"]).to_upper(), "outline"))
 	f.add_child(BrandUi.chip("YOUR RANGE %d" % floori(float(a.get("max_range", 0.0))), "neutral"))
 	if str(e.get("label", "")) != "":
 		f.add_child(BrandUi.chip(str(e["label"]), "red" if "WINNER" in str(e["label"]) else "outline"))

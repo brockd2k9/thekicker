@@ -78,6 +78,9 @@ var _impact_count := {}
 ## careers; 0 for every strategy run).
 var _sit_out := 0.0
 var _barely: Array = []
+## Field goals the sim player kicked (not extra points), by level and spot
+## bucket: {"hs": {"all": [made, att], "left": [..], "middle": [..], "right": [..]}}.
+var _fg_tally := {}
 var _sit_out_report := 0.8
 
 
@@ -164,6 +167,8 @@ func _ready() -> void:
 	_impact_count = keep[3]
 	_chal = keep[4]
 	var report := _report(results, careers, problems, Time.get_ticks_msec() - t0)
+	report += "\n".join(_fg_spot_section()) + "\n"
+	print("\n".join(_fg_spot_section()))
 	var pro_sp: Array = []
 	for st in results:
 		for r in results[st]:
@@ -617,27 +622,33 @@ func _spend(c: CareerData, t: CareerTuning, out: Dictionary) -> void:
 
 ## Stand-in make chance. prof (optional): this game's KickProfile, so the
 ## game-day range (life stats, weather, perks) and the wind effect (Toughness,
-## Wind Reader...) count; wind_mph: the kick's crosswind.
+## Wind Reader...) count; wind_mph: the kick's crosswind. spot_x: the ball's
+## spot (BallSpot, m from the middle): the range is measured to the posts
+## (true_yards) and the accuracy term uses the center kick with the same
+## opening between the uprights (equivalent_yards).
 const WIND_MAKE_COST := 0.003  # make chance lost per mph of crosswind at wind_mult 1.0
 
 
 func _make_chance(c: CareerData, yards: int, pressure: float, stage: String, prof: KickProfile = null,
-		wind_mph := 0.0) -> float:
+		wind_mph := 0.0, spot_x := 0.0) -> float:
 	if _fixed_make > 0.0:
 		return _fixed_make
 	var acc := c.stat("accuracy") / 100.0
 	var res := c.stat("resilience") / 100.0
 	var range := prof.fg_range if prof != null else KickRange.fg_range(c, CareerTuning.get_default())
-	if yards > range:
+	var reach := BallSpot.true_yards(yards, spot_x)
+	if reach > range:
 		return 0.02  # past your range: a full flick falls short
 	var narrow: float = {"college": 0.03, "juco": 0.03, "pro": 0.06, "free_agent": 0.06}.get(stage, 0.0)
-	var long_pen := maxf(float(yards) - (range - 6.0), 0.0) * 0.03
+	var long_pen := maxf(reach - (range - 6.0), 0.0) * 0.03
+	var aim_yards := BallSpot.equivalent_yards(yards, spot_x,
+		CareerTuning.get_default().goal_width_for(stage) * 0.5)
 	# The wind's real push (Wind.push_mph: harder above 15 mph, harder still for
 	# a wet ball, capped), in mph-equivalent, at the old cost per mph.
 	var mods := prof.to_kick_modifiers() if prof != null else null
 	var wind := absf(Wind.push_mph(wind_mph, _kt if _kt != null else KickRange.kick_tuning(), mods)) \
 		* WIND_MAKE_COST / maxf((_kt if _kt != null else KickRange.kick_tuning()).wind_push_scale, 0.001)
-	var p := 0.97 - (yards - 20) * 0.011 * (1.6 - acc) - pressure * 0.12 * (1.3 - res) - narrow - long_pen - wind
+	var p := 0.97 - (aim_yards - 20) * 0.011 * (1.6 - acc) - pressure * 0.12 * (1.3 - res) - narrow - long_pen - wind
 	return clampf(p, 0.15, 0.98)
 
 
@@ -670,14 +681,64 @@ func _play_game(m: CareerManager) -> Dictionary:
 			"call":
 				match str(e["kind"]):
 					"fg", "pat":
-						sim.resolve_call({"made": _rng.randf() < _make_chance(c, int(e["yards"]),
-							float(e.get("pressure", 0.0)), c.stage, prof, float(e.get("wind", 0.0)))})
+						var made := _rng.randf() < _make_chance(c, int(e["yards"]),
+							float(e.get("pressure", 0.0)), c.stage, prof, float(e.get("wind", 0.0)),
+							float(e.get("spot_x", 0.0)))
+						if str(e["kind"]) == "fg" and _sit_out <= 0.0:
+							_tally_fg(c.stage, float(e.get("spot_x", 0.0)), made)
+						sim.resolve_call({"made": made})
 					"kickoff":
 						var q := clampf(_rng.randf() * 0.6 + c.stat("power") / 100.0 * 0.4, 0.0, 1.0)
 						sim.resolve_call({"quality": q, "carry": 40.0 + q * 25.0, "text": "Kickoff."})
 					"onside":
 						sim.resolve_call({"recovered": _rng.randf() < 0.2, "text": "Onside."})
 	return sim.summary()
+
+
+## Count one field goal the sim player kicked (level, spot bucket).
+func _tally_fg(stage: String, spot_x: float, made: bool) -> void:
+	var lvl := _level_of(stage)
+	if not _fg_tally.has(lvl):
+		_fg_tally[lvl] = {"all": [0, 0], "left": [0, 0], "middle": [0, 0], "right": [0, 0]}
+	var bucket := _spot_bucket(lvl, spot_x)
+	for k in ["all", bucket]:
+		_fg_tally[lvl][k][1] += 1
+		if made:
+			_fg_tally[lvl][k][0] += 1
+
+
+static func _level_of(stage: String) -> String:
+	match stage:
+		CareerData.STAGE_HIGH_SCHOOL:
+			return "hs"
+		CareerData.STAGE_COLLEGE, CareerData.STAGE_JUCO:
+			return "college"
+	return "pro"
+
+
+func _spot_bucket(lvl: String, spot_x: float) -> String:
+	return BallSpot.bucket(spot_x, BallSpotConfig.get_default().hash_offset(lvl if lvl != "hs" else
+		BallSpotConfig.LEVEL_HIGH_SCHOOL))
+
+
+## FG% by level and spot (the sim player's field goals, extra points not included).
+func _fg_spot_section() -> PackedStringArray:
+	var L := PackedStringArray()
+	L.append("## Field goals by level and spot (sim player, extra points not included)")
+	L.append("")
+	L.append("| Level | FG% (made / att) | Left Hash | Middle | Right Hash |")
+	L.append("|---|---|---|---|---|")
+	for lvl in ["hs", "college", "pro"]:
+		if not _fg_tally.has(lvl):
+			continue
+		var row: Dictionary = _fg_tally[lvl]
+		var cells := PackedStringArray()
+		for k in ["all", "left", "middle", "right"]:
+			var v: Array = row[k]
+			cells.append("%.1f%% (%d / %d)" % [100.0 * v[0] / maxi(v[1], 1), v[0], v[1]])
+		L.append("| %s | %s |" % [{"hs": "High school", "college": "College", "pro": "Pro"}[lvl], " | ".join(cells)])
+	L.append("")
+	return L
 
 
 # --- report ---------------------------------------------------------------------------

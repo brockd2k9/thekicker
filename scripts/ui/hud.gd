@@ -17,6 +17,8 @@ var _scoreboard_override := false
 var _winner: Label
 var _result_box: StyleBoxFlat
 var _debug_line: Label
+## Place kicks: "42 YD FG · LEFT HASH" under the big distance (BallSpot).
+var _spot: Label
 
 @onready var _attempts: Label = %AttemptsLabel
 @onready var _makes: Label = %MakesLabel
@@ -36,6 +38,17 @@ var _debug_line: Label
 
 
 func _ready() -> void:
+	_spot = Label.new()
+	_spot.name = "SpotLabel"
+	_spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_spot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_spot.theme_type_variation = UiTokens.FONT_CONDENSED
+	_spot.add_theme_font_size_override("font_size", 30)
+	_spot.add_theme_color_override("font_color", Color("#ffb81c"))
+	_spot.add_theme_constant_override("outline_size", 6)
+	_spot.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.6))
+	_spot.visible = false
+	_distance.add_sibling(_spot)
 	_pressure_fill = _style_bar(_pressure_bar)
 	_window_fill = _style_bar(_window_bar)
 	_restyle()
@@ -81,11 +94,21 @@ func make_room_for_score_bug(height: float) -> void:
 func set_headline(big: String, small: String) -> void:
 	_distance.text = big
 	_situation.text = small
+	_spot.visible = false
+
+
+## The pre-kick spot line: "42 YD FG · LEFT HASH" / "20 YD PAT · MIDDLE".
+static func spot_text(s: KickSituation) -> String:
+	var kind := "PAT" if s.kick_type == KickSituation.KickType.EXTRA_POINT else "FG"
+	var where := s.spot_label if s.spot_label != "" else "Middle"
+	return "%d YD %s  ·  %s" % [s.distance_yards, kind, where.to_upper()]
 
 
 func show_situation(s: KickSituation, tuning: KickTuning) -> void:
 	_distance.text = "%d YD" % s.distance_yards
 	_situation.text = s.label
+	_spot.text = spot_text(s)
+	_spot.visible = not KickSituation.is_off_tee(s.kick_type)
 	_wind_arrow.set_wind(s.wind_mph, tuning.max_wind_mph + tuning.max_gust_mph, s.wind_along_mph)
 	var arrow := "->" if s.wind_mph > 0.0 else "<-"
 	var base := roundi(absf(s.wind_mph))

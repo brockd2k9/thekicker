@@ -32,6 +32,10 @@ var field_goal: bool = false
 var weather_type: String = ""
 var temp_f: int = 0
 var slipped: bool = false
+## Where the ball was spotted (m from the middle, + = right; BallSpot) and the
+## My Stats bucket: &"left" / &"middle" / &"right".
+var spot_x: float = 0.0
+var spot: StringName = &"middle"
 
 
 static func create(o: KickResult.Outcome, s: KickSituation, wind_now: float,
@@ -50,6 +54,8 @@ static func create(o: KickResult.Outcome, s: KickSituation, wind_now: float,
 	r.note = note_text
 	r.timestamp = int(Time.get_unix_time_from_system())
 	r.field_goal = s.kick_type == KickSituation.KickType.FIELD_GOAL
+	r.spot_x = s.spot_x
+	r.spot = StringName(BallSpot.bucket(s.spot_x, s.hash_m))
 	return r
 
 
@@ -91,4 +97,6 @@ func to_dict() -> Dictionary:
 		"weather": weather_type,
 		"temp_f": temp_f,
 		"slipped": slipped,
+		"spot_x": spot_x,
+		"spot": String(spot),
 	}

@@ -36,6 +36,9 @@ func next_situation(_rng: RandomNumberGenerator, tuning: KickTuning, wind: Wind)
 	s.along_preset = true
 	s.pressure = float(scenario.get("pressure", 0.0))
 	s.label = str(scenario.get("label", "DAILY CHALLENGE"))
+	# Optional ball spot (BallSpot spec: "LEFT_HASH", "RIGHT_HASH", "CENTER" or
+	# {"offset_ft": x}); none = the middle of the field.
+	s.spot = scenario.get("spot", null)
 	return s
 
 
