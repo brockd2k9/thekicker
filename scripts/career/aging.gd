@@ -2,7 +2,9 @@ class_name Aging
 extends RefCounted
 ## From age 30 (CareerTuning "Aging"), each football attribute declines at
 ## the end of every season, a little more every year:
-##   decline = (aging_base + aging_per_year * (age - aging_start_age)) * rate
+##   decline = (aging_base + aging_per_year * (age - aging_start_age)
+##              + aging_late_per_year * (age - aging_late_start_age) ^ aging_late_exponent) * rate
+##   (the last term only past aging_late_start_age, 35: decline speeds up every year).
 ## Power and Toughness fade fastest, Accuracy slower, Resilience slowest
 ## (experience). Perks can slow one attribute (Iron Leg: Power at half);
 ## lifestyle items slow them a little (Lifestyle.aging_change: Lake House,
@@ -37,9 +39,16 @@ static func active(c: CareerData, t: CareerTuning) -> bool:
 static func decline(c: CareerData, stat: String, t: CareerTuning) -> float:
 	if not active(c, t):
 		return 0.0
-	var d := (t.aging_base + t.aging_per_year * float(c.age - t.aging_start_age)) * rate(stat, t)
+	var d := (t.aging_base + t.aging_per_year * float(c.age - t.aging_start_age) + late(c.age, t)) * rate(stat, t)
 	d *= maxf(1.0 + Perks.aging_change(c, stat) + Lifestyle.aging_change(c, stat, t), 0.0)
 	return snappedf(minf(d, c.stat(stat)), 0.1)
+
+
+## The late-aging part of the decline at `age` (before the rate; 0 up to
+## aging_late_start_age): grows faster every year.
+static func late(age: int, t: CareerTuning) -> float:
+	var y := age - t.aging_late_start_age
+	return t.aging_late_per_year * pow(float(y), t.aging_late_exponent) if y > 0 else 0.0
 
 
 ## Glory Cash to preserve `stat` this season (0 = nothing to preserve).

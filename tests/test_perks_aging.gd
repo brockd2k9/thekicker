@@ -142,7 +142,9 @@ func test_quick_recovery() -> void:
 
 ## Expected decline from the tuning formula.
 func _dec(age: int, stat: String) -> float:
-	return snappedf((t.aging_base + t.aging_per_year * float(age - t.aging_start_age)) * Aging.rate(stat, t), 0.1)
+	var late := t.aging_late_per_year * pow(float(age - t.aging_late_start_age), t.aging_late_exponent) \
+		if age > t.aging_late_start_age else 0.0
+	return snappedf((t.aging_base + t.aging_per_year * float(age - t.aging_start_age) + late) * Aging.rate(stat, t), 0.1)
 
 
 func test_aging_decline_rates() -> void:
@@ -163,7 +165,7 @@ func test_aging_decline_rates() -> void:
 	eq(Aging.decline(c, "power", t), _dec(38, "power"), "Power at 38")
 	check(_dec(38, "power") > _dec(35, "power") and _dec(35, "power") > _dec(30, "power"), "worse every year")
 	_give(c, "iron_leg")
-	eq(Aging.decline(c, "power", t), snappedf(_dec(38, "power") * 0.5, 0.1), "Iron Leg halves Power decline")
+	check(absf(Aging.decline(c, "power", t) - _dec(38, "power") * 0.5) <= 0.1 + 0.001, "Iron Leg halves Power decline")
 	eq(Aging.decline(c, "toughness", t), _dec(38, "toughness"), "Iron Leg: Toughness unchanged")
 
 
@@ -235,3 +237,28 @@ func test_cold_and_snow_games() -> void:
 	check(perk.fg_range > snow.fg_range + 0.6 * (base.fg_range - snow.fg_range),
 		"Cold Weather Kicker removes most of it (%.1f / %.1f / %.1f)" % [base.fg_range, snow.fg_range, perk.fg_range])
 	check(perk.wind_mult < base.wind_mult, "Cold Weather Kicker: steadier in the wind in bad weather")
+
+
+func test_late_aging_ramps_up_after_35() -> void:
+	var c := CareerData.create("Late Aging", t)
+	c.stage = CareerData.STAGE_PRO
+	for k in CareerData.GROUP_KEYS[CareerData.FOOTBALL]:
+		c.football[k] = 100.0
+	c.age = t.aging_late_start_age
+	var at35 := Aging.decline(c, "power", t)
+	eq(Aging.late(t.aging_late_start_age, t), 0.0, "nothing extra at 35")
+	var prev_step := 0.0
+	var prev := at35
+	for age in range(t.aging_late_start_age + 1, 51):
+		c.age = age
+		var d := Aging.decline(c, "power", t)
+		eq(d, _dec(age, "power"), "Power at %d" % age)
+		check(d - prev >= prev_step - 0.1 - 0.001, "the decline speeds up every year (%d)" % age)
+		check(Aging.late(age, t) - Aging.late(age - 1, t) > Aging.late(age - 1, t) - Aging.late(maxi(age - 2, 0), t) - 0.000001,
+			"late aging grows faster every year (%d)" % age)
+		prev_step = d - prev
+		prev = d
+	c.age = 40
+	check(Aging.decline(c, "power", t) > 15.0, "Power drops 15+ a season at 40")
+	c.age = 45
+	check(Aging.maintain_cost(c, "power", t) > 200, "preserving Power at 45 costs a lot (%d GC)" % Aging.maintain_cost(c, "power", t))

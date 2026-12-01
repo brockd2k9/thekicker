@@ -95,6 +95,15 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var aging_start_age: int = 30
 @export var aging_base: float = 1.5
 @export var aging_per_year: float = 1.0
+## Late aging: from aging_late_start_age on, the decline grows faster every
+## year: + aging_late_per_year * (age - aging_late_start_age) ^ aging_late_exponent
+## (before the rate). At rate 1: +0.5 at 36, +5.6 at 40, +15.8 at 45, +29 at 50,
+## so Power at 40 / 45 / 50 drops 17 / 32 / 50 points a season. There's no age
+## cap: careers go as long as you can keep kicking, and keeping everything
+## preserved (Maintenance) gets dearer every year past 35.
+@export var aging_late_start_age: int = 35
+@export var aging_late_per_year: float = 0.5
+@export_range(1.0, 3.0) var aging_late_exponent: float = 1.5
 @export var aging_rate_power: float = 1.0
 @export var aging_rate_toughness: float = 1.0
 @export var aging_rate_accuracy: float = 0.6

@@ -911,7 +911,8 @@ cost Glory Cash and need prerequisites (attributes, other perks, a personality t
 age); each is a small edge (Big Leg +2 yd, Laser tighter aim, Clutch less pressure on game winners,
 Hang Time, Onside Specialist, Cold Weather Kicker, Iron Leg...). **Aging:** from age 30 every
 football attribute declines at the end of each season (Power and Toughness fastest, Resilience
-slowest, more every year); the Attributes tab's Maintenance section preserves one for the season
+slowest, more every year, and from 35 faster every year: Power drops ~17 a season at 40, ~32 at
+45; there's no age cap, so how long a career lasts is up to you); the Attributes tab's Maintenance section preserves one for the season
 with Glory Cash, and the season summary shows what's about to drop. **Weather:** late-season
 games can be cold (-1 to -2 yd) or snowy (-2 to -3 yd, a little aim error), shown on the Game Day
 Outlook; Cold Weather Kicker removes most of it.
