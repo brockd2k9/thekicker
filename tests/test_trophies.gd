@@ -452,6 +452,8 @@ func test_trophy_room_screen() -> void:
 	Trophies.award(m.data, "hs_hall_of_honor", {"season": 4})
 	Trophies.award(m.data, "pro_league_champs", {"season": 9})
 	Trophies.award(m.data, "pro_league_champs", {"season": 10})
+	# The x2 / x3 counts show in a Mansion's full trophy room (Lifestyle.trophy_room).
+	Lifestyle.grant(m.data, "mansion")
 	_keep_career = GameState.career
 	GameState.career = m
 	var scr: Control = load(SCENE).instantiate()
@@ -496,6 +498,25 @@ func test_trophy_room_screen() -> void:
 	modal = scr.get_node_or_null("Modal")
 	if modal != null:
 		check(Trophies.hint("col_golden_boot") in _labels(modal), "locked: how to earn")
+	scr.queue_free()
+	await tree().process_frame
+	# Without a Mansion: no counts, and past the small shelf's space the rest
+	# wait in storage.
+	Lifestyle.sell(m.data, "mansion", CareerTuning.get_default())
+	for id in ["hs_region_champs", "hs_all_region", "hs_all_state", "col_conf_champs", "col_bowl_champs"]:
+		Trophies.award(m.data, id, {"season": 2})
+	scr = load(SCENE).instantiate()
+	tree().root.add_child.call_deferred(scr)
+	for i in 6:
+		await tree().process_frame
+	state = scr.find_child("Slot_hs_state_champs", true, false)
+	check(state != null and state.get_node_or_null("Badge") == null, "no Mansion: no count badge")
+	var stored := 0
+	for id in Trophies.ids():
+		var slot := scr.find_child("Slot_" + id, true, false)
+		if slot != null and "In storage" in _labels(slot):
+			stored += 1
+	eq(stored, Trophies.unique_count(m.data) - CareerTuning.get_default().ls_trophy_shelf_small, "the rest in storage")
 	scr.queue_free()
 	await tree().process_frame
 	GameState.career = _keep_career

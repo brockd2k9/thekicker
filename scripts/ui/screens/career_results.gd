@@ -125,6 +125,12 @@ func _build(col: VBoxContainer) -> void:
 			% [bi.get("backup", ""), int(bi.get("weeks", 1)), "" if int(bi.get("weeks", 1)) == 1 else "s", bi.get("reason", "")],
 			UiKit.BAD, false, "whistle", 24)
 		list.add_child(n)
+	# Lifestyle events this week (Lifestyle.week: a breakdown, a ticket ...).
+	var lw: Array = Lifestyle.state(c)["week"]
+	if not lw.is_empty():
+		list.add_child(UiKit.section("LIFESTYLE"))
+		for e in lw:
+			list.add_child(UiKit.label(str(e.get("text", "")), 22, UiKit.WARN))
 	# Glory Cash earned this week and what's left to spend.
 	# One row per line (a made kick, a miss, the win, practice...), then the net.
 	var gc := CareerUi.gc_lines(c)

@@ -942,6 +942,8 @@ func _week_practice() -> void:
 		"Practice" + (" (%s)" % intensity if intensity != "normal" else (" (tired)" if tired else "")), tuning)
 	GloryCash.earn_weekly(data, Relationships.rival_gc(data, tuning),
 		"%s pushing you" % Relationships.name_of(data, Relationships.TYLER), tuning)
+	# Lifestyle (Lifestyle): practice-week gains and the in-season risk events.
+	Lifestyle.week(data, tuning, rng, regular_weeks())
 
 
 # --- end of week / season -----------------------------------------------------------
@@ -961,13 +963,21 @@ func end_week() -> void:
 	var rel := Relationships.weekly_growth(data, tuning)
 	for k in rel:
 		growth[k] = float(growth.get(k, 0.0)) + float(rel[k])
+	# Lifestyle: the commute, the home, add-ons, life stats (Lifestyle).
+	var lw := data.last_week
+	var ls := Lifestyle.weekly_growth(data, tuning, str(lw.get("type", "")) in ["game", "benched"],
+		str(lw.get("type", "")) == "game" and not bool(lw.get("home", true)))
+	for k in ls:
+		growth[k] = float(growth.get(k, 0.0)) + float(ls[k])
 	CareerStats.apply(data, growth, tuning)
 	Relationships.end_week(data, tuning)
+	Lifestyle.weekly_people(data, tuning)
 	KickTrust.end_week(data)
 	KickNerves.end_week(data, tuning)
 	Bench.end_week(data, tuning)
 	CareerStats.apply(data, Followers.end_week(data, tuning), tuning)
 	data.gc_week.clear()
+	Lifestyle.state(data)["week"] = []
 	data.trust_week = {}
 	data.kicks_only_week = false
 	if data.is_injured():
@@ -996,6 +1006,9 @@ func end_week() -> void:
 		# (shown on the season summary). A record only this check can set
 		# (season FG%) pays like one set in a game.
 		GloryCash.apply_lines(data, GloryCash.record_lines(_records(true), tuning))
+		# The lifestyle season end: pro salary, investment income, upkeep and
+		# staff (the season summary's Income & Expenses), then its trophies.
+		_trophies(Lifestyle.season_end(data, tuning, rng))
 	# Trophies: region / conference champions once the regular season is over,
 	# titles and bowls after the game, season honors when the season ends.
 	_trophies(Trophies.check_season(data, data.phase == PHASE_SEASON_END))
@@ -1160,6 +1173,8 @@ func _start_next_season() -> void:
 			% tuning.aging_start_age + "Preserve them in Skills (Maintenance) before the season ends."
 	data.season_in_stage += 1
 	data.age += 1
+	# Lifestyle: offseason recovery and morale, offseason risks.
+	Lifestyle.offseason(data, tuning, rng)
 	_start_season(true)
 
 
@@ -1374,6 +1389,7 @@ func finish_tryout(made: int) -> void:
 				_enter_stage(CareerData.STAGE_PRO, Progression.team_from(team, CareerData.STAGE_PRO),
 					"Signed with the %s (%d year, %s)" % [team.get("name", ""), int(data.contract["years_left"]),
 					Progression.money(int(data.contract["salary"]))])
+				Lifestyle.on_signed(data, tuning)
 	else:
 		data.poor_streak += 1
 		var failed: Array = data.flags.get("failed_tryouts", [])
@@ -1412,6 +1428,7 @@ func sign_drafted() -> void:
 	_enter_stage(CareerData.STAGE_PRO, Progression.team_from(team, CareerData.STAGE_PRO),
 		"Drafted in round %d by the %s (%d years, %s)" % [int(d["round"]), team.get("name", ""),
 		int(data.contract["years_left"]), Progression.money(int(data.contract["salary"]))])
+	Lifestyle.on_signed(data, tuning)
 	save()
 
 
@@ -1544,6 +1561,7 @@ func contract_continue() -> void:
 			data.add_route("Re-signed with the %s (%d years, %s)" % [data.contract.get("team_name", ""),
 				int(off.get("years", 1)), Progression.money(int(off.get("salary", 0)))])
 			_begin_offseason()
+			Lifestyle.on_signed(data, tuning)
 		"released", "not_resigned":
 			data.flags["released"] = true
 			data.flags["last_exit"] = str(data.contract["status"])  # retirement-reason flags

@@ -710,3 +710,14 @@ static func record_events(c: CareerData) -> Control:
 		v.add_child(parts[0])
 	v.add_child(UiKit.button("Record Book", Screens.go.bind(Screens.CAREER_RECORDS), UiKit.SECONDARY, "achievements"))
 	return v
+
+
+## One Income & Expenses line (Lifestyle ledger): {text, gc, kind}. Glory Cash
+## lines as "+40 GC" / "-6 GC"; notes (followers, reputation, repossessions)
+## as a muted line.
+static func ledger_row(r: Dictionary) -> Control:
+	var gc := int(r.get("gc", 0))
+	var kind := str(r.get("kind", ""))
+	if kind in ["note", "lost"] or (gc == 0 and kind != "income"):
+		return UiKit.label(str(r.get("text", "")), 22, UiKit.BAD if kind == "lost" else UiKit.MUTED)
+	return UiKit.stat_row(str(r.get("text", "")), "%+d GC" % gc, UiKit.GOOD if gc > 0 else (UiKit.BAD if gc < 0 else UiKit.MUTED))
