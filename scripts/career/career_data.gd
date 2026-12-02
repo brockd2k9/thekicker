@@ -47,9 +47,9 @@ const STAT_NAMES := {
 
 # --- identity --------------------------------------------------------------------
 var slot: int = 0
-## Kicks Only, this week's game only (Hub "Kicks Only" or the Game Day
-## Outlook's): no off-field scenarios this week (from the Hub), no Outlook, and
-## the bench skips straight to your kicks. Cleared at the end of the week.
+## Kicks Only, this week's game only (the Game Day Outlook's "Kicks Only"
+## button): the bench skips straight to your kicks. Cleared at the end of the
+## week.
 var kicks_only_week: bool = false
 ## Unix time (UTC seconds).
 var created: int = 0

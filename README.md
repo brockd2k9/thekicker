@@ -661,15 +661,13 @@ Playable from freshman year to retirement: high school -> recruiting (offers by 
 GPA-gated) -> college (or walk-on tryout / junior college) -> draft (or training camp /
 open free-agent tryouts) -> pro contracts (re-sign, release, Retire; no age cap: older free agents get fewer tryouts) ->
 career summary. A long run of poor seasons and failed tryouts ends a career early.
-**Kicks Only, game by game:** the Hub's "Kicks Only: Skip to My Kicks" button (game weeks,
-above Play Week) plays that week with no off-field scenarios and no Game Day Outlook, straight into
-the game; the Game Day Outlook has the same button above Play Game. Either way the game skips ahead
-to each kick (warmups count as "loose", a coach call or ask is kicked right away), and each kick
-holds on the field with "TAP WHEN READY" (distance, wind and pressure showing) until you tap,
-then snaps as usual (`field_goal_game.gd` `hold_until_tap`). Only that week:
-`CareerData.kicks_only_week`, cleared by `end_week` (queued story scenes wait for the next full
-week). Rules: `CareerManager.begin_week(kicks_only)`, `start_game(kicks_only)`, `_pick_scenarios`,
-`_after_scenarios`; `career_game.gd` `_kicks_only()`. Tests: `tests/test_kicks_only.gd`.
+**Kicks Only, game by game:** after Play Week (and the week's off-field choices), the Game Day
+Outlook has a "Kicks Only: Skip to My Kicks" button above Play Game. The game then skips ahead to
+each kick (warmups count as "loose", a coach call or ask is kicked right away), and each kick holds
+on the field with "TAP WHEN READY" (distance, wind and pressure showing) until you tap, then snaps
+as usual (`field_goal_game.gd` `hold_until_tap`). Only that game: `CareerData.kicks_only_week`,
+cleared by `end_week`. Rules: `CareerManager.start_game(kicks_only)`; `career_game.gd`
+`_kicks_only()`. Tests: `tests/test_kicks_only.gd`.
 A short tutorial runs the first time Career Mode opens (text: `data/career/tutorial.json`;
 "seen" flag: `career_tutorial_seen` in Settings; replay: "How Career Mode Works").
 Career milestones feed My Stats (CAREER section) and the career achievements.

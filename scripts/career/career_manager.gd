@@ -371,23 +371,20 @@ static func build_schedule(c: CareerData, t: CareerTuning, r: RandomNumberGenera
 
 ## Hub "Play Week": roll the week (weather, injury check) and pick its scenarios.
 ## Saved right away, so quitting can't reroll them.
-## kicks_only (Hub "Kicks Only", game weeks): no scenarios this week, no Game
-## Day Outlook, straight into the game (CareerData.kicks_only_week).
-func begin_week(kicks_only := false) -> void:
+func begin_week() -> void:
 	if data.phase != PHASE_WEEK_START:
 		return
 	# Benched and the time is up: the audition comes first (a tryout), then the week.
 	if Bench.audition_due(data):
 		start_audition()
 		return
-	data.kicks_only_week = kicks_only and not is_bye()
 	# A suspended game isn't a benched game (Reputation): pass it as a bye.
 	Bench.begin_week(data, tuning, is_bye() or Reputation.suspended(data))
 	_sync_flags()
 	var when := "bye" if is_bye() else "season"
 	var count := tuning.bye_scenarios if is_bye() else \
 		(2 if rng.randf() < tuning.second_scenario_chance else 1)
-	data.pending_scenarios = _pick_scenarios(when, count)
+	data.pending_scenarios = ScenarioEngine.pick(data, when, count, rng, tuning)
 	if not is_bye():
 		var e := entry()
 		# The game's weather and wind, seeded (WeatherRoll): the same on a reload.
@@ -421,14 +418,6 @@ func _upgrade_week_weather() -> void:
 	var kept := {"wind": w.get("wind", 0.0), "gusty": w.get("gusty", false)}  # already shown: keep it
 	w.merge(WeatherRoll.for_week(data, e, tuning), true)
 	w.merge(kept, true)
-
-
-## The week's (or offseason's) scenarios: none in a Kicks Only week (queued
-## story scenes wait for the next full week).
-func _pick_scenarios(when: String, count: int) -> Array:
-	if data.kicks_only_week:
-		return []
-	return ScenarioEngine.pick(data, when, count, rng, tuning)
 
 
 func current_scenario() -> Dictionary:
@@ -465,8 +454,6 @@ func _after_scenarios() -> void:
 		_finish_bye()
 	elif is_ineligible() or Reputation.suspended(data):
 		_bench_game()
-	elif data.kicks_only_week:
-		start_game(true)  # no Game Day Outlook: straight to the game
 	else:
 		data.phase = PHASE_OUTLOOK
 
@@ -1160,7 +1147,7 @@ func _stage_done() -> bool:
 func _begin_offseason() -> void:
 	data.phase = PHASE_OFFSEASON
 	data.week = 0
-	data.pending_scenarios = _pick_scenarios("offseason", tuning.offseason_scenarios)
+	data.pending_scenarios = ScenarioEngine.pick(data, "offseason", tuning.offseason_scenarios, rng, tuning)
 	if data.pending_scenarios.is_empty():
 		_start_next_season()
 
