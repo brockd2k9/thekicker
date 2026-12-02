@@ -23,6 +23,7 @@
 		"low_fun": {"label": "Burned Out", "note": "Fun is low: slower Resilience gains"},
 		"low_social": {"label": "Isolated", "note": "Social is low: morale suffers"},
 		"injured": {"label": "Playing Hurt", "note": "Injured (Toughness softens it)"},
+		"veteran_body": {"label": "Veteran Body", "note": "Past 40: injuries come easier. Toughness 90+ and high Energy keep you on the field"},
 		"miss_streak": {"label": "Rattled", "note": "Misses in a row (Resilience softens it)"}
 	},
 

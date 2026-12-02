@@ -41,15 +41,8 @@ func _build(col: VBoxContainer) -> void:
 			earned += 1
 	if earned > 0:
 		list.add_child(UiKit.stat_row("Pro seasons", str(earned)))
-	if c.savings > 0 or int(c.money_log.get("peak", 0)) > 0:
-		list.add_child(UiKit.stat_row("Savings", "%s  (peak %s)" % [Savings.text(c.savings),
-			Savings.text(int(c.money_log.get("peak", c.savings)))], UiKit.GOOD, "money"))
-		var pay := int(c.money_log.get("salary", 0))
-		if pay > 0:
-			list.add_child(UiKit.stat_row("Salary after taxes and agent", Savings.text(pay)))
-		var net := int(c.money_log.get("choices_in", 0)) - int(c.money_log.get("choices_out", 0))
-		if int(c.money_log.get("choices_in", 0)) + int(c.money_log.get("choices_out", 0)) > 0:
-			list.add_child(UiKit.stat_row("From choices", Savings.change_text(net)))
+	if c.gc_career > 0:
+		list.add_child(UiKit.stat_row("Glory Cash earned", "%d GC" % c.gc_career, UiKit.GOOD, "glory_cash"))
 	# Hall of Fame (R10): pro careers. Old saves get the vote worked out now.
 	var hof: Dictionary = c.retirement.get("hof", {})
 	if hof.is_empty():

@@ -290,7 +290,7 @@ static func add_glory(c: CareerData, v: float, source: String) -> float:
 static func contract_glory(c: CareerData, t: CareerTuning) -> float:
 	if c.contract.is_empty():
 		return 0.0
-	var lo := float(rules().get("contracts", {}).get("min_salary", 750000))
+	var lo := float(rules().get("contracts", {}).get("min_salary", 45))
 	var hi := maxf(float(t.glory_contract_max_salary), lo + 1.0)
 	var k := clampf((float(c.contract.get("salary", 0)) - lo) / (hi - lo), 0.0, 1.0)
 	return roundf(lerpf(t.glory_contract_min, t.glory_contract_max, k))
@@ -641,13 +641,12 @@ static func resign_offer(score: float, rng: RandomNumberGenerator) -> Dictionary
 	var k: Dictionary = rules().get("contracts", {})
 	var yrs: Array = k.get("resign_years", [1, 3])
 	return {"years": rng.randi_range(int(yrs[0]), int(yrs[1])),
-		"salary": int(float(k.get("resign_salary_base", 800000)) + float(k.get("resign_salary_per_point", 40000)) * maxf(score - 50.0, 0.0))}
+		"salary": roundi(float(k.get("resign_salary_base", 48)) + float(k.get("resign_salary_per_point", 2.4)) * maxf(score - 50.0, 0.0))}
 
 
+## A contract's pay: "45 GC" (Glory Cash a season; contracts pay in Glory Cash).
 static func money(n: int) -> String:
-	if n >= 1000000:
-		return "$%.2fM" % (n / 1000000.0)
-	return "$%dK" % roundi(n / 1000.0)
+	return "%d GC" % n
 
 
 # --- teams and games ------------------------------------------------------------------

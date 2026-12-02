@@ -95,6 +95,32 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var aging_start_age: int = 30
 @export var aging_base: float = 1.5
 @export var aging_per_year: float = 1.0
+## Late aging: from aging_late_start_age on, the decline grows faster every
+## year: + aging_late_per_year * (age - aging_late_start_age) ^ aging_late_exponent
+## (before the rate). At rate 1: +0.5 at 36, +5.6 at 40, +15.8 at 45, +29 at 50,
+## so Power at 40 / 45 / 50 drops 17 / 32 / 50 points a season. There's no age
+## cap: careers go as long as you can keep kicking, and keeping everything
+## preserved (Maintenance) gets dearer every year past 35.
+@export var aging_late_start_age: int = 35
+@export var aging_late_per_year: float = 0.5
+@export_range(1.0, 3.0) var aging_late_exponent: float = 1.5
+## Veteran body: from aging_injury_start_age on, a weekly injury chance on top
+## of the usual one: aging_injury_per_year * (age - aging_injury_start_age + 1)
+## ^ aging_injury_exponent (~1% at 40, ~10% at 45, ~23% at 50 a week), x
+## aging_injury_tough_mult with Toughness at aging_injury_toughness or more and
+## x aging_injury_rested_mult with Energy at aging_injury_energy or more (both:
+## ~1% at 45, ~3% at 50); x aging_injury_tired_mult with Energy under
+## low_energy_threshold. Injuries also last a week longer for every
+## aging_injury_weeks_every years past the start age.
+@export var aging_injury_start_age: int = 40
+@export var aging_injury_per_year: float = 0.012
+@export_range(1.0, 3.0) var aging_injury_exponent: float = 1.3
+@export var aging_injury_toughness: float = 90.0
+@export_range(0.0, 1.0) var aging_injury_tough_mult: float = 0.25
+@export var aging_injury_energy: float = 70.0
+@export_range(0.0, 1.0) var aging_injury_rested_mult: float = 0.5
+@export var aging_injury_tired_mult: float = 1.5
+@export var aging_injury_weeks_every: int = 3
 @export var aging_rate_power: float = 1.0
 @export var aging_rate_toughness: float = 1.0
 @export var aging_rate_accuracy: float = 0.6
@@ -270,10 +296,10 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## these (a minor scene never does, a major one always does): any flag set or
 ## cleared, any conduct tag, a suspension, draft points, recruiting points of
 ## at least result_recruiting_min, a money change of at least result_money_min
-## (either way), one relationship moving by result_rel_min or more, followers
+## Glory Cash (either way), one relationship moving by result_rel_min or more, followers
 ## buzz of result_followers_min or more (either way) or a new follower tier, a
 ## brand deal, a new trait, a follow-up scene, or a kick challenge.
-@export var result_money_min: int = 100000
+@export var result_money_min: int = 6
 @export var result_rel_min: float = 6.0
 @export var result_followers_min: float = 4.0
 @export var result_recruiting_min: float = 30.0
@@ -492,6 +518,13 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## college still pays as a pro.
 @export var overall_milestone_first: int = 40
 ## Glory Points (pros, Hall of Fame): every pro game pays like a high school
+## game pays recruiting points (the rec_* kick, perfect-game, win, record and
+## clutch values above), except the playoffs: a playoff win glory_playoff_win,
+## the conference championship glory_conference_title, the league championship
+## glory_league_title. A contract pays each pro season from glory_contract_min
+## (the minimum salary) to glory_contract_max (glory_contract_max_salary GC a
+## season or more).
+## Individual awards pay glory_award each (no awards exist yet).
 ## game pays exactly what a high school game pays in recruiting points (the
 ## rec_* values above; the conference championship counts as a playoff win, the
 ## league championship as the championship). glory_playoff_win,
@@ -506,7 +539,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var glory_league_title: float = 15.0
 @export var glory_contract_min: float = 15.0
 @export var glory_contract_max: float = 50.0
-@export var glory_contract_max_salary: int = 3000000
+@export var glory_contract_max_salary: int = 180
 @export var glory_award: float = 5.0
 ## Awards (pros; Progression.game_awards / season_awards). Kicker of the Week:
 ## a game with no missed field goal or extra point and at least kotw_min_fg made
@@ -994,31 +1027,31 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var good_habits_gc: int = 1
 @export var good_habits_season_cap: int = 3
 
-@export_group("Savings")
-## Savings (scripts/career/savings.gd): each pro season's salary goes in at the
-## season end, minus taxes and the agent's fee (shares of the salary).
-@export_range(0.0, 0.8) var savings_tax_rate: float = 0.37
-@export_range(0.0, 0.2) var savings_agent_fee: float = 0.03
+@export_group("Currency")
+## No dollars: Glory Cash is the only currency. Old saves' dollar contracts are
+## divided by this (save version 17; $750K, the old league minimum, = 45 GC),
+## the rate tools/convert_money_to_gc.py used for scenario money.
+@export var dollars_per_gc: int = 16667
 
 @export_group("Lifestyle")
 ## The Glory Cash lifestyle shop (Lifestyle, Shop screen): vehicles, homes,
 ## add-ons, investments and staff bought with Glory Cash. Items (price,
 ## upkeep, income, staff cost, effects, S / M / L sizes): data/shop/items.json,
 ## built by tools/shop/make_items.py at the game's real economy (the design's
-## numbers x 0.45: players earn ~67 GC a season, not the 150 the design assumed).
+## numbers x 0.45 for players earning ~67 GC a season, not the 150 the design
+## assumed, then x 5 so items feel like real purchases: x 2.25 in all).
 ## Every amount below that is Glory Cash is already at that scale.
 @export var lifestyle_items_path: String = "res://data/shop/items.json"
-## PRO GC SALARY (on top of what games pay), by contract tier: paid at the
-## season end (Income & Expenses); the signing bonus when a contract is signed.
-## The tier comes from the contract's salary (league dollars): below
-## ls_mid_deal_salary = camp / minimum deal; from ls_top_deal_salary = top deal.
-@export var ls_salary_min_deal: int = 45
-@export var ls_salary_mid_deal: int = 90
-@export var ls_salary_top_deal: int = 180
+## PRO SALARY: the contract's pay in Glory Cash (data/career/progression.json
+## "contracts": the league minimum 45 a season, a round-1 rookie 155, re-signs
+## 48 + 2.4 per standing point past 50), paid at the season end (Income &
+## Expenses), on top of what games pay. The signing bonus, paid when a contract
+## is signed, comes by tier: below ls_mid_deal_salary GC a season = camp /
+## minimum deal (none); from ls_top_deal_salary = top deal.
 @export var ls_bonus_mid_deal: int = 70
 @export var ls_bonus_top_deal: int = 140
-@export var ls_mid_deal_salary: int = 1000000
-@export var ls_top_deal_salary: int = 2000000
+@export var ls_mid_deal_salary: int = 60
+@export var ls_top_deal_salary: int = 120
 ## Selling back: share of the price paid. Investments that are failing (a
 ## failed season on record) sell for ls_sell_failing. Staff are let go for free.
 @export_range(0.0, 1.0) var ls_sell_vehicle: float = 0.5
@@ -1135,9 +1168,9 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var ls_clothing_followers_hi: int = 2000000
 @export_range(0.0, 1.0) var ls_clothing_flop_mult: float = 0.1
 ## Motorsports Team: each season's race result (Glory Cash) is one of these,
-## by weight (mean ~+110: losing seasons happen, the average is positive). The
+## by weight (mean ~+550: losing seasons happen, the average is positive). The
 ## top result wins the team championship trophy.
-@export var ls_motorsports_results: PackedInt32Array = PackedInt32Array([-90, 0, 70, 180, 320, 460])
+@export var ls_motorsports_results: PackedInt32Array = PackedInt32Array([-450, 0, 340, 900, 1600, 2300])
 @export var ls_motorsports_weights: PackedFloat32Array = PackedFloat32Array([0.2, 0.15, 0.25, 0.2, 0.12, 0.08])
 ## Charity Foundation: the community award (trophy) each pro season with this
 ## chance (a clean record needed). Professional Podcast Studio: a sponsor deal
@@ -1150,7 +1183,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 ## Seasons a sponsor deal lasts (counted down at each new season, so 2 = the
 ## next season).
 @export var ls_endorsement_seasons: int = 2
-@export var ls_endorsement_income: int = 20
+@export var ls_endorsement_income: int = 90
 ## Trophy Room display (the primary home): earned trophies on show with no
 ## home / Tiny / Starter / Condo (a small shelf) and an Upper Class Home (a
 ## medium room); a Mansion shows them all, with the x2 / x3 counts. The rest

@@ -194,7 +194,7 @@ func _rows() -> void:
 	var v := _section("List rows")
 	var data := [["normal", "Kicking Power", "Range +0.4 yd per point", "38", "football"],
 		["hover", "Followers", "", "28.4K", "team"],
-		["focus", "Savings", "After taxes and agent", "$1.20M", "money"],
+		["focus", "Pro salary", "Paid at the season end", "155 GC", "money"],
 		["pressed", "Season 5", "", "8-3", "calendar"],
 		["disabled", "Perks (locked)", "Unlock at 25 Glory Cash", "0/15", "lock"],
 		["normal", "Cape Girardeau Coastal University Thunderbirds", "Long names wrap, never cut off", "1,234,567", "trophy"]]

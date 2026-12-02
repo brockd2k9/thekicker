@@ -4,10 +4,10 @@ table below.
 
 The base numbers assume a player earns about 150 Glory Cash a season from
 play. The game pays less (tools/career_sim.gd), so every price, upkeep, income
-and salary is multiplied by SCALE (actual GC per season / 150) and rounded to a
-clean number. The same scale is applied to the pro GC salary, signing bonuses
-and the motorsports results in tuning/career_tuning.tres (CareerTuning
-"Lifestyle"); keep them in step when SCALE changes.
+is multiplied by SCALE (0.45 = actual GC per season / 150, then x 5) and rounded
+to a clean number. The same scale is applied to the motorsports results and the
+sponsor income in CareerTuning "Lifestyle"; keep them in step when SCALE
+changes. (Contract pay is in data/career/progression.json "contracts".)
 
     python3 tools/shop/make_items.py            # writes data/shop/items.json
     python3 tools/shop/make_items.py --table    # prints base vs scaled (Markdown)
@@ -17,19 +17,30 @@ import os
 import sys
 
 # Actual GC per season / 150 (see tools/career_sim_baseline.md, "Glory Cash
-# economy"). Measured: 67 GC a season across all stages -> 0.45.
-SCALE = 0.45
+# economy"). Measured: 67 GC a season across all stages -> 0.45. Then x 5 so
+# items cost like real purchases (a used truck: a few seasons of high school
+# play): 0.45 x 5 = 2.25.
+SCALE = 2.25
+# High school and college items (and staff hired then) skip the x 5: a player
+# earns about 66 GC a season before the pros and spends most of it on
+# attributes, so at x 5 nobody bought a car before the pros
+# (tools/career_sim.gd, spend=lifestyle). Pro items keep SCALE.
+SCALE_EARLY = 0.45
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "data", "shop", "items.json")
 
 
-def clean(v):
+def scale_for(stage):
+    return SCALE_EARLY if stage in ("hs", "college") else SCALE
+
+
+def clean(v, scale=SCALE):
     """Scaled value rounded to a clean number (keeps its sign; a cost above 0
     never rounds to 0)."""
     if v == 0:
         return 0
-    s = abs(v) * SCALE
+    s = abs(v) * scale
     if s < 10:
         r = max(1, round(s))
     elif s < 100:
@@ -64,6 +75,10 @@ VEHICLES = [
      {"risks": ["offseason_injury"], "trade_in": "used_atv",
       "pitch": "Trail rides recharge you over the offseason.",
       "catch": "A chance of an offseason injury."}),
+    ("truck", "Truck", "college", 0, 110, 4, {"commute": 2, "reputation": "S"},
+     {"trade_in": "used_truck",
+      "pitch": "A new pickup: a better commute, the hometown still likes it, and it never breaks down.",
+      "catch": "No risk. Just more upkeep than the old one."}),
     ("lifted_truck", "Lifted Truck", "college", 0, 140, 5,
      {"commute": 2, "followers": "S", "reputation": "S"},
      {"flags": ["tailgate_temptation"], "pitch": "Better commute, and the hometown crowd loves it.",
@@ -213,12 +228,17 @@ def finish(it, effects, extras):
 
 
 def build(scaled=True):
-    f = clean if scaled else (lambda v: v)
+    def at(stage):
+        sc = scale_for(stage)
+        return (lambda v: clean(v, sc)) if scaled else (lambda v: v)
+    f = at("pro")
     items = []
     for iid, name, stage, ovr, price, upkeep, fx, ex in VEHICLES:
-        items.append(finish(base_item(iid, name, "transportation", stage, ovr, f(price), f(upkeep)), fx, ex))
+        g = at(stage)
+        items.append(finish(base_item(iid, name, "transportation", stage, ovr, g(price), g(upkeep)), fx, ex))
     for iid, name, stage, ovr, price, upkeep, rank, slots, fx, ex in HOMES:
-        it = finish(base_item(iid, name, "homes", stage, ovr, f(price), f(upkeep)), fx, ex)
+        g = at(stage)
+        it = finish(base_item(iid, name, "homes", stage, ovr, g(price), g(upkeep)), fx, ex)
         it["rank"] = rank
         it["slots"] = slots
         items.append(it)
@@ -232,7 +252,7 @@ def build(scaled=True):
             it["income_range"] = [f(x) for x in it["income_range"]]
         items.append(it)
     for iid, name, stage, cost, fx, ex in STAFF:
-        items.append(finish(base_item(iid, name, "staff", stage, 0, 0, 0, 0, f(cost)), fx, ex))
+        items.append(finish(base_item(iid, name, "staff", stage, 0, 0, 0, 0, at(stage)(cost)), fx, ex))
     return items
 
 
@@ -261,10 +281,12 @@ def main():
     doc = {
         "_doc": "Glory Cash lifestyle shop (Career Mode). Built by tools/shop/make_items.py: edit the "
                 "base table there and rerun. Prices, upkeep, income and staff costs are the design "
-                "numbers x %.2f (the game's real GC per season / 150). Effects: S / M / L magnitudes "
+                "numbers x %.2f (the game's real GC per season / 150 = 0.45, then x 5); high school and college "
+                "items (and their staff) x %.2f. Effects: S / M / L magnitudes "
                 "per effect type in CareerTuning \"Lifestyle\" (tuning/career_tuning.tres); rules: "
-                "scripts/career/lifestyle.gd." % SCALE,
+                "scripts/career/lifestyle.gd." % (SCALE, SCALE_EARLY),
         "scale": SCALE,
+        "scale_early": SCALE_EARLY,
         "categories": CATEGORIES,
         "items": build(True),
     }

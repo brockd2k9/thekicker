@@ -65,8 +65,8 @@ const SPEND := {
 }
 ## The lifestyle style's shopping list, in order: the next item that is open
 ## (not owned, not locked by stage / Overall / requirements) is the one it
-## saves for. Practical first (a coach, a car, a home, income), flex last.
-const LIFESTYLE_WISHLIST := ["kicking_coach", "used_car", "tiny_home", "nutritionist", "car_wash",
+## saves for. Practical first (a coach, a car, a home, a better truck, income), flex last.
+const LIFESTYLE_WISHLIST := ["kicking_coach", "used_car", "tiny_home", "nutritionist", "truck", "car_wash",
 	"luxury_suv", "starter_home", "gym", "sports_psychologist", "upper_class_home", "recovery_room",
 	"home_gym", "restaurant", "movie_theater", "car_dealership", "sports_bar", "pro_podcast_studio",
 	"kicking_camp", "charity_foundation", "lake_house", "mansion", "clothing_line", "motorsports_team",
@@ -483,7 +483,6 @@ func _play_career(strat: String, n: int) -> Dictionary:
 	out["pro_fg"] = float(pm) / pa if pa > 0 else -1.0
 	out["rep_end"] = Reputation.state(c)
 	out["fatigue_lost"] = float(c.fatigue.get("lost_total", 0.0))
-	out["savings"] = c.savings
 	var hof: Dictionary = c.retirement.get("hof", {})
 	out["hof_tier"] = str(hof.get("tier", "none"))
 	out["hof_score"] = int(hof.get("score", 0))
@@ -712,6 +711,7 @@ func _shop(c: CareerData, t: CareerTuning, out: Dictionary) -> int:
 		if not Lifestyle.buy(c, next, t):
 			break
 		out["spent"]["lifestyle"] += price
+		(out.get_or_add("bought", []) as Array).append(next)
 		var cat := str(d.get("category", ""))
 		var key := str({Lifestyle.VEHICLES: "first_car", Lifestyle.HOMES: "first_home",
 			Lifestyle.INVESTMENTS: "first_investment"}.get(cat, ""))
@@ -1522,23 +1522,21 @@ func _count_fatigue(c: CareerData, t: CareerTuning, out: Dictionary, energy: flo
 	f["buckets"][b] = a
 
 
-## Savings at the end of the career, by pro seasons played (median, p10-p90).
+## Glory Cash from scenario money (ChoiceCash; net, the "Money" source) and pro
+## pay, by pro seasons played.
 func _savings_section(all: Array) -> PackedStringArray:
 	var L := PackedStringArray()
-	L.append("## Savings at career end (median, p10-p90)")
+	L.append("## Choice money and pro pay over a career (Glory Cash, median, p10-p90)")
 	L.append("")
-	L.append("| Pro seasons | Careers | Savings | From salary | From choices (net) | $1M+ | $5M+ |")
-	L.append("|---|---|---|---|---|---|---|")
+	L.append("| Pro seasons | Careers | From choices' money (net) | Pro salary |")
+	L.append("|---|---|---|---|")
 	for band in [[0, 0, "none"], [1, 2, "1-2"], [3, 5, "3-5"], [6, 9, "6-9"], [10, 99, "10+"]]:
 		var rows := all.filter(func(r): return int(r.get("pro_seasons", 0)) >= int(band[0]) and int(r.get("pro_seasons", 0)) <= int(band[1]))
 		if rows.is_empty():
 			continue
-		L.append("| %s | %d | %s | %s | %s | %s | %s |" % [band[2], rows.size(),
-			_money_spread(rows.map(func(r): return int(r.get("savings", 0)))),
-			Savings.text(roundi(_avgf(rows.map(func(r): return float(r.get("money_salary", 0)))))),
-			Savings.change_text(roundi(_avgf(rows.map(func(r): return float(r.get("money_choices", 0)))))),
-			_pct(rows.filter(func(r): return int(r.get("savings", 0)) >= 1000000).size(), rows.size()),
-			_pct(rows.filter(func(r): return int(r.get("savings", 0)) >= 5000000).size(), rows.size())])
+		L.append("| %s | %d | %s | %s |" % [band[2], rows.size(),
+			_money_spread(rows.map(func(r): return int(r["gc_src"].get(ChoiceCash.SOURCE, 0)))),
+			_money_spread(rows.map(func(r): return int(r["gc_src"].get(Lifestyle.SRC_SALARY, 0))))])
 	L.append("")
 	return L
 
@@ -1573,7 +1571,7 @@ static func _money_spread(xs: Array) -> String:
 	var v := xs.duplicate()
 	v.sort()
 	var at := func(q: float) -> int: return int(v[clampi(int(q * (v.size() - 1)), 0, v.size() - 1)])
-	return "%s (%s-%s)" % [Savings.text(at.call(0.5)), Savings.text(at.call(0.1)), Savings.text(at.call(0.9))]
+	return "%d (%d to %d)" % [at.call(0.5), at.call(0.1), at.call(0.9)]
 
 
 func _fatigue_section(all: Array) -> PackedStringArray:
@@ -2333,5 +2331,21 @@ func _lifestyle_section(all: Array, t: CareerTuning) -> PackedStringArray:
 	if not owned_mid.is_empty():
 		L.append("Lifestyle stars owned %.0f items (median, max %d) of %d at mid-career." % [_median(owned_mid),
 			owned_mid.max(), Lifestyle.items().size()])
+	var bought := {}
+	for r in ls:
+		for id in _unique(r.get("bought", []) as Array):
+			bought[id] = int(bought.get(id, 0)) + 1
+	var ids := bought.keys()
+	ids.sort_custom(func(x, y): return int(bought[x]) > int(bought[y]))
+	L.append("Bought (careers, of %d): %s." % [ls.size(), ", ".join(PackedStringArray(ids.map(
+		func(id): return "%s %d" % [str(Lifestyle.item(id).get("name", id)), int(bought[id])]))) if not ids.is_empty() else "nothing"])
 	L.append("")
 	return L
+
+
+static func _unique(a: Array) -> Array:
+	var out: Array = []
+	for x in a:
+		if not out.has(x):
+			out.append(x)
+	return out

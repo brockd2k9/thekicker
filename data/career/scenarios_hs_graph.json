@@ -5547,7 +5547,7 @@
 				},
 				{
 					"label": "Donate instead",
-					"result": "You hand the coach twenty dollars and skip the car wash. The money helps, though you hear about the water fight for a week.",
+					"result": "You chip in some Glory Cash for the equipment and skip the car wash. The money helps, though you hear about the water fight for a week.",
 					"stats": {
 						"life": {
 							"energy": 3,

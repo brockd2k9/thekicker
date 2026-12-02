@@ -921,7 +921,9 @@ points. About 11 KB of text.
 Drill kicks are a measurement, not play: they never count in My Stats, the session streak,
 achievements or anything Career (GameState.UNRECORDED_MODES; the same for tools/kick_sample).
 
-## Savings (Stage 6)
+## Savings (Stage 6) - removed: Glory Cash is the only currency (save version 18; docs/story_note_savings.md)
+
+Kept below as the record of what Stage 6 shipped.
 
 Rules: `scripts/career/savings.gd`; numbers: `career_tuning.tres` "Savings". Save version 8.
 Savings are a score and a story hook only: they never buy Glory Cash, attributes or anything
@@ -1184,7 +1186,7 @@ doesn't come up, take any other choice with bad or scandal conduct: the steps re
 The pro story graph is `data/career/scenarios_pro.json` (PRO_*): 828 scenes in six eras by age (Rookie 22-25, Settled In 26-29, Veteran 30-33, Aging Veteran 34-37, Grizzled Veteran 38-41, Hall of Fame Era 42+) plus a cross-era pool driven by state. All 828 are written (every era and the cross-era pool), plus 12 retirement closing scenes (PRO_E01-E12). Things to check in a pro career:
 - **Rookie years:** era-1 scenes (camp, rookie duties, the first payday, the long snapper, the first road trip) show up in the first seasons and stop after age 25.
 - **Career state:** "Contract Year: Prove It" only in a season that started with one contract year left; The Rookie Slump only while the coach doubts your kicking; The Rookie Injury only while injured; The Rookie on a Run only during a streak of 8+ field goals.
-- **Money:** the advisor chain (The Advisor With the Yacht, then The Missing Money and The Lawsuit) and the restaurant chain (The Restaurant, then The Restaurant Is Failing) only follow the choice that opens them. Money scenes move savings ("money" on the choice) and some choices need enough savings.
+- **Money:** the advisor chain (The Advisor With the Yacht, then The Missing Money and The Lawsuit) and the restaurant chain (The Restaurant, then The Restaurant Is Failing) only follow the choice that opens them. Money scenes move Glory Cash ("money" on the choice) and some choices need enough Glory Cash in hand.
 - **Pro wrong path:** a pro strike (Curfew on the Road, The Package, The Bookie, The Spa...) opens The Team Fine; a new strike after it opens League Discipline (a 2-game suspension), then The Last Warning, Pro. Each step clears every pro strike, so the next one needs a new strike. College strikes never open them.
 - **Relationships:** the temptation scenes open only with a partner (The Hotel Bar while still with the high school love interest); Found Out follows; the single-player dating scenes open only without one. Nothing is explicit, and every pressure scene has a clean "no".
 

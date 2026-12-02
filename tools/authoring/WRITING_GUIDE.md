@@ -352,12 +352,14 @@ veteran) are separate ids with their own text.
 **No hard-coded club, city or league names.** Use "the club", "the city", "the league" until
 `{club}` and `{town}` exist (gameplay request R5); then use those placeholders.
 
-**Money.** Pro savings are a stat (gameplay R3, docs/story_note_savings.md). A choice can carry
-`"money"`: whole dollars, positive or negative, within 50,000,000 either way (a kick challenge's
-`on_pass` / `on_fail` takes it too). A choice with only `money` counts as a change. Scenes can
-require savings: `"requires": {"min": {"savings": 2000000}}` ("Requires $2.00M saved") or
-`{"max": {"savings": 99999}}`. Scale: a rookie season saves about $450K-$600K; a long careful
-career ends with several million; savings never go below $0. Keep the flags later scenes read
+**Money.** Glory Cash is the game's only currency: there are no dollars (docs/story_note_savings.md).
+A choice can carry `"money"`: whole Glory Cash, positive or negative, within 1,000 either way (a
+kick challenge's `on_pass` / `on_fail` takes it too); unlike `glory_cash` (effort rewards, capped
+at a few a season) it always applies. A choice with only `money` counts as a change. Scenes can
+require Glory Cash in hand: `"requires": {"min": {"savings": 120}}` ("Requires 120 GC in hand") or
+`{"max": {"savings": 59}}` (the key keeps its old name). Scale: a season of play earns about 70 GC;
+a pro contract pays 45-155 GC a season; the shop's Used Truck costs 25 and a Mansion 6,200; the
+balance never goes below 0. Keep the flags later scenes read
 (`advisor_stole`, `bad_venture`...) and the stress costs as well, so money is never the only
 consequence. Money counts in the dominance check, so a choice that pays more needs a real cost
 elsewhere. Amounts in the text stay in words ("a little under half of everything you've

@@ -780,7 +780,7 @@ static func offseason(c: CareerData, t: CareerTuning, rng: RandomNumberGenerator
 
 # --- contracts and the season end -------------------------------------------------------------
 
-## The contract tier from its salary: "min" (camp / minimum), "mid", "top".
+## The contract tier from its pay (GC a season): "min" (camp / minimum), "mid", "top".
 static func contract_tier(salary: int, t: CareerTuning) -> String:
 	if salary >= t.ls_top_deal_salary:
 		return "top"
@@ -793,8 +793,11 @@ static func tier_name(tier: String) -> String:
 	return str({"min": "minimum deal", "mid": "mid deal", "top": "top deal"}.get(tier, tier))
 
 
-static func salary_for(tier: String, t: CareerTuning) -> int:
-	return int({"min": t.ls_salary_min_deal, "mid": t.ls_salary_mid_deal, "top": t.ls_salary_top_deal}.get(tier, 0))
+## This contract's pay: Glory Cash a season (0 without a pro contract).
+static func salary_of(c: CareerData) -> int:
+	if c.stage != CareerData.STAGE_PRO or c.contract.is_empty():
+		return 0
+	return maxi(int(c.contract.get("salary", 0)), 0)
 
 
 static func bonus_for(tier: String, t: CareerTuning) -> int:
@@ -863,13 +866,11 @@ static func season_end(c: CareerData, t: CareerTuning, rng: RandomNumberGenerato
 	var s := state(c)
 	var lines: Array = s["ledger"]
 	var trophies: Array = []
-	# 1. Pro GC salary.
-	if c.stage == CareerData.STAGE_PRO and not c.contract.is_empty():
-		var tier := contract_tier(int(c.contract.get("salary", 0)), t)
-		var pay := salary_for(tier, t)
-		if pay > 0:
-			GloryCash.earn(c, pay, SRC_SALARY)
-			lines.append({"text": "Pro salary (%s)" % tier_name(tier), "gc": pay, "kind": "income"})
+	# 1. Pro salary: the contract's Glory Cash.
+	var pay := salary_of(c)
+	if pay > 0:
+		GloryCash.earn(c, pay, SRC_SALARY)
+		lines.append({"text": "Pro salary (%s)" % tier_name(contract_tier(pay, t)), "gc": pay, "kind": "income"})
 	# 2. Investment income, one line each.
 	var losses: Array = []
 	for d in owned_in(c, INVESTMENTS):
@@ -1011,7 +1012,7 @@ static func season_totals(c: CareerData, t: CareerTuning) -> Dictionary:
 		inc += int(d.get("income_per_season", 0))
 	var sal := 0
 	if c.stage == CareerData.STAGE_PRO and not c.contract.is_empty():
-		sal = salary_for(contract_tier(int(c.contract.get("salary", 0)), t), t)
+		sal = salary_of(c)
 	return {"upkeep": up, "staff": st, "income": inc, "salary": sal}
 
 

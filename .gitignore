@@ -5,3 +5,4 @@ export_presets.cfg
 *.keystore
 __pycache__/
 !assets/logos/**/*.png.import
+!assets/shop/items/*.png.import

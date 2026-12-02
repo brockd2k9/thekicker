@@ -737,7 +737,7 @@ dropped on load. Design decisions and values to playtest: `PLAYTEST.md`, "Career
 | Scenarios (80 standalone: HS, college, pro, bye/offseason, trait-gated; plus the story graphs, all written: 150 high school, 154 college (COL_*), and 828 pro (PRO_*, six eras by age plus a cross-era pool) with 12 retirement closing scenes (PRO_E01-E12)) | `data/career/scenarios_*.json` (field reference: `_doc` in `scenarios_hs.json`; graphs: `scenarios_hs_graph.json`, COL_* in `scenarios_college.json`, PRO_* in `scenarios_pro.json`; pro design: `tools/pro_graph/PRO_DESIGN.md`) |
 | Relationships: the cast (8 people + Team standing), roles, tiers, name lists | `data/career/people.json` (rules: `scripts/career/relationships.gd`; numbers: `career_tuning.tres` "Relationships") |
 | Glory Cash, attribute upgrades (Skills screen) | `scripts/career/glory_cash.gd` (game lines, earn amounts and the cost curve: `career_tuning.tres` "Glory Cash") |
-| Lifestyle shop (Hub -> Shop): 40 vehicles, homes, add-ons, investments and staff bought with Glory Cash; pro GC salary and signing bonuses | `data/shop/items.json` (built by `tools/shop/make_items.py`), rules `scripts/career/lifestyle.gd`, every number `career_tuning.tres` "Lifestyle"; pictures `assets/shop/items/<id>.png` |
+| Lifestyle shop (Hub -> Shop): 41 vehicles, homes, add-ons, investments and staff bought with Glory Cash; pro GC salary and signing bonuses | `data/shop/items.json` (built by `tools/shop/make_items.py`), rules `scripts/career/lifestyle.gd`, every number `career_tuning.tres` "Lifestyle"; pictures `assets/shop/items/<id>.png` |
 | Overall rating (Hub, Skills, Stats, career summary): attribute list and weights, perk bonus, stage ceilings 55 / 80 / 99, re-rate | `career_tuning.tres` "Overall" (rules and the ceiling proof: `scripts/career/overall_rating.gd`; tests: `tests/test_overall.gd`) |
 | Leveling: attribute average, upgrade cost curve, per-stage caps (HS attribute average 55) | `tuning/leveling.tres` (defaults + docs in `scripts/config/leveling_config.gd`; rules: `scripts/career/leveling.gd`) |
 | Postseason: rounds, bowl names, opponent strength, pressure, rewards (and the record-only fallback) | `tuning/postseason.tres` (defaults + docs in `scripts/config/postseason_config.gd`; rules: `scripts/career/postseason.gd`) |
@@ -918,10 +918,10 @@ calm, a neutral kicker) and records each swipe, so the simulator's swipe model c
 real thumb. Results: Copy on the last screen, also saved in `user://thumb_drill.json`. Details:
 `PLAYTEST.md`, "Thumb Drill".
 
-**Savings:** each pro season's salary, minus taxes and the agent's fee, goes into savings, and
-scenario choices can add or take money ("money" field). Savings show on the Hub, on choice cards
-and in the career summary, and scenarios can require a savings level. They're a score and a story
-hook: money never buys Glory Cash or performance. Details: `PLAYTEST.md`, "Savings".
+**No dollars (save version 18):** Glory Cash is the only currency. Pro contracts pay Glory Cash;
+a scenario choice's "money" field is Glory Cash gained or spent (never below 0), and scenarios can
+require Glory Cash in hand (`requires` "savings"). The old dollar savings are gone. Details:
+`docs/story_note_savings.md`.
 
 **Lifestyle shop (save version 16):** Hub -> Shop spends Glory Cash on your life (not the
 real-money Store, which sells Glory Cash packs): 17 rides, 6 homes, 3 home add-ons, 11 investments
@@ -933,11 +933,12 @@ reputation (pro standing; recruiting / draft points before the pros), relationsh
 Glory Cash, a Kicking Coach's 10% off upgrades, a Sports Psychologist's shorter slumps, the Trophy
 Room's display space (a Mansion shows every trophy with its counts). Risk events (breakdowns,
 tickets, an arrest, crashes, hot takes...) roll once a season per item and set story flags; every
-item owned sets `owns_<id>`. Pros also earn a GC salary by contract tier (minimum / mid / top) and a
-signing bonus for mid and top deals. The season end pays salary, then investment income, then
+item owned sets `owns_<id>`. Pro contracts pay Glory Cash (`data/career/progression.json`
+"contracts": the league minimum 45 a season, a round-1 rookie 155, re-signs 48 + 2.4 per standing
+point past 50), plus a signing bonus for mid and top deals. The season end pays salary, then investment income, then
 upkeep and staff ("Income & Expenses" on the season summary); short of Glory Cash, staff go first,
-then the most expensive car or home is repossessed. Prices are the design's x 0.45 (players earn
-~67 GC a season, not the 150 it assumed). Pictures: `assets/shop/items/<id>.png`, a placeholder
+then the most expensive car or home is repossessed. Prices are the design's x 2.25 (x 0.45 because
+players earn ~67 GC a season, not the 150 it assumed, then x 5 so items cost like real purchases). Pictures: `assets/shop/items/<id>.png`, a placeholder
 (category icon and name) until they exist. Rules: `scripts/career/lifestyle.gd`; tests:
 `tests/test_lifestyle.gd`.
 
@@ -959,7 +960,9 @@ cost Glory Cash and need prerequisites (attributes, other perks, a personality t
 age); each is a small edge (Big Leg +2 yd, Laser tighter aim, Clutch less pressure on game winners,
 Hang Time, Onside Specialist, Cold Weather Kicker, Iron Leg...). **Aging:** from age 30 every
 football attribute declines at the end of each season (Power and Toughness fastest, Resilience
-slowest, more every year); the Attributes tab's Maintenance section preserves one for the season
+slowest, more every year, and from 35 faster every year: Power drops ~17 a season at 40, ~32 at
+45; from 40 a "Veteran Body" injury chance grows every year, kept small only with Toughness 90+
+and Energy 70+, and injuries last longer; there's no age cap, so how long a career lasts is up to you); the Attributes tab's Maintenance section preserves one for the season
 with Glory Cash, and the season summary shows what's about to drop. **Weather:** late-season
 games can be cold (-1 to -2 yd) or snowy (-2 to -3 yd, a little aim error), shown on the Game Day
 Outlook; Cold Weather Kicker removes most of it.

@@ -287,7 +287,7 @@ static func _check_followers(problems: PackedStringArray, where: String, ch: Dic
 		var rc: Variant = ch["recast"]
 		if not (rc is Array) or (rc as Array).any(func(x: Variant) -> bool: return not (str(x) in Relationships.ids())):
 			problems.append("%s: recast must be a list of cast ids" % where)
-	problems.append_array(Savings.problems(where, ch))
+	problems.append_array(ChoiceCash.problems(where, ch))
 	if ch.has("conduct") and not (str(ch["conduct"]) in ["good", "bad", "scandal"]):
 		problems.append("%s: conduct must be good, bad or scandal" % where)
 	if ch.has("deal"):

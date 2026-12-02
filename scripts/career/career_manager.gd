@@ -464,7 +464,7 @@ func _injury_roll() -> void:
 	var p := KickProfile.build(data, tuning)
 	if rng.randf() < p.injury_risk:
 		data.injury = {"weeks_left": maxi(rng.randi_range(tuning.injury_weeks_min, tuning.injury_weeks_max)
-				+ int(Perks.total(data, "injury_weeks")), 1),
+				+ int(Perks.total(data, "injury_weeks")) + Aging.injury_extra_weeks(data.age, tuning), 1),
 			"severity": snappedf(rng.randf_range(tuning.injury_severity_min, tuning.injury_severity_max), 0.05)}
 		data.notice = "You tweaked your hip flexor in practice. You'll be playing hurt for %d week(s)." \
 			% int(data.injury["weeks_left"])
@@ -1107,8 +1107,7 @@ func end_season() -> void:
 			else:
 				_begin_offseason()
 		CareerData.STAGE_PRO:
-			# The season's pay, after taxes and the agent's fee (Savings).
-			h["pay"] = Savings.pay_season(data, tuning)
+			h["pay"] = Lifestyle.salary_of(data)  # Glory Cash, paid entering the season summary
 			# The contract's Glory Points for this season (Hall of Fame).
 			var cg := Progression.contract_glory(data, tuning)
 			if cg > 0.0:
@@ -1127,7 +1126,6 @@ func end_season() -> void:
 			data.retention_score = Progression.retention(data, tuning)
 			h["retention"] = data.retention_score
 			_pro_season_end()
-	h["savings"] = data.savings
 	var res := career_result()
 	_event({"event": "season_end", "seasons": res["seasons"], "rank": res["rank"], "result_text": res["text"]})
 	save()
@@ -1383,7 +1381,7 @@ func finish_tryout(made: int) -> void:
 				data.flags["last_exit"] = ""
 				data.contract["salary"] = Followers.salary(data, int(data.contract["salary"]), tuning)
 				_enter_stage(CareerData.STAGE_PRO, Progression.team_from(team, CareerData.STAGE_PRO),
-					"Signed with the %s (%d year, %s)" % [team.get("name", ""), int(data.contract["years_left"]),
+					"Signed with the %s (%d year, %s a season)" % [team.get("name", ""), int(data.contract["years_left"]),
 					Progression.money(int(data.contract["salary"]))])
 				Lifestyle.on_signed(data, tuning)
 	else:
@@ -1422,7 +1420,7 @@ func sign_drafted() -> void:
 	_event({"event": "drafted", "round": int(d["round"])})
 	var team := TeamDatabase.team(str(d["team"]))
 	_enter_stage(CareerData.STAGE_PRO, Progression.team_from(team, CareerData.STAGE_PRO),
-		"Drafted in round %d by the %s (%d years, %s)" % [int(d["round"]), team.get("name", ""),
+		"Drafted in round %d by the %s (%d years, %s a season)" % [int(d["round"]), team.get("name", ""),
 		int(data.contract["years_left"]), Progression.money(int(data.contract["salary"]))])
 	Lifestyle.on_signed(data, tuning)
 	save()
@@ -1554,7 +1552,7 @@ func contract_continue() -> void:
 			data.contract["years_left"] = int(off.get("years", 1))
 			data.contract["salary"] = int(off.get("salary", 0))
 			data.contract.erase("offer")
-			data.add_route("Re-signed with the %s (%d years, %s)" % [data.contract.get("team_name", ""),
+			data.add_route("Re-signed with the %s (%d years, %s a season)" % [data.contract.get("team_name", ""),
 				int(off.get("years", 1)), Progression.money(int(off.get("salary", 0)))])
 			_begin_offseason()
 			Lifestyle.on_signed(data, tuning)

@@ -575,7 +575,7 @@ class EpilogueTests(unittest.TestCase):
 
 
 class MoneyTests(unittest.TestCase):
-    """Gameplay request R3 (savings): "money" on a choice, "savings" in requires."""
+    """Gameplay request R3: "money" (Glory Cash) on a choice, "savings" (Glory Cash in hand) in requires."""
 
     def _run(self, doc):
         with tempfile.TemporaryDirectory() as d:
@@ -586,10 +586,10 @@ class MoneyTests(unittest.TestCase):
 
     def test_money_and_savings_are_accepted(self):
         ok = {"scenarios": [{"id": "PRO_144", "title": "x", "category": "money", "text": "A dinner party.",
-                             "choices": [_choice(money=-400000, stats={"life": {"fun": 3}}),
+                             "choices": [_choice(money=-24, stats={"life": {"fun": 3}}),
                                          {"label": "Only money", "result": "Paid.", "stats": {},
-                                          "modifiers": ["focused"], "money": 250000},
-                                         _choice(requires={"min": {"savings": 2000000}}, lock_text="saved",
+                                          "modifiers": ["focused"], "money": 15},
+                                         _choice(requires={"min": {"savings": 120}}, lock_text="in hand",
                                                  stats={"life": {"fun": 2}})]}]}
         code, out = self._run(ok)
         self.assertEqual(code, 0, out)
@@ -597,10 +597,10 @@ class MoneyTests(unittest.TestCase):
 
     def test_bad_money_values_are_errors(self):
         bad = {"scenarios": [{"id": "PRO_144", "title": "x", "category": "money", "text": "A dinner party.",
-                              "choices": [_choice(money=2.5), _choice(money=60000000), _choice(money="lots")]}]}
+                              "choices": [_choice(money=2.5), _choice(money=250000), _choice(money="lots")]}]}
         code, out = self._run(bad)
         self.assertEqual(code, 1, out)
-        self.assertEqual(out.count("must be whole dollars"), 3, out)
+        self.assertEqual(out.count("must be whole Glory Cash"), 3, out)
 
 
 class RecastAndProSuspensionTests(unittest.TestCase):
