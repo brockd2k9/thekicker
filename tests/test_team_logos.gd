@@ -139,3 +139,22 @@ func _check_map(path: String, division: String, files: int) -> void:
 			var tex := TeamLogos.get_team_logo(id, "college")
 			check(tex.get_width() == tex.get_height() and tex.get_width() <= 512 and tex.get_width() >= 128,
 				"%s: square, 128-512 px" % id)
+
+
+## Pro emblems (tools/logos/maps/pro.csv): all 32 clubs have their logo.
+## Seven clubs were renamed to their emblem's mascot; their ids stayed, so
+## saves, rivalries and the record book still find them.
+func test_pro_logos_follow_the_map() -> void:
+	TeamDatabase.load_files()
+	TeamLogos.clear_cache()
+	var r := TeamLogos.audit("pro")
+	eq(r["total"], 32, "32 pro clubs")
+	eq(r["fallback"], [], "no pro club on the fallback")
+	eq(r["orphans"], [], "no pro logo file without a club")
+	var renamed := {"baltimore_admirals": "Baltimore Vultures", "green_bay_blizzard": "Green Bay Wreckers",
+		"nashville_renegades": "Nashville Stars", "new_york_empire": "New York Bombers",
+		"philadelphia_founders": "Philadelphia Birds", "tampa_bay_tritons": "Tampa Bay Floridians",
+		"st_louis_archers": "St. Louis Arches"}
+	for id in renamed:
+		eq(str(TeamDatabase.team(id).get("name", "")), renamed[id], "%s keeps its id under its new name" % id)
+
