@@ -101,8 +101,8 @@ func _all_schools(col: VBoxContainer, list: VBoxContainer) -> void:
 		list.add_child(_compact_row(e))
 
 
-## One school in a line: name, conference and where they stand; interest on
-## the right with a thin bar.
+## One school in a line: logo, name, conference and where they stand;
+## interest on the right with a thin bar.
 func _compact_row(e: Dictionary) -> Control:
 	var s: Dictionary = e["school"]
 	var interest := float(e["interest"])
@@ -114,6 +114,9 @@ func _compact_row(e: Dictionary) -> Control:
 	h.add_theme_constant_override("separation", 12)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(h)
+	var logo := TeamLogos.view(s, TeamLogos.SIZE_ROW, "college")
+	logo.name = "SchoolLogo"
+	h.add_child(logo)
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 0)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -159,8 +162,12 @@ func _school_row(e: Dictionary) -> PanelContainer:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 12)
 	v.add_child(top)
+	var logo := TeamLogos.view(s, TeamLogos.SIZE_CARD, "college")
+	logo.name = "SchoolLogo"
+	top.add_child(logo)
 	var name := UiKit.label("%s %s" % [s.get("name", ""), s.get("mascot", "")], 28, UiKit.TEXT, UiTokens.FONT_DISPLAY)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(name)
 	var interest := float(e["interest"])
 	var col := _interest_color(interest)
