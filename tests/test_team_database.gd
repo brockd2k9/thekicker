@@ -211,10 +211,9 @@ func test_real_stadium_names_are_clean() -> void:
 	TeamDatabase.load_files()
 	var r: Dictionary = TeamDatabase.validate()
 	var stadium: Array = Array(r["warnings"]).filter(func(x: String) -> bool: return "stadium name" in x)
-	# Left for review (data/teams/import_report.md): Prairie View Prairie
-	# Stadium repeats a school word; Beaver Falls Beaver Stadium doesn't.
-	eq(stadium.size(), 1, "only the stadium left for review warns: %s" % [stadium])
-	check(stadium.size() == 1 and "Prairie View Prairie Stadium" in str(stadium[0]), "Prairie View")
+	# The one name once left for review (Prairie View Prairie Stadium) became
+	# Prairie View Boars Stadium with the FCS emblem renames: none warn now.
+	eq(stadium.size(), 0, "no stadium name warns: %s" % [stadium])
 	for t in TeamDatabase.colleges():
 		if t["division"] == "D2":
 			eq(str(t["stadium"]["name"]), "%s %s Field" % [t["city"], t["nickname"]], str(t["id"]))
