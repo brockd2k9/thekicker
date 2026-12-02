@@ -324,6 +324,7 @@ func _pro_legend() -> CareerManager:
 	# A 12-season legend's Glory Points: games, contracts, awards, milestones.
 	Progression.add_glory(c, 3000.0, "Games")
 	Progression.add_glory(c, 70.0 + 75.0 + 80.0 + 85.0, "Overall milestones")
+	Progression.add_glory(c, 3000.0, "Seasons")  # high school and college (one total)
 	c.season = 21
 	return CareerManager.new(c, t)
 

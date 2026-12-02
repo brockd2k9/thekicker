@@ -204,6 +204,11 @@ static func _migrate(d: Dictionary) -> Dictionary:
 		d.erase("savings")
 		d.erase("money_log")
 		v = 18
+	# Version 16 -> 17: recruiting points, Draft Points and Glory Points became
+	# one Glory Points total (_migrate_glory_points).
+	if v < 17:
+		_migrate_glory_points(d)
+		v = 17
 	if v > CareerData.VERSION:
 		push_warning("CareerSave: career is from a newer version (%d)" % v)
 	d["career_version"] = CareerData.VERSION
@@ -274,6 +279,37 @@ static func _rename_keys(d: Dictionary, names: Dictionary) -> void:
 			if not d.has(names[old]):
 				d[names[old]] = d[old]
 			d.erase(old)
+
+
+## Recruiting points and Draft Points added into Glory Points (one total).
+## The last week's numbers move to "glory" / "glory_parts"; the draft
+## scenario metric counts from the college's start.
+static func _migrate_glory_points(d: Dictionary) -> void:
+	var rec := float(d.get("recruiting_score", 0.0))
+	var dr := float(d.get("draft_score", 0.0))
+	d["glory_points"] = maxf(float(d.get("glory_points", 0.0)) + rec + dr, 0.0)
+	d.erase("recruiting_score")
+	d.erase("draft_score")
+	var flags: Variant = d.get("flags", {})
+	if flags is Dictionary:
+		var src: Dictionary = flags.get("glory_sources", {}) if flags.get("glory_sources") is Dictionary else {}
+		if rec > 0.0:
+			src["Before this update (recruiting)"] = float(src.get("Before this update (recruiting)", 0.0)) + rec
+		if dr > 0.0:
+			src["Before this update (draft)"] = float(src.get("Before this update (draft)", 0.0)) + dr
+		flags["glory_sources"] = src
+		if str(d.get("stage", "")) == CareerData.STAGE_COLLEGE:
+			flags["gp_stage_start"] = rec
+	var lw: Variant = d.get("last_week", {})
+	if lw is Dictionary:
+		for key in ["recruiting", "draft"]:
+			if lw.has(key):
+				lw["glory"] = float(lw.get("glory", 0.0)) + float(lw[key])
+				var parts: Array = lw.get("glory_parts", []) if lw.get("glory_parts") is Array else []
+				parts.append_array(lw.get(key + "_parts", []) if lw.get(key + "_parts") is Array else [])
+				lw["glory_parts"] = parts
+				lw.erase(key)
+				lw.erase(key + "_parts")
 
 
 ## Recruiting points x10: the score, what this season has credited so far,

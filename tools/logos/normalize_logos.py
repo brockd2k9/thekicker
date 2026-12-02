@@ -10,7 +10,10 @@ makes those files:
     python3 tools/logos/normalize_logos.py high_school ~/Downloads/hs_logos --apply    # write the logos
     python3 tools/logos/normalize_logos.py college ~/Downloads/cfb --map "UF.png=florida_university" --apply
 
-The originals are only read, never changed.
+    python3 tools/logos/normalize_logos.py college ~/Downloads/d2 --map-file tools/logos/maps/college_d2.csv --fill-see-through --apply
+
+The originals are only read, never changed. PNGs in subfolders are found too
+(zips often hold a folder); file names must be unique across them.
 
 Matching (file name -> team id in data/teams/<level>.json), loosest last:
   exact      the file is named <team_id>.png
@@ -20,7 +23,9 @@ Matching (file name -> team id in data/teams/<level>.json), loosest last:
   uncertain  only one team's name starts the file name, but the rest isn't
              its nickname: listed, not imported (confirm it with --map)
   unmatched  no team; and teams with no logo
---apply imports exact, matched and --map files only.
+  map        listed in --map / --map-file (FILE=TEAM_ID, or a CSV with
+             columns file,team_id[,note]); team_id "skip" leaves a file out
+--apply imports exact, matched and map files only.
 
 Normalizing (each copy):
   * erases the rectangles listed for the team in tools/logos/cleanup.json
@@ -28,6 +33,11 @@ Normalizing (each copy):
   * keeps the emblem and drops stray slivers of neighboring logos: pieces
     that aren't the largest shape and touch the edge of the cropped area
     (logos cut from a sheet often carry bits of the logo next to them)
+  * --fill-see-through: for art whose dark fill was erased along with the
+    background (it looks right on black, but shows through on lighter rows
+    and team-color panels): holes ringed by dark pixels become the UI's
+    black and faded interior pixels turn opaque; outline-ringed design gaps
+    and the soft outer edge stay
   * crops to the emblem, centers it on a transparent square canvas with
     PAD of empty space on every side, at most MAX_SIZE px (never upscaled:
     upscaling only blurs)
@@ -36,6 +46,7 @@ Normalizing (each copy):
     with mipmapped linear filtering.)
 """
 import argparse
+import csv
 import json
 import os
 import re
@@ -117,7 +128,9 @@ def match(files, teams, overrides):
         stem = os.path.splitext(fn)[0]
         if fn in overrides:
             tid = overrides[fn]
-            if tid in by_id:
+            if tid == "skip":
+                rows.append((fn, "skipped", "", "map: skip"))
+            elif tid in by_id:
                 rows.append((fn, "map", tid, "--map"))
             else:
                 rows.append((fn, "unmatched", "", "--map names unknown team " + tid))
@@ -259,6 +272,75 @@ def clean_emblem(im):
     return Image.fromarray(a, "RGBA"), total
 
 
+FILL_MIN_ALPHA = 24  # fainter than this counts as a hole
+FILL_EDGE = 3        # px: the emblem's outer edge band stays soft
+FILL_DARK = 90       # a hole ringed by pixels darker than this (0-255) was dark fill
+FILL_COLOR = (6, 6, 7)  # what the keyed-out fill becomes (the UI's black, Brand.INK_0)
+
+
+def _components(mask):
+    """4-connected pieces of mask -> label image, count."""
+    h, w = mask.shape
+    lab = np.zeros((h, w), np.int32)
+    n = 0
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if lab[y0, x0]:
+            continue
+        n += 1
+        lab[y0, x0] = n
+        q = deque([(y0, x0)])
+        while q:
+            y, x = q.popleft()
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < h and 0 <= xx < w and mask[yy, xx] and not lab[yy, xx]:
+                    lab[yy, xx] = n
+                    q.append((yy, xx))
+    return lab, n
+
+
+def fill_see_through(im):
+    """-> (image, holes filled): art whose dark fill was erased with the
+    background. Holes inside the emblem ringed by dark pixels become the UI's
+    black, and partly see-through pixels inside the emblem are flattened onto
+    that black and made opaque: the emblem then looks the way it does on a
+    black screen, on any background. Holes ringed by the light outline are
+    real gaps in the design and stay; the outer edge band stays soft."""
+    a = np.array(im).astype(np.float32)
+    alpha = a[:, :, 3]
+    clear = alpha < FILL_MIN_ALPHA
+    lab, n = _components(clear)
+    h, w = clear.shape
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])).tolist())
+    lum = a[:, :, :3].mean(axis=2)
+    fill = np.zeros((h, w), bool)
+    holes = 0
+    for k in range(1, n + 1):
+        if k in border:
+            continue
+        hole = lab == k
+        ring = _dilate(hole, 2) & ~hole & ~clear
+        if ring.any() and lum[ring].mean() < FILL_DARK:
+            fill |= hole
+            holes += 1
+    inside = _erode(~(np.isin(lab, list(border - {0}))), FILL_EDGE) | fill
+    partial = inside & (alpha < 255)
+    t = (alpha / 255.0)[..., None]
+    flat = a[:, :, :3] * t + np.array(FILL_COLOR, np.float32) * (1.0 - t)
+    a[:, :, :3] = np.where(partial[..., None], flat, a[:, :, :3])
+    a[:, :, 3] = np.where(partial, 255, alpha)
+    return Image.fromarray(a.round().clip(0, 255).astype(np.uint8), "RGBA"), holes
+
+
+def load_map_file(path):
+    """CSV file,team_id[,note] -> {file: team_id}."""
+    out = {}
+    with open(path, encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            if row.get("file"):
+                out[row["file"].strip()] = row["team_id"].strip()
+    return out
+
+
 def load_cleanup(level):
     path = os.path.join(ROOT, "tools", "logos", "cleanup.json")
     if not os.path.exists(path):
@@ -267,7 +349,7 @@ def load_cleanup(level):
         return json.load(f).get(level, {})
 
 
-def normalize(src_path, erase=()):
+def normalize(src_path, erase=(), fill_holes=False):
     """-> (square RGBA image, number of stray pieces removed). erase: rectangles
     [x1, y1, x2, y2] (inclusive, original pixels) cleared first (cleanup.json)."""
     im = Image.open(src_path).convert("RGBA")
@@ -276,6 +358,8 @@ def normalize(src_path, erase=()):
         for x1, y1, x2, y2 in erase:
             a[y1:y2 + 1, x1:x2 + 1, 3] = 0
         im = Image.fromarray(a, "RGBA")
+    if fill_holes:  # first: an emblem full of holes would break into "stray" pieces
+        im, _ = fill_see_through(im)
     im, dropped = clean_emblem(im)
     box = im.getchannel("A").point(lambda v: 255 if v > 0 else 0).getbbox()
     if box is None:
@@ -302,14 +386,25 @@ def main(argv=None):
     ap.add_argument("--apply", action="store_true", help="write the logos (default: just print the match table)")
     ap.add_argument("--map", action="append", default=[], metavar="FILE=TEAM_ID",
                     help="match a file to a team by hand (repeatable)")
+    ap.add_argument("--map-file", default=None, metavar="CSV",
+                    help="CSV with columns file,team_id[,note] (team_id 'skip' leaves the file out)")
+    ap.add_argument("--fill-see-through", action="store_true",
+                    help="refill dark fill that was erased with the background (see fill_see_through)")
     ap.add_argument("--out", default=None, help="output folder (default assets/logos/<level>)")
     args = ap.parse_args(argv)
 
-    overrides = {}
+    overrides = load_map_file(args.map_file) if args.map_file else {}
     for m in args.map:
         f, _, tid = m.partition("=")
         overrides[f.strip()] = tid.strip()
-    files = sorted(f for f in os.listdir(args.src) if f.lower().endswith(".png"))
+    paths = {}
+    for dp, _, fs in os.walk(args.src):
+        for f in fs:
+            if f.lower().endswith(".png"):
+                if f in paths:
+                    sys.exit("two files named %s (%s, %s)" % (f, paths[f], os.path.join(dp, f)))
+                paths[f] = os.path.join(dp, f)
+    files = sorted(paths)
     teams = load_teams(args.level)
     rows, missing = match(files, teams, overrides)
 
@@ -327,7 +422,7 @@ def main(argv=None):
     for fn, st, tid, _ in rows:
         if st not in ("exact", "matched", "map"):
             continue
-        img, dropped = normalize(os.path.join(args.src, fn), cleanup.get(tid, []))
+        img, dropped = normalize(paths[fn], cleanup.get(tid, []), args.fill_see_through)
         name = tid + ".png"
         img.save(os.path.join(out, name), optimize=True)
         imp = os.path.join(out, name + ".import")

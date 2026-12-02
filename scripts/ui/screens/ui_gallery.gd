@@ -346,9 +346,10 @@ func _icons() -> void:
 		var ic := BrandIcons.rect(n, Brand.WHITE, 48)
 		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		cell.add_child(ic)
-		var l := BrandTheme.label(n, "Caption")
+		# "glory points": long names wrap in the cell instead of being cut off.
+		var l := BrandTheme.label(str(n).replace("_", " "), "Caption")
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.clip_text = true
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cell.add_child(l)
 		grid.add_child(cell)
 

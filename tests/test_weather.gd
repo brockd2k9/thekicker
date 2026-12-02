@@ -611,3 +611,22 @@ func _has_line(p: KickProfile, label: String, detail: String) -> bool:
 		if str(l["label"]).contains(label) and str(l["detail"]).contains(detail):
 			return true
 	return false
+
+
+## The balance simulator's careers take their weather from the run's seed
+## (tools/career_sim.gd _new_career): the same seed gives the same weather, so
+## the same report; before, CareerData.create's unseeded randi() changed it
+## every run.
+func test_career_sim_weather_follows_its_seed() -> void:
+	var seeds := []
+	for run in 2:
+		var sim: Node = preload("res://tools/career_sim.gd").new()
+		sim._rng.seed = 1
+		seeds.append([sim._new_career(1).weather_seed, sim._new_career(2).weather_seed])
+		sim.free()
+	eq(seeds[0], seeds[1], "same run seed: same weather for each career")
+	check(seeds[0][0] != seeds[0][1], "careers in one run get their own weather")
+	var other: Node = preload("res://tools/career_sim.gd").new()
+	other._rng.seed = 2
+	check(other._new_career(1).weather_seed != seeds[0][0], "another run seed: other weather")
+	other.free()

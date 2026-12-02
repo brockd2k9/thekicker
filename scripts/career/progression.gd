@@ -166,7 +166,8 @@ static func is_individual_award(id: String) -> bool:
 	return false
 
 
-## Which points a game pays at this stage: "recruiting", "draft", "glory" or "".
+## Which points a game pays at this stage: "glory" (every playing stage) or ""
+## (retired). One currency since recruiting and Draft Points merged into it.
 static func game_currency(stage: String) -> String:
 	return milestone_currency(stage)
 
@@ -181,9 +182,8 @@ static func rec_pay(t: CareerTuning, v: float) -> float:
 
 ## Overall milestones (CareerTuning overall_milestone_*): the first time the
 ## shown Overall reaches each one (once per career; flags "overall_milestones"),
-## it pays in this stage's currency: recruiting points (high school, junior
-## college), Draft Points (college) or Glory Points (pros, CareerData.
-## glory_points, counted by the Hall of Fame). Several at once if a jump passes
+## it pays Glory Points: rec_overall_milestones in high school / junior college
+## (40-55), else the milestone's number. Several at once if a jump passes
 ## more than one. Returns the total paid; the Hub shows flags
 ## "overall_recruit_note" once. (Named for its first use; it covers all stages.)
 static func overall_recruiting(c: CareerData, t: CareerTuning) -> float:
@@ -198,37 +198,28 @@ static func overall_recruiting(c: CareerData, t: CareerTuning) -> float:
 	while m <= t.overall_milestone_last:
 		if shown >= m and not (m in done):
 			done.append(m)
-			var pts := float(t.rec_overall_milestones.get(m, float(m))) if kind == "recruiting" else float(m)
+			var pts := float(t.rec_overall_milestones.get(m, float(m))) \
+				if c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO] else float(m)
 			total += pts
 			notes.append("Overall %d: +%d %s" % [m, roundi(pts), CURRENCY_NAMES[kind]])
 		m += maxi(t.overall_milestone_step, 1)
 	if notes.is_empty():
 		return 0.0
 	c.flags["overall_milestones"] = done
-	match kind:
-		"recruiting":
-			add_recruiting(c, total)
-		"draft":
-			c.draft_score = maxf(c.draft_score + total, 0.0)
-		"glory":
-			add_glory(c, total, "Overall milestones")
+	add_glory(c, total, "Overall milestones")
 	var old := str(c.flags.get("overall_recruit_note", ""))
 	c.flags["overall_recruit_note"] = (old + "  " if old != "" else "") + ".  ".join(notes) + "."
 	return total
 
 
-const CURRENCY_NAMES := {"recruiting": "recruiting points", "draft": "Draft Points", "glory": "Glory Points"}
+const CURRENCY_NAMES := {"glory": "Glory Points"}
 
 
-## "recruiting", "draft", "glory" or "" (retired) for a stage's milestones.
+## "glory" for every playing stage, "" (retired) otherwise.
 static func milestone_currency(stage: String) -> String:
-	match stage:
-		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
-			return "recruiting"
-		CareerData.STAGE_COLLEGE:
-			return "draft"
-		CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT:
-			return "glory"
+	if stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO, CareerData.STAGE_COLLEGE,
+			CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
+		return "glory"
 	return ""
 
 
@@ -280,13 +271,18 @@ static func season_awards(c: CareerData, t: CareerTuning) -> Array:
 	return out
 
 
-## Adds Glory Points (pros; the Hall of Fame counts them) under a source label,
-## kept in flags "glory_sources" for the Hall of Fame screen.
-static func add_glory(c: CareerData, v: float, source: String) -> void:
-	c.glory_points += v
-	var src: Dictionary = c.flags.get("glory_sources", {})
-	src[source] = float(src.get(source, 0.0)) + v
-	c.flags["glory_sources"] = src
+## Adds Glory Points (the career's one total; never below 0, no upper limit)
+## under a source label, kept in flags "glory_sources" for the Hall of Fame
+## screen. Returns the change made.
+static func add_glory(c: CareerData, v: float, source: String) -> float:
+	var before := c.glory_points
+	c.glory_points = maxf(before + v, 0.0)
+	var d := c.glory_points - before
+	if not is_zero_approx(d):
+		var src: Dictionary = c.flags.get("glory_sources", {})
+		src[source] = float(src.get(source, 0.0)) + d
+		c.flags["glory_sources"] = src
+	return d
 
 
 ## A pro season's Glory Points from the contract: glory_contract_min at the
@@ -300,11 +296,9 @@ static func contract_glory(c: CareerData, t: CareerTuning) -> float:
 	return roundf(lerpf(t.glory_contract_min, t.glory_contract_max, k))
 
 
-## Adds recruiting points (never below 0; no upper limit). Returns the change.
+## Adds Glory Points from games (the old recruiting name). Returns the change.
 static func add_recruiting(c: CareerData, v: float) -> float:
-	var before := c.recruiting_score
-	c.recruiting_score = maxf(c.recruiting_score + v, 0.0)
-	return c.recruiting_score - before
+	return add_glory(c, v, "Games")
 
 
 ## The coach's recommendation (relationship), final HS / junior college season only.
@@ -441,7 +435,7 @@ static func update_offers(c: CareerData, rng: RandomNumberGenerator) -> Dictiona
 	var o: Dictionary = rules().get("offers", {})
 	var out := {"new": [], "rescinded": [], "blocked_by_gpa": []}
 	for off in c.offers.duplicate():
-		var margin := c.recruiting_score - school_bar(str(off["school"]), str(off["tier"]))
+		var margin := c.glory_points - school_bar(str(off["school"]), str(off["tier"]))
 		if margin < float(o.get("rescind_margin", -150)) or not gpa_ok(c, str(off["tier"])):
 			c.offers.erase(off)
 			out["rescinded"].append(off)
@@ -450,14 +444,14 @@ static func update_offers(c: CareerData, rng: RandomNumberGenerator) -> Dictiona
 		int(limits[clampi(c.season_in_stage, 0, limits.size() - 1)])
 	# How many offers your recruiting points can hold (offer_limit): new ones
 	# only fill up to that.
-	max_new = mini(max_new, maxi(offer_limit(c.recruiting_score) - c.offers.size(), 0))
+	max_new = mini(max_new, maxi(offer_limit(c.glory_points) - c.offers.size(), 0))
 	var have := {}
 	for off in c.offers:
 		have[str(off["school"])] = true
 	for tier_id in TIERS:
 		if out["new"].size() >= max_new:
 			break
-		if offer_type(c.recruiting_score, tier_id) == "":
+		if offer_type(c.glory_points, tier_id) == "":
 			continue  # not even the tier's easiest school could offer
 		if not gpa_ok(c, tier_id):
 			out["blocked_by_gpa"].append(tier_id)
@@ -482,7 +476,7 @@ static func update_offers(c: CareerData, rng: RandomNumberGenerator) -> Dictiona
 		for s in schools:
 			if made >= int(o.get("per_tier", 2)) or out["new"].size() >= max_new:
 				break
-			var sk := offer_type_at(c.recruiting_score, school_bar(str(s["id"]), tier_id))
+			var sk := offer_type_at(c.glory_points, school_bar(str(s["id"]), tier_id))
 			if sk == "" or not needs_kicker(c, str(s["id"])):
 				continue
 			if rng.randf() >= float(chance.get(sk, 1.0)):
@@ -508,7 +502,7 @@ static func update_offers(c: CareerData, rng: RandomNumberGenerator) -> Dictiona
 ## offer). Computed, never saved.
 static func school_interest(c: CareerData, school: Dictionary) -> float:
 	var tier_id := str(school.get("tier", "small"))
-	var margin := c.recruiting_score - school_bar(str(school.get("id", "")), tier_id)
+	var margin := c.glory_points - school_bar(str(school.get("id", "")), tier_id)
 	# About 0.25 per point near the bar, leveling off toward 94 far above or 6
 	# far below it, so the per-school lean always separates schools in a tier
 	# (no ties at a cap).
@@ -597,7 +591,7 @@ static func draft(c: CareerData, rng: RandomNumberGenerator) -> Dictionary:
 	var club: Dictionary = clubs[rng.randi_range(0, clubs.size() - 1)]
 	# Character on draft day (Reputation): concerns cost stock; rebuilt clears it.
 	var adj := Reputation.draft_adjust(c, CareerTuning.get_default())
-	var score := c.draft_score + adj
+	var score := c.glory_points + adj
 	var out := {"round": 0, "kind": "open", "team": str(club["id"]), "team_name": str(club["name"]),
 		"character": adj, "character_state": Reputation.state(c)}
 	for r in d.get("rounds", []):
@@ -605,7 +599,7 @@ static func draft(c: CareerData, rng: RandomNumberGenerator) -> Dictionary:
 			out["round"] = int(r["round"])
 			out["kind"] = "drafted"
 			return out
-	if score >= float(d.get("udfa_min", 550)):
+	if score >= float(d.get("udfa_min", 1000)):
 		out["kind"] = "camp"
 	else:
 		out["kind"] = "unwanted"  # no pro team is interested: the career ends after college
@@ -619,7 +613,7 @@ static func draft_tier_name(score: float) -> String:
 	for r in d.get("rounds", []):
 		if score >= float(r["min"]):
 			return str(r.get("name", "Round %d" % int(r["round"])))
-	if score >= float(d.get("udfa_min", 550)):
+	if score >= float(d.get("udfa_min", 1000)):
 		return str(d.get("udfa_name", "Undrafted Free Agent"))
 	return str(d.get("unwanted_name", "Unwanted"))
 

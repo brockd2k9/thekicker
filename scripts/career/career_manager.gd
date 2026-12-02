@@ -371,23 +371,20 @@ static func build_schedule(c: CareerData, t: CareerTuning, r: RandomNumberGenera
 
 ## Hub "Play Week": roll the week (weather, injury check) and pick its scenarios.
 ## Saved right away, so quitting can't reroll them.
-## kicks_only (Hub "Kicks Only", game weeks): no scenarios this week, no Game
-## Day Outlook, straight into the game (CareerData.kicks_only_week).
-func begin_week(kicks_only := false) -> void:
+func begin_week() -> void:
 	if data.phase != PHASE_WEEK_START:
 		return
 	# Benched and the time is up: the audition comes first (a tryout), then the week.
 	if Bench.audition_due(data):
 		start_audition()
 		return
-	data.kicks_only_week = kicks_only and not is_bye()
 	# A suspended game isn't a benched game (Reputation): pass it as a bye.
 	Bench.begin_week(data, tuning, is_bye() or Reputation.suspended(data))
 	_sync_flags()
 	var when := "bye" if is_bye() else "season"
 	var count := tuning.bye_scenarios if is_bye() else \
 		(2 if rng.randf() < tuning.second_scenario_chance else 1)
-	data.pending_scenarios = _pick_scenarios(when, count)
+	data.pending_scenarios = ScenarioEngine.pick(data, when, count, rng, tuning)
 	if not is_bye():
 		var e := entry()
 		# The game's weather and wind, seeded (WeatherRoll): the same on a reload.
@@ -421,14 +418,6 @@ func _upgrade_week_weather() -> void:
 	var kept := {"wind": w.get("wind", 0.0), "gusty": w.get("gusty", false)}  # already shown: keep it
 	w.merge(WeatherRoll.for_week(data, e, tuning), true)
 	w.merge(kept, true)
-
-
-## The week's (or offseason's) scenarios: none in a Kicks Only week (queued
-## story scenes wait for the next full week).
-func _pick_scenarios(when: String, count: int) -> Array:
-	if data.kicks_only_week:
-		return []
-	return ScenarioEngine.pick(data, when, count, rng, tuning)
 
 
 func current_scenario() -> Dictionary:
@@ -465,8 +454,6 @@ func _after_scenarios() -> void:
 		_finish_bye()
 	elif is_ineligible() or Reputation.suspended(data):
 		_bench_game()
-	elif data.kicks_only_week:
-		start_game(true)  # no Game Day Outlook: straight to the game
 	else:
 		data.phase = PHASE_OUTLOOK
 
@@ -680,58 +667,38 @@ func _game_recruiting(kicks: Array, outcome: String, warmups: Array = []) -> voi
 	var total := float(g["total"])
 	if parts.is_empty():
 		return
-	if data.stage in [CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT]:
-		# Pros: Glory Points (Hall of Fame), plus Kicker of the Week.
-		if Progression.kicker_of_the_week(data, tuning, kicks):
-			parts.append(["Kicker of the Week", tuning.glory_award])
-			total += tuning.glory_award
-			Progression.add_glory(data, tuning.glory_award, "Awards")
-			var aw: Dictionary = data.flags.get("awards", {})
-			aw["Kicker of the Week"] = int(aw.get("Kicker of the Week", 0)) + 1
-			data.flags["awards"] = aw
-			data.last_week["award"] = "Kicker of the Week"
-		Progression.add_glory(data, float(g["total"]), "Games")
-		_add_week_points(total, parts)
-		return
-	if data.stage == CareerData.STAGE_COLLEGE:
-		var before := data.draft_score
-		data.draft_score = maxf(data.draft_score + total, 0.0)
-		_add_week_points(data.draft_score - before, parts)
-		return
-	_add_week_points(Progression.add_recruiting(data, total), parts)
+	var d := Progression.add_glory(data, float(g["total"]), "Games")
+	# Kicker of the Week (pros): an individual award.
+	if Progression.kicker_of_the_week(data, tuning, kicks):
+		parts.append(["Kicker of the Week", tuning.glory_award])
+		d += Progression.add_glory(data, tuning.glory_award, "Awards")
+		var aw: Dictionary = data.flags.get("awards", {})
+		aw["Kicker of the Week"] = int(aw.get("Kicker of the Week", 0)) + 1
+		data.flags["awards"] = aw
+		data.last_week["award"] = "Kicker of the Week"
+	_add_week_points(d, parts)
 
 
-## Pays points in this stage's currency (recruiting, Draft or Glory Points;
-## glory_source names the Hall of Fame source) and, with show, lists them
+## Pays Glory Points (source: the Hall of Fame line) and, with show, lists them
 ## with the game's on the Results screen. Returns the change made.
 func _pay_points(v: float, label: String, glory_source: String, show: bool) -> float:
-	var d := v
-	match Progression.game_currency(data.stage):
-		"recruiting":
-			d = Progression.add_recruiting(data, v)
-		"draft":
-			var before := data.draft_score
-			data.draft_score = maxf(data.draft_score + v, 0.0)
-			d = data.draft_score - before
-		"glory":
-			Progression.add_glory(data, v, glory_source)
-		_:
-			return 0.0
+	if Progression.game_currency(data.stage) == "":
+		return 0.0
+	var d := Progression.add_glory(data, v, glory_source)
 	if show:
 		_add_week_points(d, [[label, v]])
 	return d
 
 
-## This game's points on the Results screen, in this stage's currency
-## (last_week "recruiting" / "draft" / "glory" and its "<key>_parts").
+## This game's Glory Points on the Results screen (last_week "glory" and
+## "glory_parts").
 func _add_week_points(change: float, parts: Array) -> void:
-	var key := Progression.game_currency(data.stage)
-	if key == "":
+	if Progression.game_currency(data.stage) == "":
 		return
-	data.last_week[key] = snappedf(float(data.last_week.get(key, 0.0)) + change, 0.01)
-	var all: Array = data.last_week.get(key + "_parts", [])
+	data.last_week["glory"] = snappedf(float(data.last_week.get("glory", 0.0)) + change, 0.01)
+	var all: Array = data.last_week.get("glory_parts", [])
 	all.append_array(parts)
-	data.last_week[key + "_parts"] = all
+	data.last_week["glory_parts"] = all
 
 
 func _tag_postseason() -> void:
@@ -1098,7 +1065,7 @@ func end_season() -> void:
 			var gain := formula + Progression.coach_rec(data, tuning) + followers + post
 			var rest := gain - float(data.flags.get("_recruit_credit", 0.0))
 			data.flags["_recruit_credit"] = 0.0
-			data.recruiting_score = maxf(data.recruiting_score + rest, 0.0)
+			Progression.add_glory(data, rest, "Seasons")
 			data.gpa = clampf(data.gpa + Progression.gpa_drift(data, tuning), 0.0, 4.0)
 			var upd := Progression.update_offers(data, rng)
 			for off in upd["new"]:
@@ -1114,14 +1081,16 @@ func end_season() -> void:
 				if Relationships.known(data, Relationships.TYLER):
 					upd["tyler"] = Relationships.tyler_team(data).duplicate()
 			data.flags["recruiting_update"] = upd
-			h["recruiting"] = data.recruiting_score
+			h["recruiting"] = data.glory_points
+			h["glory"] = data.glory_points
 			data.phase = PHASE_RECRUITING
 		CareerData.STAGE_COLLEGE:
 			var gain := Progression.draft_gain(data, tuning) + float(fans["progress"]) * CareerData.DRAFT_SCALE \
 				+ Postseason.progress_bonus(data)
-			data.draft_score = maxf(data.draft_score + gain, 0.0)
+			Progression.add_glory(data, gain, "Seasons")
 			data.gpa = clampf(data.gpa + Progression.gpa_drift(data, tuning), 0.0, 4.0)
-			h["draft"] = data.draft_score
+			h["draft"] = data.glory_points
+			h["glory"] = data.glory_points
 			h["draft_gain"] = gain
 			# Dismissed (story flag "dismissed"): out of the program now, and out of
 			# the draft: undrafted free agency (the open tryout path).
@@ -1176,7 +1145,7 @@ func _stage_done() -> bool:
 func _begin_offseason() -> void:
 	data.phase = PHASE_OFFSEASON
 	data.week = 0
-	data.pending_scenarios = _pick_scenarios("offseason", tuning.offseason_scenarios)
+	data.pending_scenarios = ScenarioEngine.pick(data, "offseason", tuning.offseason_scenarios, rng, tuning)
 	if data.pending_scenarios.is_empty():
 		_start_next_season()
 
@@ -1207,6 +1176,8 @@ func _start_next_season() -> void:
 ## A new stage starts with its offseason (that stage's offseason scenarios),
 ## then season 1.
 func _enter_stage(stage: String, team: Dictionary, route_text: String) -> void:
+	# Glory Points carry over; the "draft" scenario metric counts from here.
+	data.flags["gp_stage_start"] = data.glory_points
 	# Leaving high school / college: that stage's career trophies, judged
 	# before the new stage's coach arrives (Trophies.on_stage_exit).
 	_trophies(Trophies.on_stage_exit(data, data.stage))
@@ -1269,8 +1240,6 @@ func choose_college(option: Dictionary) -> void:
 			var s := TeamDatabase.team(str(off["school"]))
 			var team := Progression.team_from(s, CareerData.STAGE_COLLEGE)
 			team["offer_type"] = off["type"]
-			var start: Dictionary = Progression.tier(str(off["tier"])).get("start_draft", {})
-			data.draft_score = float(start.get(str(off["type"]), 0.0))
 			data.flags["walk_on"] = off["type"] == Progression.OFFER_WALK_ON
 			data.poor_streak = 0
 			_event({"event": "signed", "tier": str(off["tier"]), "type": str(off["type"])})
@@ -1406,7 +1375,6 @@ func finish_tryout(made: int) -> void:
 				var t := Progression.team_from(team, CareerData.STAGE_COLLEGE)
 				t["offer_type"] = Progression.OFFER_WALK_ON
 				data.flags["walk_on"] = true
-				data.draft_score = 0.0
 				_enter_stage(CareerData.STAGE_COLLEGE, t, "Walked on at %s" % team.get("name", ""))
 			_:
 				data.contract = Progression.contract(team_id, "camp" if purpose == "camp" else "free_agent")

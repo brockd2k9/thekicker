@@ -189,6 +189,20 @@ func _ready() -> void:
 	_scen_careers = keep[2]
 	_impact_count = keep[3]
 	_chal = keep[4]
+	# dump=<path>: every career's key results as JSON (bar calibration).
+	if args.has("dump"):
+		var rows: Array = []
+		for st in results:
+			for r in results[st]:
+				var row := {"strategy": st}
+				for k in ["hs_recruiting", "draft_score", "draft", "hof_score", "hof_tier", "glory_final", "pro_seasons"]:
+					if r.has(k):
+						row[k] = r[k]
+				rows.append(row)
+		var df := FileAccess.open(str(args["dump"]), FileAccess.WRITE)
+		if df:
+			df.store_string(JSON.stringify(rows))
+			df.close()
 	var report := _report(results, careers, problems, Time.get_ticks_msec() - t0)
 	report += "\n".join(_fg_spot_section()) + "\n"
 	print("\n".join(_fg_spot_section()))
@@ -261,14 +275,22 @@ func _scale_recruiting(formula: float, game: float, choices: float, milestones: 
 
 # --- one career -----------------------------------------------------------------------
 
-func _play_career(strat: String, n: int) -> Dictionary:
+## A new sim career, everything random in it taken from the run's seed (_rng),
+## so the same seed gives the same careers and the same report.
+func _new_career(n: int) -> CareerData:
 	# Every career starts at Hoboken High School, as in the game.
 	var c := CareerData.create("Sim %d" % n, CareerTuning.get_default())
 	c.team = Progression.team_from(TeamDatabase.start_team(), CareerData.STAGE_HIGH_SCHOOL)
-	# The creation time seeds the league, relationships and recruiting interest:
-	# take it from the run's seed, not the clock, so the same seed gives the
-	# same careers (and the same report).
+	# The creation time seeds the league, relationships and recruiting interest.
 	c.created = 1_700_000_000 + (_rng.randi() % 100_000_000)
+	# Game-day weather (WeatherRoll): CareerData.create draws it from the global,
+	# unseeded RNG, so without this every run had different weather.
+	c.weather_seed = _rng.randi()
+	return c
+
+
+func _play_career(strat: String, n: int) -> Dictionary:
+	var c := _new_career(n)
 	var m := CareerManager.new(c)
 	m.rng.seed = _rng.randi()
 	m._start_season(false)
@@ -464,6 +486,9 @@ func _play_career(strat: String, n: int) -> Dictionary:
 	var hof: Dictionary = c.retirement.get("hof", {})
 	out["hof_tier"] = str(hof.get("tier", "none"))
 	out["hof_score"] = int(hof.get("score", 0))
+	out["glory_final"] = c.glory_points
+	out["money_salary"] = int(c.money_log.get("salary", 0))
+	out["money_choices"] = int(c.money_log.get("choices_in", 0)) - int(c.money_log.get("choices_out", 0))
 	out["suspensions"] = c.suspensions_total
 	out["fg_pct"] = float(c.career_totals.get("fg_made", 0)) / maxf(float(c.career_totals.get("fg_att", 0)), 1.0)
 	var src := {}

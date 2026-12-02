@@ -282,10 +282,8 @@ static func _bad_stretch(c: CareerData, kicks: Array, t: CareerTuning) -> bool:
 	c.flags["coach_lost_faith"] = true
 	Relationships.apply(c, {"coach": t.stretch_coach, Relationships.TEAM: t.stretch_team})
 	match c.stage:
-		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
-			c.recruiting_score = maxf(c.recruiting_score + t.stretch_progress * CareerData.RECRUITING_SCALE, 0.0)
-		CareerData.STAGE_COLLEGE:
-			c.draft_score = maxf(c.draft_score + t.stretch_progress * CareerData.DRAFT_SCALE, 0.0)
+		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO, CareerData.STAGE_COLLEGE:
+			Progression.add_glory(c, t.stretch_progress * CareerData.progress_unit(c.stage), "Coach lost faith")
 		_:
 			c.retention_bonus += t.stretch_progress
 	return true
