@@ -43,4 +43,11 @@ mipmaps on: crisp when drawn small). `.png.import` files here are committed on p
 
       python3 tools/logos/normalize_logos.py college <FBS emblem folder> --map-file tools/logos/maps/college_fbs.csv --keep-large-pieces 0.1 --apply
 
-- JUCO and pro: none yet (drawn fallback).
+- `pro/`: all 32 clubs, via `tools/logos/maps/pro.csv`. Seven clubs were renamed to their emblem's
+  mascot (Baltimore Vultures, Green Bay Wreckers, Nashville Stars, New York Bombers, Philadelphia
+  Birds, Tampa Bay Floridians, St. Louis Arches); `data/teams/source/pro_kpfl.csv` now has an `ID`
+  column so every club keeps its id (saves, rivalries, the record book). Rebuild with:
+
+      python3 tools/logos/normalize_logos.py pro <pro emblem folder> --map-file tools/logos/maps/pro.csv --apply
+
+- JUCO: none yet (drawn fallback).

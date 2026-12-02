@@ -157,9 +157,9 @@
   {
    "id": "baltimore_admirals",
    "level": "pro",
-   "name": "Baltimore Admirals",
-   "nickname": "Admirals",
-   "mascot": "Admiral",
+   "name": "Baltimore Vultures",
+   "nickname": "Vultures",
+   "mascot": "Vulture",
    "city": "Baltimore",
    "state": "MD",
    "division": "AFC",
@@ -300,7 +300,7 @@
     "summary": "AFC Championship 4; League Titles 2"
    },
    "rival": {
-    "name": "Baltimore Admirals",
+    "name": "Baltimore Vultures",
     "id": "baltimore_admirals"
    },
    "roof": "outdoor",
@@ -338,7 +338,7 @@
     "summary": "AFC Championship 2; League Titles 1"
    },
    "rival": {
-    "name": "Nashville Renegades",
+    "name": "Nashville Stars",
     "id": "nashville_renegades"
    },
    "roof": "outdoor",
@@ -423,9 +423,9 @@
   {
    "id": "nashville_renegades",
    "level": "pro",
-   "name": "Nashville Renegades",
-   "nickname": "Renegades",
-   "mascot": "Renegade",
+   "name": "Nashville Stars",
+   "nickname": "Stars",
+   "mascot": "Star",
    "city": "Nashville",
    "state": "TN",
    "division": "AFC",
@@ -642,7 +642,7 @@
     "summary": "NFC Championship 5; League Titles 3"
    },
    "rival": {
-    "name": "Philadelphia Founders",
+    "name": "Philadelphia Birds",
     "id": "philadelphia_founders"
    },
    "roof": "outdoor",
@@ -651,9 +651,9 @@
   {
    "id": "new_york_empire",
    "level": "pro",
-   "name": "New York Empire",
-   "nickname": "Empire",
-   "mascot": "Empire",
+   "name": "New York Bombers",
+   "nickname": "Bombers",
+   "mascot": "Bomber",
    "city": "New York",
    "state": "NY",
    "division": "NFC",
@@ -680,18 +680,18 @@
     "summary": "NFC Championship 3; League Titles 1"
    },
    "rival": {
-    "name": "Philadelphia Founders",
+    "name": "Philadelphia Birds",
     "id": "philadelphia_founders"
    },
    "roof": "outdoor",
-   "abbr": "NYE"
+   "abbr": "NYB"
   },
   {
    "id": "philadelphia_founders",
    "level": "pro",
-   "name": "Philadelphia Founders",
-   "nickname": "Founders",
-   "mascot": "Founder",
+   "name": "Philadelphia Birds",
+   "nickname": "Birds",
+   "mascot": "Bird",
    "city": "Philadelphia",
    "state": "PA",
    "division": "NFC",
@@ -756,7 +756,7 @@
     "summary": "NFC Championship 2; League Titles 1"
    },
    "rival": {
-    "name": "Philadelphia Founders",
+    "name": "Philadelphia Birds",
     "id": "philadelphia_founders"
    },
    "roof": "outdoor",
@@ -841,9 +841,9 @@
   {
    "id": "green_bay_blizzard",
    "level": "pro",
-   "name": "Green Bay Blizzard",
-   "nickname": "Blizzard",
-   "mascot": "Blizzard",
+   "name": "Green Bay Wreckers",
+   "nickname": "Wreckers",
+   "mascot": "Wrecker",
    "city": "Green Bay",
    "state": "WI",
    "division": "NFC",
@@ -908,7 +908,7 @@
     "summary": "NFC Championship 2; League Titles 1"
    },
    "rival": {
-    "name": "Green Bay Blizzard",
+    "name": "Green Bay Wreckers",
     "id": "green_bay_blizzard"
    },
    "roof": "outdoor",
@@ -1022,7 +1022,7 @@
     "summary": "NFC Championship 3; League Titles 1"
    },
    "rival": {
-    "name": "Tampa Bay Tritons",
+    "name": "Tampa Bay Floridians",
     "id": "tampa_bay_tritons"
    },
    "roof": "outdoor",
@@ -1031,9 +1031,9 @@
   {
    "id": "tampa_bay_tritons",
    "level": "pro",
-   "name": "Tampa Bay Tritons",
-   "nickname": "Tritons",
-   "mascot": "Triton",
+   "name": "Tampa Bay Floridians",
+   "nickname": "Floridians",
+   "mascot": "Floridian",
    "city": "Tampa Bay",
    "state": "FL",
    "division": "NFC",
@@ -1183,9 +1183,9 @@
   {
    "id": "st_louis_archers",
    "level": "pro",
-   "name": "St. Louis Archers",
-   "nickname": "Archers",
-   "mascot": "Archer",
+   "name": "St. Louis Arches",
+   "nickname": "Arches",
+   "mascot": "Arch",
    "city": "St. Louis",
    "state": "MO",
    "division": "NFC",
