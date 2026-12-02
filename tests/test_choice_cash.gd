@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## No dollars: Glory Cash is the only currency. A choice's "money" is Glory
 ## Cash (ChoiceCash; never below 0), "savings" requirements test the Glory Cash
 ## in hand, pros are paid in Glory Cash, and old saves drop their dollar
-## savings (save v18).
+## savings (save v19).
 
 var t := CareerTuning.get_default()
 

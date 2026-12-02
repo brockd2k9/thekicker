@@ -487,8 +487,6 @@ func _play_career(strat: String, n: int) -> Dictionary:
 	out["hof_tier"] = str(hof.get("tier", "none"))
 	out["hof_score"] = int(hof.get("score", 0))
 	out["glory_final"] = c.glory_points
-	out["money_salary"] = int(c.money_log.get("salary", 0))
-	out["money_choices"] = int(c.money_log.get("choices_in", 0)) - int(c.money_log.get("choices_out", 0))
 	out["suspensions"] = c.suspensions_total
 	out["fg_pct"] = float(c.career_totals.get("fg_made", 0)) / maxf(float(c.career_totals.get("fg_att", 0)), 1.0)
 	var src := {}

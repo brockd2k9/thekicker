@@ -8,8 +8,7 @@ extends RefCounted
 ## Stats are floats 0..100 (gains can be fractional); screens show them rounded.
 ## When the layout changes: bump VERSION and add a step to CareerSave._migrate().
 
-const VERSION := 18
-const VERSION := 17
+const VERSION := 19
 
 ## Glory Points scales (CareerData.glory_points, one total for the career). A
 ## value the engine shares between the stages (benched weeks, a stretch of
