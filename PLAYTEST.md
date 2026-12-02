@@ -1304,17 +1304,19 @@ Bars set with the balance simulator (careers=40, seed 1: 360 careers each run, `
 | 7th | 1,000 | 1,400 | 67% |
 | Camp invite | 550 | 1,000 | 89% |
 
-| Hall of Fame tier | Before | After | Share of all careers (before -> after) |
-|---|---|---|---|
-| Ring of Honor | 1,500 | 3,500 | 26% -> 22% |
-| Finalist | 2,250 | 4,000 | 22% -> 17% |
-| Hall of Fame | 3,000 | 4,500 | 17% -> 14% |
-| First ballot | 3,750 | 5,500 | 10% -> 9% |
+| Hall of Fame tier | Before the merge | After | Share of all careers | Fewest pro seasons (sim) |
+|---|---|---|---|---|
+| Ring of Honor | 1,500 | 5,250 | 9% | 18 |
+| Finalist | 2,250 | 5,750 | 8% | 18 |
+| Hall of Fame | 3,000 | 6,250 | 5% | 21 |
+| First ballot | 3,750 | 6,750 | ~1.5% | 21 |
 
-Glory Points only add up, so no pro bar may sit at or below a draft bar: the share-matched Hall of
-Fame bars (Ring of Honor 3,100) were under the 1st round (3,250), so every tier moved above it and
-the Hall is a little harder to reach than before. Retired pro jersey (`TrophyConfig.pro_jersey_glory`):
-240 -> 3,500, with 7+ seasons at one club as before.
+Every pro bar takes at least 15 pro seasons: Glory Points only add up, so the bars sit above the
+draft's 1st round (3,250) and above every score a career under 15 pro seasons reached in the
+simulator (the best was 4,970, a 12-season career). Hall of Fame score by pro seasons (median / best):
+5 seasons 2,741 / 3,720; 10: 3,716 / 4,936; 15-17: about 4,400 / 5,160; 19-20: about 5,250 / 6,240;
+21-25: about 6,300 / 7,530. Retired pro jersey (`TrophyConfig.pro_jersey_glory`): 240 -> 5,250,
+with 7+ seasons at one club as before.
 
 Check run with the new bars: drafted 230 of 360 (before 235), camp invites 68 (71), unwanted 60
 (52), pro careers 281 (285). Hall of Fame score among pros: median 2,566 (p10 1,573, p90 5,868).

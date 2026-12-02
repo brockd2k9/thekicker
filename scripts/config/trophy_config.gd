@@ -71,8 +71,9 @@ extends Resource
 	"honors": {"col_all_american": 2}, "titles": 0}
 ## Retired by the club he played the most pro seasons for: Hall of Fame vote
 ## Glory Points (HallOfFame) and seasons with that club. Above the draft's
-## 1st-round bar (Glory Points only add up).
-@export var pro_jersey_glory: int = 3500
+## 1st-round bar (Glory Points only add up) and out of reach before 15 pro
+## seasons, like the Hall of Fame tiers.
+@export var pro_jersey_glory: int = 5250
 @export var pro_jersey_club_seasons: int = 7
 
 @export_group("Character")
