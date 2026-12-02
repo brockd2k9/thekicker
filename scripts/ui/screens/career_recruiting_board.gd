@@ -101,8 +101,9 @@ func _all_schools(col: VBoxContainer, list: VBoxContainer) -> void:
 		list.add_child(_compact_row(e))
 
 
-## One school in a line: logo, name, conference and where they stand;
-## interest on the right with a thin bar.
+## One school in a line: logo, name, conference and where they stand
+## (never the points the school needs: that stays hidden); interest on the
+## right with a thin bar.
 func _compact_row(e: Dictionary) -> Control:
 	var s: Dictionary = e["school"]
 	var interest := float(e["interest"])
@@ -123,8 +124,8 @@ func _compact_row(e: Dictionary) -> Control:
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(left)
 	left.add_child(UiKit.label(str(s.get("name", "")), 28, UiKit.TEXT))
-	var sub := "%s  ·  %s  ·  needs %d" % [str(s.get("conference", "")), str(e["word"]),
-		roundi(Progression.school_bar(str(s.get("id", "")), str(s.get("tier", ""))))]
+	# Each school's points bar stays hidden: only its interest word shows.
+	var sub := "%s  ·  %s" % [str(s.get("conference", "")), str(e["word"])]
 	var off: Dictionary = e["offer"]
 	var sub_col := UiKit.MUTED
 	if not off.is_empty():
@@ -189,8 +190,6 @@ func _school_row(e: Dictionary) -> PanelContainer:
 	chips.add_child(UiKit.chip(str(e["word"]), col, false, "", 22))
 	chips.add_child(UiKit.chip(str(Progression.tier(str(s.get("tier", ""))).get("name", "")), UiKit.MUTED, false, "", 22))
 	chips.add_child(UiKit.chip(CareerUi.league_line(s), UiKit.MUTED, false, "", 22))
-	chips.add_child(UiKit.chip("Needs %d" % roundi(Progression.school_bar(str(s.get("id", "")), str(s.get("tier", "")))),
-		UiKit.MUTED, false, "school", 22))
 	var off: Dictionary = e["offer"]
 	if not off.is_empty():
 		chips.add_child(UiKit.chip("OFFER: " + str(Progression.OFFER_NAMES.get(str(off.get("type", "")), "Offer")),
