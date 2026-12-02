@@ -653,6 +653,7 @@ func _bench_game() -> void:
 			"left": Reputation.served(data), "team": team}
 	_tag_postseason()
 	_week_practice()
+	_show_earlier_points()
 	data.phase = PHASE_RESULTS
 
 
@@ -688,6 +689,25 @@ func _pay_points(v: float, label: String, glory_source: String, show: bool) -> f
 	if show:
 		_add_week_points(d, [[label, v]])
 	return d
+
+
+## Glory Points earned since the last Results / season screen and not from
+## this game (the week's choices, the coach losing faith, reputation, ...):
+## on this Results screen too ("glory_week_parts", counted in "glory"), so the
+## last total shown plus every line on this one is the new total.
+func _show_earlier_points() -> void:
+	var pend: Dictionary = data.flags.get("gp_pending", {})
+	data.flags.erase("gp_pending")
+	var parts: Array = []
+	var sum := 0.0
+	for k in pend:
+		if absf(float(pend[k])) >= 0.5:
+			parts.append([str(k), float(pend[k])])
+			sum += float(pend[k])
+	if parts.is_empty():
+		return
+	data.last_week["glory"] = snappedf(float(data.last_week.get("glory", 0.0)) + sum, 0.01)
+	data.last_week["glory_week_parts"] = parts
 
 
 ## This game's Glory Points on the Results screen (last_week "glory" and
@@ -771,6 +791,7 @@ func finish_game(summary: Dictionary) -> void:
 		"us": summary.get("us", 0), "them": summary.get("them", 0),
 		"outcome": outcome, "kicks": summary.get("kicks", []), "warmups": summary.get("warmups", []),
 		"line": line, "changes": applied, "trust": trust, "bench": bench_info, "ot": summary.get("ot", {})}
+	_show_earlier_points()
 	if not sat:
 		_game_recruiting(summary.get("kicks", []), outcome, summary.get("warmups", []))
 	var ov := Progression.overall_recruiting(data, tuning)
@@ -791,6 +812,7 @@ func finish_game(summary: Dictionary) -> void:
 			"postseason": str(e.get("postseason", "")) if is_postseason() else "",
 			"final": bool(e.get("final", false)), "records": new_records}, tuning))
 		data.gc_week = data.gc_week.slice(n0) + data.gc_week.slice(0, n0)
+	data.flags.erase("gp_pending")  # all shown on this Results screen
 	save()
 	for k in summary.get("kicks", []):
 		if k.get("made", false) and not k.get("backup", false) and "GAME WINNER" in str(k.get("label", "")):
@@ -1126,6 +1148,21 @@ func end_season() -> void:
 			data.retention_score = Progression.retention(data, tuning)
 			h["retention"] = data.retention_score
 			_pro_season_end()
+	# Every Glory Point since the last Results screen (the season's formula,
+	# season honors, ...): on the Recruiting Update (high school / junior
+	# college) as "this update", line by line.
+	var pend: Dictionary = data.flags.get("gp_pending", {})
+	data.flags.erase("gp_pending")
+	if data.phase == PHASE_RECRUITING and data.flags.get("recruiting_update") is Dictionary:
+		var upd: Dictionary = data.flags["recruiting_update"]
+		var total := 0.0
+		var other: Array = []
+		for k in pend:
+			total += float(pend[k])
+			if str(k) != "Seasons" and absf(float(pend[k])) >= 0.5:
+				other.append([str(k), float(pend[k])])
+		upd["gp_total"] = total
+		upd["gp_other"] = other
 	var res := career_result()
 	_event({"event": "season_end", "seasons": res["seasons"], "rank": res["rank"], "result_text": res["text"]})
 	save()

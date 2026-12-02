@@ -119,3 +119,50 @@ func test_save_migration_adds_the_three_together() -> void:
 	eq(float(d["flags"]["gp_stage_start"]), 500.0, "college counts from the recruiting total")
 	eq(float(d["last_week"]["glory"]), 12.0, "the last week's points move to glory")
 	eq((d["last_week"]["glory_parts"] as Array).size(), 1, "with their breakdown")
+
+
+func test_every_screen_adds_up_through_real_seasons() -> void:
+	# Two high school seasons through the real loop: at each Results screen the
+	# last total shown plus every line on it (earlier this week + this game)
+	# is the new total; the Recruiting Update the same; all whole points.
+	var sim = preload("res://tools/career_sim.gd").new()
+	sim._kt = load("res://tuning/kick_tuning.tres")
+	sim._rng.seed = 3
+	var c := CareerData.create("Adds Up", t)
+	c.created = 1700000000
+	c.team = Progression.team_from(TeamDatabase.high_schools()[0], CareerData.STAGE_HIGH_SCHOOL)
+	var m := CareerManager.new(c)
+	m.rng.seed = 9
+	m._start_season(false)
+	var shown := 0.0
+	var screens := 0
+	var guard := 0
+	while c.history.size() < 2 and guard < 3000:
+		guard += 1
+		var ph := c.phase
+		match ph:
+			"week_start": m.begin_week()
+			"scenario", "offseason": m.choose(sim._choose(c, m.current_scenario(), "mixed", m.tuning))
+			"outlook": m.start_game()
+			"game": m.finish_game(sim._play_game(m))
+			"results": m.end_week()
+			"season_end": m.end_season()
+			"recruiting": m.continue_recruiting()
+			_: break
+		eq(c.glory_points, roundf(c.glory_points), "whole points (%s)" % ph)
+		if ph == "game" and c.phase == "results":
+			screens += 1
+			var lw := c.last_week
+			var lines := 0.0
+			for key in ["glory_week_parts", "glory_parts"]:
+				for p in lw.get(key, []):
+					lines += float(p[1])
+			eq(float(lw.get("glory", 0.0)), lines, "week %d: lines add up to the change" % c.week)
+			eq(shown + float(lw.get("glory", 0.0)), c.glory_points, "week %d: last total + change = total" % c.week)
+			shown = c.glory_points
+		elif ph == "season_end" and c.phase == "recruiting":
+			screens += 1
+			var u: Dictionary = c.flags["recruiting_update"]
+			eq(shown + float(u.get("gp_total", 0.0)), c.glory_points, "recruiting update: last total + this update")
+			shown = c.glory_points
+	check(screens >= 20, "%d screens checked" % screens)

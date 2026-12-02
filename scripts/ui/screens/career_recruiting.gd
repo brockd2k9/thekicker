@@ -19,27 +19,36 @@ func _update(col: VBoxContainer) -> void:
 	col.add_child(UiKit.label("%s  -  %s" % [career.class_year(), CareerScreen.team_name(c.team)], 26,
 		UiKit.MUTED))
 	var list := UiKit.scroll_list(col)
-	var gain := float(u.get("gain", 0.0))
+	# Every Glory Point since the last game's Results, whole points, and lines
+	# that add up to it (CareerManager.end_season: gp_total / gp_other).
+	var gain := float(u.get("gp_total", u.get("gain", 0.0)))
 	list.add_child(UiKit.stat_row("Glory Points", "%d  (%s%d this update)" % [roundi(c.glory_points),
 		"+" if gain >= 0.0 else "", roundi(gain)], UiKit.ACCENT))
-	# The season-end parts (each game's own points were added after the game).
+	var other: Array = u.get("gp_other", [])
 	if u.has("season_formula"):
-		var sf := float(u["season_formula"])
-		list.add_child(UiKit.stat_row("Season (FG%, long, record, leg, range)", "%s%d" % ["+" if sf >= 0.0 else "",
-			roundi(sf)], UiKit.GOOD if sf >= 0.0 else UiKit.BAD, "stats"))
-		for pair in [["Followers", float(u.get("followers", 0.0)), "social"],
-				["Postseason", float(u.get("postseason", 0.0)), "cup"]]:
+		# The season's parts; the formula line takes what rounding leaves, so
+		# the lines add up to the season's points exactly.
+		var season := roundf(gain)
+		for o in other:
+			season -= roundf(float(o[1]))
+		var shown := [["Followers", roundf(float(u.get("followers", 0.0))), "social"],
+			["Postseason", roundf(float(u.get("postseason", 0.0))), "cup"],
+			["%s's word" % Relationships.name_of(c, "coach"), roundf(float(u.get("coach_rec", 0.0))), "whistle"]]
+		var sf := season
+		for pair in shown:
+			sf -= float(pair[1])
+		list.add_child(UiKit.stat_row("Season (FG%, long, record, leg, range)", "%+d" % roundi(sf),
+			UiKit.GOOD if sf >= 0.0 else UiKit.BAD, "stats"))
+		for pair in shown:
 			if float(pair[1]) != 0.0:
 				list.add_child(UiKit.stat_row(str(pair[0]), "%+d" % roundi(float(pair[1])),
 					UiKit.GOOD if float(pair[1]) > 0.0 else UiKit.BAD, str(pair[2])))
+	for o in other:
+		list.add_child(UiKit.stat_row(str(o[0]), "%+d" % roundi(float(o[1])),
+			UiKit.GOOD if float(o[1]) > 0.0 else UiKit.BAD, BrandIcons.GLORY_POINTS))
 	list.add_child(UiKit.stat_row("Level", CareerScreen.recruit_word(c)))
 	list.add_child(UiKit.stat_row("GPA", "%.2f" % c.gpa, UiKit.GOOD if c.gpa >= 2.8 else
 		(Color.WHITE if c.gpa >= 2.2 else UiKit.BAD)))
-	var rec := float(u.get("coach_rec", 0.0))
-	if rec != 0.0:
-		list.add_child(UiKit.stat_row("%s's word" % Relationships.name_of(c, "coach"),
-			"%s%d Glory Points" % ["+" if rec > 0.0 else "", roundi(rec)], UiKit.GOOD if rec > 0.0 else UiKit.BAD,
-			"whistle"))
 	if Relationships.teacher_grace(c, career.tuning) > 0.0:
 		list.add_child(UiKit.label("%s vouches for you: college GPA minimums are %.1f easier." % [
 			Relationships.name_of(c, "teacher"), career.tuning.rel_teacher_gpa_grace], 22, UiKit.GOOD))
