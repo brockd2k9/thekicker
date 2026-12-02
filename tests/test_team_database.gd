@@ -239,7 +239,8 @@ func test_pro_league() -> void:
 		eq(confs[k], 4, "%s has 4 clubs" % k)
 	var ny := TeamDatabase.team("new_york_guardians")
 	eq([ny["name"], ny["mascot"], ny["short"], ny["town"]], ["New York Guardians", "Guardians", "NYG", "New York"], "NY")
-	eq(str(TeamDatabase.team("new_york_empire")["short"]), "NYE", "second New York club")
+	# Renamed New York Bombers (pro emblems), id kept: the second club's letter follows the nickname.
+	eq(str(TeamDatabase.team("new_york_empire")["short"]), "NYB", "second New York club")
 	eq(CareerUi.league_line(ny), "AFC East", "pro league line")
 	eq(CareerUi.league_line(TeamDatabase.team("florida_university")), "FBS - Southern Athletic Conference", "college")
 
