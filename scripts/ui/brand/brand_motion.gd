@@ -34,13 +34,31 @@ static func count_up(l: Label, from: float, to: float, fmt := "%d", seconds := B
 		.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 
 
-## "%d" -> 1234, "%s" -> "1,234", "%.1f" -> 12.5.
+## "%d" -> 1234, "%s" -> "1,234", "%.1f" -> 12.5, "%k" -> compact (BrandMotion.compact).
 static func number_text(v: float, fmt: String) -> String:
+	if fmt == "%k":
+		return compact(roundi(v))
 	if fmt.contains("%s"):
 		return fmt % commas(roundi(v))
 	if fmt.contains("%d"):
 		return fmt % roundi(v)
 	return fmt % v
+
+
+## A short number for a narrow tile: up to 9,999 with commas, then 12.3K,
+## 123K, 1.2M, 12.3M (a trailing ".0" is dropped).
+static func compact(n: int) -> String:
+	var a := absi(n)
+	if a < 10_000:
+		return commas(n)
+	var unit := "K"
+	var f := a / 1000.0
+	if a >= 1_000_000:
+		unit = "M"
+		f = a / 1_000_000.0
+	f = floorf(f * 10.0) / 10.0  # 12,399 -> 12.3K: never rounds up past what you have
+	var s := ("%.0f" % f) if f >= 100.0 or is_equal_approx(f, floorf(f)) else ("%.1f" % f)
+	return ("-" if n < 0 else "") + s + unit
 
 
 static func commas(n: int) -> String:

@@ -15,9 +15,10 @@ extends RefCounted
 ##   Fame       up to hof_fame_max by the best followers tier reached
 ##   Character  hof_per_suspension a suspension, hof_concerns for character
 ##              concerns at retirement, hof_dismissed if ever dismissed
-##   Milestones the Glory Points from pro Overall milestones (CareerData.glory_points)
+##   Glory Points every Glory Point of the career, high school to retirement
+##              (CareerData.glory_points), one line per source
 ##
-## The total is the career's Glory Points (shown as such).
+## The total is shown as the career's Hall of Fame score.
 ##
 ## Tiers by score: first_ballot (hof_first_ballot+), inducted (hof_inducted+),
 ## finalist (hof_finalist+), ring_of_honor (hof_ring_of_honor+: by the club you
@@ -94,13 +95,17 @@ static func evaluate(c: CareerData, t: CareerTuning) -> Dictionary:
 		character += t.hof_dismissed
 		why.append("dismissed")
 	lines.append(_line("Character", ", ".join(why) if not why.is_empty() else "clean record", character))
-	# Glory Points earned as a pro (Progression.add_glory): games, playoffs,
-	# records, contracts and Overall milestones, one line each.
+	# The career's Glory Points (Progression.add_glory), high school to the
+	# pros: one line per source, the known ones first.
 	var src: Dictionary = c.flags.get("glory_sources", {})
 	var listed := 0.0
 	var aw: Dictionary = c.flags.get("awards", {})
-	for label in ["Games", "Records", "Contracts", "Overall milestones", "Awards"]:
-		if src.has(label):
+	var order: Array = ["Games", "Seasons", "Records", "Awards", "Contracts", "Overall milestones", "Choices"]
+	for k in src:
+		if not (k in order):
+			order.append(k)
+	for label in order:
+		if src.has(label) and absf(float(src[label])) >= 0.5:
 			var detail := "Glory Points"
 			if label == "Awards" and not aw.is_empty():
 				var bits := PackedStringArray()
@@ -110,8 +115,8 @@ static func evaluate(c: CareerData, t: CareerTuning) -> Dictionary:
 				detail = ", ".join(bits)
 			lines.append(_line(label, detail, float(src[label])))
 			listed += float(src[label])
-	if c.glory_points - listed > 0.5:
-		lines.append(_line("Overall milestones", "Glory Points", c.glory_points - listed))
+	if absf(c.glory_points - listed) > 0.5:
+		lines.append(_line("Other", "Glory Points", c.glory_points - listed))
 	var score := 0.0
 	for l in lines:
 		score += float(l["points"])
@@ -123,6 +128,20 @@ static func evaluate(c: CareerData, t: CareerTuning) -> Dictionary:
 			club = str(team)
 	return {"eligible": seasons > 0, "score": roundi(score), "tier": tier_for(roundi(score), t) if seasons > 0 else "none",
 		"lines": lines, "club": club, "seasons": seasons, "made": made, "att": att, "pct": snappedf(pct, 0.1)}
+
+
+## Where the career's Glory Points stand against the Hall of Fame bars now
+## (the pros' Hub chip): the next tier and how far away it is, or the best
+## tier already reached. Counts Glory Points only (the vote adds the pro
+## stat lines at retirement).
+static func pace_text(c: CareerData, t: CareerTuning) -> String:
+	var gp := roundi(c.glory_points)
+	var bars := [[t.hof_ring_of_honor, "ring_of_honor"], [t.hof_finalist, "finalist"],
+		[t.hof_inducted, "inducted"], [t.hof_first_ballot, "first_ballot"]]
+	for b in bars:
+		if gp < int(b[0]):
+			return "%s at %d" % [TIER_NAMES[b[1]], int(b[0])]
+	return "%s pace" % TIER_NAMES["first_ballot"]
 
 
 static func tier_for(score: int, t: CareerTuning) -> String:

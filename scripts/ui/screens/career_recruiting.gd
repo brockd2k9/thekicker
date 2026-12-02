@@ -20,7 +20,7 @@ func _update(col: VBoxContainer) -> void:
 		UiKit.MUTED))
 	var list := UiKit.scroll_list(col)
 	var gain := float(u.get("gain", 0.0))
-	list.add_child(UiKit.stat_row("Recruiting score", "%d  (%s%d this update)" % [roundi(c.recruiting_score),
+	list.add_child(UiKit.stat_row("Glory Points", "%d  (%s%d this update)" % [roundi(c.glory_points),
 		"+" if gain >= 0.0 else "", roundi(gain)], UiKit.ACCENT))
 	# The season-end parts (each game's own points were added after the game).
 	if u.has("season_formula"):
@@ -38,7 +38,7 @@ func _update(col: VBoxContainer) -> void:
 	var rec := float(u.get("coach_rec", 0.0))
 	if rec != 0.0:
 		list.add_child(UiKit.stat_row("%s's word" % Relationships.name_of(c, "coach"),
-			"%s%d recruiting" % ["+" if rec > 0.0 else "", roundi(rec)], UiKit.GOOD if rec > 0.0 else UiKit.BAD,
+			"%s%d Glory Points" % ["+" if rec > 0.0 else "", roundi(rec)], UiKit.GOOD if rec > 0.0 else UiKit.BAD,
 			"whistle"))
 	if Relationships.teacher_grace(c, career.tuning) > 0.0:
 		list.add_child(UiKit.label("%s vouches for you: college GPA minimums are %.1f easier." % [
@@ -81,7 +81,7 @@ static func _tip(c: CareerData, final: bool) -> String:
 func _choice(col: VBoxContainer) -> void:
 	var c := career.data
 	col.add_child(UiKit.title_block("SIGNING DAY"))
-	col.add_child(UiKit.label("Recruiting %d  -  GPA %.2f" % [roundi(c.recruiting_score), c.gpa], 26,
+	col.add_child(UiKit.label("%d Glory Points  -  GPA %.2f" % [roundi(c.glory_points), c.gpa], 26,
 		UiKit.MUTED))
 	var list := UiKit.scroll_list(col)
 	var options := career.college_options()
@@ -100,7 +100,8 @@ func _choice(col: VBoxContainer) -> void:
 				var off: Dictionary = opt["offer"]
 				var s := TeamDatabase.team(str(off["school"]))
 				v.add_child(_stripe(s))
-				v.add_child(UiKit.label("%s %s" % [s.get("name", ""), s.get("mascot", "")], 32, UiKit.TEXT, UiTokens.FONT_DISPLAY))
+				v.add_child(_school_row(s, UiKit.label("%s %s" % [s.get("name", ""), s.get("mascot", "")], 32,
+					UiKit.TEXT, UiTokens.FONT_DISPLAY)))
 				v.add_child(UiKit.label("%s  -  %s" % [Progression.OFFER_NAMES.get(str(off["type"]), ""),
 					Progression.tier(str(off["tier"])).get("name", "")], 26, UiKit.ACCENT))
 				v.add_child(UiKit.label(_tier_line(str(off["tier"]), s), 22, UiKit.MUTED))
@@ -110,7 +111,9 @@ func _choice(col: VBoxContainer) -> void:
 						22, UiKit.ACCENT))
 			"walk_on_tryout":
 				var def: Dictionary = Progression.rules().get("tryouts", {}).get("walk_on", {})
-				v.add_child(UiKit.label("Walk-on tryout: %s" % opt["name"], 30))
+				v.add_child(_school_row(TeamDatabase.team(str(opt.get("school", ""))) if TeamDatabase.has_team(
+					str(opt.get("school", ""))) else {"name": str(opt["name"])},
+					UiKit.label("Walk-on tryout: %s" % opt["name"], 30)))
 				v.add_child(UiKit.label("%s. Make %d of %d field goals (%s yd) to earn a roster spot." % [
 					Progression.tier(str(opt["tier"])).get("name", ""), int(def.get("need", 3)),
 					(def.get("distances", []) as Array).size(), _range_text(def.get("distances", []))], 22, UiKit.MUTED))
@@ -134,6 +137,20 @@ static func _tier_line(tier_id: String, s: Dictionary) -> String:
 		float(tr.get("exposure", 1.0)), int(tr.get("fg_max_yards", 50))]
 
 
+## A school's logo (TeamLogos, card size) beside its name label (which wraps).
+static func _school_row(s: Dictionary, name: Label) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", UiTokens.GAP)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var logo := TeamLogos.view(s, TeamLogos.SIZE_CARD, "college")
+	logo.name = "SchoolLogo"
+	h.add_child(logo)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(name)
+	return h
+
+
 static func _stripe(s: Dictionary) -> HBoxContainer:
 	return CareerUi.team_stripe(s, 60, 8)
 
@@ -147,9 +164,12 @@ func _offer_panel(off: Dictionary) -> PanelContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	v.add_child(h)
-	h.add_child(UiIcons.rect("school", Color.from_string(str(cols[1]), UiKit.ACCENT) if cols.size() > 1 else UiKit.ACCENT, 40))
+	var logo := TeamLogos.view(s, TeamLogos.SIZE_CARD, "college")
+	logo.name = "SchoolLogo"
+	h.add_child(logo)
 	var name := UiKit.label("%s %s" % [s.get("name", ""), s.get("mascot", "")], 30, UiKit.TEXT, UiTokens.FONT_DISPLAY)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(name)
 	var tags := HFlowContainer.new()
 	tags.add_theme_constant_override("h_separation", 8)

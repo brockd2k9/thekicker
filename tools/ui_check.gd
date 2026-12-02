@@ -6,7 +6,7 @@ extends Node
 ##   * no cut-off text: one-line labels and button text that don't fit
 ##     (including "..." truncation), and text pushed outside the screen
 ##   * nothing outside the visible screen unless it's inside a scroll list
-##   * Career Hub shots (hub*): the player card holds the Recruiting / GPA /
+##   * Career Hub shots (hub*): the player card holds the Glory Points / GPA /
 ##     Followers chips, This Week holds only the game, and there's no Daily
 ##     Challenge anywhere in a career (it lives on the main menu only)
 ##
@@ -1196,10 +1196,13 @@ func _check_hub(id: String, root: Node) -> void:
 			_add(id, "player card has no Followers chip")
 		var c := _m.data
 		var school := c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO]
-		if school != texts.any(func(x: String) -> bool: return x.begins_with("recruiting")):
-			_add(id, "Recruiting chip %s" % ("missing" if school else "shown outside recruiting"))
+		# Glory Points are the career's one points total: every stage shows the
+		# chip ("36 Glory Points · Not on radars yet"); in high school / junior
+		# college it opens the recruiting board.
+		if not texts.any(func(x: String) -> bool: return x.contains("glory points")):
+			_add(id, "Glory Points chip missing")
 		if school and chips.find_child("TapChip", true, false) == null:
-			_add(id, "Recruiting chip isn't tappable")
+			_add(id, "Glory Points chip isn't tappable (recruiting board)")
 	for card in cards.slice(1):
 		for n in _all(card):
 			if n is BrandChip:

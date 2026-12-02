@@ -172,7 +172,7 @@ static func hint(id: String) -> String:
 				% [cfg.pro_jersey_glory, cfg.pro_jersey_club_seasons]
 		HALL_OF_FAME:
 			var t := CareerTuning.get_default()
-			return "After you retire: a Hall of Fame vote of %d+ Glory Points for your pro career, and a clean record." \
+			return "After you retire: a Hall of Fame vote of %d+ (your career's Glory Points plus your pro record), and a clean record." \
 				% t.hof_inducted
 	var h := cfg.honor(id)
 	if not h.is_empty():

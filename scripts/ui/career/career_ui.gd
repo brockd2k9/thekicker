@@ -443,7 +443,7 @@ static func range_strip(c: CareerData, t: CareerTuning, on_tap := Callable(), sh
 	_range_tile(h, "KICKOFF", "%d yd" % floori(ko + 0.001), "power", UiKit.TEXT,
 		"touchback" if KickRange.touchback_possible(ko, params, t) else "")
 	if show_gc:
-		_range_tile(h, "GLORY CASH", str(c.glory_cash), "glory_cash",
+		_range_tile(h, "GLORY CASH", BrandMotion.commas(c.glory_cash), "glory_cash",
 			UiKit.GOOD if c.glory_cash > 0 else UiKit.MUTED, "SKILLS  ›" if on_tap.is_valid() else "")
 	return p
 
@@ -500,7 +500,7 @@ static func reputation_chip(c: CareerData, t: CareerTuning) -> Control:
 			else "out of the program"), UiKit.BAD, true, "career", 22)
 	match Reputation.state(c):
 		"concerns":
-			return UiKit.chip("Character concerns: %d Draft Points on draft day" % roundi(t.rep_concerns_draft)
+			return UiKit.chip("Character concerns: %d Glory Points on draft day" % roundi(t.rep_concerns_draft)
 				if c.stage in [CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO, CareerData.STAGE_COLLEGE]
 				else "Character concerns", UiKit.BAD, false, "career", 22)
 		"rebuilt":

@@ -70,8 +70,10 @@ extends Resource
 @export var legacy_jersey_col: Dictionary = {"seasons": 3, "fg_made": 55, "fg_pct": 0.85, "min_att": 62, "long": 52,
 	"honors": {"col_all_american": 2}, "titles": 0}
 ## Retired by the club he played the most pro seasons for: Hall of Fame vote
-## Glory Points (HallOfFame) and seasons with that club.
-@export var pro_jersey_glory: int = 240
+## Glory Points (HallOfFame) and seasons with that club. Above the draft's
+## 1st-round bar (Glory Points only add up) and out of reach before 15 pro
+## seasons, like the Hall of Fame tiers.
+@export var pro_jersey_glory: int = 5250
 @export var pro_jersey_club_seasons: int = 7
 
 @export_group("Character")
