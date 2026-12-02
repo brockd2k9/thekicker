@@ -1,7 +1,7 @@
 # The `money` field: Glory Cash, no dollars (for the story session)
 
 Glory Cash is the game's only currency. There are no dollars and no savings any more (save
-version 18 drops old saves' dollar savings; they were a score that could never be spent). Rules:
+version 19 drops old saves' dollar savings; they were a score that could never be spent). Rules:
 `scripts/career/choice_cash.gd`.
 
 ## What the game does

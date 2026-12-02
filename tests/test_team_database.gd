@@ -288,7 +288,7 @@ func test_placeholder_pro_ids_migrate() -> void:
 		eq(str(d["team"]["name"]), "New York Guardians", who + " team name")
 		eq(str(d["team"]["short"]), "NYG", who + " abbreviation")
 		eq([d["contract"]["team"], d["contract"]["team_name"]], ["new_york_guardians", "New York Guardians"], who + " contract")
-		eq(int(d["contract"]["salary"]), roundi(900000.0 / t_gc()), who + " contract kept (in Glory Cash since version 17)")
+		eq(int(d["contract"]["salary"]), roundi(900000.0 / t_gc()), who + " contract kept (in Glory Cash since version 18)")
 		eq([d["draft_result"]["team"], d["draft_result"]["team_name"]], ["new_york_guardians", "New York Guardians"],
 			who + " draft")
 		eq([d["tryout"]["team"], d["tryout"]["team_name"]], ["new_york_guardians", "Charity kick"],
@@ -432,6 +432,6 @@ func test_real_teams_have_a_location() -> void:
 	eq(TeamDatabase.team("kansas_city_warriors")["state"], "MO", "Kansas City")
 
 
-## Dollars per Glory Cash of contract pay (save version 17).
+## Dollars per Glory Cash of contract pay (save version 18).
 static func t_gc() -> float:
 	return float(CareerTuning.get_default().dollars_per_gc)
