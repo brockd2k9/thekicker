@@ -1,7 +1,8 @@
 extends CareerScreen
 ## Career Hub: where every week starts and every quit comes back to.
-## The player card (who, team and record, season kicking, then recruiting /
-## GPA / followers chips), this week's game, FG range, Overall and Glory Cash (tap: Skills),
+## Glory Points, Glory Cash and the Overall at the top, then the player card
+## (who, team and record, season kicking, then recruiting / GPA / followers
+## chips), this week's game,
 ## the four stat groups, traits, recent results,
 ## and one big button that does the next thing (Play Week / Continue Week /
 ## Game Day / Restart Game / Results / Season Summary ...).
@@ -17,6 +18,11 @@ func _build(col: VBoxContainer) -> void:
 	var t := career.tuning
 	# Everything scrolls; only the action row stays put (thumb reach).
 	var list := BrandUi.scroll_list(col)
+	# Overall milestones pay Glory Points (Progression.overall_recruiting) before
+	# the tiles show the total; the banner saying so comes further down.
+	Progression.overall_recruiting(c, career.tuning)
+	# Glory Points, Glory Cash and the Overall: the top of the screen.
+	list.add_child(_range_tiles())
 	list.add_child(_header())
 
 	# Benched / thin ice / suspended: the first thing you see (never a surprise).
@@ -31,12 +37,9 @@ func _build(col: VBoxContainer) -> void:
 	if c.notice != "":
 		list.add_child(BrandUi.banner("info", "Update", c.notice))
 		c.notice = ""
-	# High school Overall milestones paid recruiting points (Progression.overall_recruiting).
-	Progression.overall_recruiting(c, career.tuning)
+	# Overall milestones paid Glory Points (paid above, before the tiles).
 	if str(c.flags.get("overall_recruit_note", "")) != "":
-		list.add_child(BrandUi.banner("info", {"draft": "Draft Points", "glory": "Glory Points"}.get(
-			Progression.milestone_currency(c.stage), "Recruiting"),
-			str(c.flags["overall_recruit_note"])))
+		list.add_child(BrandUi.banner("info", "Glory Points", str(c.flags["overall_recruit_note"])))
 		c.flags.erase("overall_recruit_note")
 		career.save()
 	# New stage scale: the Overall re-rates once (OverallRating.on_stage_change).
@@ -45,7 +48,6 @@ func _build(col: VBoxContainer) -> void:
 		c.flags.erase("overall_rerate")
 		career.save()
 
-	list.add_child(_range_tiles())
 	if c.is_injured():
 		list.add_child(BrandUi.banner("warning", "Injured", "%d week(s) left." % int(c.injury["weeks_left"])))
 	var grid := GridContainer.new()
@@ -145,16 +147,26 @@ func _header() -> Control:
 	return card
 
 
-## FG range (the key number), the Overall and Glory Cash. (Kickoff range:
-## the Stats screen's range strip.)
+## The top row: Glory Points (the key number: the career's one points total),
+## Glory Cash and the Overall. Both currencies get their emblem beside the number and read
+## 12.3K / 1.2M from 10,000 up (BrandStatTile). (FG and kickoff range: the
+## range strip on Skills and Stats, and the Game Day Outlook.)
 func _range_tiles() -> HBoxContainer:
 	var c := career.data
 	var t := career.tuning
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Brand.SPACE_3)
-	row.add_child(_tile("FG range", floorf(KickRange.fg_range(c, t) + 0.001), "yd", "", true))
-	row.add_child(_tile("Overall", float(OverallRating.display(c, t)), "", ""))
-	row.add_child(_tile("Glory Cash", float(c.glory_cash), "", ""))
+	var tiles: Array = [_tile("Glory Points", c.glory_points, "", "", true),
+		_tile("Glory Cash", float(c.glory_cash), "", ""),
+		_tile("Overall", float(OverallRating.display(c, t)), "", "")]
+	# Sized for big totals from the start (the widest the currencies ever read:
+	# 9,999 then 88.8K / 888K / 8.8M), all three the same: the row never shifts
+	# as the totals grow.
+	for tile in tiles:
+		tile.fit_samples = PackedStringArray(["9,999", "88.8K", "888K", "8.8M"])
+		tile.fit_coin_room = true
+		tile.group = tiles
+		row.add_child(tile)
 	return row
 
 
@@ -434,14 +446,14 @@ func _player_chips() -> HFlowContainer:
 	var t := career.tuning
 	match c.stage:
 		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
-			f.add_child(_tap_chip(BrandUi.chip("Recruiting %d  ·  %s" % [roundi(c.recruiting_score),
+			f.add_child(_tap_chip(BrandUi.chip("%d Glory Points  ·  %s" % [roundi(c.glory_points),
 				CareerScreen.recruit_word(c)], "neutral", "school"), Screens.CAREER_RECRUITING_BOARD))
 			f.add_child(BrandUi.chip("GPA %.2f" % c.gpa, "neutral"))
 			f.add_child(_followers_chip())
 			if c.offers.size() > 0:
 				f.add_child(BrandUi.chip("%d offer%s" % [c.offers.size(), "" if c.offers.size() == 1 else "s"], "red"))
 		CareerData.STAGE_COLLEGE:
-			f.add_child(BrandUi.chip("Draft Points %d  ·  %s" % [roundi(c.draft_score), CareerScreen.draft_word(c)],
+			f.add_child(BrandUi.chip("%d Glory Points  ·  %s" % [roundi(c.glory_points), CareerScreen.draft_word(c)],
 				"neutral", "trend"))
 			var bad_gpa := c.gpa < t.college_min_gpa
 			f.add_child(BrandUi.chip("GPA %.2f%s" % [c.gpa, "  ineligible" if bad_gpa else ""], "red" if bad_gpa else "neutral"))
@@ -449,6 +461,8 @@ func _player_chips() -> HFlowContainer:
 		CareerData.STAGE_PRO:
 			f.add_child(BrandUi.chip("%s  ·  %d yr left" % [Progression.money(int(c.contract.get("salary", 0))),
 				int(c.contract.get("years_left", 0))], "neutral", "money"))
+			f.add_child(BrandUi.chip("%d Glory Points  ·  %s" % [roundi(c.glory_points),
+				CareerScreen.hall_word(c, t)], "neutral", "cup"))
 			f.add_child(BrandUi.chip("Standing: %s" % CareerScreen.standing_word(
 				c.retention_score if c.season_in_stage > 1 else 50.0, t), "outline"))
 			f.add_child(_followers_chip())

@@ -35,6 +35,8 @@ func test_the_formula() -> void:
 	# 12 seasons of games, contracts and the pro Overall milestones 70, 75, 80.
 	Progression.add_glory(m.data, 2775.0, "Games")
 	Progression.add_glory(m.data, 225.0, "Overall milestones")
+	# High school and college: their Glory Points count too (one total).
+	Progression.add_glory(m.data, 3200.0, "Seasons")
 	var hof := HallOfFame.evaluate(m.data, t)
 	eq(_points(hof, "Overall milestones"), 225, "Glory Points from milestones")
 	eq(_points(hof, "Longevity"), 30, "2.5 a season")
@@ -79,6 +81,7 @@ func test_tiers() -> void:
 func test_retirement_sets_the_signals() -> void:
 	var m := _pro(12, 246, 300, 10)
 	Progression.add_glory(m.data, 3000.0, "Games")  # a real Hall of Fame case
+	Progression.add_glory(m.data, 2200.0, "Seasons")  # high school and college
 	m.retire("chose")
 	var f := m.data.flags
 	eq(f.get("hall_of_fame_tier"), str(m.data.retirement["hof"]["tier"]), "the tier")

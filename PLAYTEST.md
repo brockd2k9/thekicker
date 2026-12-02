@@ -1276,3 +1276,47 @@ high school at 5 stars, college teams won 16% of their games and college Glory C
 Stars at the end of high school: 0★ 3%, 1★ 13%, 2★ 29%, 3★ 42%, 4★ 12%, 5★ 1%. Barely plays: 0★ 15%,
 1★ 60%, 2★ 15%, 3★ 10%. College Glory Cash 69 a season, college win % 37%, pro 64%, drafted 36%.
 College entered: Top 9%, Mid-major 60%, Small 30%.
+
+### Glory Points merge: one currency, new draft and Hall of Fame bars
+
+Recruiting points, Draft Points and Glory Points are one Glory Points total for the whole career
+(`CareerData.glory_points`), so high school points carry into college and the pros. College offer
+bars stay as they were (only high school points exist then); the draft and the Hall of Fame got new
+bars on the total. The old `start_draft` head start (60-180 Draft Points by the college you signed
+with) is gone: your high school points now do that job.
+
+Bars set with the balance simulator (careers=40, seed 1: 360 careers each run, `tools/career_sim.gd`
+`dump=` writes every career's numbers) so the same share of careers clears each bar as before.
+
+| Glory Points on draft day | p10 | median | p90 |
+|---|---|---|---|
+| Before (Draft Points only) | 539 | 1,214 | 1,788 |
+| After (career total) | 929 | 1,710 | 2,532 |
+
+| Draft bar | Before | After | Careers clearing it |
+|---|---|---|---|
+| 1st round | 2,500 | 3,250 | 0.6% |
+| 2nd | 2,000 | 2,900 | 3% |
+| 3rd | 1,700 | 2,400 | 13% |
+| 4th | 1,500 | 2,100 | 26% |
+| 5th | 1,300 | 1,800 | 44% |
+| 6th | 1,150 | 1,600 | 56% |
+| 7th | 1,000 | 1,400 | 67% |
+| Camp invite | 550 | 1,000 | 89% |
+
+| Hall of Fame tier | Before the merge | After | Share of all careers | Fewest pro seasons (sim) |
+|---|---|---|---|---|
+| Ring of Honor | 1,500 | 5,250 | 9% | 18 |
+| Finalist | 2,250 | 5,750 | 8% | 18 |
+| Hall of Fame | 3,000 | 6,250 | 5% | 21 |
+| First ballot | 3,750 | 6,750 | ~1.5% | 21 |
+
+Every pro bar takes at least 15 pro seasons: Glory Points only add up, so the bars sit above the
+draft's 1st round (3,250) and above every score a career under 15 pro seasons reached in the
+simulator (the best was 4,970, a 12-season career). Hall of Fame score by pro seasons (median / best):
+5 seasons 2,741 / 3,720; 10: 3,716 / 4,936; 15-17: about 4,400 / 5,160; 19-20: about 5,250 / 6,240;
+21-25: about 6,300 / 7,530. Retired pro jersey (`TrophyConfig.pro_jersey_glory`): 240 -> 5,250,
+with 7+ seasons at one club as before.
+
+Check run with the new bars: drafted 230 of 360 (before 235), camp invites 68 (71), unwanted 60
+(52), pro careers 281 (285). Hall of Fame score among pros: median 2,566 (p10 1,573, p90 5,868).

@@ -8,15 +8,14 @@ extends RefCounted
 ## Stats are floats 0..100 (gains can be fractional); screens show them rounded.
 ## When the layout changes: bump VERSION and add a step to CareerSave._migrate().
 
-const VERSION := 16
+const VERSION := 17
 
-## Recruiting points: 0 and up, no cap (the x10 scale: 150 = one star, 750 =
-## five stars). Draft points and pro standing stay 0-100. A value the engine shares between the
-## stages (benched weeks, a stretch of misses, followers) is written at the
-## 0-100 scale and multiplied by progress_unit() where it reaches recruiting.
+## Glory Points scales (CareerData.glory_points, one total for the career). A
+## value the engine shares between the stages (benched weeks, a stretch of
+## misses, followers) is written at the 0-100 scale and multiplied by
+## progress_unit(): x10 in high school / junior college (once recruiting
+## points), x15 in college (once Draft Points). Pro standing stays 0-100.
 const RECRUITING_SCALE := 10.0
-## Draft points (college): 0 and up, no cap; tiers in progression.json "draft"
-## (Unwanted below 550 ... 1st round at 2,500). Old 0-100 values are x15.
 const DRAFT_SCALE := 15.0
 
 const STAGE_HIGH_SCHOOL := "high_school"
@@ -136,11 +135,23 @@ var season_log: Dictionary = {"ids": {}, "cats": {}}
 var injury: Dictionary = {"weeks_left": 0, "severity": 0.0}
 
 # --- progression ------------------------------------------------------------------
-var recruiting_score: float = 0.0  ## 0 and up, no cap
-var draft_score: float = 0.0
-## Glory Points: pro Overall milestones (Progression.overall_recruiting); the
-## Hall of Fame vote counts them with the rest of the career (HallOfFame).
+## Glory Points: the career's one points total (0 and up, no cap). Every stage
+## adds to it (games, seasons, choices, records, awards, milestones, contracts:
+## Progression.add_glory) and it carries over: college offers, the draft and
+## the Hall of Fame each have their own bar on the total.
 var glory_points: float = 0.0
+## Old names for the same number (recruiting points, Draft Points), kept so
+## older code and tests read and write the total.
+var recruiting_score: float:
+	get:
+		return glory_points
+	set(v):
+		glory_points = v
+var draft_score: float:
+	get:
+		return glory_points
+	set(v):
+		glory_points = v
 ## Offers waiting for a decision (recruiting / signing).
 var offers: Array = []
 ## team_id, years_left, salary, retention.
@@ -356,9 +367,10 @@ const METRICS := ["recruiting", "draft", "retention", "gpa", "age", "followers",
 func metric(key: String) -> float:
 	match key:
 		"recruiting":
-			return recruiting_score
+			return glory_points
 		"draft":
-			return draft_score
+			# Scenario requirements on draft points: this stage's Glory Points.
+			return maxf(glory_points - float(flags.get("gp_stage_start", 0.0)), 0.0)
 		"retention":
 			return retention_score
 		"gpa":
@@ -483,8 +495,6 @@ func to_dict() -> Dictionary:
 		"choice_sources": choice_sources.duplicate(true),
 		"season_log": season_log.duplicate(true),
 		"injury": injury.duplicate(),
-		"recruiting_score": recruiting_score,
-		"draft_score": draft_score,
 		"glory_points": glory_points,
 		"offers": offers.duplicate(true),
 		"contract": contract.duplicate(true),
@@ -599,9 +609,7 @@ static func from_dict(d: Dictionary) -> CareerData:
 	var inj := _dict(d, "injury")
 	c.injury = {"weeks_left": maxi(int(inj.get("weeks_left", 0)), 0),
 		"severity": clampf(float(inj.get("severity", 0.0)), 0.0, 1.0)}
-	c.recruiting_score = float(d.get("recruiting_score", 0.0))
-	c.draft_score = float(d.get("draft_score", 0.0))
-	c.glory_points = float(d.get("glory_points", 0.0))
+	c.glory_points = maxf(float(d.get("glory_points", 0.0)), 0.0)
 	c.offers = _array(d, "offers")
 	c.contract = _dict(d, "contract")
 	c.poor_streak = maxi(int(d.get("poor_streak", 0)), 0)

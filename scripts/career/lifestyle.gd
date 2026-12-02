@@ -646,10 +646,8 @@ static func reputation(c: CareerData, pts: float, t: CareerTuning) -> float:
 	match c.stage:
 		CareerData.STAGE_PRO, CareerData.STAGE_FREE_AGENT:
 			c.retention_bonus += pts
-		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO:
-			c.recruiting_score = maxf(c.recruiting_score + pts * t.ls_rep_before_pro * CareerData.RECRUITING_SCALE, 0.0)
-		CareerData.STAGE_COLLEGE:
-			c.draft_score = maxf(c.draft_score + pts * t.ls_rep_before_pro * CareerData.DRAFT_SCALE, 0.0)
+		CareerData.STAGE_HIGH_SCHOOL, CareerData.STAGE_JUCO, CareerData.STAGE_COLLEGE:
+			Progression.add_glory(c, pts * t.ls_rep_before_pro * CareerData.progress_unit(c.stage), "Reputation")
 		_:
 			return 0.0
 	return pts
@@ -925,7 +923,7 @@ static func season_end(c: CareerData, t: CareerTuning, rng: RandomNumberGenerato
 	var rep := minf(_flex(c, "reputation", t.ls_reputation, t), t.ls_rep_season_cap)
 	if rep > 0.0 and not is_zero_approx(reputation(c, rep, t)):
 		lines.append({"text": "Lifestyle: reputation up (%s)" % ("standing" if is_pro(c) else
-			("draft stock" if c.stage == CareerData.STAGE_COLLEGE else "recruiting")), "gc": 0, "kind": "note"})
+			"Glory Points"), "gc": 0, "kind": "note"})
 	if _has_effect(c, "endorsements") and rng.randf() < t.ls_endorsement_chance:
 		var deal := {"id": "podcast_sponsor_%d" % c.season, "name": "Podcast sponsor", "kind": "gc",
 			"value": t.ls_endorsement_gc, "seasons_left": t.ls_endorsement_seasons}

@@ -1160,8 +1160,13 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var ls_trophy_shelf_medium: int = 12
 
 @export_group("Hall of Fame")
-## The Hall of Fame vote at retirement (scripts/career/hall_of_fame.gd). The
-## tier thresholds are provisional until the kick retune settles FG%.
+## The Hall of Fame vote at retirement (scripts/career/hall_of_fame.gd): the pro
+## stat lines below plus every Glory Point of the career (high school on). The
+## tier bars are on that total. Glory Points only add up, so every pro bar
+## sits above the draft's 1st-round bar (progression.json "draft"; a test
+## checks it). Every tier takes 15+ pro seasons: in the balance simulator no
+## career under 15 seasons scored over 4,970; the earliest to reach the Ring
+## of Honor played 18, the Hall of Fame 21 (9% / 8% / 5% / ~1.5% of careers).
 @export var hof_per_season: float = 2.5
 @export var hof_season_cap: float = 50.0
 @export var hof_min_attempts: int = 150
@@ -1179,10 +1184,10 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 @export var hof_per_suspension: float = -8.0
 @export var hof_concerns: float = -10.0
 @export var hof_dismissed: float = -25.0
-@export var hof_ring_of_honor: int = 1500
-@export var hof_finalist: int = 2250
-@export var hof_inducted: int = 3000
-@export var hof_first_ballot: int = 3750
+@export var hof_ring_of_honor: int = 5250
+@export var hof_finalist: int = 5750
+@export var hof_inducted: int = 6250
+@export var hof_first_ballot: int = 6750
 
 @export_group("Stadiums")
 ## Stadiums (scripts/career/stadiums.gd): the home team's stadium by stage.

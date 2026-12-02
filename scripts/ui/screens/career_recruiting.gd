@@ -20,7 +20,7 @@ func _update(col: VBoxContainer) -> void:
 		UiKit.MUTED))
 	var list := UiKit.scroll_list(col)
 	var gain := float(u.get("gain", 0.0))
-	list.add_child(UiKit.stat_row("Recruiting score", "%d  (%s%d this update)" % [roundi(c.recruiting_score),
+	list.add_child(UiKit.stat_row("Glory Points", "%d  (%s%d this update)" % [roundi(c.glory_points),
 		"+" if gain >= 0.0 else "", roundi(gain)], UiKit.ACCENT))
 	# The season-end parts (each game's own points were added after the game).
 	if u.has("season_formula"):
@@ -38,7 +38,7 @@ func _update(col: VBoxContainer) -> void:
 	var rec := float(u.get("coach_rec", 0.0))
 	if rec != 0.0:
 		list.add_child(UiKit.stat_row("%s's word" % Relationships.name_of(c, "coach"),
-			"%s%d recruiting" % ["+" if rec > 0.0 else "", roundi(rec)], UiKit.GOOD if rec > 0.0 else UiKit.BAD,
+			"%s%d Glory Points" % ["+" if rec > 0.0 else "", roundi(rec)], UiKit.GOOD if rec > 0.0 else UiKit.BAD,
 			"whistle"))
 	if Relationships.teacher_grace(c, career.tuning) > 0.0:
 		list.add_child(UiKit.label("%s vouches for you: college GPA minimums are %.1f easier." % [
@@ -81,7 +81,7 @@ static func _tip(c: CareerData, final: bool) -> String:
 func _choice(col: VBoxContainer) -> void:
 	var c := career.data
 	col.add_child(UiKit.title_block("SIGNING DAY"))
-	col.add_child(UiKit.label("Recruiting %d  -  GPA %.2f" % [roundi(c.recruiting_score), c.gpa], 26,
+	col.add_child(UiKit.label("%d Glory Points  -  GPA %.2f" % [roundi(c.glory_points), c.gpa], 26,
 		UiKit.MUTED))
 	var list := UiKit.scroll_list(col)
 	var options := career.college_options()

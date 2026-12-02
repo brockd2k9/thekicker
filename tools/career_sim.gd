@@ -189,6 +189,20 @@ func _ready() -> void:
 	_scen_careers = keep[2]
 	_impact_count = keep[3]
 	_chal = keep[4]
+	# dump=<path>: every career's key results as JSON (bar calibration).
+	if args.has("dump"):
+		var rows: Array = []
+		for st in results:
+			for r in results[st]:
+				var row := {"strategy": st}
+				for k in ["hs_recruiting", "draft_score", "draft", "hof_score", "hof_tier", "glory_final", "pro_seasons"]:
+					if r.has(k):
+						row[k] = r[k]
+				rows.append(row)
+		var df := FileAccess.open(str(args["dump"]), FileAccess.WRITE)
+		if df:
+			df.store_string(JSON.stringify(rows))
+			df.close()
 	var report := _report(results, careers, problems, Time.get_ticks_msec() - t0)
 	report += "\n".join(_fg_spot_section()) + "\n"
 	print("\n".join(_fg_spot_section()))
@@ -473,6 +487,7 @@ func _play_career(strat: String, n: int) -> Dictionary:
 	var hof: Dictionary = c.retirement.get("hof", {})
 	out["hof_tier"] = str(hof.get("tier", "none"))
 	out["hof_score"] = int(hof.get("score", 0))
+	out["glory_final"] = c.glory_points
 	out["money_salary"] = int(c.money_log.get("salary", 0))
 	out["money_choices"] = int(c.money_log.get("choices_in", 0)) - int(c.money_log.get("choices_out", 0))
 	out["suspensions"] = c.suspensions_total

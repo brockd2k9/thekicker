@@ -1,5 +1,5 @@
 {
-	"_doc": "Progression rules (tables). Scalar weights for the score formulas are in tuning/career_tuning.tres ('Recruiting', 'Draft', 'Pro Contracts'). College tiers: min_recruiting is only the fallback for a school missing from data/recruiting/school_bars.json (each school has its own bar there); min_gpa to get an offer from that tier; offer type by margin over min_recruiting (full scholarship >= full_margin, partial >= 0, preferred walk-on >= walk_on_margin). Tier also sets team strength, exposure (multiplies draft score gains), longest field goal attempts and extra pressure. Draft rounds by draft score; undrafted with score >= udfa_min gets a camp invite (tryout), below it an open free-agent tryout. Tryouts are field goal series in the kick scene: make at least 'need' of 'distances'.",
+	"_doc": "Progression rules (tables). Scalar weights for the score formulas are in tuning/career_tuning.tres ('Recruiting', 'Draft', 'Pro Contracts'). College tiers: min_recruiting is only the fallback for a school missing from data/recruiting/school_bars.json (each school has its own bar there); min_gpa to get an offer from that tier; offer type by margin over min_recruiting (full scholarship >= full_margin, partial >= 0, preferred walk-on >= walk_on_margin). Tier also sets team strength, exposure (multiplies the college season's Glory Points), longest field goal attempts and extra pressure. Draft rounds by the career's Glory Points (one total from high school on); undrafted with score >= udfa_min gets a camp invite (tryout), below it an open free-agent tryout. Tryouts are field goal series in the kick scene: make at least 'need' of 'distances'.",
 	"college_tiers": {
 		"top": {
 			"name": "Top program",
@@ -7,12 +7,7 @@
 			"min_gpa": 2.8,
 			"exposure": 1.3,
 			"fg_max_yards": 55,
-			"pressure_bonus": 0.08,
-			"start_draft": {
-				"full": 180,
-				"partial": 120,
-				"walk_on": 60
-			}
+			"pressure_bonus": 0.08
 		},
 		"mid": {
 			"name": "Mid-major",
@@ -20,12 +15,7 @@
 			"min_gpa": 2.5,
 			"exposure": 1.0,
 			"fg_max_yards": 52,
-			"pressure_bonus": 0.04,
-			"start_draft": {
-				"full": 120,
-				"partial": 75,
-				"walk_on": 30
-			}
+			"pressure_bonus": 0.04
 		},
 		"small": {
 			"name": "Small school",
@@ -33,12 +23,7 @@
 			"min_gpa": 2.2,
 			"exposure": 0.7,
 			"fg_max_yards": 50,
-			"pressure_bonus": 0.0,
-			"start_draft": {
-				"full": 75,
-				"partial": 45,
-				"walk_on": 0
-			}
+			"pressure_bonus": 0.0
 		}
 	},
 	"juco": {
@@ -74,17 +59,17 @@
 		"juco_max_new": 30
 	},
 	"draft": {
-		"_doc": "Draft points (no cap): the first round whose min you reach drafts you; at udfa_min or more, undrafted with a training camp invite; below it 'Unwanted': no pro team is interested and the career ends after college. Names are the tiers shown on screen.",
+		"_doc": "Glory Points on draft day (the career total, high school included; no cap): the first round whose min you reach drafts you; at udfa_min or more, undrafted with a training camp invite; below it 'Unwanted': no pro team is interested and the career ends after college. Names are the tiers shown on screen.",
 		"rounds": [
-			{"round": 1, "min": 2500, "name": "1st Round"},
-			{"round": 2, "min": 2000, "name": "2nd Round"},
-			{"round": 3, "min": 1700, "name": "3rd Round"},
-			{"round": 4, "min": 1500, "name": "4th Round"},
-			{"round": 5, "min": 1300, "name": "5th Round"},
-			{"round": 6, "min": 1150, "name": "6th Round"},
-			{"round": 7, "min": 1000, "name": "7th Round"}
+			{"round": 1, "min": 3250, "name": "1st Round"},
+			{"round": 2, "min": 2900, "name": "2nd Round"},
+			{"round": 3, "min": 2400, "name": "3rd Round"},
+			{"round": 4, "min": 2100, "name": "4th Round"},
+			{"round": 5, "min": 1800, "name": "5th Round"},
+			{"round": 6, "min": 1600, "name": "6th Round"},
+			{"round": 7, "min": 1400, "name": "7th Round"}
 		],
-		"udfa_min": 550,
+		"udfa_min": 1000,
 		"udfa_name": "Undrafted Free Agent",
 		"unwanted_name": "Unwanted"
 	},
