@@ -160,3 +160,36 @@ func test_wrong_typed_glory_cash_fields_fall_back() -> void:
 	eq(c.gc_career, 0, "gc_career")
 	eq(c.gc_season, 0, "gc_season")
 	check(not c.range_physics, "range_physics")
+
+
+## Two branches each shipped a save version 17 with a different change (one
+## Glory Points total / contracts in Glory Cash, then no dollars at 18); the
+## merged chain is 17 Glory Points, 18 contract pay, 19 no dollars. A save
+## from either branch upgrades fully, without converting anything twice.
+func test_saves_from_both_version_17_branches_upgrade() -> void:
+	var per := float(CareerTuning.get_default().dollars_per_gc)
+	# Glory Points branch, version 17: one Glory Points total already, but its
+	# contract is still in dollars and it still has savings.
+	var gp := {"career_version": 17, "stage": CareerData.STAGE_PRO, "glory_points": 900.0,
+		"contract": {"salary": 900000, "years": 2}, "savings": 1200000, "money_log": [{"amount": 5}],
+		"flags": {"glory_sources": {"Games": 900.0}}}
+	CareerSave._migrate(gp)
+	eq(int(gp["career_version"]), CareerData.VERSION, "Glory Points branch: upgraded")
+	eq(float(gp["glory_points"]), 900.0, "Glory Points branch: Glory Points not added again")
+	eq(int(gp["contract"]["salary"]), roundi(900000.0 / per), "Glory Points branch: contract now in Glory Cash")
+	check(not gp.has("savings") and not gp.has("money_log"), "Glory Points branch: dollars dropped")
+	# Contract branch, version 18: contract in Glory Cash and no dollars
+	# already, but recruiting / draft scores never became Glory Points.
+	var gc := {"career_version": 18, "stage": CareerData.STAGE_COLLEGE, "recruiting_score": 500.0,
+		"draft_score": 300.0, "contract": {"salary": 60, "years": 2}, "flags": {}}
+	CareerSave._migrate(gc)
+	eq(int(gc["career_version"]), CareerData.VERSION, "contract branch: upgraded")
+	eq(float(gc["glory_points"]), 800.0, "contract branch: scores became Glory Points")
+	check(not gc.has("recruiting_score") and not gc.has("draft_score"), "contract branch: old scores gone")
+	eq(int(gc["contract"]["salary"]), 60, "contract branch: Glory Cash contract not divided again")
+	# An up-to-date save is left as it was.
+	var now := {"career_version": CareerData.VERSION, "glory_points": 75.0, "flags": {"gp_stage_start": 40.0},
+		"stage": CareerData.STAGE_COLLEGE}
+	CareerSave._migrate(now)
+	eq(float(now["glory_points"]), 75.0, "current save: Glory Points unchanged")
+	eq(float(now["flags"]["gp_stage_start"]), 40.0, "current save: college start unchanged")

@@ -188,28 +188,28 @@ other teams with the same nickname: evidence the word is a real nickname.
 
 | Row | School | City | Team column | Nickname used | Also used by |
 |---|---|---|---|---|---|
-| college_d2.csv:12 | New Bedford Valley University | New Bedford | New Lumberjacks | Lumberjacks | Rapid City Heritage University, Bozeman Prairie University, Central Michigan North University ... |
+| college_d2.csv:12 | New Bedford Valley University | New Bedford | New Lumberjacks | Lumberjacks | Rapid City Heritage University, Bozeman Prairie University, Ozark State University |
 | college_d2.csv:35 | Newport News State University | Newport News | Newport Mastiffs | Mastiffs | - |
 | college_d2.csv:36 | Rocky Mount Mountain University | Rocky Mount | Rocky Cougars | Cougars | Mossy Oak High School, Hickory Regional University, Sarasota Prairie University ... |
 | college_d2.csv:51 | Bowling Green Heritage University | Bowling Green | Bowling Wolves | Wolves | Willow Bend High School, Schenectady Riverside University, Tupelo Prairie University ... |
 | college_d2.csv:67 | Fort Myers Riverside University | Fort Myers | Fort Stallions | Stallions | Morgantown Technical University, Louisville Commonwealth |
-| college_d2.csv:73 | Bossier City Regional University | Bossier City | Bossier Redhawks | Redhawks | Columbus Coastal University, St. Cloud Heritage University, Miami Valley University |
+| college_d2.csv:73 | Bossier City Regional University | Bossier City | Bossier Redhawks | Redhawks | Columbus Coastal University, St. Cloud Heritage University |
 | college_d2.csv:77 | Pine Bluff Riverside University | Pine Bluff | Pine Blazers | Blazers | - |
 | college_d2.csv:80 | Hot Springs Technical University | Hot Springs | Hot Timberhawks | Timberhawks | Burlington Valley University, Provo Prairie University |
-| college_d2.csv:101 | St. Cloud Heritage University | St. Cloud | St. Redhawks | Redhawks | Columbus Coastal University, Bossier City Regional University, Miami Valley University |
-| college_d2.csv:107 | St. Joseph Riverside University | St. Joseph | St. Timberwolves | Timberwolves | Michigan Great Lakes University |
-| college_d2.csv:108 | Jefferson City Prairie University | Jefferson City | Jefferson Rangers | Rangers | Huntsville State University |
-| college_d2.csv:109 | Cape Girardeau Coastal University | Cape Girardeau | Cape Thunderbirds | Thunderbirds | Oregon Cascade University |
-| college_d2.csv:110 | Sioux City Technical University | Sioux City | Sioux Longhorns | Longhorns | - |
-| college_d2.csv:111 | Rapid City Heritage University | Rapid City | Rapid Lumberjacks | Lumberjacks | New Bedford Valley University, Bozeman Prairie University, Central Michigan North University ... |
+| college_d2.csv:101 | St. Cloud Heritage University | St. Cloud | St. Redhawks | Redhawks | Columbus Coastal University, Bossier City Regional University |
+| college_d2.csv:107 | St. Joseph Riverside University | St. Joseph | St. Timberwolves | Timberwolves | - |
+| college_d2.csv:108 | Jefferson City Prairie University | Jefferson City | Jefferson Rangers | Rangers | - |
+| college_d2.csv:109 | Cape Girardeau Coastal University | Cape Girardeau | Cape Thunderbirds | Thunderbirds | - |
+| college_d2.csv:110 | Sioux City Technical University | Sioux City | Sioux Longhorns | Longhorns | Pennsylvania Keystone University, Tulsa University, Jacksonville Valley University |
+| college_d2.csv:111 | Rapid City Heritage University | Rapid City | Rapid Lumberjacks | Lumberjacks | New Bedford Valley University, Bozeman Prairie University, Ozark State University |
 | college_d2.csv:112 | Wichita Falls Valley University | Wichita Falls | Wichita Panthers | Panthers | Blackwater High School, Farmington Polytechnic University |
-| college_d2.csv:117 | San Angelo Riverside University | San Angelo | San Huskies | Huskies | Abilene University |
-| college_d2.csv:122 | Las Cruces Valley University | Las Cruces | Las Pirates | Pirates | Coastal Bend High School, Jacksonville Metropolitan University |
+| college_d2.csv:117 | San Angelo Riverside University | San Angelo | San Huskies | Huskies | Tennessee University, Atlantic Coast University, Abilene University |
+| college_d2.csv:122 | Las Cruces Valley University | Las Cruces | Las Pirates | Pirates | Coastal Bend High School, Lynchburg University, Jacksonville Metropolitan University |
 | college_d2.csv:130 | El Paso Technical University | El Paso | El Storm | Storm | Dothan Valley University, Syracuse Metropolitan |
 | college_d2.csv:134 | Santa Rosa Polytechnic University | Santa Rosa | Santa Boars | Boars | Spartanburg University, Brazos Prairie University |
 | college_d2.csv:137 | Santa Cruz Riverside University | Santa Cruz | Santa Eagles | Eagles | Pinehaven High School, Reading Mountain University, Amarillo Polytechnic University ... |
-| college_d2.csv:150 | Idaho Falls Technical University | Idaho Falls | Idaho Rockets | Rockets | Monroe Valley University, Granite Community College |
-| college_d2.csv:156 | Grand Junction Mountain University | Grand Junction | Grand Grizzlies | Grizzlies | Waterloo Riverside University |
+| college_d2.csv:150 | Idaho Falls Technical University | Idaho Falls | Idaho Rockets | Rockets | Monroe Valley University, Fresno Valley University Pacific, Granite Community College |
+| college_d2.csv:156 | Grand Junction Mountain University | Grand Junction | Grand Grizzlies | Grizzlies | Waterloo Riverside University, Western Michigan North University |
 | college_d2.csv:160 | Carson City Technical University | Carson City | Carson Wolves | Wolves | Willow Bend High School, Schenectady Riverside University, Bowling Green Heritage University ... |
 
 ## Teams missing a location (6)

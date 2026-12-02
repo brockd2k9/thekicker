@@ -142,7 +142,7 @@ static func _migrate(d: Dictionary) -> Dictionary:
 		d["followers"] = int(d.get("followers", n))
 		d["social"] = {"peak": n, "best_tier": Followers.tier_of(n, t)}
 		v = 7
-	# Version 7 -> 8: savings (dollars). Removed in version 18: nothing to do.
+	# Version 7 -> 8: savings (dollars). Removed in version 19: nothing to do.
 	if v < 8:
 		v = 8
 	# Version 8 -> 9: Daily Challenge claim ids (CareerData.daily_claims). No
@@ -192,23 +192,31 @@ static func _migrate(d: Dictionary) -> Dictionary:
 	if v < 16:
 		d["lifestyle"] = {}
 		v = 16
-	# Version 16 -> 17: contracts pay Glory Cash, not league dollars. A saved
-	# contract (and a re-sign offer) is divided by CareerTuning.dollars_per_gc
-	# ($750K, the old league minimum, = 45 GC).
-	if v < 17:
-		_migrate_contract_pay(d)
-		v = 17
-	# Version 17 -> 18: no more dollars. Savings (a net-worth score that could
-	# never be spent) and its log are dropped; Glory Cash is the only currency.
-	if v < 18:
-		d.erase("savings")
-		d.erase("money_log")
-		v = 18
-	# Version 16 -> 17: recruiting points, Draft Points and Glory Points became
-	# one Glory Points total (_migrate_glory_points).
+	# Two branches each used version 17 for a different change; they're one
+	# chain now (save version 19). Version 16 -> 17: recruiting points, Draft
+	# Points and Glory Points became one Glory Points total
+	# (_migrate_glory_points). Saves made on that branch are at 17 already.
 	if v < 17:
 		_migrate_glory_points(d)
 		v = 17
+	# Version 17 -> 18: contracts pay Glory Cash, not league dollars. A saved
+	# contract (and a re-sign offer) is divided by CareerTuning.dollars_per_gc
+	# ($750K, the old league minimum, = 45 GC). Only dollar amounts (1,000 and
+	# up) convert, so a contract already in Glory Cash is left alone.
+	if v < 18:
+		_migrate_contract_pay(d)
+		v = 18
+	# Version 18 -> 19: no more dollars. Savings (a net-worth score that could
+	# never be spent) and its log are dropped; Glory Cash is the only currency.
+	if v < 19:
+		d.erase("savings")
+		d.erase("money_log")
+		v = 19
+	# A save from the other branch (its 17 / 18 were contract pay and dollars)
+	# skipped the Glory Points step: recruiting / draft scores are never
+	# written since, so any still here are converted now.
+	if d.has("recruiting_score") or d.has("draft_score"):
+		_migrate_glory_points(d)
 	if v > CareerData.VERSION:
 		push_warning("CareerSave: career is from a newer version (%d)" % v)
 	d["career_version"] = CareerData.VERSION
@@ -259,7 +267,7 @@ static func _migrate_glory_cash(d: Dictionary) -> void:
 		_rename_keys(lc["out"], {"skill_points": "glory_cash"})
 
 
-## Dollar contracts -> Glory Cash a season (save version 17).
+## Dollar contracts -> Glory Cash a season (save version 18).
 static func _migrate_contract_pay(d: Dictionary) -> void:
 	var per := float(maxi(CareerTuning.get_default().dollars_per_gc, 1))
 	var k: Variant = d.get("contract", {})

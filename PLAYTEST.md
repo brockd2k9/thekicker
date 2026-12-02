@@ -921,7 +921,7 @@ points. About 11 KB of text.
 Drill kicks are a measurement, not play: they never count in My Stats, the session streak,
 achievements or anything Career (GameState.UNRECORDED_MODES; the same for tools/kick_sample).
 
-## Savings (Stage 6) - removed: Glory Cash is the only currency (save version 18; docs/story_note_savings.md)
+## Savings (Stage 6) - removed: Glory Cash is the only currency (save version 19; docs/story_note_savings.md)
 
 Kept below as the record of what Stage 6 shipped.
 

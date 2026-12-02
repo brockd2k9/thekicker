@@ -918,7 +918,7 @@ calm, a neutral kicker) and records each swipe, so the simulator's swipe model c
 real thumb. Results: Copy on the last screen, also saved in `user://thumb_drill.json`. Details:
 `PLAYTEST.md`, "Thumb Drill".
 
-**No dollars (save version 18):** Glory Cash is the only currency. Pro contracts pay Glory Cash;
+**No dollars (save version 19):** Glory Cash is the only currency. Pro contracts pay Glory Cash;
 a scenario choice's "money" field is Glory Cash gained or spent (never below 0), and scenarios can
 require Glory Cash in hand (`requires` "savings"). The old dollar savings are gone. Details:
 `docs/story_note_savings.md`.

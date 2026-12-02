@@ -35,4 +35,19 @@ mipmaps on: crisp when drawn small). `.png.import` files here are committed on p
 
       python3 tools/logos/normalize_logos.py college <FCS emblem folder> --map-file tools/logos/maps/college_fcs.csv --fill-see-through --apply
 
-- FBS, JUCO and pro: none yet (drawn fallback).
+- `college/`: FBS, 118 of 138 teams, from the corrected FBS emblem pack via
+  `tools/logos/maps/college_fbs.csv`. 94 FBS nicknames were renamed to fit their emblem
+  (`data/teams/source/college_fbs.csv`); 15 already fit. 9 letter emblems that are the school's or
+  city's initial are kept; 20 generic letters are skipped (those schools keep the drawn initials
+  shield). Rebuild with:
+
+      python3 tools/logos/normalize_logos.py college <FBS emblem folder> --map-file tools/logos/maps/college_fbs.csv --keep-large-pieces 0.1 --apply
+
+- `pro/`: all 32 clubs, via `tools/logos/maps/pro.csv`. Seven clubs were renamed to their emblem's
+  mascot (Baltimore Vultures, Green Bay Wreckers, Nashville Stars, New York Bombers, Philadelphia
+  Birds, Tampa Bay Floridians, St. Louis Arches); `data/teams/source/pro_kpfl.csv` now has an `ID`
+  column so every club keeps its id (saves, rivalries, the record book). Rebuild with:
+
+      python3 tools/logos/normalize_logos.py pro <pro emblem folder> --map-file tools/logos/maps/pro.csv --apply
+
+- JUCO: none yet (drawn fallback).

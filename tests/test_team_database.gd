@@ -239,7 +239,8 @@ func test_pro_league() -> void:
 		eq(confs[k], 4, "%s has 4 clubs" % k)
 	var ny := TeamDatabase.team("new_york_guardians")
 	eq([ny["name"], ny["mascot"], ny["short"], ny["town"]], ["New York Guardians", "Guardians", "NYG", "New York"], "NY")
-	eq(str(TeamDatabase.team("new_york_empire")["short"]), "NYE", "second New York club")
+	# Renamed New York Bombers (pro emblems), id kept: the second club's letter follows the nickname.
+	eq(str(TeamDatabase.team("new_york_empire")["short"]), "NYB", "second New York club")
 	eq(CareerUi.league_line(ny), "AFC East", "pro league line")
 	eq(CareerUi.league_line(TeamDatabase.team("florida_university")), "FBS - Southern Athletic Conference", "college")
 
@@ -288,7 +289,7 @@ func test_placeholder_pro_ids_migrate() -> void:
 		eq(str(d["team"]["name"]), "New York Guardians", who + " team name")
 		eq(str(d["team"]["short"]), "NYG", who + " abbreviation")
 		eq([d["contract"]["team"], d["contract"]["team_name"]], ["new_york_guardians", "New York Guardians"], who + " contract")
-		eq(int(d["contract"]["salary"]), roundi(900000.0 / t_gc()), who + " contract kept (in Glory Cash since version 17)")
+		eq(int(d["contract"]["salary"]), roundi(900000.0 / t_gc()), who + " contract kept (in Glory Cash since version 18)")
 		eq([d["draft_result"]["team"], d["draft_result"]["team_name"]], ["new_york_guardians", "New York Guardians"],
 			who + " draft")
 		eq([d["tryout"]["team"], d["tryout"]["team_name"]], ["new_york_guardians", "Charity kick"],
@@ -432,6 +433,6 @@ func test_real_teams_have_a_location() -> void:
 	eq(TeamDatabase.team("kansas_city_warriors")["state"], "MO", "Kansas City")
 
 
-## Dollars per Glory Cash of contract pay (save version 17).
+## Dollars per Glory Cash of contract pay (save version 18).
 static func t_gc() -> float:
 	return float(CareerTuning.get_default().dollars_per_gc)

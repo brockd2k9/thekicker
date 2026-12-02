@@ -33,6 +33,9 @@ Normalizing (each copy):
   * keeps the emblem and drops stray slivers of neighboring logos: pieces
     that aren't the largest shape and touch the edge of the cropped area
     (logos cut from a sheet often carry bits of the logo next to them)
+  * --keep-large-pieces SHARE: edge pieces at least that share of the emblem
+    stay (a letter's separate outer outline, a scene's foreground); only
+    small slivers of neighbors are removed
   * --fill-see-through: for art whose dark fill was erased along with the
     background (it looks right on black, but shows through on lighter rows
     and team-color panels): holes ringed by dark pixels become the UI's
@@ -210,9 +213,10 @@ def _erode(mask, r):
     return ~_dilate(~mask, r)
 
 
-def _split(solid, box):
+def _split(solid, box, keep_share=None):
     """Pieces of solid -> (kept mask, dropped mask, dropped count): the largest
-    piece and pieces clear of the cropped area's edges stay; edge pieces go."""
+    piece and pieces clear of the cropped area's edges stay; edge pieces go,
+    except (keep_share) ones at least that share of the largest piece's area."""
     lab, pieces = _pieces(solid)
     if len(pieces) < 2:
         return solid.copy(), np.zeros_like(solid), 0
@@ -228,7 +232,8 @@ def _split(solid, box):
         # a speck (tiny piece) outside the emblem's box is a leftover too
         speck = area < m_area * SPECK and (x2 < mx1 or x1 > mx2 or y2 < my1 or y1 > my2
                                            or x1 < mx1 or x2 > mx2 or y1 < my1 or y2 > my2)
-        if i == main or not (touches or speck):
+        big = keep_share is not None and area >= m_area * keep_share
+        if i == main or big or not (touches or speck):
             keep[i] = True
         else:
             dropped += 1
@@ -241,7 +246,7 @@ ERODE = 3  # px: thin joins this narrow (x2) are cut when looking for slivers
 SPECK = 0.01  # pieces under 1% of the emblem's area, outside its box, are dropped
 
 
-def clean_emblem(im):
+def clean_emblem(im, keep_share=None):
     """RGBA image -> (RGBA image without stray slivers, number of pieces dropped).
 
     Pass 1 erodes the shapes so a sliver that only touches the emblem's
@@ -258,13 +263,13 @@ def clean_emblem(im):
     total = 0
     core = _erode(solid, ERODE)
     if core.any():
-        kept_c, drop_c, n = _split(core, box)
+        kept_c, drop_c, n = _split(core, box, keep_share)
         if n:
             grow = ERODE + 1
             remove = _dilate(drop_c, grow) & ~_dilate(kept_c, grow) & solid
             solid = solid & ~remove
             total += n
-    kept, _, n = _split(solid, box)
+    kept, _, n = _split(solid, box, keep_share)
     total += n
     near = _dilate(kept, KEEP_HALO)
     # Faint pixels survive only beside kept shapes; removed ones go entirely.
@@ -349,7 +354,7 @@ def load_cleanup(level):
         return json.load(f).get(level, {})
 
 
-def normalize(src_path, erase=(), fill_holes=False):
+def normalize(src_path, erase=(), fill_holes=False, keep_share=None):
     """-> (square RGBA image, number of stray pieces removed). erase: rectangles
     [x1, y1, x2, y2] (inclusive, original pixels) cleared first (cleanup.json)."""
     im = Image.open(src_path).convert("RGBA")
@@ -360,7 +365,7 @@ def normalize(src_path, erase=(), fill_holes=False):
         im = Image.fromarray(a, "RGBA")
     if fill_holes:  # first: an emblem full of holes would break into "stray" pieces
         im, _ = fill_see_through(im)
-    im, dropped = clean_emblem(im)
+    im, dropped = clean_emblem(im, keep_share)
     box = im.getchannel("A").point(lambda v: 255 if v > 0 else 0).getbbox()
     if box is None:
         raise ValueError("no visible pixels")
@@ -390,6 +395,9 @@ def main(argv=None):
                     help="CSV with columns file,team_id[,note] (team_id 'skip' leaves the file out)")
     ap.add_argument("--fill-see-through", action="store_true",
                     help="refill dark fill that was erased with the background (see fill_see_through)")
+    ap.add_argument("--keep-large-pieces", type=float, default=None, metavar="SHARE",
+                    help="keep edge pieces at least SHARE (e.g. 0.1) of the emblem's area: a letter's "
+                         "outer outline or a scene's foreground that only touches the rest at the edge")
     ap.add_argument("--out", default=None, help="output folder (default assets/logos/<level>)")
     args = ap.parse_args(argv)
 
@@ -422,7 +430,7 @@ def main(argv=None):
     for fn, st, tid, _ in rows:
         if st not in ("exact", "matched", "map"):
             continue
-        img, dropped = normalize(paths[fn], cleanup.get(tid, []), args.fill_see_through)
+        img, dropped = normalize(paths[fn], cleanup.get(tid, []), args.fill_see_through, args.keep_large_pieces)
         name = tid + ".png"
         img.save(os.path.join(out, name), optimize=True)
         imp = os.path.join(out, name + ".import")

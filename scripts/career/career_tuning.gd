@@ -1029,7 +1029,7 @@ const DEFAULT_PATH := "res://tuning/career_tuning.tres"
 
 @export_group("Currency")
 ## No dollars: Glory Cash is the only currency. Old saves' dollar contracts are
-## divided by this (save version 17; $750K, the old league minimum, = 45 GC),
+## divided by this (save version 18; $750K, the old league minimum, = 45 GC),
 ## the rate tools/convert_money_to_gc.py used for scenario money.
 @export var dollars_per_gc: int = 16667
 
