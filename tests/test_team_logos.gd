@@ -87,8 +87,9 @@ func test_ui_uses_the_helper_only() -> void:
 
 
 ## College emblems (tools/logos/maps/college_<division>.csv): every team of
-## a division has its logo except the ones the map skips on purpose (D2's
-## generic letter monograms: those keep the drawn initials shield).
+## a division has its logo except the ones the map skips on purpose (generic
+## letter monograms that aren't the school's initial: those keep the drawn
+## initials shield).
 func test_d2_logos_follow_the_map() -> void:
 	_check_map("res://tools/logos/maps/college_d2.csv", "D2", 160)
 
@@ -97,13 +98,17 @@ func test_fcs_logos_follow_the_map() -> void:
 	_check_map("res://tools/logos/maps/college_fcs.csv", "FCS", 128)
 
 
+func test_fbs_logos_follow_the_map() -> void:
+	_check_map("res://tools/logos/maps/college_fbs.csv", "FBS", 138)
+
+
 func test_college_logos_have_teams() -> void:
 	TeamDatabase.load_files()
 	TeamLogos.clear_cache()
 	var r := TeamLogos.audit("college")
 	eq(r["orphans"], [], "no college logo file without a team")
 	for id in r["with_logo"]:
-		check(str(TeamDatabase.team(id).get("division", "")) in ["D2", "FCS"], "%s: only D2 and FCS have logos so far" % id)
+		check(str(TeamDatabase.team(id).get("division", "")) in ["D2", "FCS", "FBS"], "%s: only D2, FCS and FBS have logos so far" % id)
 
 
 func _check_map(path: String, division: String, files: int) -> void:
