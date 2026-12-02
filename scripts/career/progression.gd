@@ -273,15 +273,20 @@ static func season_awards(c: CareerData, t: CareerTuning) -> Array:
 
 ## Adds Glory Points (the career's one total; never below 0, no upper limit)
 ## under a source label, kept in flags "glory_sources" for the Hall of Fame
-## screen. Returns the change made.
+## screen. Always whole points (rounded), so every line shown adds up to the
+## total. Also kept in flags "gp_pending" (by source) until a Results or
+## season screen has shown them (CareerManager). Returns the change made.
 static func add_glory(c: CareerData, v: float, source: String) -> float:
 	var before := c.glory_points
-	c.glory_points = maxf(before + v, 0.0)
+	c.glory_points = maxf(roundf(before) + roundf(v), 0.0)
 	var d := c.glory_points - before
 	if not is_zero_approx(d):
 		var src: Dictionary = c.flags.get("glory_sources", {})
 		src[source] = float(src.get(source, 0.0)) + d
 		c.flags["glory_sources"] = src
+		var pend: Dictionary = c.flags.get("gp_pending", {})
+		pend[source] = float(pend.get(source, 0.0)) + d
+		c.flags["gp_pending"] = pend
 	return d
 
 

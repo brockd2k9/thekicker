@@ -172,6 +172,13 @@ func _build(col: VBoxContainer) -> void:
 		list.add_child(UiKit.stat_row("Glory Points", "%s%d  (career %d)" % ["+" if gl >= 0.0 else "", roundi(gl),
 			roundi(c.glory_points)], UiKit.GOOD if gl > 0.0 else (UiKit.BAD if gl < 0.0 else UiKit.MUTED),
 			BrandIcons.GLORY_POINTS))
+		# Earned earlier this week (choices, ...): with the game's lines, they add
+		# up to the change shown (CareerManager._show_earlier_points).
+		var wparts := PackedStringArray()
+		for p in w.get("glory_week_parts", []):
+			wparts.append("%s %+d" % [str(p[0]), roundi(float(p[1]))])
+		if not wparts.is_empty():
+			list.add_child(UiKit.plain_label("Earlier this week: " + ",  ".join(wparts) + ".", 22, UiKit.MUTED))
 		var gparts := PackedStringArray()
 		for p in w.get("glory_parts", []):
 			gparts.append("%s %+d" % [str(p[0]), roundi(float(p[1]))])

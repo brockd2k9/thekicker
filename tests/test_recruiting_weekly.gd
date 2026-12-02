@@ -99,7 +99,7 @@ func test_season_formula_once_at_season_end() -> void:
 	m.end_season()
 	var upd: Dictionary = c.flags.get("recruiting_update", {})
 	eq(float(upd["season_formula"]), formula, "the season formula, as its own line")
-	eq(c.recruiting_score, maxf(300.0 + float(upd["gain"]), 0.0), "the whole season gain added once")
+	eq(c.recruiting_score, maxf(300.0 + roundf(float(upd["gain"])), 0.0), "the whole season gain added once")
 	eq(float(upd["gain"]), float(upd["season_formula"]) + float(upd["coach_rec"]) + float(upd["followers"])
 		+ float(upd["postseason"]), "the update's parts add up")
 
@@ -114,7 +114,7 @@ func test_old_save_credit_is_subtracted_once() -> void:
 	c.postseason = {"kind": "none", "status": "missed", "w": 0, "l": 0, "games": []}
 	m.end_season()
 	var upd: Dictionary = c.flags.get("recruiting_update", {})
-	eq(c.recruiting_score, maxf(300.0 + float(upd["gain"]) - 40.0, 0.0), "no double pay")
+	eq(c.recruiting_score, maxf(300.0 + roundf(float(upd["gain"]) - 40.0), 0.0), "no double pay")
 	eq(float(c.flags["_recruit_credit"]), 0.0, "cleared")
 
 
