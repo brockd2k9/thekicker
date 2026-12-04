@@ -35,6 +35,11 @@ func _sum(lines: Array, src := "") -> int:
 	return n
 
 
+## The lines without the big-game multiplier's extra.
+func _base(lines: Array) -> int:
+	return _sum(lines) - _sum(lines, GloryCash.SRC_MULT)
+
+
 func _texts(lines: Array) -> Array:
 	return lines.map(func(l: Dictionary) -> String: return str(l["text"]))
 
@@ -96,17 +101,38 @@ func test_wins_one_line_per_game() -> void:
 	eq(_sum(GloryCash.game_lines(k, {"outcome": "L"}, t)), 1, "a loss: nothing")
 	eq(_sum(GloryCash.game_lines(k, {"outcome": "T"}, t)), 1, "a tie: nothing")
 	var po := GloryCash.game_lines(k, {"outcome": "W", "postseason": "playoff"}, t)
-	eq(_sum(po) - 1, 5, "playoff win +5 (instead of +3)")
+	eq(_base(po) - 1, 5, "playoff win +5 (instead of +3)")
 	eq(_sum(po, GloryCash.SRC_WIN), 0, "not also a team win")
-	eq(_sum(GloryCash.game_lines(k, {"outcome": "W", "postseason": "bowl", "final": true}, t)) - 1, 5,
+	eq(_base(GloryCash.game_lines(k, {"outcome": "W", "postseason": "bowl", "final": true}, t)) - 1, 5,
 		"a bowl win is a postseason win, not a title")
-	eq(_sum(GloryCash.game_lines(k, {"outcome": "W", "postseason": "conference"}, t)) - 1, 5,
+	eq(_base(GloryCash.game_lines(k, {"outcome": "W", "postseason": "conference"}, t)) - 1, 5,
 		"a conference title game win: +5")
 	var title := GloryCash.game_lines(k, {"outcome": "W", "postseason": "playoff", "final": true}, t)
-	eq(_sum(title) - 1, 10, "championship +10 (instead of +5)")
+	eq(_base(title) - 1, 10, "championship +10 (instead of +5)")
 	check("Championship win" in _texts(title), "Results line")
-	eq(_sum(GloryCash.game_lines(k, {"outcome": "L", "postseason": "playoff", "final": true}, t)), 1,
+	eq(_base(GloryCash.game_lines(k, {"outcome": "L", "postseason": "playoff", "final": true}, t)), 1,
 		"losing the final: nothing")
+
+
+func test_big_game_multipliers() -> void:
+	# Same rules as Glory Points (Progression.game_multiplier): rivalry x2,
+	# playoff x3, championship x5, the biggest only; records aren't multiplied.
+	var k := [_fg(35, true), _pat(true)]
+	var reg := GloryCash.game_lines(k, {"outcome": "W"}, t)
+	var base := _sum(reg)
+	eq(_sum(reg, GloryCash.SRC_MULT), 0, "a regular game: no multiplier")
+	var riv := GloryCash.game_lines(k, {"outcome": "W", "rivalry": true}, t)
+	eq(_sum(riv), base * 2, "rivalry game x2")
+	check("Rivalry game x2" in _texts(riv), "its own Results line")
+	var po := GloryCash.game_lines(k, {"outcome": "W", "postseason": "playoff", "rivalry": true}, t)
+	eq(_sum(po), _base(po) * 3, "playoff game x3 (not stacked with the rivalry)")
+	var fin := GloryCash.game_lines(k, {"outcome": "W", "postseason": "playoff", "final": true}, t)
+	eq(_sum(fin), _base(fin) * 5, "championship game x5")
+	var miss := GloryCash.game_lines([_fg(35, false)], {"outcome": "L", "postseason": "playoff"}, t)
+	eq(_sum(miss), t.gc_miss * 3, "a playoff miss costs x3 too")
+	var rec := {"kind": "record", "text": "Longest field goal", "headline": "Record"}
+	var with_rec := GloryCash.game_lines(k, {"outcome": "W", "rivalry": true, "records": [rec]}, t)
+	eq(_sum(with_rec), base * 2 + t.gc_record, "records aren't multiplied")
 
 
 func test_records() -> void:
