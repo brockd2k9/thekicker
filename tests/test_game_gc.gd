@@ -280,3 +280,31 @@ func test_pro_tryouts_stay_inside_your_range() -> void:
 	var m2 := CareerManager.new(m.data, t2)
 	m2.start_tryout("free_agent", "")
 	eq(m2.data.tryout["distances"], Progression.rules()["tryouts"]["free_agent"]["distances"], "off: the data's distances")
+
+
+func test_late_go_ahead_from_a_tie_is_a_game_winner() -> void:
+	# A field goal with 0:27 left: tied -> GAME WINNER (was untagged), down 2
+	# -> GAME WINNER, down 3 -> TO TIE, up 1 -> no tag. The tag pays Glory
+	# Points and Glory Cash.
+	var c := CareerData.create("Late", CareerTuning.get_default())
+	c.team = Progression.team_from(TeamDatabase.high_schools()[0], CareerData.STAGE_HIGH_SCHOOL)
+	var sim := GameSim.new()
+	var e := {"opponent": Progression.team_from(TeamDatabase.high_schools()[1], CareerData.STAGE_HIGH_SCHOOL),
+		"home": true, "weather": {}}
+	sim.setup(c, e, t, 7, 40, {"fg_min": 30, "fg_max": 30, "pat": 20, "pressure_bonus": 0.0, "ot": "hs"})
+	sim.elapsed = sim._quarter_sec() * 4.0 - 27.0
+	for pair in [[10, 10, "GAME WINNER"], [8, 10, "GAME WINNER"], [7, 10, "TO TIE"], [11, 10, ""]]:
+		sim.score_us = int(pair[0])
+		sim.score_them = int(pair[1])
+		var lbl := str(sim._situation_pressure("fg")["label"])
+		if str(pair[2]) == "":
+			check(not ("GAME WINNER" in lbl or "TO TIE" in lbl), "%d-%d: no tag (%s)" % [pair[0], pair[1], lbl])
+		else:
+			check(str(pair[2]) in lbl, "%d-%d: %s (%s)" % [pair[0], pair[1], pair[2], lbl])
+	sim.score_us = 10
+	sim.score_them = 10
+	var k := {"kind": "fg", "yards": 30, "made": true, "label": str(sim._situation_pressure("fg")["label"])}
+	check(_sum(GloryCash.game_lines([k], {"outcome": "W"}, t), GloryCash.SRC_GW) > 0, "Glory Cash: game winner")
+	var g := Progression.game_recruiting(c, t, [k], "W", false, false)
+	check((g["parts"] as Array).any(func(p: Array) -> bool: return "Game-winning" in str(p[0])),
+		"Glory Points: game winner (%s)" % [g["parts"]])
