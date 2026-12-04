@@ -73,6 +73,10 @@ static func summary(slot: int) -> Dictionary:
 		"week": c.week,
 		"record": "%d-%d" % [int(c.record["w"]), int(c.record["l"])],
 		"updated": c.updated,
+		# For the slot's avatar (KickerAvatar).
+		"look": (c.player.get("appearance", {}) as Dictionary).duplicate(),
+		"number": int(c.player.get("number", 0)),
+		"team": c.team,
 	}
 
 

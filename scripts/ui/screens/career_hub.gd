@@ -108,8 +108,8 @@ func _build(col: VBoxContainer) -> void:
 		main.grab_focus.call_deferred()
 
 
-## The player card: a team-color stripe, who and when, the team (logo,
-## name) and its record, this season's kicking line as a stat strip, then the player's
+## The player card: a team-color stripe, the player's portrait (KickerAvatar)
+## beside who and when, the team (logo, name) and its record, this season's kicking line as a stat strip, then the player's
 ## status chips (_player_chips).
 func _header() -> Control:
 	var c := career.data
@@ -120,9 +120,26 @@ func _header() -> Control:
 		career.regular_weeks()]
 	if c.week > 0 and career.is_postseason():
 		when = str(career.entry().get("round_name", "Postseason"))
-	card.content.add_child(BrandUi.text("#%d  ·  %s  ·  Season %d  ·  %s  ·  %s" % [int(c.player.get("number", 0)),
-		career.stage_name(), c.season, career.class_year(), when], "Eyebrow"))
-	card.content.add_child(BrandUi.text(c.display_name(), "Title"))
+	var top := HBoxContainer.new()
+	top.name = "Identity"
+	top.add_theme_constant_override("separation", Brand.SPACE_3)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.content.add_child(top)
+	var face := KickerAvatar.for_career(c, KickerAvatar.Framing.PORTRAIT, 144.0)
+	face.name = "Avatar"
+	top.add_child(face)
+	var who := VBoxContainer.new()
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.alignment = BoxContainer.ALIGNMENT_CENTER
+	who.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(who)
+	var eyebrow := BrandUi.text("#%d  ·  %s  ·  Season %d  ·  %s  ·  %s" % [int(c.player.get("number", 0)),
+		career.stage_name(), c.season, career.class_year(), when], "Eyebrow")
+	eyebrow.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	who.add_child(eyebrow)
+	var name_l := BrandUi.text(c.display_name(), "Title")
+	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	who.add_child(name_l)
 	var team_row := HBoxContainer.new()
 	team_row.add_theme_constant_override("separation", Brand.SPACE_3)
 	team_row.mouse_filter = Control.MOUSE_FILTER_IGNORE

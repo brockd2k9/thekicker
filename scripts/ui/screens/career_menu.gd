@@ -43,8 +43,23 @@ func _slot_panel(slot: int) -> PanelContainer:
 		v.add_child(UiKit.label("Empty", 30, UiKit.MUTED))
 		v.add_child(UiKit.button("New Career", _new.bind(slot), UiKit.SECONDARY, "plus"))
 		return p
-	v.add_child(UiKit.label(str(s["name"]).to_upper(), 38, UiKit.TEXT, UiTokens.FONT_DISPLAY))
-	v.add_child(UiKit.label(_line(s), 26, stage_col.lightened(0.2)))
+	var who := HBoxContainer.new()
+	who.add_theme_constant_override("separation", 16)
+	who.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(who)
+	var face := KickerAvatar.create(s.get("look", {}), s.get("team", {}), int(s.get("number", 0)), str(s["stage"]),
+		KickerAvatar.Framing.BADGE, 96.0)
+	face.name = "Avatar"
+	who.add_child(face)
+	var lines := VBoxContainer.new()
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	who.add_child(lines)
+	lines.add_child(UiKit.label(str(s["name"]).to_upper(), 38, UiKit.TEXT, UiTokens.FONT_DISPLAY))
+	var line := UiKit.label(_line(s), 26, stage_col.lightened(0.2))
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lines.add_child(line)
 	v.add_child(CareerUi.button_row([
 		UiKit.button("Play", _play.bind(slot), UiKit.SECONDARY, "play"),
 		UiKit.button("Delete", _delete.bind(slot, str(s["name"])), UiKit.DANGER_KIND, "trash")]))

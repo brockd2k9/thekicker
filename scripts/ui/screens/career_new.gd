@@ -1,6 +1,6 @@
 class_name CareerNewScreen
 extends MenuScreen
-## New Career: name, jersey number, placeholder appearance, starting school
+## New Career: name, jersey number, look (the KickerAvatar portrait), starting school
 ## (data/career/world.json). Creates the career in the chosen slot and opens
 ## the Hub.
 
@@ -17,30 +17,8 @@ var _skin := 0
 var _hair := 0
 var _school := ""
 var _number_label: Label
-var _face: AppearancePreview
+var _face: KickerAvatar
 var _start: Button
-
-
-## Placeholder look: a head (skin) with hair, a jersey with the number.
-class AppearancePreview:
-	extends Control
-	var skin := Color.TAN
-	var hair := Color.BLACK
-	var jersey := Color(0.1, 0.2, 0.55)
-	var number := 3
-
-	func _draw() -> void:
-		var c := Vector2(size.x * 0.5, size.y * 0.38)
-		var r := minf(size.x, size.y) * 0.24
-		draw_rect(Rect2(c.x - r * 1.5, c.y + r * 0.9, r * 3.0, size.y - c.y - r * 0.9), jersey)
-		draw_circle(c, r, skin)
-		draw_arc(c, r, PI * 1.05, PI * 1.95, 24, hair, r * 0.55)
-		var font := get_theme_default_font()
-		var s := str(number)
-		var fs := int(r * 0.9)
-		var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(font, Vector2(c.x - w * 0.5, size.y - 8), s, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			fs, Color.WHITE)
 
 
 func _build(col: VBoxContainer) -> void:
@@ -66,8 +44,9 @@ func _build(col: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	col.add_child(row)
-	_face = AppearancePreview.new()
-	_face.custom_minimum_size = Vector2(150, 200)
+	_face = KickerAvatar.create({}, TeamDatabase.start_team(), _number, CareerData.STAGE_HIGH_SCHOOL,
+		KickerAvatar.Framing.PORTRAIT, 176.0)
+	_face.name = "Avatar"
 	row.add_child(_face)
 	var opts := VBoxContainer.new()
 	opts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -155,14 +134,9 @@ func _exit_tree() -> void:
 
 
 func _refresh_look() -> void:
-	var look: Dictionary = CareerContent.world().get("appearance", {})
-	_face.skin = CareerUi.html_color(str(look.get("skin", ["#e0ac7e"])[_skin]))
-	_face.hair = CareerUi.html_color(str(look.get("hair", ["#2b1d0e"])[_hair]))
-	_face.number = _number
 	var s := TeamDatabase.team(_school)
-	if not s.is_empty():
-		_face.jersey = CareerUi.html_color(str(s["colors"][0]))
-	_face.queue_redraw()
+	_face.setup({"skin": _skin, "hair": _hair}, s if not s.is_empty() else TeamDatabase.start_team(), _number,
+		CareerData.STAGE_HIGH_SCHOOL)
 	_number_label.text = "Jersey  #%d" % _number
 
 
