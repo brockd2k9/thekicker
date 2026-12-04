@@ -810,7 +810,8 @@ func finish_game(summary: Dictionary) -> void:
 		var n0 := data.gc_week.size()
 		GloryCash.apply_lines(data, GloryCash.game_lines(summary.get("kicks", []), {"outcome": outcome,
 			"postseason": str(e.get("postseason", "")) if is_postseason() else "",
-			"final": bool(e.get("final", false)), "records": new_records}, tuning))
+			"final": bool(e.get("final", false)), "records": new_records,
+			"rivalry": Progression.is_rivalry(data.team, opp)}, tuning))
 		data.gc_week = data.gc_week.slice(n0) + data.gc_week.slice(0, n0)
 	data.flags.erase("gp_pending")  # all shown on this Results screen
 	save()

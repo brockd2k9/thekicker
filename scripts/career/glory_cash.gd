@@ -197,6 +197,7 @@ const SRC_WIN := "Team wins"
 const SRC_POST_WIN := "Postseason wins"
 const SRC_TITLE := "Championship"
 const SRC_RECORD := "Records"
+const SRC_MULT := "Big games"
 const SRC_FLOOR := "Floor at 0"
 
 
@@ -227,6 +228,10 @@ static func is_overtime(k: Dictionary) -> bool:
 ##   postseason  "" (regular season) / "playoff" / "bowl" / "conference"
 ##   final       the bracket's final (with postseason "playoff": a championship)
 ##   records     RecordBook events from this game (kind "record" counts)
+##   rivalry     a rivalry game (Progression.is_rivalry)
+## A rivalry, playoff or championship game multiplies the game's lines (not
+## records) like Glory Points (Progression.game_multiplier: x2 / x3 / x5, the
+## biggest only), as one more line with the extra.
 static func game_lines(kicks: Array, ctx: Dictionary, t: CareerTuning) -> Array:
 	var out: Array = []
 	var fga := 0
@@ -270,6 +275,15 @@ static func game_lines(kicks: Array, ctx: Dictionary, t: CareerTuning) -> Array:
 				out.append(_ln("Bowl win", t.gc_playoff_win, SRC_POST_WIN))
 			_:
 				out.append(_ln("Conference title win", t.gc_playoff_win, SRC_POST_WIN))
+	var mult := Progression.game_multiplier(t, str(ctx.get("postseason", "")) != "",
+		bool(ctx.get("final", false)), bool(ctx.get("rivalry", false)))
+	if not out.is_empty() and float(mult[1]) > 1.0:
+		var base := 0
+		for l in out:
+			base += int(l["gc"])
+		var extra := roundi(base * (float(mult[1]) - 1.0))
+		if extra != 0:
+			out.append(_ln("%s x%d" % [mult[0], roundi(float(mult[1]))], extra, SRC_MULT))
 	out.append_array(record_lines(ctx.get("records", []), t))
 	return out
 
