@@ -27,6 +27,9 @@ var possession: String = ""
 var we_are_home: bool = true
 ## Your jersey number, shown on the stats strip.
 var number: int = 0
+## Your look (AvatarData.to_dict()) for the face on the stats strip; {} = no
+## face (games outside a career).
+var look: Dictionary = {}
 ## Your kicking this game: {fg_made, fg_att, pat_made, pat_att, long, points}.
 var stats: Dictionary = empty_stats()
 ## The game's weather (WeatherRoll; {} = none shown).
@@ -38,9 +41,11 @@ static func empty_stats() -> Dictionary:
 
 
 ## us / them: team dictionaries (CareerData.team / schedule opponent).
-func setup(us: Dictionary, them: Dictionary, us_home: bool, jersey := 0) -> void:
+## look: the player's look, for the face beside the stats ({} = none).
+func setup(us: Dictionary, them: Dictionary, us_home: bool, jersey := 0, look_ := {}) -> void:
 	we_are_home = us_home
 	number = jersey
+	look = look_
 	var u := _side(us)
 	var t := _side(them)
 	home = u if us_home else t
@@ -53,6 +58,19 @@ static func _side(team: Dictionary) -> Dictionary:
 		"team": team,
 		"color": Color.from_string(str(cols[0]), Color.DIM_GRAY) if cols.size() > 0 else Color.DIM_GRAY,
 		"color2": Color.from_string(str(cols[1]), Color.GRAY) if cols.size() > 1 else Color.GRAY}
+
+
+## The player's face for the stats strip (a KickerAvatar badge, `size` px), in
+## their team's jersey; null when the game has no look (outside a career).
+func face(size: float) -> KickerAvatar:
+	if look.is_empty():
+		return null
+	var us: Dictionary = home if we_are_home else away
+	var a := KickerAvatar.create(look, us.get("team", {}), number, str(us.get("level", "")),
+		KickerAvatar.Framing.BADGE, size)
+	a.name = "Avatar"
+	a.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return a
 
 
 ## "us" / "them" -> "home" / "away".

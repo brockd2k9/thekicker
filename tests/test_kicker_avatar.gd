@@ -127,3 +127,41 @@ func test_new_career_screen_shows_the_avatar() -> void:
 	s.queue_free()
 	check(tree().current_scene == keep, "scene unchanged")
 	end()
+
+
+func test_score_bug_face() -> void:
+	var team := Progression.team_from(TeamDatabase.start_team(), CareerData.STAGE_HIGH_SCHOOL)
+	var st := ScoreBugState.new()
+	st.setup(team, {"name": "Oak Valley", "colors": ["#a4161a", "#111111"]}, false, 12)
+	check(st.face(44.0) == null, "no look (outside a career): no face")
+	st.setup(team, {"name": "Oak Valley", "colors": ["#a4161a", "#111111"]}, false, 12, {"skin": 3, "hair_style": "fade"})
+	var f := st.face(44.0)
+	check(f != null, "a career game: the face")
+	eq(f.framing, KickerAvatar.Framing.BADGE, "as a badge")
+	eq(f.custom_minimum_size, Vector2(44, 44), "at the asked size")
+	eq(f._number, 12, "the player's number")
+	eq(f._kit.jersey, Color.from_string(str((team["colors"] as Array)[0]), Color.BLACK), "our jersey, home or away")
+	eq(f.look()["hair_style"], "fade", "the look")
+	f.free()
+
+
+func test_score_bug_shows_and_replaces_the_face() -> void:
+	begin()
+	await tree().process_frame
+	var team := Progression.team_from(TeamDatabase.start_team(), CareerData.STAGE_HIGH_SCHOOL)
+	var st := ScoreBugState.new()
+	st.setup(team, {"name": "Oak Valley", "colors": ["#a4161a", "#111111"]}, true, 7, AvatarData.new().to_dict())
+	var bug: BrandScoreBug = load("res://scenes/ui/brand/score_bug.tscn").instantiate()
+	bug.bind(st)
+	tree().root.add_child(bug)
+	for i in 3:
+		await tree().process_frame
+	eq(bug.find_children("Avatar", "KickerAvatar", true, false).size(), 1, "one face on the stats line")
+	bug._refresh_all()
+	bug._refresh_all()
+	for i in 2:
+		await tree().process_frame
+	eq(bug.find_children("Avatar", "KickerAvatar", true, false).size(), 1, "still one after a refresh")
+	tree().root.remove_child(bug)
+	bug.queue_free()
+	end()

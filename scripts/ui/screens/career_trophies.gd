@@ -70,7 +70,18 @@ func _summary(c: CareerData) -> BrandCard:
 	var card := BrandUi.card("accent")
 	var got := Trophies.unique_count(c)
 	var all := Trophies.total()
-	card.content.add_child(BrandTheme.label("Trophies Earned: %d / %d" % [got, all], "Heading"))
+	# The player's face beside the count.
+	var who := HBoxContainer.new()
+	who.add_theme_constant_override("separation", Brand.SPACE_3)
+	who.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.content.add_child(who)
+	var face := KickerAvatar.for_career(c, KickerAvatar.Framing.BADGE, 96.0)
+	face.name = "Avatar"
+	who.add_child(face)
+	var count := BrandUi.text("Trophies Earned: %d / %d" % [got, all], "Heading")
+	count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	who.add_child(count)
 	var bar := Control.new()
 	bar.custom_minimum_size.y = Brand.BAR_H
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE

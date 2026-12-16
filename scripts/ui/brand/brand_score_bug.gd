@@ -14,6 +14,8 @@ extends Control
 
 ## Fixed width (base viewport px): clear of the pause button in the top center.
 const WIDTH := 296.0
+## The player's face on the stats line, px.
+const FACE := 44.0
 ## Team logo size in the team rows (fits the row's text height).
 const LOGO := TeamLogos.SIZE_ROW
 ## Compact: no "your line" strip (over the kick, where the HUD keeps only
@@ -29,6 +31,7 @@ var _wx_icon: TextureRect
 var _wx_temp: Label
 var _line: Label
 var _line_panel: PanelContainer
+var _line_row: HBoxContainer
 var _rows := {}  # side -> {panel, abbr, score, poss}
 
 
@@ -99,9 +102,15 @@ func _build() -> void:
 	_line_panel = _panel(Brand.RED, {"cut_br": Brand.CUT_SMALL}, Brand.SPACE_1)
 	_line_panel.visible = not compact
 	_content.add_child(_line_panel)
+	_line_row = HBoxContainer.new()
+	_line_row.add_theme_constant_override("separation", Brand.SPACE_2)
+	_line_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_line_panel.add_child(_line_row)
 	_line = BrandTheme.label("", "Eyebrow", Brand.WHITE)
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_line_panel.add_child(_line)
+	_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_line_row.add_child(_line)
 
 
 func _row(side: String) -> PanelContainer:
@@ -165,6 +174,15 @@ func _refresh_all() -> void:
 	_on_possession()
 	_on_weather()
 	_line.text = "#%d  %s" % [state.number, state.stats_text()]
+	# Your face beside your line (career games).
+	var old := _line_row.get_node_or_null("Avatar")
+	if old != null:
+		_line_row.remove_child(old)
+		old.queue_free()
+	var face := state.face(FACE)
+	if face != null:
+		_line_row.add_child(face)
+		_line_row.move_child(face, 0)
 
 
 func _on_score(side: String) -> void:

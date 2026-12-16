@@ -287,7 +287,7 @@ func _game_pieces() -> void:
 	var us := {"name": "Ridgeline", "town": "Ridgeline", "mascot": "Falcons", "short": "RID", "colors": [SAMPLE_TEAM, "#f2b632"]}
 	var them := {"name": "Oak Valley", "town": "Oak Valley", "mascot": "Oaks", "short": "OAK", "colors": ["#a4161a", "#111111"]}
 	var bug := ScoreBugState.new()
-	bug.setup(us, them, true, 7)
+	bug.setup(us, them, true, 7, AvatarData.new().to_dict())
 	bug.set_score(10, 7)
 	bug.set_time(1500.0, 720.0)
 	bug.set_possession("us")

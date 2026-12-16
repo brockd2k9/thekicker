@@ -99,7 +99,7 @@ func _ready() -> void:
 	var prof := career.profile()
 	_fg_range = prof.fg_range
 	bug.setup(career.data.team, career.entry().get("opponent", {}), sim.home,
-		int(career.data.player.get("number", 0)))
+		int(career.data.player.get("number", 0)), career.data.player.get("appearance", {}))
 	bug.set_weather(prof.weather)
 	var gp := Progression.game_params(career.data, career.tuning)
 	field.setup(career.data.team, career.entry().get("opponent", {}), sim.home, sim.quarter_seconds(),

@@ -534,7 +534,8 @@ its own layout but uses the same fonts.
   stroke, a faint diagonal texture, an accent stripe, a top or bottom rule.
 - **The kicker's portrait:** `KickerAvatar` (`scripts/ui/avatar/kicker_avatar.gd`,
   `scenes/ui/avatar/kicker_avatar.tscn`): the one avatar every screen uses (New Career, the Hub's
-  player card, the save slots, Career Over). Drawn from vectors in layers on a 512 x 640 canvas
+  player card, the save slots, the score bug's stats line, Draft Day, the Trophy Room, Career
+  Over). Drawn from vectors in layers on a 512 x 640 canvas
   (card, shadow, body, jersey, neck, face, eyes, eyebrows, nose and mouth, facial hair, hair, eye
   black, headband, helmet, rim light, vignette), in two framings: `PORTRAIT` (4:5 card) and `BADGE`
   (square face crop). Skin and hair are shades of one tint each; the jersey wears the current

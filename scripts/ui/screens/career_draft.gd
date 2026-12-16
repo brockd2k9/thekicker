@@ -19,7 +19,8 @@ func _build(col: VBoxContainer) -> void:
 		col.add_child(UiKit.title_block("FREE AGENCY"))
 		col.add_child(UiKit.label("Age %d  -  %s" % [c.age, d.get("why", "")], 26, UiKit.MUTED))
 		list = UiKit.scroll_list(col)
-		list.add_child(UiKit.label("The %s will give you a look at an open tryout." % d.get("team_name", ""), 30))
+		list.add_child(_face_row(c, c.team, c.stage, UiKit.label(
+			"The %s will give you a look at an open tryout." % d.get("team_name", ""), 30)))
 		_tryout_info(list, "free_agent")
 		_poor_note(list)
 		col.add_child(CareerUi.button_row([UiKit.button("Retire", _retire, UiKit.DANGER),
@@ -42,8 +43,9 @@ func _build(col: VBoxContainer) -> void:
 			else "%+d Glory Points" % roundi(adj), UiKit.GOOD, "career"))
 	match kind:
 		"drafted":
-			list.add_child(_stripe_panel(team, "ROUND %d" % int(d["round"]),
-				"The %s select %s!" % [team.get("name", ""), c.display_name()]))
+			# Drafted: the portrait already wears the new club's jersey.
+			list.add_child(_face_row(c, team, CareerData.STAGE_PRO, _stripe_panel(team, "ROUND %d" % int(d["round"]),
+				"The %s select %s!" % [team.get("name", ""), c.display_name()])))
 			var k := Progression.contract(str(d["team"]), "drafted", int(d["round"]))
 			k["salary"] = Followers.salary(c, int(k["salary"]), career.tuning)
 			list.add_child(UiKit.stat_row("Rookie contract", "%d years" % int(k["years_left"]), UiKit.ACCENT))
@@ -52,15 +54,17 @@ func _build(col: VBoxContainer) -> void:
 				career.sign_drafted()
 				go_to_current(), UiKit.PRIMARY))
 		"camp":
-			list.add_child(_stripe_panel(team, "UNDRAFTED", "Seven rounds, no call. Then your phone rings: the %s "
-				% team.get("name", "") + "want you in training camp."))
+			list.add_child(_face_row(c, c.team, c.stage, _stripe_panel(team, "UNDRAFTED",
+				"Seven rounds, no call. Then your phone rings: the %s " % team.get("name", "")
+				+ "want you in training camp.")))
 			_tryout_info(list, "camp")
 			col.add_child(CareerUi.button_row([UiKit.button("Retire", _retire, UiKit.DANGER),
 				UiKit.button("Go to Camp", _tryout, UiKit.PRIMARY)]))
 		"unwanted":
 			# No team is interested, so no team colors.
-			list.add_child(_stripe_panel({}, "UNWANTED", "Seven rounds, no call, and no camp invite. No pro team "
-				+ "is interested. Your playing days end after college."))
+			list.add_child(_face_row(c, c.team, c.stage, _stripe_panel({}, "UNWANTED",
+				"Seven rounds, no call, and no camp invite. No pro team "
+				+ "is interested. Your playing days end after college.")))
 			list.add_child(UiKit.stat_row("Undrafted free agents need", "%d Glory Points"
 				% roundi(float(Progression.rules().get("draft", {}).get("udfa_min", 1000))), UiKit.MUTED))
 			col.add_child(UiKit.button("Hang Up the Cleats", func() -> void:
@@ -91,6 +95,21 @@ func _poor_note(list: VBoxContainer) -> void:
 	var left := career.tuning.career_end_poor_streak - career.data.poor_streak
 	if left <= 1:
 		list.add_child(UiKit.label("This could be your last chance.", 26, UiKit.BAD))
+
+
+## The player's portrait (KickerAvatar) in `team`'s jersey, beside `beside`.
+static func _face_row(c: CareerData, team: Dictionary, level: String, beside: Control) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.name = "FaceRow"
+	h.add_theme_constant_override("separation", 16)
+	var face := KickerAvatar.create(c.player.get("appearance", {}), team if not team.is_empty() else c.team,
+		int(c.player.get("number", 0)), level, KickerAvatar.Framing.PORTRAIT, 136.0)
+	face.name = "Avatar"
+	h.add_child(face)
+	beside.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	beside.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(beside)
+	return h
 
 
 static func _stripe_panel(team: Dictionary, head: String, body: String) -> PanelContainer:
