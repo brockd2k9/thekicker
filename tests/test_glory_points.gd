@@ -125,6 +125,8 @@ func test_every_screen_adds_up_through_real_seasons() -> void:
 	# Two high school seasons through the real loop: at each Results screen the
 	# last total shown plus every line on it (earlier this week + this game)
 	# is the new total; the Recruiting Update the same; all whole points.
+	# The kicks aren't the same every run, so some runs have a bad first game
+	# at 0 points, or a benching and its audition: both are played through.
 	var sim = preload("res://tools/career_sim.gd").new()
 	sim._kt = load("res://tuning/kick_tuning.tres")
 	sim._rng.seed = 3
@@ -148,9 +150,14 @@ func test_every_screen_adds_up_through_real_seasons() -> void:
 			"results": m.end_week()
 			"season_end": m.end_season()
 			"recruiting": m.continue_recruiting()
+			# Benched long enough: the audition to win the job back.
+			"tryout": m.finish_tryout(sim._tryout(c))
 			_: break
 		eq(c.glory_points, roundf(c.glory_points), "whole points (%s)" % ph)
-		if ph == "game" and c.phase == "results":
+		# Every Results screen that shows Glory Points: a game you kicked in, or
+		# a week on the bench. (A bye week's shows none: points earned then are
+		# on the next screen that does.)
+		if ph != "results" and c.phase == "results" and c.last_week.has("glory"):
 			screens += 1
 			var lw := c.last_week
 			var lines := 0.0
@@ -166,3 +173,40 @@ func test_every_screen_adds_up_through_real_seasons() -> void:
 			eq(shown + float(u.get("gp_total", 0.0)), c.glory_points, "recruiting update: last total + this update")
 			shown = c.glory_points
 	check(screens >= 20, "%d screens checked" % screens)
+
+
+## A bad game at 0 Glory Points: the total stays at 0, and the Results lines
+## still add up to the change shown (the part that couldn't be taken is its
+## own line). The real-seasons test above only met this when the first game
+## went badly, which made it fail now and then.
+func test_a_bad_game_at_zero_still_adds_up() -> void:
+	var m := _hs()
+	var c := m.data
+	eq(c.glory_points, 0.0, "a new career starts at 0")
+	c.last_week = {}
+	var d := Progression.add_glory(c, -6.0, "Games")
+	eq(d, 0.0, "nothing to take at 0")
+	m._add_week_points(d, [["Field goals (1)", 3.0], ["Misses (2)", -8.0], ["Warmups (1)", -1.0]])
+	var lines := 0.0
+	var parts: Array = c.last_week["glory_parts"]
+	for p in parts:
+		lines += float(p[1])
+	eq(float(c.last_week["glory"]), 0.0, "the change shown is 0")
+	eq(lines, 0.0, "and the lines add up to it")
+	eq(str(parts[parts.size() - 1][0]), CareerManager.FLOOR_LINE, "with a line for the floor")
+	eq(float(parts[parts.size() - 1][1]), 6.0, "worth what couldn't be taken")
+	# Part of a bad game taken: 4 points held, 6 lost.
+	c.glory_points = 4.0
+	c.last_week = {}
+	d = Progression.add_glory(c, -6.0, "Games")
+	eq(d, -4.0, "down to 0")
+	m._add_week_points(d, [["Misses (2)", -6.0]])
+	parts = c.last_week["glory_parts"]
+	eq(float(c.last_week["glory"]), -4.0, "the change shown")
+	eq(float(parts[parts.size() - 1][1]), 2.0, "the floor line makes up the rest")
+	# Away from 0 nothing is added.
+	c.glory_points = 50.0
+	c.last_week = {}
+	d = Progression.add_glory(c, -6.0, "Games")
+	m._add_week_points(d, [["Misses (2)", -6.0]])
+	eq((c.last_week["glory_parts"] as Array).size(), 1, "no floor line when the points were there to take")

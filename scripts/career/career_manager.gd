@@ -691,6 +691,10 @@ func _pay_points(v: float, label: String, glory_source: String, show: bool) -> f
 	return d
 
 
+## The Results line for points a bad game couldn't take (the total is at 0).
+const FLOOR_LINE := "Can't go below 0"
+
+
 ## Glory Points earned since the last Results / season screen and not from
 ## this game (the week's choices, the coach losing faith, reputation, ...):
 ## on this Results screen too ("glory_week_parts", counted in "glory"), so the
@@ -711,10 +715,19 @@ func _show_earlier_points() -> void:
 
 
 ## This game's Glory Points on the Results screen (last_week "glory" and
-## "glory_parts").
+## "glory_parts"). The total never goes below 0 (Progression.add_glory), so a
+## bad game near 0 changes it by less than its lines say: the part that
+## couldn't be taken is its own line (FLOOR_LINE), and the lines still add up
+## to the change shown.
 func _add_week_points(change: float, parts: Array) -> void:
 	if Progression.game_currency(data.stage) == "":
 		return
+	var listed := 0.0
+	for p in parts:
+		listed += roundf(float(p[1]))
+	if change - listed >= 0.5 and is_zero_approx(data.glory_points):
+		parts = parts.duplicate()
+		parts.append([FLOOR_LINE, change - listed])
 	data.last_week["glory"] = snappedf(float(data.last_week.get("glory", 0.0)) + change, 0.01)
 	var all: Array = data.last_week.get("glory_parts", [])
 	all.append_array(parts)
