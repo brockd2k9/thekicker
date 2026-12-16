@@ -722,3 +722,13 @@ func test_playoff_field_sizes() -> void:
 			byes += 1
 			check(maxi(int(br["slots"][k]), int(br["slots"][k + 1])) < 8, "only the top 8 seeds have byes")
 	eq(byes, 8, "8 byes")
+
+
+func test_pack_keeps_empty_weeks() -> void:
+	# Unplayed weeks are empty rows: packed as "" (no engine error), unpacked back to [].
+	var lg := {"ids": ["a", "b"], "weeks": [[1, 0], []], "scores": [[17, 14], []]}
+	var packed := League.pack(lg)
+	eq(packed["scores"][1], "", "an empty week packs to an empty string")
+	var back := League.unpack(JSON.parse_string(JSON.stringify(packed)))
+	eq(JSON.stringify(back["scores"]), JSON.stringify(lg["scores"]), "scores round-trip")
+	eq(JSON.stringify(back["weeks"]), JSON.stringify(lg["weeks"]), "weeks round-trip")

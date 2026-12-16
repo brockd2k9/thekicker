@@ -32,3 +32,6 @@ margin. Shown at 140 px in the room and 220 px in the detail panel (720-wide bas
 | legacy_jersey_col.png | Jersey Retired – College |
 | legacy_jersey_pro.png | Jersey Retired – Pro |
 | legacy_hall_of_fame.png | Hall of Fame |
+
+Images are kept at 512 px on the longest side. After adding new ones, run
+`python3 tools/shrink_art.py --apply` so a full-size original doesn't bloat the app download.

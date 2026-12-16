@@ -214,7 +214,8 @@ static func pack(lg: Dictionary) -> Dictionary:
 			var bytes := PackedByteArray()
 			for v in row:
 				bytes.append(clampi(int(v), 0, 255))
-			rows.append(Marshalls.raw_to_base64(bytes))
+			# An empty row (a week nobody plays) is "": raw_to_base64 logs an error on empty input.
+			rows.append("" if bytes.is_empty() else Marshalls.raw_to_base64(bytes))
 		out[k] = rows
 	out["packed"] = 1
 	return out
@@ -229,6 +230,9 @@ static func unpack(d: Dictionary) -> Dictionary:
 		var rows: Array = []
 		for row in d.get(k, []):
 			var arr: Array = []
+			if str(row).is_empty():
+				rows.append(arr)
+				continue
 			for b in Marshalls.base64_to_raw(str(row)):
 				arr.append(int(b))
 			rows.append(arr)

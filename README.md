@@ -1188,8 +1188,10 @@ keytool -v -genkey -keystore kicker-release.keystore -alias kicker -keyalg RSA -
    (shown to players; keep it in step with `config/version` in Project Settings, which the
    Settings screen shows).
 3. *Permissions*: tick **Vibrate** (used for the kick vibration). Nothing else is needed.
-4. *Launcher Icons*: the project has no icon yet, so Godot's default is used. Add a
-   192×192 main icon and 432×432 adaptive foreground/background before a store release.
+4. *Launcher Icons*: point *Main 192 x 192*, *Adaptive Foreground 432 x 432*, *Adaptive
+   Background 432 x 432* and *Adaptive Monochrome 432 x 432* at the matching files in
+   `assets/icon/` (table in `assets/icon/README.md`). The icon there is a placeholder from
+   `tools/icon/make_icon.py`; swap in final art with the same names and sizes.
 5. *Resources → Filters to exclude files*: `tests/*, tests_tmp/*, tools/*` (dev-only). Keep
    *Export all resources in the project*. Career data (`data/career/*.json`) is included
    automatically.

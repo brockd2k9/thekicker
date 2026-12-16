@@ -24,6 +24,9 @@ The icon path data is in `scripts/ui/brand/brand_icons.gd`; the license text is
 
 ## Backgrounds and UI art
 
+The app icon (`assets/icon/`) is an original placeholder drawn in code by
+`tools/icon/make_icon.py`.
+
 The Glory Cash coin (`assets/ui/glory_cash.png`) is the game's own art, supplied by the
 project owner. It is drawn as a full-color icon (`BrandIcons.RASTER`) wherever the
 currency is shown.
