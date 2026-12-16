@@ -115,11 +115,14 @@ func test_new_career_screen_shows_the_avatar() -> void:
 	check(face != null, "the New Career screen has the avatar")
 	if face != null:
 		eq(face.framing, KickerAvatar.Framing.PORTRAIT, "as a portrait")
-		var before: Variant = face.look()["skin"]
-		s.set("_skin", 3)
+		check(s.find_child("EditLook", true, false) is Button, "an Edit Look button")
+		var look := AvatarData.new()
+		look.skin_tone = 3
+		look.hair_style = "afro"
+		s.set("_look", look.to_dict())
 		s.call("_refresh_look")
-		eq(face.look()["skin"], 3, "the Skin Tone button changes it")
-		check(before != 3, "from the default")
+		eq(face.look()["skin"], 3, "the portrait follows the look")
+		eq(face.look()["hair_style"], "afro", "every part of it")
 	tree().root.remove_child(s)
 	s.queue_free()
 	check(tree().current_scene == keep, "scene unchanged")

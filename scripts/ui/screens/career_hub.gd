@@ -125,9 +125,25 @@ func _header() -> Control:
 	top.add_theme_constant_override("separation", Brand.SPACE_3)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.content.add_child(top)
+	# The portrait is a button: tap it to edit the look.
 	var face := KickerAvatar.for_career(c, KickerAvatar.Framing.PORTRAIT, 144.0)
 	face.name = "Avatar"
-	top.add_child(face)
+	var face_b := Button.new()
+	face_b.name = "EditLook"
+	face_b.flat = true
+	face_b.focus_mode = Control.FOCUS_NONE
+	face_b.custom_minimum_size = face.custom_minimum_size
+	face_b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	face_b.tooltip_text = "Edit Look"
+	face_b.pressed.connect(func() -> void:
+		UiKit.feedback(&"ui_tap")
+		CareerAvatarScreen.edit_career())
+	face_b.add_child(face)
+	var pencil := UiIcons.rect("pencil", Brand.WHITE, 28)
+	pencil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pencil.position = face.custom_minimum_size - Vector2(36, 42)
+	face_b.add_child(pencil)
+	top.add_child(face_b)
 	var who := VBoxContainer.new()
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who.alignment = BoxContainer.ALIGNMENT_CENTER

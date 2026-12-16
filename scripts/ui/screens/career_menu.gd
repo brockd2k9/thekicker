@@ -84,6 +84,7 @@ func _play(slot: int) -> void:
 
 func _new(slot: int) -> void:
 	CareerNewScreen.slot = slot
+	CareerNewScreen.draft = {}
 	Screens.go(Screens.CAREER_NEW)
 
 

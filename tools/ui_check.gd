@@ -28,7 +28,7 @@ const SIM := preload("res://tools/career_sim.gd")
 const SKILLS := preload("res://scripts/ui/screens/career_skills.gd")
 const MIN_TAP := UiTokens.TAP_MIN
 ## Every screen this tool knows, in the order it captures them.
-const ALL := ["main", "career_menu", "tutorial", "new", "new_web", "name_chooser", "hub", "hub_long", "hub_no_popup",
+const ALL := ["main", "career_menu", "tutorial", "new", "new_web", "name_chooser", "avatar_new", "avatar_career", "hub", "hub_long", "hub_no_popup",
 	"scenario_beats", "scenario",
 	"scenario_result", "scenario_major", "scenario_toast", "hub_choices", "outlook", "game", "coach_ask", "warmup", "warmup_result", "kickoff", "kickoff_result", "onside",
 	"kick_fg", "kick_fg_result", "game_field", "game_field_kick",
@@ -108,6 +108,9 @@ func _capture_all() -> void:
 	await _shot("career_menu", Screens.CAREER)
 	await _shot("tutorial", Screens.CAREER_TUTORIAL)
 	await _shot("new", Screens.CAREER_NEW)
+	await _shot("avatar_new", Screens.CAREER_AVATAR, func() -> void:
+		CareerAvatarScreen.for_new = true
+		CareerAvatarScreen.start_look = AvatarData.new().to_dict())
 	# The web/touch name chooser (forced on: this tool runs on desktop).
 	if _want("new_web") or _want("name_chooser"):
 		CareerNewScreen.force_name_chooser = true
@@ -131,6 +134,7 @@ func _capture_all() -> void:
 	await _shot("hub", Screens.CAREER_HUB, func() -> void: c.phase = CareerManager.PHASE_WEEK_START,
 		func() -> void: c.phase = CareerManager.PHASE_SCENARIO)
 	await _hub_card_shots()
+	await _shot("avatar_career", Screens.CAREER_AVATAR, func() -> void: CareerAvatarScreen.for_new = false)
 	# The setup's first beat (TAP TO CONTINUE), then tapped through to the choices.
 	if _want("scenario_beats"):
 		await _open(Screens.CAREER_SCENARIO, 2.5)

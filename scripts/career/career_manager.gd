@@ -67,7 +67,7 @@ static func create(slot: int, player_name: String, number: int, appearance: Dict
 	var c := CareerData.create(player_name, t)
 	c.slot = slot
 	c.player["number"] = number
-	c.player["appearance"] = appearance.duplicate()
+	c.player["appearance"] = AvatarData.from_dict(appearance).to_dict()
 	var s := TeamDatabase.start_team()
 	c.player["hometown"] = str(s.get("town", ""))
 	c.team = Progression.team_from(s, CareerData.STAGE_HIGH_SCHOOL)

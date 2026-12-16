@@ -8,13 +8,16 @@ extends MenuScreen
 static var slot: int = 1
 ## Dev/testing: show the web name chooser on any platform (tools/ui_check).
 static var force_name_chooser := false
+## What's been entered so far ({name, number, look}), kept while the Edit
+## Look screen is open. Cleared when the career is made or the screen is left.
+static var draft: Dictionary = {}
 ## How many suggested names the chooser shows at a time.
 const SUGGESTIONS := 6
 
 var _name: LineEdit
 var _number := 3
-var _skin := 0
-var _hair := 0
+## The look (AvatarData.to_dict()): set on the Edit Look screen or by Random.
+var _look: Dictionary = AvatarData.new().to_dict()
 var _school := ""
 var _number_label: Label
 var _face: KickerAvatar
@@ -22,7 +25,9 @@ var _start: Button
 
 
 func _build(col: VBoxContainer) -> void:
-	var look: Dictionary = CareerContent.world().get("appearance", {})
+	if draft.has("look"):
+		_look = AvatarData.from_dict(draft["look"]).to_dict()
+	_number = int(draft.get("number", _number))
 	_name = LineEdit.new()
 	_name.placeholder_text = "Your name"
 	_name.max_length = 20
@@ -63,17 +68,17 @@ func _build(col: VBoxContainer) -> void:
 			_refresh_look())
 		b.custom_minimum_size = Vector2(UiKit.BUTTON_HEIGHT, UiKit.BUTTON_HEIGHT)
 		num_row.add_child(b)
-	var skins: Array = look.get("skin", ["#e0ac7e"])
-	var hairs: Array = look.get("hair", ["#2b1d0e"])
-	var skin_b := UiKit.button("Skin Tone", func() -> void:
-		_skin = (_skin + 1) % skins.size()
+	var edit_b := UiKit.button("Edit Look", func() -> void:
+		draft = {"name": _name.text, "number": _number, "look": _look}
+		CareerAvatarScreen.edit_new(_look, _number), UiKit.SECONDARY, "pencil")
+	edit_b.name = "EditLook"
+	var random_b := UiKit.button("Random", func() -> void:
+		_look = AvatarData.random().to_dict()
 		_refresh_look())
-	var hair_b := UiKit.button("Hair", func() -> void:
-		_hair = (_hair + 1) % hairs.size()
-		_refresh_look())
-	for b in [skin_b, hair_b]:
+	random_b.name = "RandomLook"
+	for b in [edit_b, random_b]:
 		b.add_theme_font_size_override("font_size", 28)
-	opts.add_child(CareerUi.button_row([skin_b, hair_b]))
+	opts.add_child(CareerUi.button_row([edit_b, random_b]))
 
 	# Every career starts at Hoboken High School (TeamDatabase.start_team).
 	col.add_child(UiKit.section("YOUR SCHOOL"))
@@ -101,11 +106,14 @@ func _build(col: VBoxContainer) -> void:
 	col.add_child(CareerUi.button_row([UiKit.button("Back", go_back), _start]))
 	if uses_name_chooser():
 		_setup_name_chooser()
+	if str(draft.get("name", "")) != "":
+		_name.text = str(draft["name"])
 	_refresh_look()
 	_update_start()
 
 
 func go_back() -> void:
+	draft = {}
 	Screens.go(Screens.CAREER)
 
 
@@ -135,7 +143,7 @@ func _exit_tree() -> void:
 
 func _refresh_look() -> void:
 	var s := TeamDatabase.team(_school)
-	_face.setup({"skin": _skin, "hair": _hair}, s if not s.is_empty() else TeamDatabase.start_team(), _number,
+	_face.setup(_look, s if not s.is_empty() else TeamDatabase.start_team(), _number,
 		CareerData.STAGE_HIGH_SCHOOL)
 	_number_label.text = "Jersey  #%d" % _number
 
@@ -224,7 +232,8 @@ func _update_start() -> void:
 
 func _create() -> void:
 	var m := CareerManager.create(slot, _name.text.strip_edges(), _number,
-		{"skin": _skin, "hair": _hair})
+		_look)
+	draft = {}
 	GameState.career = m
 	GameState.store_deliver()  # Glory Cash bought before this career existed
 	Screens.go(Screens.CAREER_HUB)
