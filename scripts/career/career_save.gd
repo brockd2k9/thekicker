@@ -73,6 +73,10 @@ static func summary(slot: int) -> Dictionary:
 		"week": c.week,
 		"record": "%d-%d" % [int(c.record["w"]), int(c.record["l"])],
 		"updated": c.updated,
+		# For the slot's avatar (KickerAvatar).
+		"look": (c.player.get("appearance", {}) as Dictionary).duplicate(),
+		"number": int(c.player.get("number", 0)),
+		"team": c.team,
 	}
 
 
@@ -212,6 +216,14 @@ static func _migrate(d: Dictionary) -> Dictionary:
 		d.erase("savings")
 		d.erase("money_log")
 		v = 19
+	# Version 19 -> 20: the full look (AvatarData). Older saves hold only
+	# {skin, hair}: they keep those colors and get the default face, hair
+	# style and build (filled in by CareerData.from_dict).
+	if v < 20:
+		var pl: Variant = d.get("player", {})
+		if pl is Dictionary and not ((pl as Dictionary).get("appearance") is Dictionary):
+			(pl as Dictionary)["appearance"] = {}
+		v = 20
 	# A save from the other branch (its 17 / 18 were contract pay and dollars)
 	# skipped the Glory Points step: recruiting / draft scores are never
 	# written since, so any still here are converted now.

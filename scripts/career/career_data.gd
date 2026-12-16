@@ -8,7 +8,7 @@ extends RefCounted
 ## Stats are floats 0..100 (gains can be fractional); screens show them rounded.
 ## When the layout changes: bump VERSION and add a step to CareerSave._migrate().
 
-const VERSION := 19
+const VERSION := 20
 
 ## Glory Points scales (CareerData.glory_points, one total for the career). A
 ## value the engine shares between the stages (benched weeks, a stretch of
@@ -54,7 +54,7 @@ var kicks_only_week: bool = false
 ## Unix time (UTC seconds).
 var created: int = 0
 var updated: int = 0
-## name, number (jersey), appearance {skin, hair} (placeholder indices), hometown.
+## name, number (jersey), appearance (the look: AvatarData.to_dict(), save version 20), hometown.
 var player: Dictionary = {}
 
 # --- where we are ----------------------------------------------------------------
@@ -299,7 +299,7 @@ static func create(player_name: String, tuning: CareerTuning) -> CareerData:
 	var now := int(Time.get_unix_time_from_system())
 	d.created = now
 	d.updated = now
-	d.player = {"name": player_name, "number": 3, "appearance": {"skin": 0, "hair": 0},
+	d.player = {"name": player_name, "number": 3, "appearance": AvatarData.new().to_dict(),
 		"hometown": ""}
 	d.age = tuning.start_age
 	for k in GROUP_KEYS[LIFE]:
@@ -556,7 +556,7 @@ static func from_dict(d: Dictionary) -> CareerData:
 	var pl := _dict(d, "player")
 	var look := _dict(pl, "appearance")
 	c.player = {"name": str(pl.get("name", "")), "number": int(pl.get("number", 3)),
-		"appearance": {"skin": int(look.get("skin", 0)), "hair": int(look.get("hair", 0))},
+		"appearance": AvatarData.from_dict(look).to_dict(),
 		"hometown": str(pl.get("hometown", ""))}
 	c.stage = str(d.get("stage", STAGE_HIGH_SCHOOL))
 	if not (c.stage in STAGES):

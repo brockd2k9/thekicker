@@ -305,6 +305,16 @@ func _refresh_all() -> void:
 		(r["chip"] as ColorRect).color = (t.get("color", Color.GRAY) as Color).lightened(0.15)
 		(r["score"] as Label).text = str(state.away_score if side == "away" else state.home_score)
 	(get_meta("tag") as Label).text = "#%d" % state.number
+	# Your face before the number tag (career games).
+	var strip_row := _strip_label.get_parent()
+	var old := strip_row.get_node_or_null("Avatar")
+	if old != null:
+		strip_row.remove_child(old)
+		old.queue_free()
+	var face := state.face(30.0)
+	if face != null:
+		strip_row.add_child(face)
+		strip_row.move_child(face, 0)
 	_on_clock()
 	_on_possession()
 	_strip_label.text = state.stats_text()

@@ -532,6 +532,24 @@ its own layout but uses the same fonts.
   `godot --headless --path . res://tools/build_brand_theme.tscn` (a test fails if it's stale).
 - **Panel shape:** `ClippedBox` (a StyleBox drawn from polygons): clipped corners, a thin inner
   stroke, a faint diagonal texture, an accent stripe, a top or bottom rule.
+- **The kicker's portrait:** `KickerAvatar` (`scripts/ui/avatar/kicker_avatar.gd`,
+  `scenes/ui/avatar/kicker_avatar.tscn`): the one avatar every screen uses (New Career, the Hub's
+  player card, the save slots, the score bug's stats line, Draft Day, the Trophy Room, Career
+  Over). Drawn from vectors in layers on a 512 x 640 canvas
+  (card, shadow, body, jersey, neck, face, eyes, eyebrows, nose and mouth, facial hair, hair, eye
+  black, headband, helmet, rim light, vignette), in two framings: `PORTRAIT` (4:5 card) and `BADGE`
+  (square face crop). Skin and hair are shades of one tint each; the jersey wears the current
+  team's colors, logo and the player's number. `KickerAvatar.for_career(c, framing, width)`.
+  The look is an `AvatarData` resource (`scripts/career/avatar_data.gd`): skin tone, face, eyes
+  and eye color, eyebrows, nose, mouth, hair style and color, facial hair, build, eye black,
+  headband, helmet. It is saved in the career as `player.appearance` (save version 20; older
+  saves keep their skin and hair colors and get the default for the rest). **Edit Look**
+  (`scenes/screens/career_avatar.tscn`) is the creator: arrows for parts, swatches for colors,
+  switches for extras, Randomize, Reset. Open it from New Career ("Edit Look") or by tapping the
+  portrait on the Career Hub. New parts: add the option to KickerAvatar's lists and draw it; the
+  creator and the save pick it up from `AvatarData.FIELDS`.
+  Review the art without the game: `godot --path . --resolution 1500x1900
+  res://tools/avatar_sheet.tscn -- out=/tmp/avatars.png` (needs a window).
 - **Components** (`scenes/ui/brand/*.tscn`, scripts in `scripts/ui/brand/`): primary and secondary
   button, tab bar, segmented toggle, list row, stat tile (numbers count up and shrink to fit),
   progress bar, card, header bar, banner (info / warning), popup, chip. States: normal, hover,

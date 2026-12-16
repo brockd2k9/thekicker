@@ -7,6 +7,8 @@ const PRACTICE := "res://scenes/screens/practice.tscn"
 const CHALLENGE := "res://scenes/screens/challenge.tscn"
 const CAREER := "res://scenes/screens/career_menu.tscn"
 const CAREER_NEW := "res://scenes/screens/career_new.tscn"
+## New Career / Hub portrait → Edit Look: the avatar creator.
+const CAREER_AVATAR := "res://scenes/screens/career_avatar.tscn"
 const CAREER_HUB := "res://scenes/screens/career_hub.tscn"
 const CAREER_SCENARIO := "res://scenes/screens/career_scenario.tscn"
 const CAREER_OUTLOOK := "res://scenes/screens/career_outlook.tscn"

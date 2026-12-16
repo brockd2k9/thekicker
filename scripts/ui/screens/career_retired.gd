@@ -12,8 +12,23 @@ func _build(col: VBoxContainer) -> void:
 		UiKit.panel_box(Brand.RED, Brand.INK_2))
 	var name_l := UiKit.label("%s  #%d" % [c.display_name().to_upper(), int(c.player.get("number", 0))], 44,
 		Color.WHITE, UiTokens.FONT_DISPLAY)
-	hv.add_child(name_l)
-	hv.add_child(UiKit.label(str(c.retirement.get("text", "")), 26, Color(1, 1, 1, 0.8)))
+	var who := HBoxContainer.new()
+	who.add_theme_constant_override("separation", 16)
+	who.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hv.add_child(who)
+	var face := KickerAvatar.for_career(c, KickerAvatar.Framing.PORTRAIT, 128.0)
+	face.name = "Avatar"
+	who.add_child(face)
+	var lines := VBoxContainer.new()
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	who.add_child(lines)
+	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lines.add_child(name_l)
+	var why := UiKit.label(str(c.retirement.get("text", "")), 26, Color(1, 1, 1, 0.8))
+	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lines.add_child(why)
 	col.add_child(hero[0])
 	var tot := c.career_totals
 	var tiles := HBoxContainer.new()
