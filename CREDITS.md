@@ -36,6 +36,12 @@ Panels, badges and UI shapes are original and drawn in code
 `data/career/world.json` are fictional. The score bug's network, "GRIDCAST", is fictional
 too; its look is built from code-drawn panels and the bundled OFL fonts.
 
+## Sound effects
+
+`audio/kick.wav`, `audio/achievement.wav` and `audio/trait_unlock.wav` are supplied by the
+project owner. Every other sound effect in `audio/` is original, synthesized in code by
+`tools/audio/make_sfx.py` (no samples or third-party recordings).
+
 ## Engine
 
 Built with Godot Engine (MIT license), https://godotengine.org/license

@@ -1202,8 +1202,9 @@ The pro story graph is `data/career/scenarios_pro.json` (PRO_*): 828 scenes in s
 - Game-winning kicks (and the Walk-Off achievement) are rare by design of the game sim.
 - Junior college counts as one season; there is no redshirt, no playoffs, no injuries that skip
   games (injuries only make you play hurt), and pro free agency is tryout-only (no bidding).
-- Placeholder app icon (`assets/icon/`). Sound is partial: 3 effects and the menu music; missing
-  files are skipped quietly (`audio/README.txt`, `audio/music/README.txt`).
+- Placeholder app icon (`assets/icon/`). Every sound effect has a file now (most synthesized by
+  `tools/audio/make_sfx.py`: check levels and feel on a phone); music is only the menu track,
+  missing cues keep the current music (`audio/music/README.txt`).
 
 ## Overall rating
 
