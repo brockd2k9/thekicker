@@ -166,3 +166,26 @@ func test_every_screen_adds_up_through_real_seasons() -> void:
 			eq(shown + float(u.get("gp_total", 0.0)), c.glory_points, "recruiting update: last total + this update")
 			shown = c.glory_points
 	check(screens >= 20, "%d screens checked" % screens)
+
+
+func test_lines_add_up_when_the_total_stops_at_zero() -> void:
+	# A game that loses more than you have: the total stops at 0, and one more
+	# line ("Already at 0") makes the Results lines equal the real change.
+	var c := CareerData.create("Floor", t)
+	c.team = Progression.team_from(TeamDatabase.high_schools()[0], CareerData.STAGE_HIGH_SCHOOL)
+	var m := CareerManager.new(c)
+	c.glory_points = 3.0
+	c.last_week = {}
+	var parts := [["Field goals (1)", 3.0], ["Misses (2)", -8.0]]
+	var d := Progression.add_glory(c, -5.0, "Games")
+	eq(d, -3.0, "only what you had is lost")
+	m._add_week_points(d, parts)
+	var lines := 0.0
+	for p in c.last_week["glory_parts"]:
+		lines += float(p[1])
+	eq(lines, -3.0, "lines add up to the change")
+	eq(c.last_week["glory_parts"].back(), [CareerManager.FLOOR_LINE, 2.0], "the floor line")
+	# A normal week gets no extra line.
+	c.last_week = {}
+	m._add_week_points(Progression.add_glory(c, 4.0, "Games"), [["Field goals (1)", 4.0]])
+	eq(c.last_week["glory_parts"].size(), 1, "no floor line when nothing was cut")

@@ -38,6 +38,8 @@ const PHASE_RETIRED := "retired"
 ## then the Hall of Fame vote, then the career summary (PHASE_RETIRED).
 const PHASE_EPILOGUE := "epilogue"
 const PHASE_HALL := "hall_of_fame"
+## Results screen line for Glory Points a week lost but could not take (the total stops at 0).
+const FLOOR_LINE := "Already at 0"
 
 ## All-time records (RecordBook): you set, tied or entered a record list.
 ## events: [{kind "record" / "tie" / "entered", headline ("NEW RECORD",
@@ -718,6 +720,14 @@ func _add_week_points(change: float, parts: Array) -> void:
 	data.last_week["glory"] = snappedf(float(data.last_week.get("glory", 0.0)) + change, 0.01)
 	var all: Array = data.last_week.get("glory_parts", [])
 	all.append_array(parts)
+	# Glory Points never go below 0: a week that loses more than you have changes
+	# less than its lines say, so one more line keeps the lines equal to the change.
+	var listed := 0.0
+	for p in parts:
+		listed += float(p[1])
+	var floored := snappedf(change - listed, 0.01)
+	if absf(floored) >= 0.5:
+		all.append([FLOOR_LINE, floored])
 	data.last_week["glory_parts"] = all
 
 
